@@ -80,9 +80,9 @@ console.log('Checked reserved police parking, random quick cruisers and red-ligh
 
 // Bardstown favors the slow left lane in both travel directions, without
 // treating the middle lane on an undivided road as a through lane.
-for(const dir of [-1,1]){
+for(const name of ['Bardstown Road','Mt Washington Bypass'])for(const dir of [-1,1]){
   const laneScene=new Scene(), x=1000,z=2000;
-  const main={...road,name:'Bardstown Road',width:7.9,lanes:2,
+  const main={...road,name,width:7.9,lanes:2,
     p:[[x-dir*650,z],[x+dir*650,z]]};
   const run=addTraffic(laneScene,[main]);
   function cars(){
@@ -118,4 +118,4 @@ for(const dir of [-1,1]){
     }
   }
 }
-console.log('Checked Bardstown left-lane density, speeds, both directions and turn-lane exclusion.');
+console.log('Checked Bardstown and bypass left-lane density, speeds, both directions and turn-lane exclusion.');
