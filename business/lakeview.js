@@ -117,17 +117,17 @@ function trailer(m,b,near){
 const coast=0x087cb1,wave=0x1eb5ca,maize=0xffc653,blue=0x007196
 const trailerPosition=[16.471,2.66,-.38]
 const pumps=[[-4.689,-.069],[5.012,-.069],[.123,8.647]]
-function valero(c,w,h){
+export function valero(c,w,h){
   type(c,'VALERO',w*.503,h*.558,w*.931,h*.881,'#14547b')
   type(c,'VALERO',w*.487,h*.495,w*.921,h*.884)
 }
-function vee(c,w,h){
+export function vee(c,w,h){
   c.fillStyle='#2199bd';c.beginPath();c.ellipse(w*.5,h*.5,w*.494,h*.494,0,0,2*Math.PI);c.fill()
   type(c,'V',w*.481,h*.5,w*.77,h*.863,'#fff','italic 900 1em Arial')
   c.strokeStyle='#fabb42';c.lineWidth=h*.066
   c.beginPath();c.moveTo(.11*w,.456*h);c.bezierCurveTo(.96*w,.012*h,.083*w,.887*h,.941*w,.461*h);c.stroke()
 }
-function waveArt(c,w,h){
+export function waveArt(c,w,h){
   c.strokeStyle='#febd47';c.lineWidth=h*.168;c.lineCap='round'
   c.beginPath();c.moveTo(w*.033,h*.337)
   c.bezierCurveTo(.771*w,-.339*h,-.306*w,1.35*h,.403*w,.633*h)
@@ -149,7 +149,7 @@ function gasDoor(c,w,h){
   c.fillStyle='#1189bb';c.beginPath();c.moveTo(0,0);c.lineTo(w,0);c.quadraticCurveTo(w*.648,h*1.29,0,h*.88);c.fill()
   type(c,'Valero',w*.377,h*.393,w*.629,h*.392)
 }
-function dispenser(m,b,x,z,id,near){
+export function dispenser(m,b,x,z,id,near){
   const {rod}=sculpture(m,x,z)
   if(!near){
     m.box(x,.012,z,3.167,.176,1.202,sand,concrete)

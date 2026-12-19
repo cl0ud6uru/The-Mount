@@ -45,6 +45,10 @@ To see the West Street corner, search for **Gallant Fox Brewing** on the map and
 
 The block across from Gallant Fox includes the florist and coffee patio, Grace on Main and a fenced lot at Old Mill. Entourage, the Modern Market and Mingus Electric share the opposite sidewalk. Search for **Milano** to visit the restaurant terrace and walk along the colonnade to Local Press.
 
+Follow West Street to Water Street to see the apartment courtyard and playground through the open breezeways. Head up North Bardstown to **Stout’s** for the mower display, stepped shopfront and lumber shed. The service drive loops around the store and comes back out near Precision Auto Body.
+
+![Stout’s Building Center from North Bardstown Road](docs/stouts.png)
+
 ## Sissy’s Tacos
 
 Press **M**, search for **Sissys Tacos** and choose **Fast travel**. Press **F** to walk up to the red trailer at 580 North Bardstown Road. The umbrella tables and giraffe are to the left. Follow the driveway on the right to reach the covered picnic area, flamingo and pineapple.
@@ -57,7 +61,9 @@ Use the pause menu's **Compare this view in Google Street View** link to open a 
 
 ## Oakbrooke Drive
 
-Search for **Taco Bell** on the map for a view of both white arches. The drive-through loops behind the building. Cross Oakbrooke to find McDonald’s and Domino’s, then follow the black fence around PNC and KFC. Look for the green gable at ValuMarket and the neighboring New China Buffet.
+Search for **Taco Bell** on the map for a view of both white arches. Follow the arrows past the pergola and around the building to the pickup window. Cross Oakbrooke to find McDonald’s and Domino’s, then follow the black fence around PNC and KFC. Look for the green gable at ValuMarket and the neighboring New China Buffet.
+
+On the other side of KY 44, follow West Street to the **Church of the Crossroads** beside Louisville Gymnastics. On High Point Court the two red brick office rows at 209 and 211 share a parking aisle. Find the blue canopy at **Norton Immediate Care** or walk around to the covered entrance for primary care.
 
 ![Taco Bell on Oakbrooke Drive](docs/taco-bell.png)
 
@@ -70,6 +76,8 @@ Try either lane at **7 Brew**, then follow High Point Court to Flipdaddy’s. Wi
 ![Tractor Supply and its outdoor displays on Eastwood Court](docs/tractor-supply.png)
 
 Search **Eastbrooke Station** for Travelin’ Tom’s, Venus Nails and Verizon. The paved aisle connects both driveway entrances. For the other El Nopal, select the Highway 44 address beside Dale’s Pools and the western Dollar General.
+
+Farther west of downtown near Louise Way, look for the brick gable at **Pearl’s Food Mart**. Turn in at the blue Valero canopy and try the four open bays of the self-service wash next door.
 
 Search **Crossroads Station** for the shops at 10731 Highway 44 East. Take the covered walk past Subway, Scoops N Such and El Catrin toward Donut King. Farther east, look for Walgreens, the FiveStar forecourt and Hometown Pizza.
 
@@ -101,9 +109,9 @@ Look for the Dollar Tree tower by B&B Pharmacy, or visit the Oakbrooke Peoples B
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,562 building models including a narrow edge buffer. 6,587 have height estimates and 7,297 have roof colors based on aerial imagery or local references.
+- 7,561 building models including a narrow edge buffer. 6,587 have height estimates and 7,296 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 178 named destinations plus street search, 29,436 tree and shrub placements, including 226 additional estimates, local traffic, pedestrians and signals.
+- 180 named destinations plus street search, 29,435 tree and shrub placements, including 225 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -117,7 +125,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 178 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 180 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

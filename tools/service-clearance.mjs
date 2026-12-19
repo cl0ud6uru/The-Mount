@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict'
+import {localParking} from '../business/grounds.js'
+import {vacant} from '../business/occupancy.js'
+import {carDiscsClear,hitsTrafficCar} from '../vehicleContact.js'
+import parking from '../data/parking.json' with {type:'json'}
+
+// Follow the actual road graph, including the connecting pieces before
+// and after the bank canopy. The hand-authored site paths test other bays.
+const drives=[
+  ['ValuMarket west',[535.19,-413.17],[477.71,-312.46]],
+  ['ValuMarket east',[489.19,-294.04],[553.19,-405.49]],
+  ['Crossroads Station',[408.85,159.21],[383.27,146.48]],
+  ['KFC',[601.46,-281.62],[645.37,-300.84]],
+  ['Park Community Credit Union',[691.32,-369.37],[751.34,-382.96]],
+  ['First Harrison Bank',[381.83,231.23],[378.22,153.37],3]
+]
+
+export function checkServiceLanes(index,roads){
+  const stalls=[...localParking,...parking.filter(p=>!vacant(...p))]
+  for(const [name,start,end,count=1] of drives){
+    const points=[start]
+    for(let i=0;i<count;i++){
+      const [x,z]=points.at(-1)
+      const road=roads.find(r=>r.type==='service'&&r.p[0][0]===x&&r.p[0][1]===z)
+      assert(road,name+' missing service connection at '+[x,z])
+      points.push(...road.p.slice(1))
+    }
+    assert.deepEqual(points.at(-1),end,name+' service exit moved')
+    for(let i=1;i<points.length;i++){
+      const [x,z]=points[i-1],[u,v]=points[i]
+      const heading=Math.atan2(u-x,v-z),steps=Math.ceil(Math.hypot(u-x,v-z)*4)
+      assert(steps>0,name+' repeated service vertex '+[x,z])
+      const cars=[]
+      for(const [a,b,angle] of stalls){
+        if(a<Math.min(x,u)-6||a>Math.max(x,u)+6||b<Math.min(z,v)-6||b>Math.max(z,v)+6)continue
+        cars.push({x:a,z:b,dx:Math.sin(angle),dz:Math.cos(angle)})
+      }
+      const blocked=(a,b,r)=>index.hit(a,b,r)||cars.some(car=>hitsTrafficCar(car,a,b,r,2.58))
+      for(let j=0;j<=steps;j++){
+        const a=x+(u-x)*j/steps,b=z+(v-z)*j/steps
+        if(!carDiscsClear(a,b,heading,blocked))
+          assert.fail(name+' service lane blocked at '+[a.toFixed(2),b.toFixed(2)])
+      }
+    }
+  }
+  console.log('Checked',drives.length,'service routes against fixed obstacles and parked cars.')
+}

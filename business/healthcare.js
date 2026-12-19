@@ -343,7 +343,7 @@ function clinic(m,b){
   staff(m,16.22)
   m.place(b)
 }
-const clinicLights=[[-35.763,1.1],[-16.644,34.853],[16.921,34.764],[43.083,34.897]]
+const clinicLights=[[-35.25,-2.1],[-16.644,34.853],[16.921,34.764],[43.083,34.897]]
 function clinicDetails(m,b){
   for(const [x,z] of clinicLights)lantern(m,x,z,6.945)
   for(const [a,x,z,lit] of [[0,0,15,[-10.448,14.007]],[-turn,-faceX,0,[-12.708,-.737,11.617]],[turn,faceX,0,[-12.481,-6.718,3.961,12.044]]]){
@@ -394,10 +394,10 @@ function clinicLot({area,row,walk,lawn,tree}){
   row(40.444,-.128,9,turn,[1,7,8],2.927)
   row(15.11,20.366,4,Math.PI,[1],2.912)
   row(44.756,20.276,5,Math.PI,[0,3],2.914)
-  lawn(23.053,-1.523,2.663,22.569)
+  lawn(23.053,-4.474,2.663,16.667)
   lawn(22.862,14.227,5.091,2.14)
-  for(const z of [-10.227,-4.221,1.37,6.639])tree(22.781,z,6.135)
-  for(const x of [-23.812,5.42,21.677,39.745])tree(x,40.975+x*.014,5.763)
+  for(const z of [-10.227,-4.221,1.37])tree(22.781,z,6.135)
+  for(const x of [-23.812,5.42,21.677,39.745])tree(x,42.29+x*.014,5.763)
   for(let i=0;i<13;i++)area(-23.128+1.119*i,24.698,.115,2.414,.538,0xdfc176,surface.paint,.012)
   area(-16.428,25.759,13.563,.108,0,0xdfc176,surface.paint,.012)
 }

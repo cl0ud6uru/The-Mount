@@ -2,10 +2,14 @@
 // verified land use, signage and corrected wall outlines to the game map.
 import survey from './data/town.json' with {type:'json'}
 import roadSurvey from './data/roads.json' with {type:'json'}
+import {alignServiceRoads} from './business/accessRoads.js'
 import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
 
 const corrections=new Map([
+  [-232.96,['Pearl’s Food Mart','shop']],
+  [-253.88,['Valero','roof']],
+  [-290.22,['Self-service car wash','shop']],
   [-125.86,['Crossroads Cuts and The Zen Zone','shop']],
   [-175.91,['Joseph Geraci Family Dentistry','civic']],
   [-144.86,['Insurance Options Inc.','shop']],
@@ -56,7 +60,7 @@ const corrections=new Map([
 // Pointe Drive. Share those exact points with the street graph for routing.
 const west=[1016.25,-514.84],east=[1071.9,-498.13]
 const westAisle=[1020.51,-531.62],eastAisle=[1076.78,-517.31]
-export const roads=roadSurvey.map(road=>{
+export const roads=roadSurvey.map(alignServiceRoads).map(road=>{
   const [[x,z]]=road.p
   // The rear aisles at 209 and 211 High Point follow the ends of the
   // striped parking rows. Keep the shared drive and adjoining roads joined.

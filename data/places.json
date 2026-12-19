@@ -50,7 +50,7 @@
   {"x":128,"z":157,"name":"Peoples Bank","type":"shop","front":[119,120,135,142],"address":"201 N Bardstown Rd","aliases":"Peoples downtown ATM","category":"bank"},
   {"x":30,"z":115,"name":"WesBanco","type":"shop","address":"279 N Bardstown Rd","aliases":"Wes Banco Bank ATM","category":"bank"},
   {"x":-155,"z":-36,"name":"Dairy Queen","type":"shop","address":"405 N Bardstown Rd","category":"food","aliases":"DQ dairy queen ice cream burgers"},
-  {"x":-68,"z":86,"name":"Ace Hardware","type":"shop","address":"337 N Bardstown Rd","category":"shops"},
+  {"x":-68,"z":86,"name":"Ace Hardware","type":"shop","address":"337 N Bardstown Rd","category":"shops","front":[-41.83,41.38,-65.48,62.89],"aliases":"Stout's Building Center Stouts Ace Hardware Toro STIHL"},
   {"x":-339,"z":-430,"name":"Early Intervention and Consultation Services","type":"shop","category":"shops","aliases":"EICS former Advance Auto Parts","address":"673 N Bardstown Rd","front":[-282.4,-449.1,-339.09,-429.54]},
   {"x":182,"z":292,"name":"O'Reilly Auto Parts","type":"shop","address":"10572 Highway 44 E","category":"shops","front":[220.2,313.9,193.44,294.9]},
   {"x":-479,"z":-863,"name":"Dollar General","type":"shop","front":[-431,-881,-468.2,-869.06],"category":"dollar","aliases":"DG Apollo Appollo North","address":"941 N Bardstown Rd"},
@@ -72,7 +72,7 @@
   {"x":255.65,"z":214.18,"name":"McFarland–Troutman–Proffitt Funeral Home","type":"shop","front":[275,196,260,202]},
   {"x":194.85,"z":182.78,"name":"Gallant Fox Brewing","type":"shop","front":[211,165,195,176],"category":"food","aliases":"Galleent Fox Gallant Fox Brewery","address":"155 N Bardstown Rd"},
   {"x":153.8,"z":48,"name":"City Plaza Gazebo","type":"park"},
-  {"x":-222.62,"z":-311.34,"name":"Sissy's Tacos","type":"shop","front":[-235.9,-315.65,-216.36,-315.88],"category":"food","aliases":"The Jungle Food Truck Court Zoe's Ice Cream","address":"580 N Bardstown Rd"},
+  {"x":-222.62,"z":-311.34,"name":"Sissy's Tacos","type":"shop","front":[-235.9,-315.65,-216.36,-315.88],"category":"food","aliases":"The Jungle Food Truck Court Zoe's Ice Cream and Milkshakes ColtDaddy’s Cheesesteaks","address":"580 N Bardstown Rd"},
   {"x":206.94,"z":145.71,"name":"Mt. Washington Florist & Coffee Bar","type":"shop","front":[205,162,206.94,145.71],"address":"168 N Bardstown Rd","category":"food","aliases":"MW Florist Coffee Bar","unit":true},
   {"x":219.6,"z":154.68,"name":"Grace on Main Boutique","type":"shop","front":[214,166,219.6,154.68],"address":"156 N Bardstown Rd","category":"shops","unit":true},
   {"x":218.16,"z":179.15,"name":"The Modern Market","type":"shop","front":[221,170,218.16,179.15],"address":"151 N Bardstown Rd","category":"shops","unit":true},
@@ -176,5 +176,7 @@
   {"x":-129.89,"z":686.7,"name":"Crossroads Cuts","type":"shop","front":[-138.46,675.26,-129.89,686.7],"address":"10239 Highway 44 E","category":"shops","aliases":"The Barbershop","unit":true},
   {"x":-133.64,"z":689.51,"name":"The Zen Zone Wellness","type":"shop","front":[-142.2,678.07,-133.64,689.51],"address":"10239 Highway 44 E","category":"shops","unit":true},
   {"x":-147.68,"z":703.57,"name":"Insurance Options Inc.","type":"shop","front":[-153.42,691.03,-147.68,703.57],"address":"10223 Highway 44 E","category":"shops","unit":true},
-  {"x":-172.98,"z":668.66,"name":"Joseph Geraci Family Dentistry","type":"shop","front":[-197.58,667.57,-172.98,668.66],"address":"10224 Highway 44 E","category":"shops","unit":true}
+  {"x":-172.98,"z":668.66,"name":"Joseph Geraci Family Dentistry","type":"shop","front":[-197.58,667.57,-172.98,668.66],"address":"10224 Highway 44 E","category":"shops","unit":true},
+  {"x":-232.96,"z":695.4,"name":"Pearl’s Food Mart","type":"shop","front":[-228.34,741.44,-239.69,700.54],"address":"10180 Highway 44 E","category":"shops","aliases":"Valero Pearls Food Mart Old Mill Road","unit":true},
+  {"x":-290.22,"z":732.16,"name":"Self-service car wash","type":"shop","front":[-274.85,770.47,-288.12,736.59],"address":"Old Mill Rd by Pearl’s","category":"shops","aliases":"Carwash","unit":true}
 ]

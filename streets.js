@@ -1,5 +1,6 @@
 import {ky44Approach,paintKy44Approach} from './ky44Approach.js'
 import {sitePaving} from './business/grounds.js'
+import {washApproach} from './business/occupancy.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
 import paths from './data/paths.json' with {type:'json'}
@@ -167,6 +168,7 @@ export function addRoads(scene,roads,parking){
   downtownRoad(tile,quad)
   for(const [x,z,theta,width=2.97,gold=0] of parking){
     if(isCourtStall(x,z,theta))continue // Yellow stripes in sissyPaving
+    if(washApproach(x,z,theta))continue
     tile(x,z)
     const s=Math.sin(theta),c=Math.cos(theta),p=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
     for(const sign of [-1,1]){

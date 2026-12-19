@@ -11,6 +11,7 @@ import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
 import {checkPublicLanes} from './road-clearance.mjs'
+import {checkServiceLanes} from './service-clearance.mjs'
 import {trees,additionalPoles} from '../scenery.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -41,6 +42,7 @@ const route=createRouter(roads),index=worldIndex(roads,town,trees)
 }
 checkSites(index,town)
 checkPublicLanes(index,roads)
+checkServiceLanes(index,roads)
 checkEncounters()
 {
   const group=addBPRegulars(new Scene(),town)
@@ -116,7 +118,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,178)
+assert.equal(places.length,180)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {

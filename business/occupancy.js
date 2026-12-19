@@ -1,8 +1,17 @@
+// The source generator mistook the approaches to four wash bays for a
+// parking row. Suppress the paint and cars but keep the seeded car order.
+export function washApproach(x,z,angle){
+  return angle===.4423&&x>=-299.2&&x<=-272.5&&z>=735.1&&z<=747.7
+}
+
 // Aerial spaces are line markings. Some sites have many more stripes
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
+  if(washApproach(x,z,angle))return true
+  // Leave the end spaces by two utility poles and the City Hall flagpole open.
+  if((x===545.7&&z===316.5)||(x===-358.5&&z===-699.7)||(x===175.13&&z===9.64))return true
   // Stout's inventory display and central entrance need room between cars.
-  if(angle===-.33693&&x>=-73.87&&x<=-32.38&&z>=51.48&&z<=66.02)return x!==-62.8&&x!==-54.51
+  if(angle===-.33693&&x>=-73.87&&x<=-32.38&&z>=51.48&&z<=66.02)return x!==-62.8&&x!==-46.21
   // The five spaces beside the west insurance office face the ramp.
   // Their perpendicular replacements are laid out in insurance.js.
   if(angle===.8591&&x>=-148.7&&x<=-141&&z>=645&&z<=653.9)return true

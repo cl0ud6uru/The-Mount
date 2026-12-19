@@ -305,40 +305,10 @@ function dairy(m,b) {
   m.box(0,6.32,0,1.86,1.06,.38,slate);
 }
 
-function hardware(m,b) {
-  m.place(b);
-  const ivory=0xe4d9cc,red=0xb02526;
-  // The stepped warehouse and garden extension follow the individual survey jogs.
-  for(const [x,z,w,d,h] of [[11.32,-2.676,30.69,51.15,5.811],[-12.25,5.878,16.45,34.16,5.795],
-    [-23.57,20.39,6.212,15.66,4.32],[-15.3,25.62,10.43,5.22,4.33]]){
-    m.box(x,-.061,z,w,h, d,ivory,wall);
-    m.box(x,h-.079,z,w+.029,.184,d+.019,white);
-  }
-  m.box(8.32,4.24,22.94,36.86,1.612,.174,white);
-  m.box(8.32,4.124,23.024,36.849,.166,.21,red);
-  m.box(8.32,.056,22.983,36.919,.684,.159,0x9a5045);
-  for(const x of [-4.392,-1.47,1.462,4.392])panel(m,x,.776,23.003,2.72,2.721,darkGlass);
-  doors(m,7.771,.04,22.997,2.926,3.468);
-  m.box(7.783,3.573,23.493,5.184,.313,1.737,red,0,0,true);
-  for(const x of [12.05,15.3,18.55,21.8,25.05])panel(m,x,.781,22.972,3.05,2.719,darkGlass);
-  m.box(7.77,4.279,23.071,12.143,1.53,.171,white);
-  m.box(-18.38,3.491,28.241,16.648,.816,.256,red);
-  panel(m,-21.718,.03,28.291,4.794,3.367,58);
-  for(let i=0;i<4;i++){
-    const x=-11.72-i*1.529;
-    m.box(x,0,28.611,1.33,.68,.89,0xdbad54,siding);
-    m.box(x,.681,28.611,1.264,.557,.825,0x79943d,plants,plants);
-  }
-  for (const x of [-24.212,-19.892,-15.7,-11.366])m.box(x,.01,29.371,.147,.961,.147,0xe9ad1e);
-  m.place(shift(b,-20.527,0,-halfPi));
-  for(const x of [-7.912,-1.12,5.671])panel(m,x,.025,.05,4.082,3.809,58);
-}
-
 function match(b) {
   if(Math.abs(b.x-255.65)<.25 && Math.abs(b.z-214.18)<.25)return funeral;
   if(Math.abs(b.x-194.85)<.25 && Math.abs(b.z-182.78)<.25)return brewery;
   if(b.name==='Dairy Queen')return dairy;
-  if(b.name==='Ace Hardware')return hardware;
 }
 function frame(b,fn) {
   return shift(b,0,0,fn===dairy?Math.PI:fn===brewery?-halfPi:0);
@@ -405,9 +375,7 @@ function foxBadge(c) {
 export function addDowntownSigns(scene,buildings) {
   const signs=[
     [funeral,-8.04,1.214,14.516,3.61,.897,'McFarland • Troutman • Proffitt','FUNERAL HOME','#f9f6ef','#1a2431'],
-    [dairy,0,4.139,9.049,5.832,1.392,'Dairy Queen','GRILL  &  CHILL','#fbfaf3','#bc2131'],
-    [hardware,7.77,5.04,23.175,11.981,1.438,'ACE  HARDWARE','','#f6f3ee','#b8262a'],
-    [hardware,-18.38,3.887,28.398,8.142,.72,'GARDEN CENTER','','#ac1f25','#fffaed']
+    [dairy,0,4.139,9.049,5.832,1.392,'Dairy Queen','GRILL  &  CHILL','#fbfaf3','#bc2131']
   ];
   const canvas=document.createElement('canvas');
   canvas.width=1024;canvas.height=2048;
