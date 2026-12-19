@@ -107,7 +107,8 @@ const home=[166.58,140.38]
 function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
-assert(safe(...home,1.119))
+const headings=[1.119-Math.PI,1.119]
+for(const a of headings)assert(safe(...home,a))
 // The Dakota Court loop goes through the middle service bay on entry
 // and around the office on the return leg. Check each entire road segment.
 const oilLoop=roads.filter(r=>r.type==='service'&&r.oneway&&r.p.some(([x,z])=>Math.hypot(x+43.75,z+1099.61)<21))
@@ -118,7 +119,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,180)
+assert.equal(places.length,188)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -206,11 +207,13 @@ for(const place of places){
  // selected entrance is well away from the perimeter road.
  const road=index.nearest(tx,tz,true)
  const h=road.d>Math.max(32,index.nearest(x,z).d+8)?index.nearest(tx,tz):road
- const dir=h.r.oneway||-h.dx*Math.sin(1.119)-h.dz*Math.cos(1.119)>=0?1:-1
- const a=Math.atan2(-h.dx*dir,-h.dz*dir)
- const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
- const ok=[0,6,-6,12,-12,18,-18].some(t=>safe(h.x-h.dz*bias+h.dx*t,h.z+h.dx*bias+h.dz*t,a))
- assert(ok,place.name+' needs an alternate parking spot')
+ for(const heading of headings){
+   const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
+   const a=Math.atan2(-h.dx*dir,-h.dz*dir)
+   const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
+   const ok=[0,6,-6,12,-12,18,-18].some(t=>safe(h.x-h.dz*bias+h.dx*t,h.z+h.dx*bias+h.dz*t,a))
+   assert(ok,place.name+' needs an alternate parking spot in direction '+dir)
+ }
 }
 for(const [x,z,a] of curbParking){
   assert(safe(x,z,a),'Obstructed parallel parking spot '+[x,z])

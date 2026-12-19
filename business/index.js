@@ -1,3 +1,10 @@
+import {eastStreet} from './eastStreet.js'
+import {lloydHouse} from './lloydHouse.js'
+import {wesbanco} from './wesbanco.js'
+import {winningColors} from './winningColors.js'
+import {snappCorner} from './snappCorner.js'
+import {justinTrace} from './justinTrace.js'
+import {westServices} from './westServices.js'
 import {pearls} from './pearls.js'
 import {stouts} from './stouts.js'
 import {healthcare} from './healthcare.js'
@@ -76,7 +83,14 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...insurance,
   ...healthcare,
   ...stouts,
-  ...pearls]
+  ...pearls,
+  ...westServices,
+  ...justinTrace,
+  ...snappCorner,
+  ...winningColors,
+  ...wesbanco,
+  ...lloydHouse,
+  ...eastStreet]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
 

@@ -145,3 +145,21 @@ The [State Farm offices](https://www.statefarm.com/agent/us/ky/mt-washington) at
 At [Pearl’s Food Mart](https://cyrusramsey.com/places/pearls-food-mart/) the 2023 and 2024 views from Highway 44 and Louise Way show the end gable, raised walk, shop doors facing three Valero dispensers, rear utility wall and rental trailers. The next building has four open wash bays and vacuum islands. Its trading name was unclear. Eleven generated parking spaces across those bays are omitted from the scene.
 
 The Oakbrooke restaurant uses the street photographs for the two portal positions, steel service door, window shades, reserved spaces, hedge and fence. The small poster lettering and the hidden side of the fence are estimates. Menu names in [Sissy’s ordering page](https://www.chownow.com/order/24852/locations) are additional search terms for the same [food court](https://www.sissystacos.com/contact/).
+
+## Central Boulevard and Justin Trace
+
+December 2024 views along Highway 44 East show the round grooming sign at [Critter Connection](https://www.critterconnectionky.com/contact) at 9089 and the [Spalding Mattress Plus](https://spaldingmattress.com/contact-us) showroom at 9211. The delivery truck lettering is illustrative. At 9163 the model pairs the photographed Hutch service bays with [Bullitt Automotive Care](https://www.bullittautomotivecare.com/contact) signage. Across the highway, [Tellennium](https://tellennium.com/contact/) lists Building A at 9050. The model of [Lambright’s Body Shop](https://www.bbb.org/us/ky/mt-washington/profile/auto-body-repair-and-painting/lambrights-body-shop-inc-0402-2035234) at 9070 reflects the photographed frontage. Its current operation is unconfirmed.
+
+At 10424 Highway 44 East, the [listing for The Council Cigar Lounge](https://toast.app/r/the-council-cigar-lounge-10424-highway-44-east) identifies the destination. The December 2024 views show the stone front, blue garage and nearby bungalow. The model leaves the facade unlettered because the photographs show no large lounge sign.
+
+## Snapp Street, Winning Colors Drive and Water Street
+
+September 2024 views show the recessed entrance at [Allure Aesthetic Associates](https://travelbullitt.org/mt-washington/) at 113 Snapp Street and the fenced lot behind Grace on Main. The window lettering is simplified. Two older building outlines inside the fence are absent from those views.
+
+The September 2024 views from Old Mill Road and Winning Colors Drive show both covered entrances at [Schoppenhorst Underwood & Brooks Funeral Home](https://www.dignitymemorial.com/funeral-homes/kentucky/mt-washington/schoppenhorst-underwood-brooks-funeral-home/3924) at 123 Winning Colors Drive. At [WesBanco](https://www.wesbanco.com/business/business-loans-and-credit-cards/contact-commercial-bankers/) at 279 North Bardstown Road, views from the same month show the drive from Water Street to North Bardstown. The model has four covered lanes and an outside ATM lane. Island spacing and equipment are estimates.
+
+## Lloyd House Museum and East Street
+
+The [Bullitt County tourism listing](https://travelbullitt.org/listing/lloyd-house-museum/) and the mapped address point place Lloyd House Museum at 180 South Bardstown Road. A [2012 museum newsletter](https://bullittcountyhistory.org/newsletters/newsletter29nov12.html) lists 103, which resolves to a different stretch of road. The [National Register description](https://npgallery.nps.gov/GetAsset/c85085cc-dfc3-490b-b7d2-4d624387a857#page=5) places the house at East Street and describes the porch, raised-seam roof, chimneys and rear wing.
+
+September 2024 views and a June 2013 view of the corner informed the museum and the neighboring tan house. Behind Circle K the September views show brick entrances facing Bardstown and raised decks and garages facing East Street. The flat game terrain approximates the change in grade below the decks. Both residential buildings remain unnamed.

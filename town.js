@@ -7,6 +7,16 @@ import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
 
 const corrections=new Map([
+  [373.68,[undefined,'house']],
+  [351.61,[undefined,'house']],
+  [1814.67,['Schoppenhorst Underwood & Brooks Funeral Home','civic']],
+  [-109.01,['Allure Aesthetic Associates','shop']],
+  [-1804.42,['Critter Connection','shop']],
+  [-1683.65,['Bullitt Automotive Care','shop']],
+  [-1619.29,['Spalding Mattress Plus','shop']],
+  [-1854.28,['Lambright’s Body Shop','shop']],
+  [-1893.17,['Tellennium Building A','shop']],
+  [32.95,['The Council Cigar Lounge','shop']],
   [-232.96,['Pearl’s Food Mart','shop']],
   [-253.88,['Valero','roof']],
   [-290.22,['Self-service car wash','shop']],
@@ -108,6 +118,8 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
     const [dx,dz]=offset
     return {...b,x:b.x+dx,z:b.z+dz,p:b.p.map(([x,z])=>[x+dx,z+dz])}
   }
+  // The brewery is built by downtown.js, outside the site registry.
+  if(b.x===194.85&&b.z===182.78)return {...b,type:'shop',name:'Gallant Fox Brewing'}
   const site=siteFor(b)
   if(!site)return b
   const [name,type]=corrections.get(site.x)||[b.name,b.type]

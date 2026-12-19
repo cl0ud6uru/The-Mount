@@ -39,6 +39,8 @@ Head northwest on North Bardstown Road from West Street. Pass Peoples Bank on th
 
 To see the West Street corner, search for **Gallant Fox Brewing** on the map and use Fast travel. Walk around the corner to see the patio and the glass wall of Peoples Bank. Farther north, follow North Bardstown past the Dairy Queen fork and Snapp Street to the red brick office and gas station.
 
+From Water Street, follow the drive behind **WesBanco** to four covered teller lanes and the outside ATM. The exit leads back to North Bardstown. South of downtown, **Lloyd House Museum** faces Bardstown at East Street. Follow the sidewalk past the tan house to the row of brick entrances behind Circle K.
+
 ![Gallant Fox and the neighboring shops](docs/gallant-fox.png)
 
 ![The brick office, apartments and filling station north of Snapp Street](docs/north-block.png)
@@ -109,9 +111,9 @@ Look for the Dollar Tree tower by B&B Pharmacy, or visit the Oakbrooke Peoples B
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,561 building models including a narrow edge buffer. 6,587 have height estimates and 7,296 have roof colors based on aerial imagery or local references.
+- 7,558 building models including a narrow edge buffer. 6,586 have height estimates and 7,293 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 180 named destinations plus street search, 29,435 tree and shrub placements, including 225 additional estimates, local traffic, pedestrians and signals.
+- 188 named destinations plus street search, 29,446 tree and shrub placements, including 236 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -125,7 +127,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 180 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 188 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

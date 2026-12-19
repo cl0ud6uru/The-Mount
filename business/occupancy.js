@@ -8,6 +8,17 @@ export function washApproach(x,z,angle){
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
   if(washApproach(x,z,angle))return true
+  // Keep most of the marked bays empty behind WesBanco, as on Water Street.
+  if(x>=-15.4&&x<=25.6&&z>=119.6&&z<=154.3&&
+    [-.54042,-.5586,-2.08994,-2.04991,-2.09407,-2.09086].includes(angle))
+    return ![9.38,17.62,24.16,4.2].includes(x)
+  // The west garages have open aprons in front of the service doors.
+  if(x>=-1896&&x<=-1815&&z>=1348&&z<=1447){
+    if(angle===.2018)return x!==-1841.9
+    if(angle===.2092)return x!==-1895.6&&x!==-1884.1
+    if(angle===-1.2756)return [-1819.6,-1817.9,-1817].includes(x)
+    if((x===-1855&&z===1354.7)||(x===-1856.2&&z===1369.3))return true
+  }
   // Leave the end spaces by two utility poles and the City Hall flagpole open.
   if((x===545.7&&z===316.5)||(x===-358.5&&z===-699.7)||(x===175.13&&z===9.64))return true
   // Stout's inventory display and central entrance need room between cars.

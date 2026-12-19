@@ -649,7 +649,6 @@ function design(b,index) {
   if(city&&b.w<b.d)b={...b,w:b.d,d:b.w,angle:b.angle-Math.PI/2};
   const bank=/bank|wesbanco/i.test(b.name);
   const peoples=bank&&Math.hypot(b.x-130,b.z-156)<9;
-  const wes=bank&&Math.hypot(b.x-30,b.z-115)<9;
   const canopy=b.type==='roof'||/farmers.? market/i.test(b.name);
   const historicName=String(b.name||'');
   const library=/library/i.test(historicName);
@@ -662,7 +661,7 @@ function design(b,index) {
       const d=(f.x+20)**2+(f.z-35)**2;
       if(d<best){front=i;best=d;}
     }
-  } else if((library||wes) && ring.length>4) {
+  } else if(library && ring.length>4) {
     // The library entrance is recessed between two cross-gabled wings.
     let best=-Infinity;
     for(let i=0;i<ring.length;i++) {
@@ -692,7 +691,7 @@ function design(b,index) {
   const floors=historic?2:ranch?1:house?((height?height>5.65:rand()<.32)?2:1):
     (school||civic) && height>6.8?2:1;
   const base=house?.32:shed?.12:.17;
-  const wall=ranch?ranch.wall:city?4.14:canopy?4.8:baptist?11.1:wes?4.75:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
+  const wall=ranch?ranch.wall:city?4.14:canopy?4.8:baptist?11.1:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
     shed?clamp(height*.78||2.65,2.25,3.4):library?6.8:church?clamp(height*.75||6.8,5.6,10.5):
     school||civic?clamp(height||6,5.15,12):industry?clamp(height||6.8,5.1,14):
     clamp(height||(mass>1800?7.8:5.25),mass>1800?6.8:4.65,11);
@@ -707,7 +706,7 @@ function design(b,index) {
   const door=Math.floor((entrance-1)*.5);
   const doorX=width*((door+.5)/entrance-.5);
   return {b,rand,ring,front,frame,width,lloyd,stansbury,historic,library,church,school,shed,house,industry,civic,mass,canopy,baptist,city,
-    floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door,doorX,bank,peoples,wes,ranch,snapp:snappModel(b)};
+    floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door,doorX,bank,peoples,ranch,snapp:snappModel(b)};
 }
 
 function marketPavilion(m,b) {
@@ -803,24 +802,6 @@ function shelter(m,o) {
     }
   }
 
-}
-
-// The two banks facing Bardstown Road have distinct rooflines. The west
-// building has several intersecting hips and an open drive-through wing.
-function bankRoof(m,o) {
-  const {wall,frame}=o;
-  if(o.wes){
-    const slate=0x799b9f;
-    for(const [x,z,w,d,rise] of [[-1,0,22,19.6,4.1],[-3,.1,8.4,25.2,3.4],
-      [11.8,-.8,11.7,22.7,3.75],[-17.4,-.8,15.4,11.8,2.72],[21,-2.5,8.9,8.1,2.3]]) {
-      roof(m,x,z,w,d,wall+.025*rise,rise,slate,METAL,false,24);
-    }
-    for(const x of [-24.4,-18.3])for(const z of [-5.5,3.7]){
-      m.box(x,.01,z,.76,wall,.76,trim);
-      m.box(x,.01,z,1.08,.81,1.08,0xbba891,STONE);
-    }
-    m.face([-11.9,.08,-6.7],[-11.9,.08,5.9],[-11.9,wall,5.9],[-11.9,wall,-6.7],SCHOOL);
-  }
 }
 
 // Main office at 201 N Bardstown. The front is a low, curved glazed drum.
@@ -1088,7 +1069,6 @@ function shell(m,o) {
     const a=ring[i],c=ring[(i+1)%ring.length],main=i===front;
     const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);
     if(len<.02)continue;
-    if(o.wes && Math.max(a[0],c[0])< -11.6 && Math.min(a[0],c[0])< -24)continue;
     function bay(left,right,y,h,tile,col=white) {
       const x=a[0]+dx*left,z=a[1]+dz*left,X=a[0]+dx*right,Z=a[1]+dz*right;
       m.face([x,y,z],[X,y,Z],[X,h,Z],[x,h,z],tile,col);
@@ -1250,7 +1230,6 @@ function shell(m,o) {
     }
   }
   deck(m,ring,wall,TAR,o.baptist?white:b.roofColor??(house?roofColor:0xa4a39d));
-  if(o.bank)bankRoof(m,o);
 
   if(o.baptist) {
     // The sanctuary sits along the west side of the larger annex.
@@ -1333,7 +1312,7 @@ function commercialEdges(m,o) {
   for(let i=0;i<ring.length;i++){
     const a=ring[i],c=ring[(i+1)%ring.length];
     const len=Math.hypot(c[0]-a[0],c[1]-a[1]);
-    if(len<4.5 || o.wes&&Math.max(a[0],c[0])< -11.6&&Math.min(a[0],c[0])< -24)continue;
+    if(len<4.5)continue;
     m.place(frontFrame(b,a,c));
     if(bank) {
       const n=i===front?o.entrance:Math.max(1,Math.round(len/4.1));

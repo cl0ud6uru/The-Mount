@@ -2,6 +2,11 @@ import * as THREE from 'three';
 import {furniture} from './scenery.js'
 import detail from './data/details.json' with {type:'json'}
 
+// The older bin estimates fall on the garage aprons, Allure's gravel
+// bed and the cleared lot at Snapp. Leave the mapped extract intact.
+const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41'])
+const bins=detail.bins.filter(([x,z])=>!removedBins.has(x+','+z))
+
 // The lamps and AI share one clock. Opposing approaches share a phase,
 // followed by an amber interval and one second of all-red clearance.
 const approaches = new Map();
@@ -551,7 +556,7 @@ export function addFeatures(scene, roads, buildings) {
       near(furniture.lights,420,signal);
       near(detail.hydrants,159,hydrant);
       near(detail.boxes,142,mailbox);
-      near(detail.bins,150,bin);
+      near(bins,150,bin);
       near([[189.14,140.52,2.55,0],[178.18,155.02,1.4,0]],150,bin);
       near(detail.benches,182,bench);
       near(detail.fences,298,rails);
