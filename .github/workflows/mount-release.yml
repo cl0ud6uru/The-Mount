@@ -39,6 +39,7 @@ jobs:
             git -C "$out" switch --orphan "vps-publish-$GITHUB_RUN_ID"
           fi
           cp dist/Mount-Washington.html "$out/index.html"
+          printf '\n<!-- Build: %s -->\n' "$GITHUB_SHA" >> "$out/index.html"
           printf '%s\n' "$GITHUB_SHA" > "$out/source-commit.txt"
           cd "$out"
           sha256sum index.html > SHA256SUMS
