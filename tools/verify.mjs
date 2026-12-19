@@ -85,7 +85,7 @@ function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
 assert(safe(...home,1.119))
-assert.equal(places.length,106)
+assert.equal(places.length,125)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {

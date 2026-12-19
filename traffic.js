@@ -285,16 +285,17 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     const dx=x-px,dz=z-pz,s=Math.sin(angle),c=Math.cos(angle);
     return Math.abs(dx*c-dz*s)<2&&Math.abs(dx*s+dz*c)<4.5;
   });
-  let seed=1331;
-  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const style=()=>({kind:Math.floor(random()*3),paint:palette[Math.floor(random()*palette.length)]});
-  parkCars(roads,[...parking,...localParking].filter(([x,z])=>!markedStall(x,z)),spaces,style);
+  // Adding a parked car should never change a moving car's spawn or route.
+  const sequence=seed=>()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const parkingRoll=sequence(1331),random=sequence(1331);
+  const style=(roll=random)=>({kind:Math.floor(roll()*3),paint:palette[Math.floor(roll()*palette.length)]});
+  parkCars(roads,[...parking,...localParking].filter(([x,z])=>!markedStall(x,z)),spaces,()=>style(parkingRoll));
   for(const [x,z,angle] of policeStalls){
     spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),kind:'police',curb:true},x,z);
   }
   for(const [x,z,angle] of curbParking){
     if(markedStall(x,z))continue;
-    spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),...style(),curb:true},x,z);
+    spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),...style(parkingRoll),curb:true},x,z);
   }
 
   function follow(edge) {

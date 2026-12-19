@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {addEastColliders} from './eastBrooke.js';
+import {siteFor} from './business/index.js';
 
 // Local landmarks. Site coordinates are east and south from the game origin.
 // Each site's opaque parts share one vertex-coloured batch.
@@ -818,6 +819,9 @@ export function addLocalColliders(circle,polygon,buildings=[]) {
   };
   const roofs=buildings.length?buildings:[{x:124,z:64,angle:-.574,w:13.5,d:46,type:'roof',name:'Farmers Market'}];
   for(const b of roofs) {
+    // A custom open site already placed its real pumps and posts in
+    // siteColliders. A second set of generic posts would block its lanes.
+    if(siteFor(b)?.open)continue;
     if(addEastColliders(b,circle,polygon)||b.type!=='roof')continue;
     if(/market/i.test(b.name)){
       const {post}=frame(b.x,b.z,-b.angle);

@@ -27,6 +27,17 @@ for (const fleet of scene.children.filter(m=>m.isInstancedMesh&&m.name)){
 }
 const active=()=>drawn().filter(g=>g.position.z===1000);
 assert.equal(active().length,2,'Moving police stay capped independently of parked police');
+// Extra stalls at a different business must not change the simulation.
+{
+  const other=[];
+  const withExtraParking=addTraffic(new Scene(),[road],[...ordinary,[550,1021,0]],{
+    makePoliceCruiser(){const g=new Group();other.push(g);return g},
+    policeRandom:()=>0,policeParking:fixed
+  });
+  withExtraParking(1000,1004);
+  const movingX=groups=>groups.filter(g=>g.visible&&g.position.z===1000).map(g=>g.position.x);
+  assert.deepEqual(movingX(other),movingX(groups),'Parking count must not reroll the patrol route');
+}
 let topSpeed=0;
 for(let i=0;i<55;i++){
   const before=active().map(g=>g.position.x);

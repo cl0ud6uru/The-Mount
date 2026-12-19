@@ -75,3 +75,15 @@ The [Methodist conference](https://www.kyumc.org/churchdetail/769124) and [St. F
 ## Tire Discounters
 
 The [local store page](https://tirediscounters.com/pages/locations/mt-washington-ky) confirms 153 Brookside Court. The corner showroom, red metal roof, service bays and pylon are modeled from the owner’s location photos in [Google Maps](https://www.google.com/maps/search/?api=1&query=Tire+Discounters+153+Brookside+Court+Mount+Washington+KY). No reference images are bundled. The walk-up achievement and its dialogue are fictional.
+
+## Eastbrooke Parkway and Shadowmeade Lane
+
+September 2024 views from the parking aisles show the two brick entrance towers, water exchange, pharmacy and flower canopy at [Kroger](https://www.kroger.com/stores/grocery/ky/mount-washington/eastbrooke-pkwy/024/00758), with its [fuel center](https://www.kroger.com/stores/fuel/ky/mount-washington) closer to High Point Drive. The [Commons property listing](https://evans-property.com/property/mt-washington-commons/), [Sun Tan City](https://www.suntancity.com/find-a-salon/kentucky/mt-washington/eastbrooke-parkway), [T-Mobile](https://www.t-mobile.com/stores/bd/t-mobile-mt-washington-ky-40047-894e) and local tourism listings for [Sun Nails 2](https://travelbullitt.org/choose-your-getaway/wellness-oasis/) and [Little Caesars](https://travelbullitt.org/listing/little-caesars-pizza-mt-washington/) helped identify storefronts. The window displays and fuel prices are illustrative.
+
+The 2024 bypass, Village Lane and Oakbrooke views show the different wall cladding and driveway positions at [Dunkin’](https://www.dunkindonuts.com/locations/us/ky/mount-washington/140-shadowmeade-ln/store-358134/), [Burger King](https://www.bk.com/store-locator/store/restaurant_11556) and [Arby’s](https://www.arbys.com/locations/us/ky/mount-washington/360-village-lane/store-6964/). The drive-through equipment and some parking positions follow the mapped lanes where vehicles hid the walls.
+
+## Old Mill restaurants and forecourts
+
+The September and December 2024 views show fifteen bays and three roof sections at Crossroads Station. The game uses [El Catrin](https://elcatrin-mexicangrill.com/) at the former Fiesta Mexicana storefront. [Subway](https://restaurants.subway.com/united-states/ky/mt-washington/10731-highway-44-e), [Mt. Washington Nails](https://mtwashingtonnails.com/booking/), [Scoops N Such](https://www.scoopsnsuch.com/mt-washington-ice-cream.asp) and [Eastside Blends](https://eastsideblendsky.com/) identify individual suites. The door positions and remaining suite labels are approximate.
+
+The view from Highway 44 shows [Hometown Pizza](https://travelbullitt.org/listing/hometown-pizza/) beside [FiveStar](https://fivestarfoodmart.com/locations/) and [Walgreens](https://photo.walgreens.com/resources/wg-assets/images/category-page/store-locator/2004974_Premium_Stationery_Store_List_Update.pdf#page=48). The station retains the BP canopy. The new model adds the storefront, entrance glazing, signage and forecourt equipment.
