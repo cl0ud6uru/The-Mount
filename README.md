@@ -103,7 +103,7 @@ The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south o
 
 - 7,562 building models including a narrow edge buffer. 6,587 have height estimates and 7,297 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 165 named destinations plus street search, 29,411 tree and shrub placements, including 201 additional estimates, local traffic, pedestrians and signals.
+- 178 named destinations plus street search, 29,436 tree and shrub placements, including 226 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -117,7 +117,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 165 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 178 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

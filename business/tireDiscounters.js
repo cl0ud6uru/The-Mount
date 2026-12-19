@@ -60,7 +60,7 @@ function roadsideSign(m,b){
   const [x,z]=signOffset
   m.place(shift(b,x,z))
   m.box(0,-.03,0,1.29,.13,.91,0x696960,concrete)
-  m.box(0,.04,0,1.08,5.6,.62,iron)
+  m.box(0,.04,0,1.08,5.6,.32,iron)
   m.box(0,4.49,0,3.67,1.645,.38,iron)
   m.box(0,6.28,0,4.77,1.49,.421,iron)
   for(const a of [0,Math.PI]){

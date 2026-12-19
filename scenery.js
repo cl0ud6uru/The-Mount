@@ -9,9 +9,15 @@ import {residentialTrees} from './residential.js'
 // drive-through, back access lane and front parking.
 const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,-535.8',
   '1123.2,-520.6','1101.8,-535.1','1120.7,-515.3'])
+// Aerial crowns extend over the street. Put the trunks on the verge.
+const verges=new Map([
+  ['-949.7,-357.6',[-952.4,-366.1,5.3,0]],
+  ['341.25,401.25',[346.43,402.58,14,0]],
+  ['415.5,231',[419.54,233.78,12,0]]
+])
 export const trees=[
   ...mapped.filter(([x,z])=>!oldYards.has(x+','+z))
-    .map(t=>t[0]===-949.7&&t[1]===-357.6?[-952.4,-366.1,5.3,0]:t),
+    .map(t=>verges.get(t[0]+','+t[1])||t),
   ...residentialTrees,
   ...streetTrees,
   [193.34,163.33,2.14,0], // West Street, beside the brewery mailbox

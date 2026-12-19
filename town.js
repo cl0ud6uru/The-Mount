@@ -6,6 +6,28 @@ import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
 
 const corrections=new Map([
+  [-125.86,['Crossroads Cuts and The Zen Zone','shop']],
+  [-175.91,['Joseph Geraci Family Dentistry','civic']],
+  [-144.86,['Insurance Options Inc.','shop']],
+  [644.01,['209 High Point Court','civic']],
+  [636.55,['211 High Point Court','civic']],
+  [215.42,['Mt. Washington Florist & Coffee Bar','shop']],
+  [222.85,['Grace on Main Boutique','shop']],
+  [487.58,['Goodwill','shop']],
+  [610.09,['James’ Jewel Box','shop']],
+  [449.02,['Louisville Gymnastics','shop']],
+  [-335.15,['Mount Washington Center','shop']],
+  [234.68,['Dollar Tree','shop']],
+  [529.81,['L&N Federal Credit Union','shop']],
+  [-18.88,['Stock Yards Bank & Trust','shop']],
+  [437.07,['Crossroads Station','shop']],
+  [-116.07,['Precision Auto Body','shop']],
+  [411.05,['Church of the Crossroads','church']],
+  [-2669.17,['Church on Wales Run','church']],
+  [105.92,[undefined,'house']],
+  [81.44,[undefined,'house']],
+  [72.64,[undefined,'house']],
+  [147.59,[undefined,'house']],
   [-1731.64,['El Nopal and Dale’s Pools','shop']],
   [-1748.18,[undefined,'shop']],
   [570.61,['7 Brew Coffee','shop']],
@@ -36,6 +58,18 @@ const west=[1016.25,-514.84],east=[1071.9,-498.13]
 const westAisle=[1020.51,-531.62],eastAisle=[1076.78,-517.31]
 export const roads=roadSurvey.map(road=>{
   const [[x,z]]=road.p
+  // The rear aisles at 209 and 211 High Point follow the ends of the
+  // striped parking rows. Keep the shared drive and adjoining roads joined.
+  if(x===670.5&&z===-579.77&&road.type==='service'){
+    const p=road.p
+    if(p.at(-1)[0]===621.47)return {...road,p:[...p.slice(0,3),[670.72,-549.15],[667.83,-543.88],[635.99,-491.85],...p.slice(3)]}
+    if(p.at(-1)[0]===621.01)return {...road,p:[p[0],[668.27,-582.8],[650.75,-591.29],[638.1,-595.33],p[1]]}
+  }
+  if(road.name==='West Street'){
+    // Follow the bend alongside the coffee patio between Snapp and Bardstown.
+    const p=road.p.flatMap(point=>point[0]===239.17&&point[1]===77.37?[point,[216.37,108.88]]:[point])
+    return {...road,p}
+  }
   if(x===1107.42&&z===-475.77&&road.type==='service'){
     const p=road.p.flatMap(point=>{
       if(point[0]===1073.94)return [point,east]
@@ -57,7 +91,19 @@ for(const p of [[west,westAisle],[east,eastAisle],[[1009.89,-534.32],westAisle,e
 // The 156 Eastbrooke Pointe center replaced three houses in the older
 // survey. The strip and service aisles are visible in December 2024.
 const replaced=new Set(['1092.42,-521.73','1077.92,-544.63','1075,-517.6'])
+// Three roof polygons overlapped a vehicle lane. Shift each model and its
+// collision boundary together, preserving the roof outline and orientation.
+const setbacks=new Map([
+  ['2751.08,-1201.14',[-1.9,-1.6]],
+  ['-896.87,1412.86',[2.6,-.5]],
+  ['-1872.23,1514.86',[.3,1.8]]
+])
 export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
+  const offset=setbacks.get(b.x+','+b.z)
+  if(offset){
+    const [dx,dz]=offset
+    return {...b,x:b.x+dx,z:b.z+dz,p:b.p.map(([x,z])=>[x+dx,z+dz])}
+  }
   const site=siteFor(b)
   if(!site)return b
   const [name,type]=corrections.get(site.x)||[b.name,b.type]

@@ -606,7 +606,7 @@ const stock={
     lawn(2.174,-12.717,13.728,2.513)
     row(29.184,.432,8,turn,[0,5,7],2.94,3)
     row(4.448,-26.418,7,.066,[2,6])
-    tree(23.303,14.137,5.142);tree(26.282,-9.439,5.535)
+    tree(15.271,13.174,5.142);tree(26.282,-9.439,5.535)
     for(let i=-3;i<=3;i++){
       if(i===1)continue // Sightline from the bypass to the bank gable
       const p=shift(railLine,8.443*i,3.351)

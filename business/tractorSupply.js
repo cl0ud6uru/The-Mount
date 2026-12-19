@@ -17,7 +17,7 @@ function wire(c,w,h){
   for(let i=0;i<10;i++)c.fillRect(0,h*i/10,w,h*.006)
   for(const y of [.064,.591,.916])c.fillRect(0,h*y,w,h*.011)
 }
-function enclosure(m,b,x,z,w,a=0,h=2.628){
+export function enclosure(m,b,x,z,w,a=0,h=2.628){
   m.place(shift(b,x,z,a))
   const n=Math.ceil(w/3.078),span=w/n
   for(let i=0;i<=n;i++)m.box(i*span-w/2,.025,0,.077,h+.109,.076,carbon)
@@ -38,7 +38,7 @@ function wheels(m,z,gauge,r,hub){
     rod([u+s*.309*r,r+.019,0],[u+s*.346*r,r+.019,0],r*.58,r*.58,hub,8)
   }
 }
-function mower(m,b,x,z,a,tint){
+export function mower(m,b,x,z,a,tint){
   m.place(shift(b,x,z,a))
   wheels(m,-.454,1.035,.269,silver)
   wheels(m,.632,.997,.142,silver)

@@ -105,7 +105,7 @@ function jewelry(m,b,near){
     m.box(x,.125,z,.657,.438,.642,0x8b5538,72)
     pot(m,x,.551,z,.278,true)
   }
-  for(const x of [-21.564,20.799])lantern(m,x,27.699,7.85,true)
+  for(const x of [-25.714,20.799])lantern(m,x,27.699,7.85,true)
   for(const x of [-17.578,-5.821,5.791,17.984])shrub(m,x,33.718,.863,.811)
 }
 const vcolor=0xd9cdb1
@@ -229,17 +229,17 @@ export const oakbrooke=[
       row(-29.61,1.21,7,turn,[1,5])
     }},
   {x:610.09,z:-312.25,angle:2.06668,draw:jewelry,
-    collide(solid,post){post(27.699,21.564,.272);post(27.699,-20.799,.272)},
+    collide(solid,post){post(27.699,25.714,.272);post(27.699,-20.799,.272)},
     plan({area,walk,lawn,row,tree}){
       area(8.271,0,69.87,46.513)
       area(1.751,-30.562,38.2,16.452)
       walk(11.098,0,3.191,39.757)
-      lawn(29.449,21.768,10.194,3.046)
+      lawn(29.449,25.568,10.194,3.046)
       lawn(29.449,-21.468,10.036,3.047)
       row(15.053,.103,12,turn,[0,2,4,7,9,11],2.84,5)
       row(25.487,-.24,12,turn,[2,3,8,11])
       row(31.57,-.247,12,turn,[1,6,9])
-      tree(27.771,-21.106,6.6);tree(30.71,21.265,7.76)
+      tree(27.771,-21.106,6.6);tree(30.71,25.42,7.76)
     }},
   {x:438.16,z:-300.72,angle:2.05657,draw:grocery,
     collide(solid,post){

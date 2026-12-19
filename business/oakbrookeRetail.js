@@ -52,6 +52,8 @@ function wall(m,x,z,w,h=5.901){
   for(const y of [3.842,5.248])m.box(x,y,z+.039,w,.347,.078,putty,63)
 }
 function pavilion(m,b,s){
+  // Start in the shop frame even when the previous wall faced the side lot.
+  m.place(b)
   const w0=s<0?7.892:10.263,x=(30.912-w0*.5)*s,z=11.947
   m.box(x,.006,z,w0,6.057,8.363,brickTint,brick)
   m.box(x,6.006,z,w0+.104,1.135,8.483,putty)

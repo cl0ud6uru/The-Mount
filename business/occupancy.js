@@ -1,6 +1,11 @@
 // Aerial spaces are line markings. Some sites have many more stripes
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
+  // Stout's inventory display and central entrance need room between cars.
+  if(angle===-.33693&&x>=-73.87&&x<=-32.38&&z>=51.48&&z<=66.02)return x!==-62.8&&x!==-54.51
+  // The five spaces beside the west insurance office face the ramp.
+  // Their perpendicular replacements are laid out in insurance.js.
+  if(angle===.8591&&x>=-148.7&&x<=-141&&z>=645&&z<=653.9)return true
   // This former drugstore was vacant during the street survey. Retain the
   // stripes but leave the diamond windows and the drive lane unobstructed.
   if(x>=-260&&x<=-204&&z>=-475&&z<=-380&&[-1.22128,-1.21286,.33282].includes(angle))return true

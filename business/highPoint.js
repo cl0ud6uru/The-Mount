@@ -144,7 +144,7 @@ function standDetails(m,b){
   for(const x of [-13.544,-7.442,6.717,12.138])shrub(m,x,14.742,.699,.697)
   for(const [x,z] of coffeeLights)lantern(m,x,z,6.941,true)
   m.place(shift(b,0,0,Math.PI))
-  board(m,3.592,1.989,2.013,1.278,.476,{text:'149',paper:'#303840'},iron,.072)
+  board(m,3.592,1.989,2.17,1.278,.476,{text:'149',paper:'#303840'},iron,.072)
   for(let i=0;i<5;i++){
     const x=9.463+.507*i
     m.box(x,.131,2.102,.115,2.042,.12,steel)

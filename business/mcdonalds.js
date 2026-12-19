@@ -84,7 +84,7 @@ function restaurant(m,b,near){
     fence(m,3.3,34.321,72.08,1.218,0x272428,3)
     // Twin order hoods sit outside the restaurant footprint.
     for(const z of [4.79,-3.213]){
-      m.box(23.04,0,z,.312,3.617,.299,black)
+      m.box(23.04,0,z-.22,.312,3.617,.299,black)
       m.place(shift(b,23.042,z,turn))
       bow(m,4.664,1.333,3.091,.198)
       m.box(0,3.213,.721,4.481,.127,1.245,iron,0,0,true)
