@@ -3,7 +3,7 @@
 @font-face{font-family:Tall;src:font-url(barlow-condensed-latin-600-normal)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#ffbd32;--blue:#66e7fb;--pad:clamp(18px,2.45vw,48px);--glass:rgba(14,23,32,.79)}
-body{background:#13222f;color:white;margin:0;overflow:hidden;font:16px Barlow,sans-serif;touch-action:none;user-select:none}
+body{background:#13222f;color:white;margin:0;overflow:hidden;font:16px Barlow,sans-serif;touch-action:none}
 #game, #game canvas, #hud,.screen,#loading{position:absolute;inset:0;width:100%;height:100%;height:100dvh;display:block}
 #hud{pointer-events:none;background:linear-gradient(180deg,#09203750,transparent 18%,transparent 70%,#03091369);text-shadow:0 2px 6px #02101f90}
 button,summary{cursor:pointer;pointer-events:auto}
@@ -74,8 +74,8 @@ details{margin-top:20px;font-size:13px}details p{margin-bottom:0}a,#extract{colo
 #target strong{display:block;color:var(--gold);margin-bottom:12px}
 #target button{font-size:14px;padding:10px 8px}
 #touch{display:none}
-/* Holding the driving controls must not select their labels on iOS. */
-#touch,#touch *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* iOS can select nearby HUD text (not just button labels) during a hold. */
+#game,#game *,#hud,#hud *,#show{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media(max-width:920px){#hints{max-width:42%;flex-wrap:wrap;justify-content:center;gap:7px 13px}#dest{top:85px}#sidebar{width:282px}.controls{font-size:14px}}
 @media(pointer:coarse),(max-width:720px){
 #touch{display:flex;justify-content:space-between;align-items:center;position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad)}

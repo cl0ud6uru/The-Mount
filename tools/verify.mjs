@@ -1,3 +1,4 @@
+import "./touch-controls-check.mjs"
 import {Scene,Vector3} from 'three'
 import {checkEncounters} from './achievement-checks.mjs'
 import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRegulars.js'
@@ -7,6 +8,7 @@ import {checkSites} from './site-checks.mjs'
 import {trees,additionalPoles} from '../scenery.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
+import './vehicle-contact-test.mjs'
 import {createRouter} from '../routing.js'
 import {laneBias,curbParking} from '../bardstown.js'
 import {worldIndex} from '../physics.js'

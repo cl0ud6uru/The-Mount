@@ -1,4 +1,5 @@
 import {localParking} from './business/grounds.js'
+import {hitsTrafficCar,escapesTraffic} from './vehicleContact.js'
 // Local traffic uses the same directed centerlines as the roads. Cars are batched by
 // shape, with per-instance paint so 32 vehicles still take only three draw calls.
 import * as THREE from 'three';
@@ -412,11 +413,7 @@ export function addTraffic(scene,roads,parking=[]) {
     for (const car of moving) advance(car,player,Math.max(0,Math.min(.10,dt)));
     draw(visible);
   };
-  update.hit=(x,z,radius=.8)=>visible.some(v=>{
-    const dx=x-v.x,dz=z-v.z;
-    const end=Math.max(0,Math.abs(dx*v.dx+dz*v.dz)-lengths[v.kind]);
-    const side=Math.max(0,Math.abs(dx*v.dz-dz*v.dx)-.946);
-    return end*end+side*side <= radius*radius;
-  });
+  update.hit=(x,z,radius=.8)=>visible.some(v=>hitsTrafficCar(v,x,z,radius,lengths[v.kind]));
+  update.escapes=(from,to)=>escapesTraffic(visible,lengths,from,to);
   return update;
 }

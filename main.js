@@ -11,6 +11,7 @@ import details from './data/details.json' with {type:'json'}
 import {createCar} from './car.js'
 import {createAudio} from './audio.js'
 import {navigatorUI} from './map.js'
+import {bindTouchControls} from './touchControls.js'
 import {addSissyNeighborSigns} from './sissyNeighbors.js'
 import {addSissySigns} from './sissys.js'
 import {addSissyCat} from './sissyCat.js'
@@ -26,6 +27,7 @@ import {addFeatures} from './features.js'
 import {laneBias} from './bardstown.js'
 import {addRoads} from './streets.js'
 import {worldIndex,clamp,delta} from './physics.js'
+import {carDiscsClear,resolveCarMotion} from './vehicleContact.js'
 
 const $=id=>document.getElementById(id)
 const step=async n=>{$('progress').value=n;await new Promise(resolve=>requestAnimationFrame(resolve))}
@@ -126,7 +128,7 @@ async function init(){
     renderer.render(scene,camera);nav.pointTo(camera)
   }
   function screen(next){
-    state=next;keys.clear();orbit=null;$('toast').hidden=true;$('discovery').hidden=true
+    state=next;keys.clear();touch.clear();orbit=null;$('toast').hidden=true;$('discovery').hidden=true
     for(const name of ['pause','map'])$(name).hidden=name!==next
     if(next==='pause'){
       $('stats').textContent=nav.progress()+'  ·  '+(total/1609.344).toFixed(2)+' mi traveled'
@@ -139,7 +141,6 @@ async function init(){
     viewHidden=false;$('hud').hidden=!!next;$('show').hidden=true
     audio.pause(!!next)
     document.activeElement?.blur()
-    document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'))
   }
   function canPlace(x,z,a,foot=false){
     if(foot){
@@ -147,11 +148,7 @@ async function init(){
       if(Math.abs(dx*c-dz*s)<1.27&&Math.abs(dx*s+dz*c)<2.56)return false
       return !index.hit(x,z,.31)&&!traffic.hit(x,z,.31)
     }
-    for(const l of [0,-1.43,1.43]){
-      const u=x+Math.sin(a)*l,v=z+Math.cos(a)*l
-      if(index.hit(u,v,.92)||traffic.hit(u,v,.92))return false
-    }
-    return true
+    return carDiscsClear(x,z,a,(u,v,r)=>index.hit(u,v,r)||traffic.hit(u,v,r))
   }
   function travel(x,z,look=false,front=null){
     const [nearX,nearZ,targetX,targetZ]=front||[x,z,x,z]
@@ -213,7 +210,7 @@ async function init(){
     toast(active?'Sound on':'Sound off')
   }
   const cycle=()=>{view=(view+1)%3;drag=pitch=0;camAngle=player.a;toast(['Chase camera','Wide camera','First person'][view])}
-  const hide=()=>{viewHidden=!viewHidden;$('hud').hidden=viewHidden;$('show').hidden=!viewHidden}
+  const hide=()=>{viewHidden=!viewHidden;if(viewHidden)touch.clear();$('hud').hidden=viewHidden;$('show').hidden=!viewHidden}
   $('show').onclick=hide
   $('return').onclick=reset;$('mobileExit').onclick=foot
   $('pauseBtn').onclick=()=>screen('pause');$('play').onclick=()=>screen('')
@@ -250,12 +247,11 @@ async function init(){
     }
   })
   addEventListener('keyup',e=>keys.delete(e.code))
-  addEventListener('blur',()=>{keys.clear();orbit=null})
+  const touch=bindTouchControls({
+    doc:document,win:window,buttons:document.querySelectorAll('#touch [data-key]'),
+    onInterrupt:()=>{keys.clear();orbit=null}
+  })
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!state)screen('pause')})
-  for(const b of document.querySelectorAll('[data-key]')){
-    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);b.classList.add('active')}
-    b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{keys.delete(b.dataset.key);b.classList.remove('active')}
-  }
   const canvas=renderer.domElement
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);orbit={x:e.clientX,y:e.clientY}}
   canvas.onpointermove=e=>{
@@ -267,7 +263,7 @@ async function init(){
     orbit={x:e.clientX,y:e.clientY};lastDrag=elapsed
   }
   canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>{orbit=null}
-  const has=(a,b)=>Number(keys.has(a)||keys.has(b))
+  const has=(a,b)=>Number(keys.has(a)||keys.has(b)||touch.has(a)||touch.has(b))
   function physics(dt){
     const turn=has('KeyA','ArrowLeft')-has('KeyD','ArrowRight')
     const gas=has('KeyW','ArrowUp')-has('KeyS','ArrowDown')
@@ -295,9 +291,18 @@ async function init(){
       car.userData.brakeLights.emissiveIntensity=brake?4.2:.45
     }
     const dx=-Math.sin(heading+slip)*speed*dt,dz=-Math.cos(heading+slip)*speed*dt
-    if(canPlace(x+dx,z+dz,heading,onFoot)){
-      player.x+=dx;player.z+=dz;total+=Math.abs(speed)*dt
-      player.a=heading
+    const next=onFoot
+      ? (canPlace(x+dx,z+dz,heading,true)?{x:x+dx,z:z+dz,a:heading}:null)
+      : resolveCarMotion({from:player,to:{x:x+dx,z:z+dz,a:heading},gas,dt,
+        clear:p=>canPlace(p.x,p.z,p.a),
+        staticClear:p=>carDiscsClear(p.x,p.z,p.a,index.hit),escapes:traffic.escapes})
+    if(next){
+      player.x=next.x;player.z=next.z;player.a=next.a
+      total+=next.escaping?Math.hypot(next.x-x,next.z-z):Math.abs(speed)*dt
+      if(next.escaping){
+        if(ab>2&&bumpTimer<=0){audio.bump();bumpTimer=.65}
+        speed=gas*Math.min(Math.abs(speed),1.8);slip=0
+      }
     }else if(onFoot){
       player.a=heading
       if(canPlace(x+dx,z,heading,true))player.x+=dx
