@@ -22,6 +22,9 @@ import {createWalker,addWalkers} from './pedestrian.js'
 import {atmosphere} from './atmosphere.js'
 import {addTrees} from './trees.js'
 import {addTraffic} from './traffic.js'
+import {makePoliceCruiser} from './policeCruiser.js'
+import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
+import {addFlockCameras} from './flockCameras.js'
 import {addBuildings} from './buildings.js'
 import {addFeatures} from './features.js'
 import {laneBias} from './bardstown.js'
@@ -69,7 +72,8 @@ async function init(){
   const forest=addTrees(scene,[...trees,...plazaShrubs])
   await step(6)
   const props=addFeatures(scene,roads,buildings)
-  const traffic=addTraffic(scene,roads,parking)
+  const updateFlockCameras=addFlockCameras(scene)
+  const traffic=addTraffic(scene,roads,parking,{makePoliceCruiser,policeParking:dunkinPoliceParking})
   const skid=tireEffects(scene)
   const car=createCar(),walker=createWalker(0)
   const paint=car.getObjectByName('Coachwork').material.userData.paint
@@ -197,7 +201,7 @@ async function init(){
     $('hints').hidden=true
   }
   const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
-    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter}})
+    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter}})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'
@@ -355,6 +359,7 @@ async function init(){
     for(let rem=dt;rem>0;rem-=1/90)physics(Math.min(rem,1/90))
     audio.update(dt,player.speed,throttle,Math.abs(slip)>.13,player.onFoot)
     updateTabby(dt,player)
+    updateFlockCameras(dt,player)
     for(const group of regularGroups)group.visible=Math.hypot(player.x-group.position.x,player.z-group.position.z)<90
     dash();nav.tick(dt);render(dt)
   }

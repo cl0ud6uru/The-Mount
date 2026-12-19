@@ -3,6 +3,7 @@ export const encounters=[
   {id:'mr-whiskers',name:'Mr. Whiskers',radius:4},
   {id:'nice-old-dudes-bp',name:'The Nice Old Dudes at BP',radius:5},
   {id:'biscuit-shift',name:'The Biscuit Shift',radius:5,detail:'Before the first Blizzard, the bench is already full.'},
+  {id:'donut-duty',name:'Donut Duty',radius:6,detail:'No time for red-light runners. It’s donut time.'},
 ]
 const key='ky.drive.achievements'
 

@@ -58,7 +58,7 @@
   {"x":-44,"z":-1100,"name":"Valvoline","type":"shop"},
   {"x":10,"z":-1006,"name":"Anytime Fitness","type":"shop"},
   {"x":-107,"z":-1202,"name":"Arby's","type":"shop"},
-  {"x":249,"z":-962,"name":"Dunkin'","type":"shop"},
+  {"x":249,"z":-962,"name":"Dunkin'","type":"shop","address":"140 Shadowmeade Lane","aliases":"Dunkin Donuts Donut Duty","front":[246,-936,254.5,-956.5]},
   {"x":414,"z":-790,"name":"Tire Discounters","type":"shop"},
   {"x":442,"z":-744,"name":"Burger King","type":"shop"},
   {"x":405,"z":-533,"name":"Peoples Bank","type":"shop","address":"415 Oakbrooke Dr","aliases":"Peoples bypass ATM","category":"bank","front":[452,-566,406.61,-531.99]},

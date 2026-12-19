@@ -13,7 +13,11 @@ const PAINT = -1, TRIM = 0x202631, GLASS = 0x28394a, METAL = 0x9fa9af;
 const UP = [0,1,0], FRONT = [0,0,-1], BACK = [0,0,1], RED = 0xee211d;
 const palette = [0xd3d5d6,0x213962,0x3b4655,0x831e1a,0xe9ebea,0x272b2e,0xc4b49d,0x3c5553,0xdfe3df,0x8391a2];
 const CAP = 32, RANGE = 220;
-const lengths = [2.25,2.35,2.58];
+const lengths = {0:2.25,1:2.35,2:2.58,police:2.35};
+const MOVING_POLICE_CAP=2, PARKED_POLICE_CAP=2;
+
+// A quick cruiser still yields to red lights, bends, and traffic.
+const coastTo=(speed,gap,decay=5.5)=>Math.sqrt(speed*speed+2*decay*Math.max(0,gap));
 
 function vehicleShape(kind) {
   const b = vehicleBatch();
@@ -96,13 +100,13 @@ function vehicleShape(kind) {
   return g;
 }
 
-function fleet(scene) {
+function fleet(scene,makePoliceCruiser) {
   const mat = new THREE.MeshPhongMaterial({vertexColors:true,specular:0x343638,shininess:32});
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='attribute vec2 finish;\n'+shader.vertexShader.replace('#include <color_vertex>',
       'vColor.rgb = color * mix(vec3(1.),instanceColor,finish.x);');
   };
-  const meshes = lengths.map((_,kind)=>{
+  const meshes = [0,1,2].map(kind=>{
     const mesh = new THREE.InstancedMesh(vehicleShape(kind),mat,CAP);
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.frustumCulled=false;
@@ -124,18 +128,29 @@ function fleet(scene) {
   shade.frustumCulled=false;
   shade.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(shade);
+  const cruisers=makePoliceCruiser?Array.from({length:MOVING_POLICE_CAP+PARKED_POLICE_CAP},()=>{
+    const model=makePoliceCruiser();model.visible=false;scene.add(model);return model;
+  }):[];
   const matrix = new THREE.Matrix4(),color = new THREE.Color();
   return cars=>{
     for (const m of meshes) m.count=0;
     shade.count=0;
+    let cruiserCount=0;
     for (const car of cars) {
-      const m=meshes[car.kind];
-      matrix.makeRotationY(car.angle).setPosition(car.x,car.edge || car.curb ? .006:-.016,car.z);
-      m.setMatrixAt(m.count,matrix);
-      m.setColorAt(m.count++,color.setHex(car.paint));
+      const y=(car.edge||car.curb) ? .006 : -.016;
+      matrix.makeRotationY(car.angle).setPosition(car.x,y,car.z);
+      if(car.kind==='police'){
+        const model=cruisers[cruiserCount++];
+        model.position.set(car.x,y,car.z);model.rotation.y=car.angle;model.visible=true;
+      }else{
+        const m=meshes[car.kind];
+        m.setMatrixAt(m.count,matrix);
+        m.setColorAt(m.count++,color.setHex(car.paint));
+      }
       matrix.setPosition(car.x,(car.edge || car.curb) ? .021 : .003,car.z);
       shade.setMatrixAt(shade.count++,matrix);
     }
+    for(let i=cruiserCount;i<cruisers.length;i++)cruisers[i].visible=false;
     shade.instanceMatrix.needsUpdate=true;
     for (const m of meshes) {
       m.instanceMatrix.needsUpdate = true;
@@ -263,13 +278,22 @@ function parkCars(roads,parking,spaces,style) {
   }
 }
 
-export function addTraffic(scene,roads,parking=[]) {
-  const edges=makeNetwork(roads),spaces=grid(),draw=fleet(scene);
+export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParking=[],policeRandom=Math.random}={}) {
+  const edges=makeNetwork(roads),spaces=grid(),draw=fleet(scene,makePoliceCruiser);
+  const policeStalls=makePoliceCruiser?policeParking.slice(0,PARKED_POLICE_CAP):[];
+  const markedStall=(x,z)=>policeStalls.some(([px,pz,angle])=>{
+    const dx=x-px,dz=z-pz,s=Math.sin(angle),c=Math.cos(angle);
+    return Math.abs(dx*c-dz*s)<2&&Math.abs(dx*s+dz*c)<4.5;
+  });
   let seed=1331;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const style=()=>({kind:Math.floor(random()*3),paint:palette[Math.floor(random()*palette.length)]});
-  parkCars(roads,[...parking,...localParking],spaces,style);
+  parkCars(roads,[...parking,...localParking].filter(([x,z])=>!markedStall(x,z)),spaces,style);
+  for(const [x,z,angle] of policeStalls){
+    spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),kind:'police',curb:true},x,z);
+  }
   for(const [x,z,angle] of curbParking){
+    if(markedStall(x,z))continue;
     spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),...style(),curb:true},x,z);
   }
 
@@ -286,6 +310,13 @@ export function addTraffic(scene,roads,parking=[]) {
   }
   let moving=[],parked=[],visible=[],refreshTime=0;
   let last={x:Infinity,z:Infinity};
+  function addMoving(v){
+    if(makePoliceCruiser&&moving.filter(o=>o.kind==='police').length<MOVING_POLICE_CAP&&policeRandom()<.18){
+      v.kind='police';
+      if(policeRandom()<.56)v.quickPace=1.46+policeRandom()*.17;
+    }
+    moving.push(v);
+  }
   function repopulate(player,initial){
     moving=moving.filter(v=>distance2(player,v)<RANGE**2 && !(v.arrived && distance2(player,v)>75**2));
     // Weight each candidate by the actual length of road inside the spawn area.
@@ -332,7 +363,7 @@ export function addTraffic(scene,roads,parking=[]) {
           if(i<0)return;
           moving.splice(i,1);
         }
-        moving.push(v);
+        addMoving(v);
       }
       if(initial){
         supply(31,-1);
@@ -351,16 +382,18 @@ export function addTraffic(scene,roads,parking=[]) {
       locate(v);
       if(distance2(player,v)<(initial?22:116)**2 || moving.some(o=>distance2(v,o)<21**2)
           || parked.some(o=>distance2(v,o)<6**2)) continue;
-      moving.push(v);
+      addMoving(v);
     }
 
     const old=new Set(parked);
     const distance = v=>Math.sqrt(distance2(v,player))-(old.has(v)?16:0)-(v.curb?24:0);
     parked=[];
-    for (const car of spaces.nearby(player).filter(c=>distance2(c,player)<RANGE**2).sort((a,b)=>distance(a)-distance(b))){
+    for (const car of spaces.nearby(player).filter(c=>distance2(c,player)<RANGE**2).sort((a,b)=>(b.kind==='police')-(a.kind==='police')||distance(a)-distance(b))){
       if (parked.length>=CAP-moving.length) break;
-      if(!old.has(car) && (distance2(player,car)<5**2 || moving.some(o=>distance2(car,o)<5**2))) continue;
-      if (parked.some(o=>distance2(car,o)<2.44**2)) continue;
+      if(car.kind!=='police'){
+        if(!old.has(car) && (distance2(player,car)<5**2 || moving.some(o=>distance2(car,o)<5**2))) continue;
+        if(parked.some(o=>distance2(car,o)<2.44**2)) continue;
+      }
       parked.push(car);
     }
     visible=[...moving,...parked];
@@ -369,16 +402,21 @@ export function addTraffic(scene,roads,parking=[]) {
   function advance(v,player,dt){
     if(v.arrived) return;
     const {edge,next}=v;
-    let target=edge.speed*v.pace;
+    const quick=v.quickPace||0;
+    let target=edge.speed*(quick?(edge.major?quick:Math.min(quick,1.3)):v.pace);
     if(!next) target=Math.min(target,Math.max(0,edge.len-v.dist-2.4)*1.4);
-    else if(edge.len-v.dist<15 && edge.dx*next.dx+edge.dz*next.dz<.7) target=Math.min(target,5.2);
+    else if(edge.dx*next.dx+edge.dz*next.dz<.7){
+      const approachGap=edge.len-v.dist;
+      if(quick)target=Math.min(target,coastTo(5.2,approachGap-15));
+      else if(approachGap<15)target=Math.min(target,5.2);
+    }
     // Check the next junction even if this road has short survey segments.
     // Cars already committed on amber finish crossing instead of reversing.
     let distance=edge.len-v.dist, check=edge;
-    for(let i=0;i<7 && distance<35;i++) {
+    for(let i=0;i<(quick?14:7) && distance<(quick?62:35);i++) {
       if(signalStop(check.b.x,check.b.z,check.dx,check.dz)) {
         const gap=distance-9;
-        if(gap>0 || v.speed<2) target=Math.min(target,Math.max(0,gap*.83));
+        if(gap>0 || v.speed<2) target=Math.min(target,Math.max(0,gap*.83),quick?coastTo(0,gap):Infinity);
         break;
       }
       const onward=check===edge?next:check.b.exits.find(e=>e.dx*check.dx+e.dz*check.dz>.88);
@@ -389,14 +427,14 @@ export function addTraffic(scene,roads,parking=[]) {
     function avoid(o){
       const x=o.x-v.x,z=o.z-v.z;
       const ahead=x*v.dx+z*v.dz,lateral=Math.abs(x*v.dz-z*v.dx);
-      if(ahead>0 && ahead<28 && lateral<2.04) {
+      if(ahead>0 && ahead<(quick?62:28) && lateral<2.04) {
         const closing=Math.max(0,(o.speed||0)*(v.dx*o.dx+v.dz*o.dz||0));
-        target=Math.min(target,Math.max(0,(ahead-6)*.76+closing));
+        target=Math.min(target,Math.max(0,(ahead-6)*.76+closing),quick?coastTo(closing,ahead-7):Infinity);
       }
     }
     avoid(player);
     for (const other of visible) if(other!==v) avoid(other);
-    v.speed=Math.max(0,v.speed+Math.min(2.82*dt,Math.max(-9.1*dt,target-v.speed)));
+    v.speed=Math.max(0,v.speed+Math.min((quick?4.1:2.82)*dt,Math.max(-9.1*dt,target-v.speed)));
     v.dist+=dt*v.speed;
     if(!next && v.dist>=edge.len-2.43) {v.arrived=true;v.speed=0;v.dist=Math.max(0,edge.len-2.4);}
     while(v.dist>=v.edge.len && v.next) {

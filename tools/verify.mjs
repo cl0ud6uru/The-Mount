@@ -1,3 +1,6 @@
+import './police-traffic-check.mjs'
+import './police-site-check.mjs'
+import './flock-camera-check.mjs'
 import "./touch-controls-check.mjs"
 import {Scene,Vector3} from 'three'
 import {checkEncounters} from './achievement-checks.mjs'
