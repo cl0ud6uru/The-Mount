@@ -16,6 +16,14 @@ const CAP = 32, RANGE = 220;
 const lengths = {0:2.25,1:2.35,2:2.58,police:2.35};
 const MOVING_POLICE_CAP=2, PARKED_POLICE_CAP=2;
 
+// Only divided Bardstown carriageways have multiple through lanes in one
+// direction. A third lane on a two-way survey road is a center turn pocket.
+const dividedBardstown=road=>road.oneway && road.lanes>=2 &&
+  /^(?:North |South )?Bardstown Road$/.test(road.name);
+const laneOffset=(edge,left)=>edge.bardstown ?
+  (left?-1:1)*(edge.road.width-1)*(edge.road.lanes-1)/(2*edge.road.lanes) : edge.offset;
+const bardstownPace=(v)=>v.leftLane ? .54+v.pace*.14 : v.quickPace || .88+v.pace*.15;
+
 // A quick cruiser still yields to red lights, bends, and traffic.
 const coastTo=(speed,gap,decay=5.5)=>Math.sqrt(speed*speed+2*decay*Math.max(0,gap));
 
@@ -198,7 +206,7 @@ function makeNetwork(roads){
     const speed=major ? 14.45 : 9.32;
     // Keep to the outermost legal lane on divided and undivided roads.
     const offset=road.oneway && road.lanes<=1 ? 0 : Math.max(1.0,Math.min(5.5,(road.width||7)/2-1.86));
-    const edge={a,b,len,dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,offset,speed,road,major};
+    const edge={a,b,len,dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,offset,speed,road,major,bardstown:dividedBardstown(road)};
     a.exits.push(edge);
     edges.insert(edge,a.x,a.z,b.x,b.z);
   }
@@ -228,7 +236,14 @@ function locate(v){
   const [x0,x1]=coord('x','dx'),[z0,z1]=coord('z','dz');
   const scale=Math.hypot(x1-x0,z1-z0)||1;
   v.dx=(x1-x0)/scale;v.dz=(z1-z0)/scale;
-  const offset = mainStreet(e.road,x0,z0)||approach(e.road,x0,z0) ? laneBias(e.road,(x0+x1)*.5,(z0+z1)*.5,e.dx) : e.offset+(aft*((p?.offset??e.offset)-e.offset)+fore*((n?.offset??e.offset)-e.offset))/(look*2);
+  const middle=laneOffset(e,v.leftLane);
+  const merge=(e.bardstown||p?.bardstown||n?.bardstown)?7:look;
+  const before=Math.max(0,Math.min(merge,merge-t));
+  const after=Math.max(0,Math.min(merge,t+merge-e.len));
+  const offset=mainStreet(e.road,x0,z0)||approach(e.road,x0,z0)
+    ? laneBias(e.road,(x0+x1)*.5,(z0+z1)*.5,e.dx)
+    : middle+(before*((p?laneOffset(p,v.leftLane):middle)-middle)
+      +after*((n?laneOffset(n,v.leftLane):middle)-middle))/(merge*2);
   v.x=(x0+x1)/2-v.dz*offset;
   v.z=(z0+z1)/2+v.dx*offset;
   v.angle=Math.atan2(-v.dx,-v.dz);
@@ -310,12 +325,19 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     return best;
   }
   let moving=[],parked=[],visible=[],refreshTime=0;
+  let bardstownSpawns=0,otherSpawns=0;
+  // Keep a stable lane preference along a route, including lane-count changes.
+  const prefersLeft=slot=>slot%4!==2;
   let last={x:Infinity,z:Infinity};
   function addMoving(v){
     if(makePoliceCruiser&&moving.filter(o=>o.kind==='police').length<MOVING_POLICE_CAP&&policeRandom()<.18){
       v.kind='police';
       if(policeRandom()<.56)v.quickPace=1.46+policeRandom()*.17;
     }
+    if(v.edge.bardstown){
+      bardstownSpawns++;
+      v.speed=Math.min(v.speed,v.edge.speed*bardstownPace(v));
+    }else otherSpawns++;
     moving.push(v);
   }
   function repopulate(player,initial){
@@ -336,7 +358,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
         const d=perp*perp+(t-Math.min(hi,Math.max(lo,t)))**2;
         if(d<best){road=e;best=d;}
       }
-      weight+=(hi-lo)*(e.major?2.8:1);
+      weight+=(hi-lo)*(e.bardstown?4.5:e.major?2.8:1);
       choices.push({e,lo,hi,weight});
     }
 
@@ -355,7 +377,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
           if(d<nearest) {edge=e;dist=t;nearest=d;}
         }
         if(!edge) return;
-        const v={...style(),edge,dist,next:follow(edge),speed:12.1,pace:dir>0?1:.84};
+        const v={...style(),edge,dist,next:follow(edge),speed:12.1,pace:dir>0?1:.84,leftLane:prefersLeft(otherSpawns)};
         if(dir>0) {v.kind=0;v.paint=0xe5dcc6;}
         locate(v);
         if(moving.some(o=>distance2(v,o)<26**2)||parked.some(o=>distance2(v,o)<6**2))return;
@@ -379,9 +401,14 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       const {e,lo,hi}=choices.find(c=>c.weight>=target);
       if(road && !road.road.oneway && e.road.name===road.road.name
           && moving.filter(v=>v.edge.road.name===road.road.name).length>=2) continue;
-      const v={...style(),edge:e,dist:lo+random()*(hi-lo),next:follow(e),speed:e.speed*.78,pace:.75+random()*.25};
+      const v={...style(),edge:e,dist:lo+random()*(hi-lo),next:follow(e),speed:e.speed*.78,pace:.75+random()*.25,
+        leftLane:prefersLeft(e.bardstown?bardstownSpawns:otherSpawns)};
       locate(v);
-      if(distance2(player,v)<(initial?22:116)**2 || moving.some(o=>distance2(v,o)<21**2)
+      if(distance2(player,v)<(initial?22:116)**2 || moving.some(o=>{
+            const adjacent=e.bardstown && o.edge.bardstown && v.leftLane!==o.leftLane &&
+              v.dx*o.dx+v.dz*o.dz>.85 && Math.abs((o.x-v.x)*v.dz-(o.z-v.z)*v.dx)>2.4;
+            return distance2(v,o)<(adjacent?7:21)**2;
+          })
           || parked.some(o=>distance2(v,o)<6**2)) continue;
       addMoving(v);
     }
@@ -403,8 +430,9 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   function advance(v,player,dt){
     if(v.arrived) return;
     const {edge,next}=v;
-    const quick=v.quickPace||0;
-    let target=edge.speed*(quick?(edge.major?quick:Math.min(quick,1.3)):v.pace);
+    const quick=edge.bardstown && v.leftLane ? 0 : v.quickPace||0;
+    let target=edge.speed*(edge.bardstown ? bardstownPace(v) :
+      quick?(edge.major?quick:Math.min(quick,1.3)):v.pace);
     if(!next) target=Math.min(target,Math.max(0,edge.len-v.dist-2.4)*1.4);
     else if(edge.dx*next.dx+edge.dz*next.dz<.7){
       const approachGap=edge.len-v.dist;

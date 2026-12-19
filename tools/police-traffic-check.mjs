@@ -77,3 +77,45 @@ assert.equal(drawn().length,0,'Cruiser pool hides vehicles outside the active ra
   assert.equal(passes,0,'No moving cruiser runs the red signal');
 }
 console.log('Checked reserved police parking, random quick cruisers and red-light braking.');
+
+// Bardstown favors the slow left lane in both travel directions, without
+// treating the middle lane on an undivided road as a through lane.
+for(const dir of [-1,1]){
+  const laneScene=new Scene(), x=1000,z=2000;
+  const main={...road,name:'Bardstown Road',width:7.9,lanes:2,
+    p:[[x-dir*650,z],[x+dir*650,z]]};
+  const run=addTraffic(laneScene,[main]);
+  function cars(){
+    const points=[];
+    for(const fleet of laneScene.children.filter(f=>f.isInstancedMesh&&f.name)){
+      for(let i=0;i<fleet.count;i++){
+        fleet.getMatrixAt(i,m);p.setFromMatrixPosition(m);
+        points.push({x:p.x,z:p.z});
+      }
+    }
+    return points;
+  }
+  const left=(car)=>(car.z-z)*dir<0;
+  run(x,z+15);
+  const start=cars();
+  assert.equal(start.length,8,'Both lanes draw from the existing eight-car pool');
+  assert.equal(start.filter(left).length,6,'Three of four cars favor the left lane');
+  const center=(main.width-1)/4;
+  assert(start.every(car=>Math.abs(Math.abs(car.z-z)-center)<.001),
+    'Cars drive in the marked lane centers');
+  const lead=(vehicles,inLeft)=>Math.max(...vehicles.filter(v=>left(v)===inLeft).map(v=>dir*v.x));
+  for(let i=0;i<24;i++)run(x,z+15,.1);
+  const end=cars();
+  assert(lead(end,false)-lead(start,false)>lead(end,true)-lead(start,true)+5,
+    'The clear right lane travels faster than the clear left lane');
+
+  const plain=new Scene(),local={...main,oneway:false,lanes:3,width:11.35};
+  addTraffic(plain,[local])(x,z+15);
+  for(const fleet of plain.children.filter(f=>f.isInstancedMesh&&f.name)){
+    for(let i=0;i<fleet.count;i++){
+      fleet.getMatrixAt(i,m);p.setFromMatrixPosition(m);
+      assert(Math.abs(p.z-z)>2.5,'The two-way road still avoids the center turn lane');
+    }
+  }
+}
+console.log('Checked Bardstown left-lane density, speeds, both directions and turn-lane exclusion.');
