@@ -37,6 +37,22 @@ The map points north. Gold dots are undiscovered landmarks. Blue dots are visite
 
 Head northwest on North Bardstown Road from West Street. Pass Peoples Bank on the left and the fountain and Farmers Market on the right. Continue toward the church and the Evans Lane crossing. Turn around to see the storefronts, the brewery and the cable-suspended signals at KY 44. To reach the plaza, stop the car and press F to walk. The city gazebo stands beside the library near Snapp Street.
 
+To see the West Street corner, search for **Gallant Fox Brewing** on the map and use Fast travel. Walk around the corner to see the patio and the glass wall of Peoples Bank. Farther north, follow North Bardstown past the Dairy Queen fork and Snapp Street to the red brick office and gas station.
+
+![Gallant Fox and the neighboring shops](docs/gallant-fox.png)
+
+![The brick office, apartments and filling station north of Snapp Street](docs/north-block.png)
+
+The block across from Gallant Fox includes the florist and coffee patio, Grace on Main and a fenced lot at Old Mill. Entourage, the Modern Market and Mingus Electric share the opposite sidewalk. Search for **Milano** to visit the restaurant terrace and walk along the colonnade to Local Press.
+
+## Sissy’s Tacos
+
+Press **M**, search for **Sissys Tacos** and choose **Fast travel**. Press **F** to walk up to the red trailer at 580 North Bardstown Road. The umbrella tables and giraffe are to the left. Follow the driveway on the right to reach the covered picnic area, flamingo and pineapple.
+
+![Sissy’s Tacos from North Bardstown Road](docs/sissys-tacos.png)
+
+[Serving windows and menu boards](docs/sissys-trailer.png) · [South dining area](docs/sissys-pavilion.png)
+
 Use the pause menu's **Compare this view in Google Street View** link to open a nearby panorama in Google Maps. The link sends the game camera's virtual coordinates and heading when clicked and requires an internet connection. Google selects the panorama, so its location, date and viewing angle may differ. No Street View imagery is stored in the game.
 
 ## Geographic scope
@@ -45,7 +61,7 @@ The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south o
 
 - 7,559 building models including a narrow edge buffer. 6,581 have height estimates and 7,294 use roof colors sampled from aerial imagery.
 - 348 street names across 268.2 km of road centerlines, including 97.6 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 73 named destinations plus street search, 29,210 mapped tree and shrub placements, local traffic, pedestrians and signals.
+- 87 named destinations plus street search, 29,271 tree and shrub placements, including 61 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -59,7 +75,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 73 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 87 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

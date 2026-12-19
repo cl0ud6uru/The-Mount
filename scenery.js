@@ -1,0 +1,49 @@
+import {streetTrees} from './business/grounds.js'
+// Keep the source extracts intact. Use the same corrected placements for
+// rendering, collision tests, the map, and in-game data export.
+import base from './data/features.json' with {type:'json'}
+import mapped from './data/trees.json' with {type:'json'}
+import {residentialTrees} from './residential.js'
+
+export const trees=[
+  ...mapped.map(t=>t[0]===-949.7&&t[1]===-357.6?[-952.4,-366.1,5.3,0]:t),
+  ...residentialTrees,
+  ...streetTrees,
+  [193.34,163.33,2.14,0], // West Street, beside the brewery mailbox
+  [260.2,102.6,10.3,0],
+  // Tree line behind The Jungle food court.
+  [-183.9,-310.6,10.6,0],[-187.2,-317.7,8.5,0],[-190.1,-325.5,9.2,0]
+]
+
+// Additional utility runs on the far side of Water and Snapp. Cable spans
+// refer to their previous support by index, as in the original street data.
+const poles=base.poles.slice()
+for(const span of [
+  [[18.9,180.72],[55.27,198.06],[89.93,214.55],[124.52,231.03]],
+  [[154.93,31.055],[202.28,54.3],[236.65,70.13]]
+]){
+  for(let i=0;i<span.length;i++){
+    const [x,z]=span[i]
+    poles.push([x,z,1.125,i?poles.length-1:-1,i===1?6:1])
+  }
+}
+
+export const additionalPoles=poles.slice(base.poles.length)
+export const furniture={
+  ...base,poles,
+  stops:base.stops.map(stop=>{
+    const [x,z]=stop
+    // West stops at both through roads. Keep the north approach behind
+    // the crossing and clear of the wooden distribution pole.
+    if(x===187.62&&z===145.99)return [189.98,140.93,2.55,'','']
+    if(x===188.61&&z===161.06)return [186.45,164.33,-.561,'','']
+    if(x===232.34&&z===79.09)return [238.95,85.26,-.592,'','']
+    if(x===245.99&&z===75.61)return [239.12,69.25,2.53,'','']
+    return stop
+  }),
+  lamps:[
+    ...base.lamps.filter(([x,z])=>!(x===260.6&&z===56.6) &&
+      ![-644.28,-606.45,-565.62].includes(x) && !(x===31.43&&z===186.91)),
+    [189.03,143.48,2.55,1]
+  ]
+}

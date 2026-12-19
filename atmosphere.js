@@ -161,7 +161,7 @@ function makeSky(direction) {
         float mu = clamp(dot(d,sunDir),0.,1.);
         float air = exp(-y*5.9);
         float scatter = pow(mu,6.);
-        vec3 zenith = mix(vec3(.23,.55,.81),vec3(.075,.266,.53),sqrt(y));
+        vec3 zenith = mix(vec3(.46,.67,.87),vec3(.19,.38,.61),sqrt(y));
         vec3 sky = mix(zenith,vec3(.84,.897,.931),air);
         sky = mix(sky,vec3(.98,.918,.79),.68*scatter);
 
@@ -179,8 +179,9 @@ function makeSky(direction) {
         vec3 photo = texture2D(panorama,cloudUV).rgb;
         float luminosity = dot(photo,vec3(.38,.38,.24));
         float white = smoothstep(.50,.88,luminosity);
-        vec3 tint = photo * mix(vec3(.78,1.12,1.16),vec3(1.005,1.,.985),white);
-        sky = mix(sky,tint,mix(.61,.969,white) * smoothstep(.0,.052,y));
+        vec3 tint = photo * mix(vec3(.93,1.08,1.12),vec3(1.005,1.,.985),white);
+        sky = mix(sky,tint,mix(.43,.92,white) * smoothstep(.0,.052,y));
+        sky = mix(sky,vec3(.92,.927,.94),.17 + .12*air);
         sky += vec3(.20,.139,.072)*exp(-length(d-sunDir)*11.);
         sky = mix(vec3(.67,.76,.78),sky,smoothstep(-.014,.025,d.y));
         gl_FragColor = vec4(pow(max(sky,vec3(0.)),vec3(2.2)),1.);
@@ -237,9 +238,9 @@ function makeGround() {
   noiseLayer(grass, size, 128, 38, random);
   for (let i = 0; i < grass.length; ++i) {
     const value = grass[i] + (random() - .5) * 55;
-    data[4*i] = 100 + 1.21 * value;
-    data[4*i+1] = 132 + value;
-    data[4*i+2] = 65 + .75 * value;
+    data[4*i] = 112 + .94 * value;
+    data[4*i+1] = 129 + .89 * value;
+    data[4*i+2] = 69 + .64 * value;
     data[4*i+3] = 255;
   }
   // Short dry blades with a shaded root and a brighter tip.
@@ -288,7 +289,7 @@ function makeGround() {
       vec3 big=texture2D(pavement,meters*.053).rgb;
       float grit=small.r-.5;
       float wear=1.+grit*.38+(small.g-.5)*.72+(big.g-.5)*.92;
-      vec3 tar=vec3(.095,.102,.113) * (wear+.16*edge) * (.30+.70*small.b);
+      vec3 tar=vec3(.146,.145,.136) * (wear+.16*edge) * (.30+.70*small.b);
       // Expansion joints and masonry courses follow North Bardstown Road.
       vec2 along=mat2(.899,.437,-.437,.899)*meters;
       vec2 slab=along/3.05;
@@ -303,7 +304,9 @@ function makeGround() {
       float grain=fract(sin(dot(floor(blocks),vec2(7.42,3.61)))*358.2);
       vec3 clay=vec3(.277,.143,.087)*(1.+grit*.35+.22*(grain-.5)*(1.-smoothstep(.015,.075,aa))-.65*mortar);
       float turf = texture2D(map, vMapUv * .084).g;
-      vec3 lawn=diffuseColor.rgb*clamp(.705+turf*1.28,.78,1.22);
+      vec3 lawn=diffuseColor.rgb*clamp(.824+turf*.87,.86,1.18);
+      float dry=smoothstep(.49,.73,big.g+.45*(small.g-.5));
+      lawn=mix(lawn,vec3(.244,.176,.073)*wear,.47*dry);
       lawn=mix(lawn,vec3(.19,.154,.072)*wear,.35*edge);
       diffuseColor.rgb=lawn*grass+asphalt*tar+concrete*cement+brick*clay;
     `);
@@ -323,11 +326,11 @@ export function atmosphere(scene, renderer) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene.background = new THREE.Color(0xabc2c7);
-  scene.fog = new THREE.Fog(0xabc2c7, 68, 730);
+  scene.fog = new THREE.Fog(0xc1ccd1, 12, 515);
   const sunDir = new THREE.Vector3(-.78,.595,.64).normalize();
   const sky = makeSky(sunDir);
-  const sun = new THREE.DirectionalLight(0xffedd6, 3.38);
-  const hemisphere = new THREE.HemisphereLight(0xc1dbff, 0xf0d6b2, 1.66);
+  const sun = new THREE.DirectionalLight(0xfff2df, 2.55);
+  const hemisphere = new THREE.HemisphereLight(0xdce8fa, 0xf4e7d4, 1.93);
   sun.castShadow = true;
   const mobile = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   const resolution = mobile ? 1024 : 2048;
@@ -336,7 +339,7 @@ export function atmosphere(scene, renderer) {
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -.00018;
   sun.shadow.normalBias = .054;
-  sun.shadow.intensity = .91;
+  sun.shadow.intensity = .82;
   const ground = makeGround();
   addLotDetails(scene);
   const terrain = distantTerrain(mobile);

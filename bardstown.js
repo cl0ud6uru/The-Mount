@@ -1,3 +1,4 @@
+import {surface} from './pavement.js'
 // Survey frame for the straight segment from the bend to KY 44.
 // u increases southeast along the street. The market is on the negative v side.
 const c=Math.cos(.452),s=Math.sin(.452)
@@ -46,14 +47,21 @@ function turnArrow(poly,u,v,dir){
   paint(p(.53,-.74),p(1.81,-.74),p(1.17,-1.45),p(1.17,-1.45))
 }
 
-const gray=0x858587,concrete=0xcfc9bc,white=0xe5e3d7,gold=0xffc73e
+const gray=0x807f7a,concrete=0xbab5a8,white=0xe2ded0,gold=0xefa83d
+function finish(color){
+  if(color===gray)return surface.road
+  if(color===gold||color===white||color===0xeceada)return surface.paint
+  if(color===0xab755e)return surface.brick
+  if(color===0x758446)return surface.grass
+  return surface.stone
+}
 export function downtownRoad(tile,quad){
   let seed=1734
   const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
   function poly(points,h,color){
     const q=points.map(([u,v])=>xy(u,v))
     tile(...q[0])
-    quad(...q,h,color)
+    quad(...q,h,color,finish(color))
   }
   function band(a,b,y,z,h,color,dy=y,dz=z){
     if(b<=a)return
@@ -79,7 +87,7 @@ export function downtownRoad(tile,quad){
     f(-.055,0,[.005,.005,.108,.108],0x958f83)
     f(0,.24,.108,0xdad2bf)
     f(.24,.28,.107,0x918d85)
-    f(.28,depth,.102,brick?0xb58a73:concrete)
+    f(.28,depth,.102,brick?0xab755e:concrete)
     f(depth,depth+.12,.102,concrete)
     f(depth+.12,depth+.12,[.102,.102,-.036,-.036],0x847c70)
     for(const [t,d] of [[a,-1],[b,1]]){
@@ -90,15 +98,16 @@ export function downtownRoad(tile,quad){
         poly([vertex(0,l),vertex(.57,l),vertex(.57,l),vertex(0,l)],[.103,.01,-.034,-.034],0x9c9383)
     }
     for(let t=a+2;t<b-.03;t+=2)f(.27,depth,.106,brick?0x976d57:0x968e80,t,t+.025)
-    if(brick)for(let k=.48;k<depth-.02;k+=.2)f(k,k+.012,.105,0x956e5b)
     for(let t=a+3;t<b-1;t+=32+rand()*18){
       f(-.63,-.055,.009,0x3b3d3f,t,t+.84)
       for(let i=0;i<10;i++)f(-.58,-.09,.012,0x6a6b69,t+.04+.08*i,t+.076+.08*i)
     }
   }
+  // The fenced parcel on the Old Mill corner was cleared before the 2024 survey.
+  band(245,317,-33.9,-10.27,-.007,0x758446,-37.2,-10.27)
   const north=[[-50,17.6],[25.1,55],[62.7,171.7],[179.5,203.3],[215.1,261.5],[269.6,315.6]]
   const south=[[-48,10.6],[23.3,99.9],[109.5,178],[184.5,191],[198.8,201.7],[213,239]]
-  for(const [a,b] of north)walk(a,b,-1,7.88,2.26,a<217)
+  for(const [a,b] of north)walk(a,b,-1,7.88,2.26,true)
   for(const [a,b] of south)walk(a,b,1,7.64,1.71,a<185)
   walk(272,314.1,1,5.91,1.95,false)
   for(const [a,b,sign] of [[55,62.7,-1],[17.6,25.1,-1],[171.7,179.5,-1],[261.5,269.6,-1],[99.9,109.5,1],[178,184.5,1],[191,198.8,1]]){
@@ -122,7 +131,7 @@ export function downtownRoad(tile,quad){
       strip(0,.2,.104,0xd2c7b2)
       strip(.2,.47,.101,0x93745a)
       const lawn=(t,h)=>p(t,h,Math.min(h,.46))
-      poly([lawn(x,y),lawn(u,v),p(u,0,0),p(x,0,0)],.099,0x7b9652)
+      poly([lawn(x,y),lawn(u,v),p(u,0,0),p(x,0,0)],.099,0x758446)
     }
   }
   for(const [a,b] of [[-45,-35.3],[8.4,17.6],[25.1,32.4],[43.9,55],[62.7,80.3],[122.5,143.5],[165.7,171.7],[179.5,197],[197.1,203.3],[215.1,224],[242,250],[257,261.5],[269.6,274.6],[288,296],[308.5,315.6]])island(a,b,-1)
@@ -149,16 +158,6 @@ export function downtownRoad(tile,quad){
   for(const x of [344.6,376])turnArrow(poly,x,.26,-1)
   for(const x of [23,26.35])band(x,x+.16,-4.13,3.12,.016,white,.24-4.13,3.36)
   for(let j=-3.85;j<3.2;j+=1.03)band(23.36,26.13,j,j+.45,.016,white,j+.23,j+.68)
-  // Field patches and thin sealant seams. Keep them beneath the painted lines.
-  for(let k=0;k<68;k++){
-    const u=rand()*353-47,v=rand()*5.8-3.5
-    let x=u,y=v
-    for(let n=0;n<12;n++){
-      const nx=x+rand()*.34,ny=y+(rand()-.5)*.47
-      line(x,nx,y,.03+rand()*.045,0x686867,ny,.007)
-      x=nx;y=ny
-    }
-  }
 }
 
 export function millRoad(point,quad,start,end,len){
@@ -168,7 +167,7 @@ export function millRoad(point,quad,start,end,len){
     const t=Math.max(start,a),u=Math.min(end,b)
     if(u<=t)return
     const v=(at,y,w)=>point(pos(at),y+(w-y)*(at-a)/(b-a))
-    quad(v(t,left,le),v(u,left,le),v(u,right,re),v(t,right,re),h,color)
+    quad(v(t,left,le),v(u,left,le),v(u,right,re),v(t,right,re),h,color,finish(color))
   }
   const width=at=>3.95+1.87*blend(71,34,Math.abs(at))
   const mid=x=>Math.sign(x)*1.69*blend(71,42,Math.abs(x))

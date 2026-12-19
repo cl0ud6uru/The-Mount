@@ -1,17 +1,18 @@
 import * as T from 'three'
 import roads from './data/roads.json' with {type:'json'}
 import buildings from './data/town.json' with {type:'json'}
-import trees from './data/trees.json' with {type:'json'}
+import {trees,furniture} from './scenery.js'
 import parking from './data/parking.json' with {type:'json'}
 import places from './data/places.json' with {type:'json'}
 import {tireEffects} from './effects.js'
 import water from './data/water.json' with {type:'json'}
 import paths from './data/paths.json' with {type:'json'}
 import details from './data/details.json' with {type:'json'}
-import furniture from './data/features.json' with {type:'json'}
 import {createCar} from './car.js'
 import {createAudio} from './audio.js'
 import {navigatorUI} from './map.js'
+import {addSissyNeighborSigns} from './sissyNeighbors.js'
+import {addSissySigns} from './sissys.js'
 import {addDowntownSigns} from './downtown.js'
 import {addLocal,plazaShrubs} from './local.js'
 import {createWalker,addWalkers} from './pedestrian.js'
@@ -49,8 +50,10 @@ async function init(){
   await step(2)
   const streets=addRoads(scene,roads,parking)
   await step(3)
-  const town=addBuildings(scene,buildings)
+  const town=addBuildings(scene,buildings,index)
   addDowntownSigns(scene,buildings)
+  addSissySigns(scene)
+  addSissyNeighborSigns(scene,buildings)
   await step(4)
   const forest=addTrees(scene,[...trees,...plazaShrubs])
   await step(6)

@@ -19,6 +19,8 @@ bt=STRtree(bpolys)
 rpolys=[LineString(r['p']) for r in roads if r['type']!='service']
 rt=STRtree(rpolys)
 for a in places:
+ # Tenant pins share the surveyed building and must not relabel its footprint.
+ if a.get("unit"):continue
  if a['type']=='park' or 'tower' in a['name'].lower() or 'fountain' in a['name'].lower():continue
  pt=Point(a['x'],a['z'])
  idx=bt.nearest(pt)

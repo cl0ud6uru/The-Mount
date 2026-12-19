@@ -1,56 +1,29 @@
+import {sitePaving} from './business/grounds.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
 import paths from './data/paths.json' with {type:'json'}
 import water from './data/water.json' with {type:'json'}
 
-export function noise(){
-  const c=document.createElement('canvas');c.width=c.height=512
-  const g=c.getContext('2d'),im=g.createImageData(512,512)
-  let seed=48
-  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  for(let i=0;i<im.data.length;i+=4){
-    const v=178+(rand()+rand()+rand()-1.5)*51
-    im.data.set([v,v,v,255],i)
-  }
-  g.putImageData(im,0,0)
-  for(let i=0;i<90;i++){
-    let x=rand()*512,y=rand()*512
-    g.beginPath();g.moveTo(x,y)
-    for(let k=0;k<14;k++)g.lineTo(x+=(rand()-.4)*6,y+=(rand()-.5)*5)
-    g.strokeStyle='rgba(12,8,6,.11)';g.stroke()
-  }
-  // Broad variations in sun-bleached pavement soften the high-frequency grit.
-  for(let i=0;i<110;i++){
-    const x=rand()*512,y=rand()*512,r=12+rand()*90
-    for(const dx of [-512,0,512])for(const dy of [-512,0,512]){
-      const a=x+dx,b=y+dy
-      if(a+r<0||b+r<0||a-r>=512||b-r>=512)continue
-      const gradient=g.createRadialGradient(a,b,0,a,b,r)
-      const c=i%2?'27,22,16':'246,244,233'
-      gradient.addColorStop(0,'rgba('+c+',.105)')
-      gradient.addColorStop(1,'rgba('+c+',0)')
-      g.fillStyle=gradient;g.fillRect(a-r,b-r,r*2,r*2)
-    }
-  }
-  const texture=new T.CanvasTexture(c)
-  texture.wrapT=texture.wrapS=T.RepeatWrapping;texture.anisotropy=8
-  return texture
-}
+import {sissyPaving,isCourtStall} from './sissys.js'
+import {sissyNeighborPaving} from './sissyNeighbors.js'
+import {northPaving} from './northBlock.js'
+import {streetMaterial,surface} from './pavement.js'
+
 export function addRoads(scene,roads,parking){
-  const material=new T.MeshLambertMaterial({map:noise(),vertexColors:true,side:T.DoubleSide})
+  const material=streetMaterial()
   const tiles=new Map(),palette={}
   let batch
   function tile(x,z){
     const i=Math.floor(x/245),j=Math.floor(z/245),id=i*100+j
-    if(!tiles.has(id))tiles.set(id,{x:(i+.5)*245,z:(j+.5)*245,p:[],uv:[],color:[],idx:[]})
+    if(!tiles.has(id))tiles.set(id,{x:(i+.5)*245,z:(j+.5)*245,p:[],uv:[],surface:[],color:[],idx:[]})
     batch=tiles.get(id)
   }
-  function quad(a,b,c,d,y,color){
+  function quad(a,b,c,d,y,color,finish=surface.stone){
     const i=batch.p.length/3
     const col=palette[color]??=new T.Color(color)
     let j=0
     for(let [x,z] of [a,b,c,d]){
-      batch.p.push(x,Array.isArray(y)?y[j++]:y,z);batch.uv.push(x/9,z/9);batch.color.push(col.r,col.g,col.b)
+      batch.p.push(x,Array.isArray(y)?y[j++]:y,z);batch.uv.push(x,z);batch.surface.push(finish);batch.color.push(col.r,col.g,col.b)
     }
     batch.idx.push(i,i+1,i+2,i,i+2,i+3)
   }
@@ -60,10 +33,11 @@ export function addRoads(scene,roads,parking){
     k.n+=i===0||i===r.p.length-1?1:2;k.w=Math.max(k.w,r.width)
     junctions.set(id,k)
   }
-  const asphalt=0x747579, edge=0x9a9183, cement=0xd2cabe,yellow=0xffc539,white=0xf6f5e6
+  const asphalt=0x777675, edge=0x857d6c, cement=0xbcb5a8,yellow=0xefaa3e,white=0xebe7da
   for(const r of [...paths,...roads]){
     const {width:w,p,lanes,type,oneway}=r,h=w/2
     const major=/trunk|primary|secondary|tertiary/.test(type),service=type==='service',path=lanes===0
+    const flatlick=r.name==='Flatlick Road'
     const perp=[],len=[]
     for(let i=1;i<p.length;i++){
       const dx=p[i][0]-p[i-1][0],dz=p[i][1]-p[i-1][1],l=Math.hypot(dx,dz)||.001
@@ -81,9 +55,9 @@ export function addRoads(scene,roads,parking){
         const s=t/l
         return [x+n[1]*t+(m[0]*(1-s)+v[0]*s)*j,z-n[0]*t+(m[1]*(1-s)+v[1]*s)*j]
       }
-      function strip(j,k,y,col,a=0,b=l){
+      function strip(j,k,y,col,a=0,b=l,finish=surface.stone){
         if(a+.001>=b)return
-        quad(point(a,j),point(b,j),point(b,k),point(a,k),y,col)
+        quad(point(a,j),point(b,j),point(b,k),point(a,k),y,col,finish)
       }
       const [x1,z1]=p[i+1]
       const downtown=mainStreet(r,(x+x1)*.5,(z+z1)*.5)
@@ -96,24 +70,67 @@ export function addRoads(scene,roads,parking){
         }
         continue
       }
+      const snapp=r.name==='Snapp Street', west=r.name==='West Street'
+      const old=west||r.name==='Water Street'
       const side=!path&&!service&&Math.hypot(x,z)<525
-      if(!service&&!path)strip(-h-.37,h+.37,-.018,side?cement:edge)
+      if(!service&&!path)strip(-h-.22,h+.22,-.018,side?cement:edge)
       if(side)for(const s of [-1,1]){
-        strip(h*s,(h+1.92)*s,-.022,cement)
-        for(let t=(2-distance%2)%2;t<l;t+=2)strip((h+.34)*s,(h+1.92)*s,-.017,0x999488,t,t+.026)
+        // On this block the shop drives and pump apron extend to the road.
+        if(r.name==='North Bardstown Road'&&z > -206&&z < -119&&s*(z-z1)>0)continue
+        if(snapp){
+          // A narrow verge separates Snapp's brick path from its pale curb.
+          // Break the raised lip at street mouths and driveway crossings.
+          const start=junctions.get(p[i].join()),end=junctions.get(p[i+1].join())
+          const a=start?.n>2?start.w*.5+1:0,b=end?.n>2?l-end.w*.5-1:l
+          strip((h-.04)*s,(h+.25)*s,.004,cement,a,b)
+          strip((h+.24)*s,(h+.29)*s,[.004,.004,.083,.083],0x918b81,a,b)
+          strip((h+.29)*s,(h+.44)*s,.083,0xc9bfb1,a,b)
+          strip((h+.44)*s,(h+.46)*s,[.083,.083,-.04,-.04],0xa19786,a,b)
+          if(s>0)strip(h+.92,h+2.48,-.02,0xad7560,a,b,surface.brick)
+        }else if(!old){
+          strip(h*s,(h+1.92)*s,-.022,cement)
+          for(let t=(2-distance%2)%2;t<l;t+=2)strip((h+.34)*s,(h+1.92)*s,-.017,0x999488,t,t+.026)
+        }
       }
-      strip(-h,h,path?-.026:service?-.008:0,path?cement:service?0x747276:asphalt)
+      const color=path?cement:flatlick?0x918f86:service?0x716f69:old?0x948e83:snapp?0x817c79:major?asphalt:0x89857c
+      strip(-h,h,path?-.026:service?-.008:0,color,0,l,path?surface.stone:major||snapp?surface.road:surface.old)
+      if(flatlick&&x===-619.31){
+        // Low concrete drain with a black guard rail on the residential side.
+        const barrier=(offset,w,y,Y,a,b,col)=>{
+          strip(offset,offset+w,Y,col,a,b)
+          for(const j of [offset,offset+w])strip(j,j,[y,y,Y,Y],col,a,b)
+        }
+        barrier(h+.8,.42,-.05,.17,.12,l-.22,0xa69980)
+        barrier(h+.98,.049,.68,.721,.12,l-.22,0x323337)
+        for(let j=0;j<=6;j++){
+          const t=.12+(l-.4)*j/6
+          barrier(h+.986,.043,.14,.71,t,t+.05,0x292a2b)
+          for(const v of [t,t+.05]){
+            const a=point(v,h+.986),b=point(v,h+1.029)
+            quad(a,b,b,a,[.14,.14,.71,.71],0x292a2b)
+          }
+        }
+      }
+      if(snapp){
+        for(let t=-(distance%9);t<l;t+=9)strip(-.063,.063,.014,yellow,Math.max(t,0),Math.min(l,t+3),surface.paint)
+      }
+      if(west&&x1===188&&z1===153.53){
+        // Worn bars across the north approach, visible from the cafe terrace.
+        for(let t=-h+.28;t<h-.35;t+=1.18)
+          strip(t,t+.56,.013,0xc9c2af,l-10.7,l-8.8,surface.paint)
+        strip(.08,h-.08,.013,0xc9c2af,l-11.42,l-11.14,surface.paint)
+      }
       if(major){
         const start=junctions.get(p[i].join()),end=junctions.get(p[i+1].join())
         const a=start?.n>2?start.w*.5+1:0,b=end?.n>2?l-end.w*.5-1:l
-        const stripe=(o,wd,col,from=a,to=b)=>strip(o-wd/2,o+wd/2,.014,col,from,to)
+        const stripe=(o,wd,col,from=a,to=b)=>strip(o-wd/2,o+wd/2,.014,col,from,to,surface.paint)
         for(const s of [-1,1]){
-          stripe(s*(h-.36),.135,white)
+          if(!flatlick)stripe(s*(h-.36),.135,white)
           if(lanes>1&&!oneway){
             const mid=lanes%2?((w-1)/lanes)*.5:0
             stripe(s*(mid+.105),.145,yellow)
-            if(!mid)stripe(s*.33,.035,0x373a40)
-            else for(let t=-(distance%9);t<b;t+=9)stripe(s*(mid-.135),.12,yellow,Math.max(a,t),Math.min(b,t+3.2))
+            if(!mid&&!flatlick)stripe(s*.33,.035,0x373a40)
+            else if(mid)for(let t=-(distance%9);t<b;t+=9)stripe(s*(mid-.135),.12,yellow,Math.max(a,t),Math.min(b,t+3.2))
           }
         }
         for(let k=1;k<lanes;k++){
@@ -127,13 +144,28 @@ export function addRoads(scene,roads,parking){
       distance+=l
     }
   }
+  // Flatlick's open garage aprons follow the angle of each building, with
+  // their opposite edges cut to the slope of the road.
+  for(const [x,z,angle,left,right,depth,slope] of [
+    [-590.71,-268.34,-.50762,-24,19,29,.13],[-632.7,-302.16,-.469,-24,24,30,.223]
+  ]){
+    const c=Math.cos(angle),s=Math.sin(angle)
+    const point=(a,d)=>[x+c*a+s*d,z-s*a+c*d]
+    tile(x,z)
+    quad(point(left,0),point(right,0),point(right,depth+slope*right),point(left,depth+slope*left),-.019,0xa29786,surface.old)
+  }
+  sitePaving(tile,quad)
+  northPaving(tile,quad)
+  sissyPaving(tile,quad)
+  sissyNeighborPaving(tile,quad)
   downtownRoad(tile,quad)
   for(const [x,z,theta,width=2.97,gold=0] of parking){
+    if(isCourtStall(x,z,theta))continue // Yellow stripes in sissyPaving
     tile(x,z)
     const s=Math.sin(theta),c=Math.cos(theta),p=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
     for(const sign of [-1,1]){
       const a=sign*(width*.5-.05),b=sign*(width*.5+.05)
-      quad(p(a,-2.55),p(b,-2.55),p(b,2.55),p(a,2.55),-.015,gold?0xe7c266:white)
+      quad(p(a,-2.55),p(b,-2.55),p(b,2.55),p(a,2.55),-.015,gold?0xe7c266:white,surface.paint)
     }
   }
   for(const ring of water){
@@ -143,11 +175,11 @@ export function addRoads(scene,roads,parking){
   }
   for(const b of tiles.values()){
     let g=new T.BufferGeometry()
-    for(const [key,arr,n] of [['position',b.p,3],['color',b.color,3],['uv',b.uv,2]])g.setAttribute(key,new T.Float32BufferAttribute(arr,n))
+    for(const [key,arr,n] of [['position',b.p,3],['color',b.color,3],['uv',b.uv,2],['surface',b.surface,1]])g.setAttribute(key,new T.Float32BufferAttribute(arr,n))
     g.setIndex(b.idx);g.computeVertexNormals()
     b.mesh=new T.Mesh(g,material);b.mesh.receiveShadow=true
     scene.add(b.mesh)
-    delete b.p;delete b.idx;delete b.uv;delete b.color
+    delete b.p;delete b.idx;delete b.uv;delete b.surface;delete b.color
   }
   return (x,z)=>{for(const b of tiles.values())b.mesh.visible=(x-b.x)**2+(z-b.z)**2<930**2}
 }

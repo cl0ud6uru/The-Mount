@@ -1,8 +1,10 @@
+import {localParking} from './business/grounds.js'
 // Local traffic uses the same directed centerlines as the roads. Cars are batched by
 // shape, with per-instance paint so 32 vehicles still take only three draw calls.
 import * as THREE from 'three';
 import { vehicleBatch } from './car.js';
 import { mainStreet, approach, laneBias, curbParking } from './bardstown.js';
+import { isCourtStall } from './sissys.js';
 import { signalStop } from './features.js';
 
 const PAINT = -1, TRIM = 0x202631, GLASS = 0x28394a, METAL = 0x9fa9af;
@@ -245,7 +247,16 @@ function parkCars(roads,parking,spaces,style) {
       score+=Math.sign(along)*(Math.abs(along)<7?-3:1);
     }
     if(score<0){dx=-dx;dz=-dz;}
-    spaces.insert({x,z,angle:Math.atan2(-dx,-dz),dx,dz,...style()},x,z);
+    const vehicle=style();
+    // One dark sedan at the Jungle fence, leaving both ends of the lot open.
+    if(isCourtStall(x,z,angle)){
+      if(x!==-210.01)continue;
+      vehicle.kind=0;vehicle.paint=0x242529;dx=-Math.sin(angle);dz=-Math.cos(angle);
+    }
+    // Leave enough of the Flatlick forecourt open for its garage bays.
+    if(Math.hypot(x+606,z+252)<72 && ![-612.6,-610,-607.4,-594.5,-591.9,-589.4,
+        -655,-652.3,-619.5,-622.2].includes(x))continue;
+    spaces.insert({x,z,angle:Math.atan2(-dx,-dz),dx,dz,...vehicle},x,z);
   }
 }
 
@@ -254,7 +265,7 @@ export function addTraffic(scene,roads,parking=[]) {
   let seed=1331;
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const style=()=>({kind:Math.floor(random()*3),paint:palette[Math.floor(random()*palette.length)]});
-  parkCars(roads,parking,spaces,style);
+  parkCars(roads,[...parking,...localParking],spaces,style);
   for(const [x,z,angle] of curbParking){
     spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),...style(),curb:true},x,z);
   }

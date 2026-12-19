@@ -1,20 +1,68 @@
+import {trees,additionalPoles} from '../scenery.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {createRouter} from '../routing.js'
 import {laneBias,curbParking} from '../bardstown.js'
 import {worldIndex} from '../physics.js'
 const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
-const roads=read('roads'),town=read('town'),trees=read('trees'),places=read('places')
+const roads=read('roads'),town=read('town'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 const home=[166.58,140.38]
 function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
 assert(safe(...home,1.119))
-assert.equal(places.length,73)
+assert.equal(places.length,87)
+// Food court entrance, open canopy and the walkway between the trailer
+// and the island. A solid collider for the whole roof would block the path.
+{
+  const b=town.find(b=>b.x===-212.34&&b.z===-325.03)
+  assert(b,'Missing Sissy’s footprint')
+  const [x,z]=b.p[2],[u,v]=b.p[3],a=-Math.atan2(v-z,u-x)
+  const at=(i,j)=>[x+i*Math.cos(a)+j*Math.sin(a),z-i*Math.sin(a)+j*Math.cos(a)]
+  const walk=(i,j)=>assert(!index.hit(...at(i,j),.31),'Blocked food court walkway '+[i,j])
+  // The north drive ends at the giraffe. Stop one car length before the tables.
+  for(let j=17;j>=7.8;j-=.1){
+    for(const i of [5.4,26.7,33.75])assert(safe(...at(i,j),a),'Blocked driveway '+[i,j])
+  }
+  for(let j=7.8;j>=-13;j-=.1)assert(safe(...at(33.75,j),a),'Blocked rear drive')
+  for(let i=1;i<29;i+=.1)walk(i,10.65)
+  for(let j=10.6;j>=.45;j-=.1){
+    walk(2.44,j);walk(12.1,j);walk(26.1,j)
+  }
+  for(let i=12.1;i<13.58;i+=.1)walk(i,.76)
+  for(let i=16.3;i<=24.3;i+=.1)walk(i,4.46)
+  for(let j=9.97;j>=9.16;j-=.08)walk(19.68,j)
+  for(const [i,j] of [[19,7.5],[18,-1],[5.76,4.21],[25.12,-5.3],[20.15,14.32],[42.16,-1]])
+    assert(index.hit(...at(i,j),.26),'Missing food court collision '+[i,j])
+}
 for(const b of town){
  assert(b.p.length>=3&&b.w>0&&b.d>0&&Number.isFinite(b.angle))
  assert(b.p.every(p=>p.length===2&&p.every(Number.isFinite)))
+}
+// The station roofs have custom pump islands. Check the actual vehicle
+// width through each lane, including both canopy ends and the approaches.
+for(const [x,z,rows] of [[-147.67,-134.32,[0]],[853.74,-260.33,[-10.4,-1.05,10.3]]]){
+  const station=town.find(b=>b.x===x&&b.z===z)
+  assert(station,'Missing gas station footprint')
+  const c=Math.cos(station.angle),s=Math.sin(station.angle)
+  const at=(dx,dz)=>[x+c*dx+s*dz,z-s*dx+c*dz]
+  const north=x<0
+  const reach=(north?station.d:station.w)/2+1.5
+  for(const row of rows){
+    for(let t=-reach;t<=reach;t+=.25){
+      const p=north?at(row,t):at(t,row)
+      assert(safe(...p,station.angle+(north?0:Math.PI/2)),'Blocked fuel lane '+p)
+    }
+  }
+  for(const dx of north?[-2.75,2.75]:[-3.72,3.72]){
+    for(const dz of north?[0]:[-15.04,-5.83,4.65,14.21])
+      assert(index.hit(...at(dx,dz),.25),'Missing pump island')
+  }
+}
+for(const [x,z] of additionalPoles){
+  const near=index.nearest(x,z)
+  assert(near.d>near.r.width/2+.25,'Utility pole on pavement '+[x,z])
 }
 let meters=0
 for(const r of roads){
@@ -49,7 +97,8 @@ for(const road of roads.filter(r=>r.name==='North Bardstown Road')){
   for(let i=1;i<road.p.length;i++){
     const [x,z]=road.p[i-1],[u,v]=road.p[i]
     const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l
-    if(Math.min(u,x)<-57||Math.max(u,x)>378)continue
+    const court=Math.min(z,v)>=-352&&Math.max(z,v)<=-249
+    if(!court&&(Math.min(u,x)<-57||Math.max(u,x)>378))continue
     for(let t=0;t<l;t+=1)for(const dir of [-1,1]){
       const a=x+dx*t,b=z+dz*t
       const bias=dir*laneBias(road,a,b,dx*dir)
@@ -58,4 +107,4 @@ for(const road of roads.filter(r=>r.name==='North Bardstown Road')){
     }
   }
 }
-console.log('Passed.',places.length,'routes and roadside arrivals,',curbParking.length,'parallel parking spots and both downtown lanes. Farthest route end from center in m',farthest)
+console.log('Passed.',places.length,'routes and roadside arrivals,',curbParking.length,'parallel parking spots, Sissy’s Tacos paths and Bardstown lanes. Farthest route end from center in m',farthest)

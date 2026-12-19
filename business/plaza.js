@@ -1,0 +1,195 @@
+import {sculpture} from '../sissyPatio.js'
+import {turn,white,black,iron,shift,panes,courses,entrance,board,rail,flowerBox,pot,vent} from './kit.js'
+import {type} from './lettering.js'
+const base={x:-185.91,z:-87.01,angle:1.97232}
+const roof=0xc4c9db,cream=0xf6f2e9,green=0x1d4541,wood=0x52362b
+const galan={paper:'#29232e',text:'GALAN’S',sub:'MEAT MARKET  &  DELI',font:'bold 1em Georgia',second:'#ffb097'}
+const press={paper:'#f6f4e9',ink:'#244433',text:'the local press',sub:'C  O  F  F  E  E',font:'italic bold 1em Georgia'}
+const mercantile={paper:'#f8f4ed',ink:'#333331',text:'Main Street',sub:'M E R C A N T I L E',font:'italic 1em Georgia'}
+function milano(c,w,h){
+  c.fillStyle='#ebe6d7';c.fillRect(0,0,w,h)
+  for(const [fraction,color] of [[.05,'#375a39'],[.68,'#a9483e']]){
+    c.fillStyle=color;c.fillRect(w*.05,h*fraction,w*.9,h*.026)
+  }
+  type(c,'M I L A N O',w/2,h*.373,w*.92,h*.41,'#292832','bold 1em Georgia')
+  type(c,'I T A L I A N   R E S T A U R A N T',w/2,h*.825,w*.887,h*.106,'#343128','bold 1em Georgia')
+}
+function mural(c,w,h){
+  // Trompe-l’oeil café arches and a cook holding a platter.
+  c.fillStyle='#c69c75';c.fillRect(0,0,w,h)
+  for(let i=0;i<6;i++){
+    const x=(i+.5)*w/6,r=w/14
+    c.beginPath();c.arc(x,h*.39,r,Math.PI,2*Math.PI)
+    c.lineTo(x+r,h);c.lineTo(x-r,h);c.fillStyle='#825b41';c.fill()
+    c.fillStyle='#af8969';c.fillRect(x-r*.88,h*.45,r*1.76,h*.55)
+    c.fillStyle='#d6ac80';c.fillRect(x-r*.96,h*.32,r*1.92,h*.07)
+  }
+  c.translate(w*.55,h*.54);c.scale(h*.01,h*.01)
+  function ellipse(x,y,a,b,color){
+    c.fillStyle=color;c.beginPath();c.ellipse(x,y,a,b,0,0,Math.PI*2);c.fill()
+  }
+  ellipse(0,36,29,44,'#f2e1c7');ellipse(1,27,17,33,'#47413c')
+  ellipse(0,-19,14,17,'#37332e');ellipse(0,-18,12,14,'#dbb18d')
+  ellipse(-5,-19,1.4,2,'#393025');ellipse(5,-19,1.4,2,'#393025')
+  for(const x of [-7,0,7])ellipse(x,-33,8,8,'#f2e7cf')
+  ellipse(0,-13,8,2.1,'#38312c')
+  ellipse(12,24,23,4,'#bfb6a5');ellipse(12,21,22,3,'#fff2d9');ellipse(13,20,15,2.9,'#aa693e')
+}
+function lunch(c,w,h){
+  c.fillStyle='#c94038';c.beginPath();c.moveTo(0,h);c.lineTo(0,0);c.quadraticCurveTo(w,0,w,h*.24);c.lineTo(w,h*.98);c.fill()
+  for(const [i,l] of [...'LUNCH'].entries())type(c,l,w*.5,h*(.174+.159*i),w*.84,h*.132,'#ffe058')
+}
+function post(m,x,z,stoneOnly=false){
+  const h=stoneOnly?1.39:1.53
+  m.box(x,.073,z,.574,h,.574,0x918073,4)
+  for(let j=0;j<5;j++)m.box(x,.147+j*.281,z,.61,.072,.61,j%2?0x655849:0xafa296)
+  m.box(x,h+.03,z,.68,.129,.68,cream)
+  if(stoneOnly)return
+  m.box(x,h+.152,z,.36,1.965,.36,white)
+  m.box(x,3.427,z,.484,.173,.484,cream)
+}
+function cafeSet(m,x,z,open){
+  const {rod}=sculpture(m,x,z)
+  rod([0,.196,0],[0,2.95,0],.034,.027,iron)
+  rod([0,.891,0],[0,.931,0],.48,.48,0x3d3833,10)
+  const point=(i,r,y)=>[x+Math.sin(i*Math.PI/5)*r,y,z+Math.cos(i*Math.PI/5)*r]
+  for(let j=0;j<10;j++){
+    const foot=i=>point(i,open?1.22:i%2?.239:.354,open?2.345:1.465)
+    const tip=i=>point(i,.065,2.927)
+    m.face(foot(j),foot(j+1),tip(j+1),tip(j),0,j%2?green:0x2a544d)
+    m.face(foot(j+1),foot(j),tip(j),tip(j+1),0,green)
+  }
+  for(const s of [-1,1]){
+    const u=x+s*.796
+    m.box(u,.63,z,.46,.044,.465,black)
+    for(const a of [-1,1]){
+      m.box(u+.192*s,.172,z+.203*a,.028,.945,.028,iron)
+      m.box(u-.182*s,.172,z+.203*a,.028,.488,.028,iron)
+      m.box(u+.193*s,.913+.117*a,z,.039,.046,.439,iron)
+    }
+  }
+}
+function mansard(m,x,z,length,corner=true){
+  const L=x-length/2,R=x+length/2,d=2.29,n=Math.ceil(length/3.4)
+  const p=(i,t)=>[L+(corner?d*t:0)+(length-(corner?2:1)*d*t)*i/n,3.687+t*2.174,z-d*t]
+  for(let i=0;i<n;i++)m.face(p(i,0),p(i+1,0),p(i+1,1),p(i,1),1,roof)
+  m.box(x,3.56,z-.045,length,.134,.197,cream,0,0,true)
+  m.box(x,3.55,z-1.722,length,.078,3.34,cream,0,0,true)
+  m.box(x,5.841,z-2.317,length-2*d,.12,.165,cream)
+}
+function arcade(m,b,near){
+  m.place(b)
+  if(!near){
+    m.box(-6.74,-.05,-1.665,25.71,5.862,54.31,0xfaf8f2,80,3)
+    m.box(13.94,-.05,13.842,15.71,5.862,23.277,0xfaf8f2,80,3)
+    m.box(.031,5.8,14.469,39.912,.087,24.47,0xc4c2bc,0,3)
+    m.box(-7.427,5.803,-13.242,25.968,.074,31.18,0xc7c6bf,0,3)
+    for(const x of [-13,-4,3.8,12.8])vent(m,x,5.894,x===-4?-16.6:10.5,2.02,1.53,1.014)
+    // Tall parapet over the meat market, stepping down over the café.
+    m.box(-9.062,5.84,26.432,22.37,1.162,.247,0xe5e1d6,62)
+    m.box(-20.136,5.84,-1.15,.22,1.162,55.33,0xe5e1d6,62)
+    m.box(-9.061,6.989,26.432,22.46,.103,.287,cream)
+    m.box(-20.136,6.989,-1.106,.287,.103,55.53,cream)
+    for(let i=0;i<8;i++)m.box(-20.11+i*3.15,5.913,26.568,.049,1.1,.048,0xb8b2a8)
+    mansard(m,-.204,28.841,44.72)
+    // Exposed return running down the south parking aisle.
+    m.place(shift(b,0,0,-turn))
+    mansard(m,.016,22.564,57.65,false)
+    courses(m,-1.583,.082,19.612,54.09,3.595,0xffffff)
+    for(const x of [-27.9,-24.04,-20.19,-16.29,-12.44,-8.57,-4.73,-.81,3.075,6.973,10.852,14.717,18.576,22.481,26.35])post(m,x,22.013)
+    for(const x of [-21.75,-13.9,-6.47,1.27,8.917,16.711]) {
+      entrance(m,x,.113,19.673,1.468,2.625,white,false)
+      panes(m,x+2.756,.567,19.675,3.342,2.17,2,iron,1,83)
+    }
+    for(const x of [21.16,23.73])panes(m,x,.635,19.7,1.88,2.191,1,iron,1,83)
+    board(m,22.341,5.146,22.72,2.6,1.811,galan)
+    m.sign(22.349,1.748,19.826,1.716,1.702,{text:'HERE’S',sub:'THE   BEEF',font:'bold 1em Georgia'})
+    m.box(-.242,.003,20.716,57,.097,3.239,0xcec1a7,0,66)
+    m.place(b)
+    // The public walkway is under the overhang, with a separate raised
+    // dining terrace, low stone piers and a stair on the north end.
+    m.box(0,.01,27.228,44.12,.131,3.848,0xd3c7af,0,66)
+    m.box(-5.856,.004,29.16,22.724,.199,2.923,0xa8957d,4,66)
+    m.box(15.491,.002,29.427,11.902,.193,2.26,0xb5a68d,4,66)
+    courses(m,1.087,.115,25.503,41.209,3.594,0xfffefa)
+    for(const x of [-21.871,-17.133,-13.071,-8.93,-4.769,-.589,3.711,7.873,12.021,16.19,20.66])
+      post(m,x,28.277)
+    panes(m,-18.13,.768,25.553,2.298,2.091,2,iron,1,83)
+    for(const x of [-15.22,-11.28,-7.314,-3.462,.605,4.79])m.box(x,.125,25.686,.204,3.464,.243,wood,72)
+    m.sign(-13.253,1.824,25.69,3.765,3.065,{text:'Welcome',sub:'W I N E     &     D I N E',font:'italic bold 1em Georgia',paper:'#40382d'})
+    m.sign(-2.873,1.719,25.686,15.091,3.115,mural)
+    entrance(m,-6.984,.152,25.721,1.418,2.82,wood,false)
+    for(const [x,w] of [[6.48,2.649],[11.184,2.931],[14.387,2.9],[19.502,3.315]]){
+      panes(m,x,.74,25.657,w,2.415,1,black,1,x<13?82:83)
+      flowerBox(m,x,.717,25.936,w-.066)
+    }
+    for(const x of [8.757,16.843])entrance(m,x,.139,25.66,1.61,2.893,white,false)
+    board(m,-5.935,4.984,28.988,4.816,1.918,milano)
+    for(const x of [-8.137,-5.932,-3.73])m.box(x,3.657,28.9,.062,.878,.083,0xc3c5c0)
+    for(const [x,art] of [[7.98,mercantile],[12.09,mercantile],[16.25,press],[20.645,press]]){
+      m.place(shift(b,x,28.37,-.526))
+      m.box(.453,3.416,0,1.223,.051,.051,iron)
+      board(m,.546,2.946,0,1.132,.848,art,white,.063)
+    }
+    return
+  }
+  const {rod}=sculpture(m,0,0)
+  for(const x of [-8.141,-5.935,-3.73])rod([x,3.689,28.938],[x,5.573,27.078],.028,.028,cream,4)
+  for(const x of [-17.11,-13.071,-8.93,-4.769,-.589,3.711]){
+    const length=x===3.711?1.19:3.59
+    post(m,x,30.579,true)
+    rail(m,x+.277+length/2,.22,30.575,length,1.076,wood,.148)
+    cafeSet(m,x+1.815,29.05,false)
+  }
+  rail(m,15.684,.196,30.502,11.267,1.206,black,.137)
+  for(const x of [-20.085,12.49,17.793])cafeSet(m,x,29.342,x<0)
+  for(const x of [-17.14,5.384,10.036,21.312]){
+    m.place(shift(b,x,29.477,turn))
+    rail(m,0,.115,0,2.141,1.225,black)
+  }
+  m.place(b)
+  board(m,-10.94,.919,30.67,3.39,.834,{paper:'#efeee6',ink:'#313733',text:'Daily Lunch Menu',sub:'Starting at $7.99',font:'italic 1em Georgia'},cream,.038)
+  for(let j=0;j<4;j++)m.box(21.411+j*.33,.008,27.326,.357,.202-j*.046,2.231,0xc9b9a5,0,66)
+  rod([21.235,1.37,28.371],[22.611,1.106,28.371],.031,.031,iron)
+  m.box(22.6,.024,28.373,.057,1.085,.057,iron)
+  for(const x of [-15.847,-12.128,-8.092,-4.233,.39,4.623,8.65]){
+    m.box(x,2.913,28.199,.022,.692,.022,iron)
+    pot(m,x,2.515,28.199,.245,x===4.623||x===8.65,wood)
+  }
+  m.box(8.5,3.671,32.219,.055,.059,1.079,iron)
+  m.box(8.5,3.169,31.764,.03,.538,.03,iron)
+  pot(m,8.5,2.589,31.764,.354,true)
+  for(const s of [0,Math.PI]){
+    m.place(shift(b,-20.2,33.233,-1.059+s))
+    m.sign(0,1.583,.012,.739,3.044,lunch)
+  }
+  m.place(b)
+  m.box(-20.351,0,33.007,.038,3.051,.038,iron)
+  for(const z of [-25,-21,-17,-13,-9,-5,-1,3,7,11,15,19,23]){
+    m.box(-22.805,.015,z,.245,.158,1.988,0xc0b5a1)
+    m.box(-25.27,.007,z-1.986,5.33,.012,.093,z>14?0x75b7cc:cream)
+  }
+  for(let i=0;i<6;i++){
+    m.place(shift(b,-27.12+i*.718,24.889,.421))
+    m.box(0,.009,0,.076,.009,3.34,0x74a8bb)
+  }
+}
+
+export const plaza=[{
+  ...base,draw:arcade,open:true,
+  plan({walk,lawn}){walk(0,31.58,47.82,1.875);lawn(0,33.726,45.67,1.829)},
+  collide(solid,post){
+    solid(-6.74,-1.665,25.71,54.31)
+    solid(13.94,13.842,15.71,23.277)
+    solid(-5.86,30.577,22.72,.148);solid(15.698,30.502,11.467,.132)
+    for(const x of [-17.14,5.384,10.036,21.312])solid(x,29.477,.127,2.141)
+    for(const x of [-21.871,-17.133,-13.071,-8.93,-4.769,-.589,3.711,7.873,12.021,16.19,20.66])post(x,28.277,.263)
+    for(const x of [-20.085,-15.295,-11.256,-7.115,-2.954,1.226,5.526,12.49,17.793])solid(x,29.063,1.987,.823)
+    post(-20.351,33.007,.063)
+    for(let i=0;i<15;i++)post(-22.013,-27.9+i*3.875,.279)
+  }
+}]
+export const marketParking=[-21,-13,-9,-1,3,11,15,19].map(z=>{
+  const p=shift(base,-25.448,z,-turn)
+  return [p.x,p.z,p.angle,4]
+})

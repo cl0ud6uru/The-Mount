@@ -9,3 +9,4 @@ __pycache__/
 /sites/
 /dist/*
 !/dist/Mount-Washington.html
+/Live_Images/

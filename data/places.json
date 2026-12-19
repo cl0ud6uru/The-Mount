@@ -70,6 +70,20 @@
   {"x":-1798,"z":1306,"name":"Dollar General","type":"shop"},
   {"x":-152,"z":640,"name":"State Farm","type":"shop"},
   {"x":255.65,"z":214.18,"name":"McFarland–Troutman–Proffitt Funeral Home","type":"shop","front":[275,196,260,202]},
-  {"x":194.85,"z":182.78,"name":"Gallant Fox Brewing","type":"shop","front":[211,165,195,176]},
-  {"x":153.8,"z":48,"name":"City Plaza Gazebo","type":"park"}
+  {"x":194.85,"z":182.78,"name":"Gallant Fox Brewing","type":"shop","front":[211,165,195,176],"category":"food","aliases":"Galleent Fox Gallant Fox Brewery","address":"155 N Bardstown Rd"},
+  {"x":153.8,"z":48,"name":"City Plaza Gazebo","type":"park"},
+  {"x":-222.62,"z":-311.34,"name":"Sissy's Tacos","type":"shop","front":[-235.9,-315.65,-216.36,-315.88],"category":"food","aliases":"The Jungle Food Truck Court","address":"580 N Bardstown Rd"},
+  {"x":206.94,"z":145.71,"name":"Mt. Washington Florist & Coffee Bar","type":"shop","front":[205,162,206.94,145.71],"address":"168 N Bardstown Rd","category":"food","aliases":"MW Florist Coffee Bar","unit":true},
+  {"x":219.6,"z":154.68,"name":"Grace on Main Boutique","type":"shop","front":[214,166,219.6,154.68],"address":"156 N Bardstown Rd","category":"shops","unit":true},
+  {"x":218.16,"z":179.15,"name":"The Modern Market","type":"shop","front":[221,170,218.16,179.15],"address":"151 N Bardstown Rd","category":"shops","unit":true},
+  {"x":226.93,"z":183.03,"name":"Entourage Hair Lounge","type":"shop","front":[231,175,226.93,183.03],"address":"145 N Bardstown Rd","category":"shops","unit":true},
+  {"x":239.5,"z":188.41,"name":"Mingus Electric","type":"shop","front":[243,181,239.5,188.41],"address":"135 N Bardstown Rd","category":"shops","unit":true},
+  {"x":275.03,"z":54.07,"name":"Beauty Lounge","type":"shop","front":[278,96,275.03,54.07],"address":"180 West Ave","category":"shops","unit":true},
+  {"x":-160.03,"z":-91.3,"name":"Milano Italian Restaurant","type":"shop","front":[-147,-96,-160.03,-91.3],"address":"435 N Bardstown Rd #2","category":"food","aliases":"Amore Mio Italian Restaurant","unit":true},
+  {"x":-162.89,"z":-75.52,"name":"Galan's Meat Market & Deli","type":"shop","front":[-139,-78,-162.89,-75.52],"address":"435 N Bardstown Rd","category":"food","unit":true},
+  {"x":-166.26,"z":-105,"name":"Main Street Mercantile","type":"shop","front":[-153,-111,-166.26,-105],"address":"435 N Bardstown Rd #3","category":"shops","unit":true},
+  {"x":-169.3,"z":-112.21,"name":"The Local Press Coffee","type":"shop","front":[-158,-122,-169.3,-112.21],"address":"435 N Bardstown Rd #4","category":"food","unit":true},
+  {"x":-255.49,"z":-298.77,"name":"Derby City Pizza Company","type":"shop","front":[-231,-301,-255.49,-298.77],"address":"587 N Bardstown Rd","category":"food","unit":true},
+  {"x":-219.03,"z":-349.31,"name":"The Treatment Room","type":"shop","front":[-247,-347,-219.03,-349.31],"category":"shops","unit":true},
+  {"x":-153.04,"z":-165.8,"name":"Mt. Washington Garage Door Co.","type":"shop","front":[-174,-161,-153.04,-165.8],"category":"shops","unit":true}
 ]

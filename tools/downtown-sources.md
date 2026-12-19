@@ -3,9 +3,24 @@
 The building models are original low-poly interpretations. References were checked visually and remain outside the game. The reconstructed elevations combine available street photography, roof shapes in the state aerial survey and the game's building polygons. Colors, signs, window placement, elevation details, planting, patio furniture and unphotographed sides are approximate. Aerial imagery and business pages can reflect different years.
 
 - [McFarland–Troutman–Proffitt Funeral Home](https://www.mcfarlandtroutmanfuneralhome.com/) at 111 North Bardstown Road. The [front elevation](https://d1rjyex4ui0ya6.cloudfront.net/siteimages/mcp/186902-22.jpg) shows gray walls, paired white windows, a wrought-iron porch and a projecting gabled wing.
-- [Gallant Fox Brewing](https://gallantfoxbrewing.com/mt-washington) at 155 North Bardstown Road. The [local business gallery](https://www.restaurantji.com/ky/mt-washington/gallant-fox-brewing-co-mt-washington-/gallery/) includes a [construction photo](https://s6.localdatacdn.com/ky/mt-washington/6418833/original/ahnGKhudoa.jpg) of orange metal cladding and sectional glass doors. The brewery and its slatted patio were modeled from that reference and the aerial footprint. The entrance treatment is inferred.
+- [Gallant Fox Brewing](https://gallantfoxbrewing.com/mt-washington) at 155 North Bardstown Road. The [local business gallery](https://www.restaurantji.com/ky/mt-washington/gallant-fox-brewing-co-mt-washington-/gallery/) includes a [construction photo](https://s6.localdatacdn.com/ky/mt-washington/6418833/original/ahnGKhudoa.jpg) of orange metal cladding and sectional glass doors. The brewery and its slatted patio were modeled from that reference and the aerial footprint. The front entrance, canopy, marquee and corner landscaping also draw on the West Street views below.
 - [Dairy Queen](https://www.dairyqueen.com/en-us/locations/ky/mount-washington/405-n-bardstown-rd/12894/) at 405 North Bardstown Road. The [local listing](https://www.restaurantji.com/ky/mt-washington/dairy-queen-/) provides a partial exterior view. Site orientation, white flat roof and drive-through are based on aerial imagery. Trim, sign, storefront and door dimensions are estimated.
 - [Ace Hardware](https://www.acehardware.com/store-details/19327) at 337 North Bardstown Road. The aerial survey shows stepped front wings, a white roof, parking and a garden yard. Storefront glazing, signage, colors and details are inferred from the store type.
+
+## Street-level details
+
+A set of 21 locally supplied Google Maps Street View screenshots informed the modeling of the following locations. The photographs remain outside the game. All illustrated signs, reflections and textures are drawn in code. The underlying map spans multiple survey dates. The view from a single camera cannot establish exact dimensions, rear elevations or the current use of a building.
+
+- At West Street and North Bardstown, the references show the orange marquee and slatted patio at Gallant Fox, the low shop row, a covered café terrace and the glazing and precast panels of Peoples Bank. The smaller gabled Beauty Lounge building and the taller stepped façade across Snapp are modeled using the older survey outlines.
+- The north block uses the gabled white storefront, two-story red brick office, back apartments, shared driveways, mailboxes and green-trimmed service station visible around 479–495 North Bardstown.
+- The side of the library facing Snapp, the Water Street school walls, the shops on Flatlick and the East Brooke Court office, fence and filling station use the visible elevations and estimated trim details.
+- The homes on Snapp, Wilmington, Sunnyside, Dover and Woodpointe informed the roof and porch styles. Landscaping, utility lines, bins, driveway cuts, parking occupancy and smaller yard features are approximate.
+
+## Sissy’s Tacos and The Jungle Food Truck Court
+
+Twenty-two local views of the September 2024 Google Street View panoramas on North Bardstown Road show 580 and the block between Meadowview and Fairlane. The long west wall provides the orientation for the patio and red trailer. The projecting gable covers an open forecourt, and the separate south shelter opens onto the driveway. The road-facing windows, menu boards, animal figures, utility service, parking arrows, marquee and perimeter banners use hand-built shapes and original artwork. Small menu lettering and obscured figures are simplified.
+
+The same views show the Treatment Room and yoga studio, Derby City Pizza, the auto shop, the brick UofL Health and coin laundry building and the small offices across the road. Dimensions and unseen elevations are estimates. The local reference images are excluded from the build.
 
 ## Aerial imagery
 
@@ -14,3 +29,9 @@ The building models are original low-poly interpretations. References were check
 - [111–155 North Bardstown and the Water Street corner](https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_Phase3_3IN/ImageServer/exportImage?bbox=-85.54317705366299,38.047765967029996,-85.54169590976416,38.048937032699754&bboxSR=4326&imageSR=3857&size=1200,1200&format=jpg&f=image)
 - [405 North Bardstown](https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_Phase3_3IN/ImageServer/exportImage?bbox=-85.54722171584824,38.04996396721016,-85.54631024267974,38.05068462300693&bboxSR=4326&imageSR=3857&size=1200,1200&format=jpg&f=image)
 - [337 North Bardstown](https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_Phase3_3IN/ImageServer/exportImage?bbox=-85.54626466902131,38.048919016304836,-85.54501139341461,38.0499099180254&bboxSR=4326&imageSR=3857&size=1200,1200&format=jpg&f=image)
+
+## Downtown businesses and the colonnade
+
+The September and December 2024 street views show the vacant fenced corner at Old Mill, the blue house, and the shops on both sides of North Bardstown. The later [Modern Market](https://shopthemodernmarket.com/pages/about-us) occupies the bay at 151 that was boarded up in those views. [Entourage Hair Lounge](https://www.entouragehairlounge.com/), [Mingus Electric](https://www.minguselectric.com/contact) and the [florist and coffee bar](https://travelbullitt.org/listing/mt-washington-florist-coffee-bar/) provide address checks. The signage, terrace furniture and window displays are illustrations.
+
+The frontage at 435 North Bardstown uses the photographed Milano name, green umbrellas and covered arcade. The restaurant search also accepts Amore Mio. Galan’s, Main Street Mercantile and [The Local Press Coffee](https://travelbullitt.org/listing/the-local-press-coffee/) share that address. Suite positions, roof returns, the café mural and planting are interpretations. The game combines different survey dates and does not represent a live business directory.

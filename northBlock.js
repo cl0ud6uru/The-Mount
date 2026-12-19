@@ -1,0 +1,405 @@
+// North Bardstown, north of Snapp Street. Local +Z faces the street.
+// Reuse the building atlas and the existing distance-based detail batches.
+import {surface} from './pavement.js';
+
+const shingle=1, louver=5, siding=48, loading=58, stucco=62, glass=64,
+  brick=67, shopGlass=71, leaves=78, block=4;
+const ivory=0xf4f0dc, white=0xfafafa, dark=0x28282a, concrete=0xb2aba2;
+const pumpXs=[-2.75,2.75];
+const office={x:-153.04,z:-165.8,angle:-1.2077};
+
+function offset(b,x,z,turn=0) {
+  const c=Math.cos(b.angle),s=Math.sin(b.angle);
+  return {x:b.x+x*c+z*s,z:b.z+z*c-x*s,angle:b.angle+turn};
+}
+
+// The asphalt loop and forecourt are classified partly as grass in the
+// overhead survey. End each apron at Bardstown's slanted pavement edge.
+export function northPaving(tile,quad) {
+  tile(office.x,office.z);
+  function strip(a,b,c,d,color,finish=surface.old,y=-.012) {
+    const points=[a,b,c,d].map(([u,v])=>{
+      const {x,z}=offset(office,u,v);
+      return [x,z];
+    });
+    quad(...points,y,color,finish);
+  }
+  const asphalt=0x8a8277;
+  strip([-10,-12],[-5,-12],[-5.17,7.16],[-10,7.16],asphalt);
+  strip([-10,7.16],[-5.17,7.16],[-5.8,14],[-10,14],asphalt);
+  strip([-10,14],[-5.8,14],[-4.37,17.6],[-11.3,17.8],asphalt);
+  strip([5,-12],[9.65,-12],[9.28,7.16],[5.17,7.16],0x8b8173);
+  strip([5.17,7.16],[9.28,7.16],[9.11,14],[4.36,14],0x908678);
+  strip([4.36,14],[9.11,14],[10.5,17.2],[2.95,17.4],0x95897a);
+  strip([-10,-13],[9.65,-13],[9.65,-7.2],[-10,-7.2],0x756f6b,surface.old,-.023);
+  strip([-30,2],[-17,5],[-14.5,17.9],[-34,18.46],0xb4a895,surface.grass);
+  strip([-17,5],[-12.37,10.8],[-12.28,17.9],[-14.5,17.9],0xa89c83,surface.grass);
+  strip([-17,5],[-16,-6],[-12.32,-8],[-12.37,10.8],0x928561,surface.grass);
+  strip([10.52,-12],[39,-12],[39,16.4],[10.52,17.2],0x585856,surface.road);
+  strip([9.65,-12],[10.52,-12],[10.52,12.3],[9.21,12.3],0x76814b,surface.grass);
+  strip([9.21,12.3],[10.52,12.3],[10.52,14.63],[9.13,14],0x827f52,surface.grass);
+  strip([-12.32,-8],[-10.08,-9],[-10.08,12.2],[-12.37,10.8],0x77814f,surface.grass);
+  for(let i=0;i<6;i++) {
+    const z=-5+i*2.81;
+    strip([10.9,z],[16.04,z],[16.04,z+.095],[10.9,z+.095],0xdeb366,surface.paint,.004);
+  }
+}
+
+function panel(m,x,y,z,w,h,skin,color=white) {
+  m.face([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],skin,color);
+}
+
+// Stagger the masonry texture by whole bricks each storey. Clip the outer
+// bays and the top courses to the roofline without stretching the pattern.
+function brickCourses(m,z,w,y,phase,rise=0) {
+  const height=x=>rise?rise*(1-Math.abs(2*x/w)):2.12;
+  const span=w/(rise?6:Math.round(w/2));
+  for(let left=-w/2-phase*span;left<w/2-.001;left+=span) {
+    const a=Math.max(-w/2,left),b=Math.min(w/2,left+span);
+    m.face([a,y,z],[b,y,z],[b,y+height(b),z],[a,y+height(a),z],brick,0xf0eee9);
+    const uv=m.uv,n=uv.length,v=uv[n-7],dv=uv[n-1]-v;
+    const u=uv[n-8],du=uv[n-6]-u;
+    uv[n-8]=uv[n-2]=u+du*(a-left)/span;
+    uv[n-6]=uv[n-4]=u+du*(b-left)/span;
+    uv[n-3]=v+dv*height(b)/2.12;
+    uv[n-1]=v+dv*height(a)/2.12;
+  }
+}
+
+function gable(m,x,y,z,w,d,rise,roof,skin,color) {
+  const a=[x-w/2,y,z+d/2],b=[x+w/2,y,z+d/2],c=[x+w/2,y,z-d/2],e=[x-w/2,y,z-d/2];
+  const f=[x,y+rise,z+d/2],g=[x,y+rise,z-d/2];
+  if(skin!==brick){
+    m.face(a,b,f,null,skin,color);
+    m.face(c,e,g,null,skin,color);
+    m.face(e,c,b,a,0,ivory);
+  }
+  const lift=([X,Y,Z],h=.16)=>[X,Y+h,Z];
+  for(const [p,q,r,t] of [[a,f,g,e],[f,b,c,g]]) {
+    m.face(t,r,q,p,0,ivory);
+    m.face(p,q,lift(q),lift(p),0,ivory);
+    m.face(r,t,lift(t),lift(r),0,ivory);
+    m.face(lift(p),lift(q),lift(q,.201),lift(p,.201),0,0x443c37);
+    m.face(lift(r),lift(t),lift(t,.201),lift(r,.201),0,0x443c37);
+    m.face(lift(p,.201),lift(q,.201),lift(r,.201),lift(t,.201),shingle,roof);
+  }
+  m.box(x,y+rise+.17,z,.134,.084,d+.04,0x49423d);
+  for(const sign of [-1,1]) {
+    m.box(x+sign*w/2,y-.06,z,.12,.22,d,ivory);
+    m.box(x+sign*(w/2+.07),y+.068,z,.135,.11,d,skin===brick?0x48392d:0xc8c1ad);
+  }
+}
+
+function windowSash(m,x,y,z,w,h,shutters=false) {
+  m.box(x,y,z+.044,w,h,.11,white);
+  panel(m,x,y+.073,z+.105,w-.145,h-.146,glass);
+  m.box(x,y+h*.48,z+.115,w-.09,.055,.045,white);
+  m.box(x,y-.046,z+.075,w+.091,.062,.19,ivory);
+  if(shutters)for(const s of [-1,1]){
+    const cx=x+s*(w/2+.197);
+    m.box(cx,y,z+.04,.37,h,.1,0x888177);
+    for(const yy of [y+.05,y+h*.5+.025])panel(m,cx,yy,z+.105,.282,h/2-.08,louver,0xaca399);
+  }
+}
+
+function bush(m,x,z) {
+  const p=(i,y,r)=>[x+Math.sin(i*Math.PI/4)*r,y,z+Math.cos(i*Math.PI/4)*r];
+  for(let i=0;i<8;i++) {
+    m.face(p(i,0,.72),p(i+1,0,.72),p(i+1,.68,.9),p(i,.68,.9),leaves,0xa4b287);
+    m.face(p(i,.68,.9),p(i+1,.68,.9),p(i+1,1.25,.61),p(i,1.25,.61),leaves,0xb8cb9f);
+    m.face(p(i,1.25,.61),p(i+1,1.25,.61),[x,1.5,z],null,leaves,0xc2d0b9);
+  }
+}
+
+function garageOffice(m,b,detail) {
+  const front=b.d/2;
+  if(!detail) {
+    // Break the long faces into bays so individual bricks stay the same scale.
+    for(let i=0;i<4;i++){
+      const width=i%2?b.d:b.w,depth=i%2?b.w:b.d;
+      m.place(offset(b,0,0,i*Math.PI/2));
+      for(let row=0;row<3;row++)
+        brickCourses(m,depth/2,width,row*2.12-.06,row*3/8);
+      if(i%2===0)brickCourses(m,depth/2,width+.63,6.3,0,1.99);
+      if(i)for(const x of [-3.9,2.1])for(const y of [.65,3.87])
+        windowSash(m,x,y,depth/2,.92,2.07);
+    }
+    m.place(b);
+    gable(m,0,6.3,0,b.w+.63,b.d+.62,1.99,0x79675b,brick,white);
+    for(const x of [-3.2,3.2])windowSash(m,x,3.87,front,1.04,2.1,true);
+    windowSash(m,3.2,.65,front,1.04,2.1,true);
+    // Off-centre door beneath the short cream portico.
+    m.box(-.43,.19,front+.03,1.21,2.37,.13,ivory);
+    m.box(-.43,.21,front+.116,1.04,2.26,.06,0x433129);
+    panel(m,-.43,1.18,front+.152,.78,1.08,shopGlass);
+    m.box(-2.09,1.44,front+.06,1.41,.74,.078,ivory);
+    m.box(-1.33,-.05,8.22,3.89,.27,2.37,concrete);
+    for(const s of [-1,1])m.box(-1.33+1.76*s,.22,9.22,.28,2.74,.28,ivory);
+    gable(m,-1.33,2.96,8.39,4.65,2.83,.86,0x794d38,siding,0x999c83);
+    return;
+  }
+  m.box(.006,1.12,front+.18,.081,.071,.11,0xb5a172);
+  m.box(-.43,.224,front+.19,1.45,.12,.373,0x907963);
+  m.box(0,8.08,front+.33,.125,.143,.216,white);
+  for(const s of [-1,1]) {
+    bush(m,-1.33+s*2.65,8.17);
+    m.box(s*5.16,0,front+.06,.1,6.33,.1,0x503a30);
+    m.box(s*5.34,6.23,front+.06,.438,.108,.109,0x503a30);
+    m.box(-1.33+s*1.76,2.82,9.22,.37,.14,.36,ivory);
+    m.box(-1.33+s*1.76,.22,9.22,.37,.12,.36,ivory);
+  }
+  m.box(-1.33,-.05,9.93,1.49,.09,1.13,concrete);
+  m.box(-3.32,-.05,11.21,5.46,.09,1.44,concrete);
+  // Low timber rack of individual metal mailboxes on the grass verge.
+  for(const x of [-3.96,-1.16])m.box(x,-.05,14.18,.126,1.11,.126,0x765536);
+  m.box(-2.56,1.03,14.18,3.23,.086,.18,0x765536);
+  for(let i=0;i<9;i++){
+    const x=-4+i*.36;
+    const gray=i===4?0x72767d:0x8d9093;
+    m.box(x,1.11,14.18,.305,.22,.53,gray);
+    for(let j=0;j<5;j++){
+      const p=(k,z)=>[x-.1525*Math.cos(k*Math.PI/5),1.33+.109*Math.sin(k*Math.PI/5),z];
+      m.face(p(j,14.445),p(j+1,14.445),p(j+1,13.915),p(j,13.915),0,gray);
+      m.face(p(j+1,14.445),p(j,14.445),[x,1.33,14.445],null,0,gray);
+      m.face(p(j,13.915),p(j+1,13.915),[x,1.33,13.915],null,0,gray);
+    }
+    m.box(x,1.28,14.46,.093,.047,.036,dark);
+    m.box(x+.154,1.227,14.281,.018,.042,.201,0x9b4134);
+  }
+  // Fence and painted parking bays along the adjoining fuel forecourt.
+  for(let z=-16;z<=11;z+=3)m.box(10.48,-.04,z,.068,1.27,.068,dark);
+  for(const y of [.12,1.14])m.box(10.48,y,-2.5,.061,.062,27,dark);
+  // Crossed wires are visible from the drive and from the fuel pumps.
+  for(let i=0;i<105;i++)for(const s of [-1,1]){
+    const z=-15.55+i*.25,w=z+s*.44;
+    const a=[10.48,.12,z],c=[10.48,1.14,w+.017],d=[10.48,1.14,w],p=[10.48,.12,z+.017];
+    m.face(a,p,c,d,0,0x5a605c);
+    m.face(d,c,p,a,0,0x5a605c);
+  }
+  m.box(-10.09,-.05,.18,.165,.193,24.76,0x908672);
+  m.box(8.89,-.05,16.23,1.23,.076,1.1,concrete);
+  m.box(8.89,.025,16.23,.76,.018,.67,0x3e3530);
+  for(let k=0;k<6;k++)m.box(8.89,.043,15.98+.1*k,.77,.022,.03,0x90816e);
+  // Wood screen and hedge beside the far end of the drive.
+  m.box(10.47,-.05,-18.09,.137,1.79,4.12,0x845339,72);
+  m.box(12.23,-.05,-20.09,3.56,1.79,.137,0x78452c,72);
+  bush(m,11.63,-20.86);bush(m,13.35,-20.94);
+}
+
+function gableShop(m,b,detail) {
+  const front=b.d/2;
+  if(!detail) {
+    // Painted brick under the low canopy, with a white windowed attic.
+    for(let side=0;side<4;side++){
+      const width=side%2?b.d:b.w,depth=side%2?b.w:b.d,n=Math.round(width/1.1);
+      m.place(offset(b,0,0,side*Math.PI/2));
+      for(let i=0;i<n;i++)for(let row=0;row<4;row++)
+        panel(m,width*((i+.5)/n-.5),row*.78-.06,depth/2,width/n,.78,block,0xeaf3ff);
+    }
+    m.place(b);
+    gable(m,0,3.06,0,b.w+.66,b.d+.57,2.71,0x636572,stucco,0xeaf3ff);
+    for(const x of [-2.04,2.53])for(const s of [-1,1])
+      windowSash(m,x+s*.47,.83,front,.91,1.47);
+    m.box(-.18,.07,front+.058,1.07,2.21,.135,0x224480);
+    panel(m,-.18,.93,front+.14,.81,1.19,shopGlass);
+    m.box(0,-.05,7.57,9.32,.14,2.69,concrete);
+    m.box(0,2.59,7.67,9.89,.29,3.02,0xe3e1d8,0,shingle,true);
+    m.box(0,2.86,8.54,2.61,.99,.24,white);
+    panel(m,0,2.91,8.675,2.59,.2,0,0x224480);
+    for(const x of [-.88,.88])panel(m,x,3.25,8.675,.38,.4,0,0xad3d3a);
+    for(const x of [-4.18,4.18]){
+      for(let row=0;row<3;row++)m.box(x,.09+.84*row,8.56,.5,.84,.51,0xeaf3ff,block);
+      m.box(x,2.42,8.56,.65,.13,.62,white);
+    }
+    m.place(offset(b,b.w/2,0,Math.PI/2));
+    for(const x of [-3.48,.2,3.82])windowSash(m,x,.85,0,.97,1.4);
+    return;
+  }
+  windowSash(m,0,4.05,front+.34,.82,1);
+  m.face([-.61,5.24,front+.31],[.61,5.24,front+.31],[0,5.57,front+.31],null,louver,0x6b6d70);
+  m.box(0,3.6,front+.56,.98,.45,.49,0x646467,louver);
+  m.box(4.43,-.04,front+.07,.09,3.14,.085,white);
+  m.box(-.18,.094,front+.484,1.19,.022,.715,0x615349);
+  m.box(-4.12,1.03,7.44,.107,.102,2.2,0x7e8581);
+  for(let i=0;i<12;i++)m.box(-4.12,.092,6.51+.17*i,.055,.94,.054,0x7e8581);
+  m.box(5.47,-.04,2.78,.73,1.1,.76,0x28463d);
+  m.box(5.47,1.052,2.78,.81,.11,.84,dark);
+}
+
+function apartments(m,b,detail) {
+  const front=b.d/2,timber=0x74372a;
+  if(!detail) {
+    m.box(0,-.06,0,b.w,3.14,b.d,ivory,stucco);
+    m.box(0,3.08,0,b.w,3.1,b.d,0xbbba9d,siding);
+    m.place(offset(b,0,0,Math.PI/2));
+    gable(m,0,6.18,0,b.d+.72,b.w+.75,1.78,0x805c48,siding,0xbbba9d);
+    m.place(b);
+  }
+  for(const x of [-b.w/3,0,b.w/3]) {
+    if(!detail) {
+      for(const s of [-1,1]){
+        panel(m,x+s*4.89,.01,front+.036,2.97,2.63,loading,0x57453e);
+        m.box(x+s*.81,3.08,front+.05,1.06,2.22,.1,0x4a3729);
+        for(const dx of [3.61,5.52])windowSash(m,x+s*dx,3.83,front,1.06,1.38);
+        m.box(x+s*1.96,-.04,front+1.45,.173,5.78,.173,timber);
+      }
+      m.box(x,2.87,front+.85,4.29,.21,1.76,timber,0,0,true);
+      m.box(x,5.67,front+.96,4.69,.22,2.05,ivory,0,shingle,true);
+      continue;
+    }
+    // Open stairs from each landing down to the garage court.
+    for(const s of [-1,1]){
+      const cx=x+s*.81;
+      m.box(cx,3.08,front+.117,1.17,2.31,.107,ivory);
+      m.box(cx,3.08,front+.17,1.03,2.22,.09,0x463328);
+      m.box(cx+s*.33,4.05,front+.23,.068,.072,.062,ivory);
+      m.box(x+s*1.96,4.01,front+.86,.083,.091,1.62,timber);
+    }
+    m.box(x+.56,4.01,front+1.66,2.85,.095,.09,timber);
+    for(let k=0;k<13;k++)m.box(x-.84+k*.217,3.08,front+1.659,.044,.94,.046,timber);
+    m.box(x-2.14,-.01,front+2.86,.105,4.14,.11,timber);
+    for(let k=0;k<16;k++){
+      const u=x-2.01+k*.263,y=3.08*(1-k/16);
+      m.box(u,y-.19,front+2.31,.264,.19,1.16,timber);
+      m.box(u,y,front+2.85,.05,.91,.05,timber);
+    }
+    for(const z of [front+1.78,front+2.85]) {
+      for(const y of [-.18,.875]) {
+        const a=x-2.14,c=a+4.208;
+        m.face([a,3.18+y,z],[c,.10+y,z],[c,.2+y,z],[a,3.28+y,z],0,timber);
+      }
+    }
+  }
+}
+
+function fuelShop(m,b,detail) {
+  const front=b.d/2,strip=0x227c69;
+  if(!detail) {
+    // The narrower stockroom fills only the back left of the L-shaped lot.
+    m.box(0,-.06,3,b.w,4.61,9.18,ivory,stucco);
+    m.box(-5.76,-.06,-4.59,3.72,4.57,6,ivory,stucco);
+    for(let row=0;row<3;row++)for(let i=0;i<10;i++){
+      const q=(i-4.5)*1.525;
+      panel(m,q,-.05+row*1.51,front+.008,1.525,1.51,block,ivory);
+      m.face([-7.637,-.05+row*1.51,q-.7625],[-7.637,-.05+row*1.51,q+.7625],
+        [-7.637,1.46+row*1.51,q+.7625],[-7.637,1.46+row*1.51,q-.7625],block,ivory);
+    }
+    for(const y of [.48,2.86,4.47]){
+      m.box(0,y,3,b.w+.08,.16,9.25,strip);
+      m.box(-5.76,y,-4.6,3.76,.16,6.02,strip);
+    }
+    for(const x of [-5.59,-2.31,1.01,6.17])panel(m,x,.73,front+.05,2.65,1.63,shopGlass);
+    m.box(3.77,.025,front+.06,2.26,2.41,.158,white);
+    panel(m,3.77,.035,front+.154,2.16,2.34,shopGlass);
+    m.box(3.77,.035,front+.17,.079,2.34,.096,white);
+    return;
+  }
+  // Ice chest, printed window cards and two yellow bollards flanking the doors.
+  m.box(-2.12,-.04,front+.57,2.31,1.32,1.06,white);
+  panel(m,-2.12,.19,front+1.11,2.15,.48,0,0x447bad);
+  for(const s of [-1,1])m.box(-2.12+s*.51,.76,front+1.12,.95,.427,.04,0xadb7c2);
+  for(const x of [-5.91,-4.98,-.14,.68,5.57,6.72]){
+    const tint=x>0?0x389384:0xac4831;
+    panel(m,x,1.14,front+.076,.62,.92,0,ivory);
+    panel(m,x,1.37,front+.088,.533,.62,0,tint);
+  }
+  for(const x of [-6.58,-2.59,1.55,5.7]){
+    m.box(x,3.97,front+.142,.34,.208,.32,dark);
+    m.box(x,3.924,front+.22,.284,.086,.238,white);
+  }
+  for(const x of [1.96,5.18])m.box(x,0,front+1.16,.14,.91,.14,0xe9af26);
+  m.place(offset(b,-b.w/2,0,-Math.PI/2));
+  for(const x of [-4.32,-2.72,-1.51,1.53,3.68]){
+    m.box(x,0,.103,.069,3.79,.071,0x787569);
+    m.box(x,3.61,.159,.27,.22,.261,dark);
+    m.box(x,.86,.14,.239,.39,.23,0x878781);
+  }
+  m.box(-1.4,2.1,.064,.8,1.03,.091,0xb5b4ac);
+}
+
+// A small, original sunburst on the green fascia. No bitmap or logo asset.
+function roundel(m,y,z) {
+  const point=(i,r)=>[Math.sin(i*Math.PI/12)*r,y+Math.cos(i*Math.PI/12)*r,z];
+  for(let i=0;i<24;i++){
+    const r=i%2?.271:.408,s=i%2?.408:.271;
+    m.face(point(i+1,.51),point(i,.51),point(i,r),point(i+1,s),0,white);
+    m.face(point(i+1,s),point(i,r),point(i,.19),point(i+1,.19),0,0x7eb535);
+    m.face(point(i+1,.19),point(i,.19),[0,y,z],null,0,0xf6ca37);
+  }
+}
+
+function canopy(m,b,detail) {
+  const green=0x007345;
+  if(!detail) {
+    m.box(0,4.43,0,b.w,.82,b.d,ivory,0,0,true);
+    m.box(0,4.58,0,b.w+.05,.42,b.d+.05,green);
+    m.box(0,4.88,0,b.w+.08,.066,b.d+.08,0xb0cd41);
+    m.box(0,4.37,0,b.w+.024,.077,b.d+.024,0x777a75);
+    for(let i=0;i<4;i++){
+      m.place(offset(b,0,0,i*Math.PI/2));
+      roundel(m,4.83,(i%2?b.w:b.d)/2+.079);
+    }
+    m.place(b);
+  }else {
+    for(const x of [-3.8,-1.23,1.23,3.8])for(const z of [-2.59,2.59])
+      m.box(x,4.315,z,.45,.12,.59,0xfff7dc,0,0,true);
+  }
+  for(const x of pumpXs) {
+    if(!detail) {
+      m.box(x,-.05,0,.96,.23,2.8,concrete);
+      m.box(x,.18,-.71,.49,4.27,.42,ivory);
+      m.box(x,3.1,-.71,.56,1.36,.51,green);
+      m.box(x,.18,.24,.78,1.94,1.07,white);
+      m.box(x,.21,.24,.8,.38,1.1,green);
+      m.box(x,2.07,.24,.95,.29,1.23,ivory);
+      m.box(x,2.12,.24,.97,.12,1.26,green);
+      continue;
+    }
+    for(const sign of [-1,1]) {
+      m.place(offset(b,x+sign*.4,.24,sign*Math.PI/2));
+      panel(m,0,1.26,.02,.76,.51,0,dark);
+      panel(m,0,1.36,.032,.52,.27,0,0x7b999a);
+      for(let i=0;i<3;i++)m.box(-.25+i*.25,.93,.034,.18,.13,.074,i===2?green:0xebe283);
+      m.box(.468,.52,.07,.05,1.24,.068,dark);
+      m.box(.76,.51,.08,.049,1.51,.068,dark);
+      m.box(.61,.481,.08,.36,.052,.068,dark);
+      m.box(.61,1.96,.08,.36,.062,.068,dark);
+    }
+    m.place(b);
+    m.box(x,1.89,.794,.46,.043,.05,green);
+    m.box(x,.71,.796,.51,.68,.05,0xe7ebe5);
+    m.box(x,.81,.836,.39,.21,.03,0x77ad75);
+    for(const s of [-1,1])m.box(x+s*.37,.14,1.25,.064,.57,.064,0xf1bb35);
+    m.box(x,.67,1.25,.81,.072,.068,0xf1bb35);
+  }
+}
+
+// Match by survey centre since these five footprints have no place names.
+const sites=new Map([
+  [office.x,[office.z,garageOffice]],[-160.75,[-186.87,gableShop]],
+  [-103.89,[-186.36,apartments]],[-133.81,[-144.33,fuelShop]],[-147.67,[-134.32,canopy]]
+]);
+function model(b) {
+  const site=sites.get(b.x);
+  return site?.[0]===b.z && site[1];
+}
+
+export function buildNorthBlock(m,{b},layer) {
+  const draw=model(b);
+  if(!draw)return false;
+  if(layer==='shell'||layer==='details'){
+    m.place(b);
+    draw(m,b,layer==='details');
+  }
+  return true;
+}
+
+// The survey polygon is the canopy roof. Only its pump islands block driving.
+export function addPumpColliders(b,circle) {
+  if(model(b)!==canopy)return false;
+  for(const x of pumpXs)for(const z of [-.9,0,.9]){
+    const p=offset(b,x,z);
+    circle(p.x,p.z,.48);
+  }
+  return true;
+}

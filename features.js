@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import furniture from './data/features.json' with {type:'json'}
+import {furniture} from './scenery.js'
 import detail from './data/details.json' with {type:'json'}
 
 // The lamps and AI share one clock. Opposing approaches share a phase,
@@ -112,6 +112,9 @@ function signs() {
   }
   ctx.restore();
   label('ped',1330,0,160,160);
+  plate(1510,16,234,76,5,'#f3efdf');
+  text('West St',1627,56,53,210,'#25241f');
+  label('west',1510,16,234,76);
   const names = new Set(furniture.lights.map(r=>r[8]));
   for (const r of furniture.stops) { names.add(r[3]); names.add(r[4]); }
   names.delete('');
@@ -223,6 +226,10 @@ export function addFeatures(scene, roads, buildings) {
     box(0,height/2,0,.072,height,.052,metal);
     sign('stop',0,2.18,.045,.88,.88);
     sign('back',0,2.18,.038,.88,.88,true);
+    if(x===189.98&&z===140.93){
+      box(0,2.55,0,.066,.37,.046,metal);
+      sign('west',0,2.759,.044,.57,.187);
+    }
     if (cross) {
       blade(cross,2.87);
       frame(x,z,angle+Math.PI/2);
@@ -250,7 +257,14 @@ export function addFeatures(scene, roads, buildings) {
   }
   function lamp([x,z,angle,center]) {
     frame(x,z,angle);
-    if (center) {
+    if(x===189.03&&z===143.48){
+      post(0,.36,0,.21,.71,dark);
+      post(0,2.08,0,.105,3.66,dark);
+      for(const [y,d,h,tint] of [[3.76,.23,.14,dark],[3.89,.26,.16,0xdce0df],
+        [4.05,.342,.21,0xf7f7f4],[4.21,.235,.116,0xe8ebe9],[4.31,.155,.107,dark]]){
+        post(0,y,0,d,h,tint);
+      }
+    } else if (center) {
       // Black cast-iron lanterns line the old downtown streets.
       post(0,.32,0,.32,.64,iron);
       post(0,2.14,0,.149,3.6,iron);
@@ -287,18 +301,20 @@ export function addFeatures(scene, roads, buildings) {
     box(0,.495,.27,.061,.061,.038,iron);
   }
 
-  const mailColors=[0x31424a,0x29292d,0xe1dccd,0x424943,0x2b3546,0x9d9c8e];
+  const mailColors=[0x262829,0x333331,0xd8d5cd,0x252829,0x232728,0x414039];
   function mailbox([x,z,angle],index) {
     frame(x,z,angle);
-    const painted=index%3 === 0 ? 0xe5ded0 : 0x785840;
+    const painted=index%5===0 ? 0xe5ded0 : index%3===0 ? 0x785840 : iron;
     const shell=mailColors[index%mailColors.length];
-    box(0,.549,-.212,.118,1.12,.118,painted);
+    box(0,.549,-.212,.092,1.12,.092,painted);
     box(0,1.021,0,.161,.094,.648,painted);
     box(0,1.169,.033,.251,.209,.523,shell);
     put(poles,0,1.273,.033,.255,.523,.255,shell,0,Math.PI/2);
     box(0,1.275,.301,.066,.036,.034,metal);
-    box(.136,1.29,.105,.023,.247,.033,0xc72d22);
-    box(.136,1.38,.143,.023,.067,.093,0xe04231);
+    if(index%7===0) {
+      box(.136,1.29,.105,.023,.247,.033,0xc72d22);
+      box(.136,1.38,.143,.023,.067,.093,0xe04231);
+    } else box(.136,1.216,.013,.023,.04,.23,0xad3b2f);
   }
 
   function bin([x,z,angle,commercial]) {
@@ -404,6 +420,7 @@ export function addFeatures(scene, roads, buildings) {
     const d=Math.hypot(x-px,z-pz);
     const upper=[[-1.161,11.405,.011],[1.161,11.405,.011],[0,11.84,.011]];
     const lines=[[.2,6.44,.018],[-.2,7.02,.017],[-.142,8.34,.014]];
+    if(phone)lines.push([.136,6.59,.017],[-.14,7.25,.016]);
     if(!phone) lines.push(...upper);
     for(const [off,y,sag] of lines) {
       catenary(px+Math.cos(pa)*off,pz-Math.sin(pa)*off,x+c*off,z-s*off,y,d*sag);
@@ -535,6 +552,7 @@ export function addFeatures(scene, roads, buildings) {
       near(detail.hydrants,159,hydrant);
       near(detail.boxes,142,mailbox);
       near(detail.bins,150,bin);
+      near([[189.14,140.52,2.55,0],[178.18,155.02,1.4,0]],150,bin);
       near(detail.benches,182,bench);
       near(detail.fences,298,rails);
       for (const m of batches) {

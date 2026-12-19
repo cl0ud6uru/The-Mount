@@ -1,3 +1,4 @@
+import {siteFor} from './business/index.js'
 import {Vector3} from 'three'
 import {createRouter} from './routing.js'
 import {clamp} from './physics.js'
@@ -21,6 +22,7 @@ function tile(roads,buildings,trees){
   ctx.fillStyle='#256280'
   for(const p of water){ctx.beginPath();draw(p);ctx.fill()}
   for(const b of buildings){
+    if(siteFor(b)?.cleared)continue
     ctx.beginPath();draw(b.p)
     ctx.fillStyle=b.type==='house'?'#40545a':b.name?'#67787c':'#526268'
     ctx.fill()
@@ -115,7 +117,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     const q=format(search.value.trim())
     $('list').replaceChildren()
     if(!q){$('list').append(...buttons);$('list').scrollTop=0;return}
-    const options=[...places,...roadNames].filter(p=>format(p.name).includes(q))
+    const options=[...places,...roadNames].filter(p=>[p.name,p.aliases,p.address].some(s=>s&&format(s).includes(q)))
     options.sort((a,b)=>Number(format(b.name).startsWith(q))-Number(format(a.name).startsWith(q)))
     for(const p of options){
       const i=stops.indexOf(p)

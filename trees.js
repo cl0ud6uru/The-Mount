@@ -34,7 +34,7 @@ function crown(random) {
       const px = x + 37 * scale * r * Math.sin(theta);
       const py = y + 30 * scale * r * Math.cos(theta);
       const t = THREE.MathUtils.clamp(light + (y - py)*.005 + .22 * i/108 + random()*.28 - .32, 0,1);
-      const red = 19 + 145*t*t, green = 42 + t*126, blue = 23 + t*47;
+      const red = 33 + 116*t*t, green = 47 + t*101, blue = 26 + t*41;
       ctx.fillStyle = 'rgb('+Math.floor(red)+','+Math.floor(green)+','+Math.floor(blue)+')';
       const ax = 6 * scale * Math.sin(theta), ay = 6 * scale * Math.cos(theta);
       ctx.beginPath();
@@ -213,10 +213,10 @@ export function addTrees(scene, points) {
   const random = seed(333);
   const counts = [0,0,0];
   const trees = points.map(([x,z,h,kind=0]) => {
-    const width = h*(.82 + random()*.44);
+    const width = h*((kind===0?.93:.82) + random()*.44);
     const tint = random();
     const color = new THREE.Color().setRGB(
-      .69 + tint*.56, .76 + random()*.39, .79 + (1-tint)*.54
+      .82 + tint*.46, .81 + random()*.33, .86 + (1-tint)*.42
     );
     const transform = new THREE.Matrix4().makeRotationY(random()*TAU);
     transform.scale(new THREE.Vector3(width,h,width)).setPosition(x,0,z);

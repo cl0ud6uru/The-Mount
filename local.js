@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {addEastColliders} from './eastBrooke.js';
 
 // Local landmarks. Site coordinates are east and south from the game origin.
 // Each site's opaque parts share one vertex-coloured batch.
@@ -817,7 +818,7 @@ export function addLocalColliders(circle,polygon,buildings=[]) {
   };
   const roofs=buildings.length?buildings:[{x:124,z:64,angle:-.574,w:13.5,d:46,type:'roof',name:'Farmers Market'}];
   for(const b of roofs) {
-    if(b.type!=='roof')continue;
+    if(addEastColliders(b,circle,polygon)||b.type!=='roof')continue;
     if(/market/i.test(b.name)){
       const {post}=frame(b.x,b.z,-b.angle);
       const end=b.d*.5-1.2,side=b.w*.5-.9;

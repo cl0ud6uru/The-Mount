@@ -1,7 +1,18 @@
+import {shopFinish} from './business/finish.js';
 // Each wall bay has one UV rectangle, including the trim, inset windows and
 // masonry. All buildings in a neighborhood can share one material and mesh.
+import {siteFor} from './business/index.js';
+import {signShop} from './business/lettering.js';
 import * as THREE from 'three';
+import { buildingMaterial } from './glazing.js';
+import { buildFlatlick } from './flatlick.js';
+import { buildEastBrooke } from './eastBrooke.js';
+import { buildWestStreet } from './westStreet.js';
+import { buildNorthBlock } from './northBlock.js';
+import { buildSissyNeighbors } from './sissyNeighbors.js';
+import { buildSissys } from './sissys.js';
 import { buildDowntown } from './downtown.js';
+import { ranchStyle, frontGarden, snappModel, isDoverShed, doverShed, doverYard } from './residential.js';
 
 function randomSource(seed) {
   let n = seed >>> 0;
@@ -27,7 +38,8 @@ const SHOP = 56, ENTRY = 57, LOADING = 58, SCHOOL = 59, ARCH = 60, CHAPEL = 61, 
 const BANK_GLASS=64, BANK_DOOR=65, CONCRETE=66, SALMON=67, WHITE_DOOR=68, OCULUS=69,
   BELFRY=70, BLACK_GLASS=71, CEDAR=72, GRAVEL=73, MEDALLION=74, FLAG=75,
   ARCHED_PANE=76, BASEMENT=77, LEAVES=78, FLOWERS=79;
-const atlasHeight=2560;
+const WHITE_BRICK=80, CLEAR_PANE=81;
+const atlasHeight=2816;
 const skins = [
   ['#a15f43', '#513c31', '#e7e1cf', '#203b35'],
   ['#e2dfd3', '#203f37', '#faf8ee', '#782f2d'],
@@ -150,14 +162,21 @@ function makeAtlas() {
 
   function landmarkTile(k) {
     const chalk='#f8f5ee', black='#131c2a';
-    if (k===BANK_GLASS || k===BANK_DOOR || k===BLACK_GLASS) {
+    if(k>=82){
+      shopFinish(c,k);
+    }else if(k===WHITE_BRICK){
+      cladding('#dfded8',true);
+    }else if(k===CLEAR_PANE){
+      gradient(0,0,256,256,'#3d4444','#303534');
+      rect(1,1,3,255,black);rect(252,1,3,255,black);
+    }else if (k===BANK_GLASS || k===BANK_DOOR || k===BLACK_GLASS) {
       const entry=k===BANK_DOOR;
-      glass(1,1,254,254,1,1,black);
-      gradient(0,0,256,100,'#293c5d','#7ba2bfad');
-      gradient(0,86,256,170,'#99c1e640','#8a918a75');
-      rect(0,0,256,54,'#0c1b39aa');
+      gradient(0,0,256,256,'#4c4b48','#343635');
+      rect(0,0,256,52,'#363935');
       rect(0,52,256,4,black);
       rect(0,0,6,256,black);rect(250,0,6,256,black);
+      rect(0,251,256,5,black);
+      rect(6,0,2,256,'#c7c4ad4a');
       if(entry) {
         rect(0,92,256,7,black);rect(122,94,12,162,black);
         rect(0,243,256,13,black);
@@ -172,13 +191,34 @@ function makeAtlas() {
         rect(0,175,256,1,'#b1a899');
       }
     } else if(k===CONCRETE || k===CEDAR){
-      rect(0,0,256,256,k===CEDAR?'#c39768':'#ccc6bb');
-      for(let x=0;x<256;x+=k===CEDAR?16:3){
-        rect(x,0,1,256,k===CEDAR?'#71462a77':'#3127211c');
-        rect(x+1,0,1,256,'#fffffd28');
+      if(k===CEDAR){
+        rect(0,0,256,256,'#c39768');
+        for(let x=0;x<256;x+=16){
+          rect(x,0,1,256,'#71462a77');
+          rect(x+1,0,1,256,'#fffffd28');
+        }
+      }else{
+        // Buff precast, form joints and rain streaks under the coping.
+        gradient(0,0,256,256,'#b1a797','#c5bbad');
+        for(let i=0;i<350;i++){
+          const x=rand()*256;
+          gradient(x,0,1+rand()*2,4+rand()*151,'#503a2615','#503a2600');
+        }
+        for(let x=0;x<256;x+=51.2)rect(x,0,.64,256,'#423b334d');
+        rect(0,133,256,.8,'#79695559');
+        gradient(0,221,256,35,'#5f504000','#5f504042');
       }
-      if(k===CONCRETE)rect(0,133,256,1,'#79695545');
-    } else if(k===SALMON)cladding('#ad6246',true);
+    } else if(k===SALMON){
+      // Irregular iron-fired reds, with dark headers amongst the stretchers.
+      rect(0,0,256,256,'#ae9380');
+      const clay=['#824231','#9d5237','#b5603e','#a75734','#783b2c','#5c362a','#b26445','#93452e'];
+      for(let j=0;j<32;j++)for(let x=j%2?-12:0;x<256;x+=24){
+        const y=j*8;
+        rect(x,y,23.4,7.3,clay[Math.floor(rand()*clay.length)]);
+        rect(x,y,23,1,'#40212077');
+        for(let i=0;i<7;i++)rect(x+rand()*20,y+rand()*6,rand()*4,1.4,rand()<.5?'#efab7b42':'#32191549');
+      }
+    }
     else if(k===WHITE_DOOR) {
       rect(0,0,256,256, chalk);
       rect(13,16,230,240,'#a99f94');rect(16,19,224,237,'#ece9e2');
@@ -306,7 +346,7 @@ function makeAtlas() {
       c.putImageData(image,0,0);
     }
   }
-  for(let k=0;k<80;k++) {
+  for(let k=0;k<=84;k++) {
     paintTile(k);
     const x=(k%8)*256, y=(k>>3)*256;
     atlas.drawImage(c.canvas,x+8,y+8,240,240);
@@ -569,7 +609,7 @@ function makeSigns(buildings) {
     }
     const museum=/lloyd|stansbury/i.test(b.name);
     const ink=museum?'#241e1b':'#fffae5';
-    const panel=museum?'#e5e1d4':/peoples bank/i.test(b.name)?'#254669':/wesbanco/i.test(b.name)?'#18464b':b.type==='church'?'#34302b':
+    const panel=/state farm/i.test(b.name)?'#c4343a':museum?'#e5e1d4':/peoples bank/i.test(b.name)?'#254669':/wesbanco/i.test(b.name)?'#18464b':b.type==='church'?'#34302b':
       b.type==='school'?'#24395a':'#'+palette[i%palette.length].toString(16);
     ctx.fillStyle=panel;ctx.fillRect(x,y,tw,th);
     ctx.fillStyle=ink;ctx.strokeStyle=ink;ctx.lineWidth=2;
@@ -602,7 +642,7 @@ function makeSigns(buildings) {
   };
 }
 
-function design(b) {
+function design(b,index) {
   const rand=randomSource(Math.imul(Math.round(b.x*100),15485863)^Math.round(b.z*100));
   const baptist=Math.abs(b.x-23)<12 && Math.abs(b.z-16)<12 && b.w*b.d>2000;
   const city=/city hall/i.test(b.name) || Math.abs(b.x-192)<5 && Math.abs(b.z-20)<5;
@@ -644,29 +684,30 @@ function design(b) {
   const church=b.type==='church'||baptist,school=b.type==='school';
   const shed=b.type==='shed' || (b.type==='house' && b.w*b.d<50 && !b.name);
   const house=(b.type==='house' && !shed && !city && !church)||historic;
+  const ranch=house&&!historic?ranchStyle(b,index,rand):null;
   const industry=b.type==='industrial';
   const civic=b.type==='civic'||city;
   const mass=b.w*b.d;
   const height=Number(b.height)||0;
-  const floors=historic?2:house?((height?height>5.65:rand()<.32)?2:1):
+  const floors=historic?2:ranch?1:house?((height?height>5.65:rand()<.32)?2:1):
     (school||civic) && height>6.8?2:1;
   const base=house?.32:shed?.12:.17;
-  const wall=city?4.14:canopy?4.8:baptist?11.1:wes?4.75:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
+  const wall=ranch?ranch.wall:city?4.14:canopy?4.8:baptist?11.1:wes?4.75:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
     shed?clamp(height*.78||2.65,2.25,3.4):library?6.8:church?clamp(height*.75||6.8,5.6,10.5):
     school||civic?clamp(height||6,5.15,12):industry?clamp(height||6.8,5.1,14):
     clamp(height||(mass>1800?7.8:5.25),mass>1800?6.8:4.65,11);
-  const skin=historic?16:bank?24:church?8:house?(1+Math.floor(rand()*6))*8:shed?BOARD:
+  const skin=ranch?ranch.skin:historic?16:bank?24:church?8:house?(1+Math.floor(rand()*6))*8:shed?BOARD:
     industry?METAL:school||library?8:civic?STUCCO:pick([8,24,STUCCO,STUCCO,STONE],rand);
   const accent=library?trim:pick(palette,rand);
   const roofColor=lloyd?0x42695b:stansbury?0x963b39:b.roofColor??pick(roofs,rand);
-  const gable=historic||church||shed||library||rand()<.56;
+  const gable=ranch?ranch.gable:historic||church||shed||library||rand()<.56;
   const sections=!baptist && (house||church||shed)?wings(ring):null;
-  const rise=historic?2.1:church?3.7:shed?.91:clamp((height||5.45)-wall,1.28,3.8);
+  const rise=ranch?ranch.rise:historic?2.1:church?3.7:shed?.91:clamp((height||5.45)-wall,1.28,3.8);
   const entrance=lloyd||library?3:bank?2*Math.floor(width/8)+1:stansbury||baptist?5:Math.max(1,Math.round(width/(house?3.5:4)));
   const door=Math.floor((entrance-1)*.5);
   const doorX=width*((door+.5)/entrance-.5);
   return {b,rand,ring,front,frame,width,lloyd,stansbury,historic,library,church,school,shed,house,industry,civic,mass,canopy,baptist,city,
-    floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door,doorX,bank,peoples,wes};
+    floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door,doorX,bank,peoples,wes,ranch,snapp:snappModel(b)};
 }
 
 function marketPavilion(m,b) {
@@ -809,9 +850,15 @@ function peoplesBank(m,o) {
     drum(m,s*2.32,.08,3.26,.31,.2,.36,trim);
     drum(m,s*2.32,.44,3.26,.2,.51,.54,white);
     drum(m,s*2.32,.98,3.26,.43,.16,.22,white,10,FLOWERS);
-    for(let j=0;j<4;j++){
-      m.box(s*(5.6+j*1.17),.08,.84,.91,.54,.95,white,LEAVES,LEAVES);
+    // The stone border and short landscape lights run along both wings.
+    m.box(s*8.85,.095,.48,7.68,.05,.86,0x8e4937,0,GRAVEL);
+    m.box(s*8.85,.015,1.59,7.56,.086,1.32,0xe7dcce,0,GRAVEL);
+    for(let j=0;j<3;j++){
+      const x=s*(6.36+j*2.7);
+      drum(m,x,.08,1.53,.049,.049,.37,rim,6);
+      drum(m,x,.45,1.53,.096,.054,.094,rim,8);
     }
+    for(let j=0;j<4;j++)m.box(s*(5.12+j*2.46),.03,.027,.032,4.82,.04,0x999284);
   }
   // Glazed mezzanine, masonry piers, west-facing entrance, and service bay.
   m.box(-.25,.05,-19.62,30.8,8.83,12.86,0xf5f5f5,CONCRETE,TAR);
@@ -833,6 +880,28 @@ function peoplesBank(m,o) {
   }
   m.box(20.05,8.56,2.35,11.87,.34,.37,rim);
   m.box(2.05,2.98,.11,3.35,1.76,.18,0x80807d);
+  // West Street parking elevation: tall bay of smoked glass between the
+  // two stair towers. The low service room sits in front of the upper bay.
+  m.place(offsetFrame(frame,-20.34,0,-Math.PI/2));
+  m.box(-22.41,4.82,-2.42,7.18,4.01,4.84,white,CONCRETE,TAR);
+  m.box(-15.94,4.82,-2.44,5.78,3.98,4.88,rim);
+  m.place(offsetFrame(frame,-17.69,-13.01));
+  for(let j=-1;j<=1;j++)panel(m,j*1.69,4.89,.02,1.687,3.75,BANK_GLASS);
+  m.place(offsetFrame(frame,-20.34,0,-Math.PI/2));
+  m.box(-14.81,.05,.01,3.64,8.76,.11,white,CONCRETE,TAR);
+  for(let i=0;i<6;i++){
+    const x=-25.16+i*1.66;
+    panel(m,x,.09,.089,1.66,4.21,i===2?BANK_DOOR:BANK_GLASS);
+    panel(m,x,4.32,.089,1.66,4.36,BANK_GLASS,0xf3f1e7);
+    m.box(x-.825,.09,.103,.048,8.65,.059,rim);
+  }
+  for(const y of [2.42,4.29,6.25,8.66])m.box(-21.01,y,.096,10.04,.075,.066,rim);
+  m.box(-21.04,8.73,0,10.23,.138,.23,rim);
+  m.box(-21.85,2.98,.53,4.71,.136,1.05,rim,0,0,true);
+  // Narrow entrance return and sign on the buff wall facing the parking lot.
+  m.place(offsetFrame(frame,-12.8,0,-Math.PI/2));
+  for(const x of [-12.91,-10.33,-7.75,-5.17,-2.59])m.box(x,.07,.02,.036,4.79,.04,0x9d9082);
+  m.box(-4.12,3.54,.094,2.49,.96,.19,0x85807c);
   // Roadside directory with an actual circular opening through its base.
   m.place(offsetFrame(frame,-14.1,1.61,-1.29));
   const circle=(j,r,z)=>[Math.cos(j*Math.PI/16)*r,1.46+Math.sin(j*Math.PI/16)*r,z];
@@ -1005,6 +1074,8 @@ function cityHall(m,o) {
 }
 
 function shell(m,o) {
+  if(o.snapp)return o.snapp(m,o.b,roof);
+  if(isDoverShed(o.b))return doverShed(m,o.b);
   if(o.city)return cityHall(m,o);
   if(o.peoples)return peoplesBank(m,o);
   if(o.canopy)return shelter(m,o);
@@ -1012,7 +1083,7 @@ function shell(m,o) {
     floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door}=o;
   m.place(b);
   const window=lloyd?2:historic?1:pick([1,1,2,3,7],rand);
-  const addGarage=house&&!historic&&entrance>=4&&rand()<.52;
+  const addGarage=house&&!historic&&!o.ranch?.local&&entrance>=4&&rand()<.52;
   for(let i=0;i<ring.length;i++) {
     const a=ring[i],c=ring[(i+1)%ring.length],main=i===front;
     const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);
@@ -1047,6 +1118,13 @@ function shell(m,o) {
     } else if(house) {
       for(let j=0;j<n;j++) for(let f=0;f<floors;f++){
         let id=blank?0:main?window:rand()<.28?0:pick([1,2,2,7],rand);
+        if(o.ranch && main) {
+          // One picture window beside the entry, with smaller sash windows
+          // along the bedroom wing. The Woodpointe rows have multiple entries.
+          id=j===door+1?3:window===3?2:window;
+          if(o.ranch.wood && (j===1 || j===n-2))id=4;
+          if(o.ranch.drive!==undefined && ring.length===4 && Math.abs(len*((j+.5)/n-.5)-o.ranch.drive)<1.65)id=6;
+        }
         if(main&&j===door&&(!f||lloyd))id=historic?4:5;
         if(main&&j===n-1&&!f&&addGarage)id=6;
         const ht=(wall-base)/floors;
@@ -1073,6 +1151,55 @@ function shell(m,o) {
             }
           }
         } else bay(j/n,(j+1)/n,base,wall,blank?skin:main&&j===door?CHAPEL:ARCH);
+      }
+    } else if(library&&!main&&Math.max(a[1],c[1])< -11) {
+      // Facing Snapp the library has two rows of narrow punched windows
+      // and a recessed back entrance.
+      const rear=frontFrame(b,a,c),center=a[0]>6&&c[0]<-4&&dx< -10;
+      const parapet=wall+(center?0:.47);
+      for(let j=0;j<n;j++)for(let f=0;f<2;f++)
+        bay(j/n,(j+1)/n,base+(parapet-base)*f/2,base+(parapet-base)*(f+1)/2,8,0xd6c8bf);
+      bay(0,1,parapet,parapet+.1,0,0x656467);
+      m.place(rear);
+      if(dx< -4){
+        for(let k=0;k<3;k++){
+          const x=(k-1)*len*.305;
+          for(const y of [.91,4.28]){
+            if(center&&y<2)continue;
+            m.box(x,y,.067,.98,1.62,.12,0x6f5145);
+            panel(m,x,y+.05,.138,.86,1.518,CLEAR_PANE);
+            m.box(x,y-.04,.107,1.13,.1,.26,0xb09483);
+            m.box(x,y,.152,.039,1.59,.043,0x64584e);
+          }
+        }
+      }
+      if(center){
+        m.box(0,.01,1.26,len,.083,2.49,0xbeb19f);
+        m.box(0,.072,.054,4.98,2.84,.18,trim);
+        for(let i=-2;i<=2;i++)panel(m,i*.97,.16,.154,.919,2.64,BLACK_GLASS);
+        m.box(0,2.89,.79,5.8,.21,1.62,trim,0,TAR,true);
+        for(const side of [-1,1]){
+          const x=side*3.72;
+          for(const end of [-.73,.73])m.box(x+end,.085,.74,.072,.87,.082,0x22232a);
+          for(let j=0;j<4;j++){
+            m.box(x,.53,.65+j*.116,1.76,.062,.108,0x303238);
+            m.box(x,.628+j*.105,.676,1.76,.083,.046,0x323438);
+          }
+        }
+      }
+      m.place(b);
+    } else if(school&&b.name==='Mt. Washington Middle School'&&!main&&a[1]>8&&c[1]>8){
+      // Water Street has broad stretches of unbroken brick below a raised
+      // buff parapet, interspersed with narrow groups of classroom windows.
+      for(let j=0;j<n;j++){
+        for(let f=0;f<2;f++)bay(j/n,(j+1)/n,base+(wall-1.32-base)*f/2,base+(wall-1.32-base)*(f+1)/2,24);
+        bay(j/n,(j+1)/n,wall-1.32,wall,STONE,0xc7b69d);
+      }
+      bay(0,1,wall,wall+.1,0,0x767169);
+      if(len>8&&len<22){
+        m.place(frontFrame(b,a,c));
+        for(let j=0;j<4;j++)panel(m,(j-1.5)*1.47,1.69,.046,1.02,1.88,SCHOOL,0xdedcce);
+        m.place(b);
       }
     } else if(library && !main && dx>8 && a[1]>9 && c[1]>9) {
       for(let j=0;j<3;j++){
@@ -1259,9 +1386,10 @@ function commercialEdges(m,o) {
   }
 }
 
-function details(m,o) {
+function details(m,o,index) {
   const {b,rand,width,frame,doorX,wall,rise,sections,lloyd,historic,house,shed,industry,church,school,library,civic,accent}=o;
-  if(shed||o.peoples||o.city)return;
+  if(isDoverShed(b))return doverYard(m);
+  if(shed||o.peoples||o.city||o.snapp)return;
   m.place(frame);
   if(o.canopy) {
     const {x,y,z,w,h}=marker(o);
@@ -1269,10 +1397,12 @@ function details(m,o) {
     return;
   } else if(house) {
     if(width>2.05){
-      const broad=lloyd||(!historic&&rand()<.3);
+      const broad=lloyd||(!historic&&!o.ranch&&rand()<.3);
       const span=broad?width*.78:Math.min(width-.14,historic?3.7:2.9);
-      porch(m,doorX,span,historic?3.4:2.63,broad?1.95:1.5,broad&&span>5?4:2,trim,!broad&&!historic);
+      const pitched=o.ranch?o.ranch.snapp||o.ranch.wood||rand()<.24:!broad&&!historic;
+      porch(m,doorX,span,historic?3.4:2.63,broad?1.95:1.5,broad&&span>5?4:2,trim,pitched);
       for(let sign of [-1,1])m.box(sign*(width*.5-.074),.16,.026,.13,wall-.25,.104,trim);
+      if(o.ranch)frontGarden(m,o,span,index);
       if(lloyd){
         for(let sign of [-1,1]){
           const len=Math.max(.6,span*.5-1.22);
@@ -1341,9 +1471,9 @@ function details(m,o) {
   }
 }
 
-export function addBuildings(scene,buildings) {
-  const material=new THREE.MeshLambertMaterial({map:makeAtlas(),vertexColors:true});
-  const signs=makeSigns(buildings);
+export function addBuildings(scene,buildings,index) {
+  const material=buildingMaterial(makeAtlas(),BANK_GLASS,BANK_DOOR,BLACK_GLASS,CLEAR_PANE);
+  const signs=makeSigns(buildings),attachSigns=signShop();
   const size=176;
   const groups=new Map();
   for(const b of buildings) {
@@ -1352,10 +1482,15 @@ export function addBuildings(scene,buildings) {
     if(!groups.has(key))groups.set(key,{x:(u+.5)*size,z:(v+.5)*size,items:[]});
     const group=groups.get(key);
     group.items.push(b);
-    if(b.name&&!buildDowntown(null,{b},'signs')){
-      const o=design(b);
+    if(b.name&&!siteFor(b)&&!buildDowntown(null,{b},'signs')){
+      if(buildEastBrooke(null,{b},'signs')){
+        for(const side of [-1,1])signs.put(b,offsetFrame(b,-6.7,19.8,side*Math.PI/2),0,3.42,.205,3.4,1.35);
+        continue;
+      }
+      const o=design(b,index);
       const {x,y,z,w,h}=marker(o);
       if(o.peoples) {
+        signs.put(b,offsetFrame(o.frame,-12.8,0,-Math.PI/2),-4.12,3.565,.197,2.42,.91);
         signs.put(b,offsetFrame(o.frame,12.8,0,Math.PI/2),2.05,3,.212,3.27,1.71);
         for(const a of [-1.29,Math.PI-1.29])signs.put(b,offsetFrame(o.frame,-14.1,1.61,a),0,4.05,.213,2.72,1.66);
       } else signs.put(b,o.frame,x,y,z,w,h);
@@ -1367,13 +1502,18 @@ export function addBuildings(scene,buildings) {
   }
 
   function build(group,layer,draw) {
-    const batch=new Batch();
+    const batch=new Batch(),finishSigns=attachSigns(batch);
     for(const b of group.items) {
-      const o=design(b);
-      if(!buildDowntown(batch,o,layer))draw(batch,o);
+      const site=siteFor(b);
+      if(site){site.draw(batch,b,layer==='details');continue;}
+      const o=design(b,index);
+      if(buildSissyNeighbors(batch,o,layer)||buildSissys(batch,o,layer)||
+        buildDowntown(batch,o,layer)||buildNorthBlock(batch,o,layer)||
+        buildWestStreet(batch,o,layer)||buildEastBrooke(batch,o,layer)||buildFlatlick(batch,o,layer))continue;
+      draw(batch,o,index);
     }
     const mesh=batch.mesh(material,layer);
-    if(mesh)scene.add(mesh);
+    if(mesh){finishSigns(mesh);scene.add(mesh);}
     group[layer]=mesh||null;
   }
 
@@ -1392,7 +1532,7 @@ export function addBuildings(scene,buildings) {
       if(dist>1500**2 && group.shell) {
         for(const key of ['shell','details']) {
           const mesh=group[key];
-          if(mesh) {scene.remove(mesh);mesh.geometry.dispose();}
+          if(mesh) {scene.remove(mesh);mesh.traverse(child=>child.geometry.dispose());}
           group[key]=undefined;
         }
       }

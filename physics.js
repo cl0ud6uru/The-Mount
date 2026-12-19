@@ -1,5 +1,10 @@
+import {siteColliders} from './business/index.js'
+import {addSissyNeighborColliders} from './sissyNeighbors.js'
+import {addSissyColliders} from './sissys.js'
 import {addLocalColliders} from './local.js'
-import props from './data/features.json' with {type:'json'}
+import {addPumpColliders} from './northBlock.js'
+import {addDowntownColliders} from './downtown.js'
+import {furniture as props} from './scenery.js'
 import details from './data/details.json' with {type:'json'}
 import water from './data/water.json' with {type:'json'}
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
@@ -23,7 +28,10 @@ export function worldIndex(roads,buildings,trees){
   function circle(x,z,r){
     store(colliders,x-r-2,z-r-2,x+r+2,z+r+2,{x,z,r})
   }
-  for(const b of buildings)if(b.type!=='roof')polygon(b.p)
+  for(const b of buildings){
+    if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle)||addSissyColliders(b,polygon))continue
+    if(b.type!=='roof')polygon(b.p)
+  }
   for(const ring of water)polygon(ring,true)
   for(const list of [props.poles,props.lamps,props.stops,props.limits,details.hydrants])
     for(const [x,z] of list)circle(x,z,.14)
@@ -42,6 +50,8 @@ export function worldIndex(roads,buildings,trees){
   circle(2589.62,-513.8,1.7)
   for(let i=0;i<8;i++)circle(2589.62+10.5*Math.sin(i*Math.PI/4),-513.8+10.5*Math.cos(i*Math.PI/4),.5)
   addLocalColliders(circle,polygon,buildings)
+  addDowntownColliders(circle,polygon,buildings)
+  addSissyNeighborColliders(circle)
   for(const r of roads){
     for(let i=1;i<r.p.length;i++){
       const [x,z]=r.p[i-1],[u,v]=r.p[i],dx=u-x,dz=v-z,l=Math.hypot(dx,dz)
