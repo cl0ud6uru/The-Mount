@@ -1,4 +1,5 @@
 import {siteFor} from './business/index.js'
+import {createEncounterAchievements} from './achievements.js'
 import {Vector3} from 'three'
 import {createRouter} from './routing.js'
 import {clamp} from './physics.js'
@@ -44,13 +45,13 @@ function arrow(ctx,x,z,theta,size){
   ctx.fillStyle=cyan;ctx.lineWidth=.22;ctx.strokeStyle='white';ctx.stroke();ctx.fill()
   ctx.restore()
 }
-export function navigatorUI({roads,buildings,trees,places,player,index,car,travel,screen,toast,audio}){
+export function navigatorUI({roads,buildings,trees,places,player,index,car,travel,screen,toast,audio,encounterLocations}){
   const layer=tile(roads,buildings,trees),route=createRouter(roads)
   const radar=$('radar').getContext('2d'),atlas=$('atlas'),full=atlas.getContext('2d')
   const stops=places.slice(0,35)
   const repeated=new Set(places.filter((p,i)=>places.some((q,j)=>i!==j&&p.name===q.name)).map(p=>p.name))
   const label=p=>p.address&&repeated.has(p.name)?p.name+' · '+p.address:p.name
-  const visited=new Set()
+  const visited=new Set(),achievements=createEncounterAchievements(encounterLocations)
   const roadNames=[]
   const labels=new Set()
   for(const r of roads.filter(r=>r.name&&r.type!=='service').sort((a,b)=>b.p.length-a.p.length)){
@@ -61,7 +62,8 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   }
   try{for(const i of JSON.parse(localStorage.getItem('ky.drive.stops')||'[]'))visited.add(i)}catch{}
   let dest=null,line=[],mx=0,mz=0,zoom=1,ratio=1,timer=0,lastRouteX=Infinity,lastRouteZ=Infinity
-  let showTimer,prevDist=Infinity
+  let showTimer,prevDist=Infinity,achievementUntil=0,deferredLandmark
+  const discoveryDuration=3100
   let trip=null
   // Discovery includes the nearest road outside large sites such as the stadium.
   const radius=new Map(stops.map(p=>[p,Math.max(36,Math.min(index.nearest(p.x,p.z).d+10,125))]))
@@ -281,6 +283,30 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     marker.hidden=false
     marker.style.left=(50+point.x*50)+'%';marker.style.top=(50-point.y*50)+'%'
   }
+  function showAchievements(){
+    const list=achievements.list()
+    $('achievementCount').textContent=list.filter(a=>a.unlocked).length+' / '+list.length
+    $('achievementList').replaceChildren(...list.map(({name,unlocked})=>{
+      const item=document.createElement('li')
+      item.textContent=name+' · '+(unlocked?'Unlocked':'Not yet found')
+      return item
+    }))
+  }
+  function showDiscovery(tag,name){
+    audio.chime()
+    $('discoveryTag').textContent=tag
+    $('discoverName').textContent=name
+    $('discovery').hidden=false
+    clearTimeout(showTimer);showTimer=setTimeout(()=>$('discovery').hidden=true,discoveryDuration)
+  }
+  function canApproach(p,target){
+    const steps=Math.ceil(Math.hypot(target.x-p.x,target.z-p.z)/.35)
+    for(let i=1;i<steps;i++){
+      const t=i/steps
+      if(index.hit(p.x+(target.x-p.x)*t,p.z+(target.z-p.z)*t,.08,true))return false
+    }
+    return true
+  }
   function tick(dt){
     timer-=dt;if(timer>0)return
     timer=.075
@@ -293,16 +319,22 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
         setDest(null)
       }
     }
-    for(let i=0;i<stops.length;i++){
+    const now=performance.now(),achievement=achievements.check(player,canApproach)
+    if(achievement){
+      achievementUntil=now+discoveryDuration
+      showDiscovery('ACHIEVEMENT UNLOCKED',achievement.name)
+    }
+    if(!achievement&&deferredLandmark&&now>=achievementUntil){
+      showDiscovery(...deferredLandmark)
+      deferredLandmark=null
+    }else for(let i=0;i<stops.length;i++){
       const p=stops[i]
       if(!visited.has(i)&&arrived(p,x,z)){
         visited.add(i)
         try{localStorage.setItem('ky.drive.stops',JSON.stringify([...visited]))}catch{}
-        audio.chime()
-        $('discoveryTag').textContent=visited.size===stops.length?'ALL LANDMARKS DISCOVERED':'DISCOVERED  ·  '+visited.size+' / '+stops.length
-        $('discoverName').textContent=p.name
-        $('discovery').hidden=false
-        clearTimeout(showTimer);showTimer=setTimeout(()=>$('discovery').hidden=true,3100)
+        const notice=[visited.size===stops.length?'ALL LANDMARKS DISCOVERED':'DISCOVERED  ·  '+visited.size+' / '+stops.length,p.name]
+        if(now<achievementUntil)deferredLandmark=notice
+        else showDiscovery(...notice)
         break
       }
     }
@@ -311,5 +343,5 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     const nearby=index.nearest(x,z,true)
     $('streetname').textContent=nearby.d>80?'Bullitt County':(nearby.r.name||'Mt. Washington').replace('North ','N. ').replace('South ','S. ').replace(' Road',' Rd').replace(' Street',' St')
   }
-  return {open,tick,pointTo,clear:()=>setDest(null),progress:()=>visited.size+' of '+stops.length+' landmarks discovered',stops}
+  return {open,tick,pointTo,showAchievements,clear:()=>setDest(null),progress:()=>visited.size+' of '+stops.length+' landmarks discovered',stops}
 }

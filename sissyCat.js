@@ -71,8 +71,8 @@ export function addSissyCat(scene){
     elapsed=(elapsed+dt)%catLoopSeconds
     const p=sissyCatPose(elapsed)
     root.visible=!observer||Math.hypot(observer.x-p.x,observer.z-p.z)<65
-    if(!root.visible)return
     root.position.set(p.x,0,p.z)
+    if(!root.visible)return
     const turn=Math.atan2(Math.sin(p.heading-heading),Math.cos(p.heading-heading))
     heading+=turn*(1-Math.exp(-dt*10));root.rotation.y=heading
     const phase=elapsed*Math.PI*4.8
@@ -82,5 +82,6 @@ export function addSissyCat(scene){
     head.rotation.y=.085*Math.sin(elapsed*2.4)
   }
   update(0)
+  update.position=root.position
   return update
 }

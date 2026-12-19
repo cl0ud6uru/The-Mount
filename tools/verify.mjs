@@ -1,4 +1,5 @@
 import {Scene,Vector3} from 'three'
+import {checkEncounters} from './achievement-checks.mjs'
 import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRegulars.js'
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
@@ -13,6 +14,7 @@ const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
 const roads=read('roads'),town=read('town'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 checkSites(index,town)
+checkEncounters()
 {
   const group=addBPRegulars(new Scene(),town)
   assert.equal(group.children.filter(o=>o.name.startsWith('BP regular ')).length,5)

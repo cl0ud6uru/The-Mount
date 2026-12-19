@@ -57,7 +57,9 @@ async function init(){
   addSissySigns(scene)
   const updateTabby=addSissyCat(scene)
   addSissyNeighborSigns(scene,buildings)
-  const regularGroups=[addBPRegulars(scene,buildings),addDairyQueenRegulars(scene,buildings)].filter(Boolean)
+  const bpRegularGroup=addBPRegulars(scene,buildings)
+  const bpEncounter=bpRegularGroup?.localToWorld(new T.Vector3(-5.69,0,9))
+  const regularGroups=[bpRegularGroup,addDairyQueenRegulars(scene,buildings)].filter(Boolean)
   for(const group of regularGroups)group.visible=false
   await step(4)
   const forest=addTrees(scene,[...trees,...plazaShrubs])
@@ -128,6 +130,7 @@ async function init(){
     for(const name of ['pause','map'])$(name).hidden=name!==next
     if(next==='pause'){
       $('stats').textContent=nav.progress()+'  ·  '+(total/1609.344).toFixed(2)+' mi traveled'
+      nav.showAchievements()
       // Standard Google Maps URL. No external request until the player follows the link.
       const lat=(38.05-camera.position.z/111010).toFixed(6),lon=(-85.545+camera.position.x/87770).toFixed(6)
       const heading=(((-camera.rotation.y*180/Math.PI)%360+360)%360).toFixed(1)
@@ -194,7 +197,8 @@ async function init(){
     if(!mobile)toast(player.onFoot?'Walk with WASD · Shift to run · F to enter':'Back in the car')
     $('hints').hidden=true
   }
-  const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio})
+  const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
+    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter}})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'
