@@ -2,7 +2,7 @@
 // explicit list of occupied bays so the entrance and accessible aisles stay free.
 import {rectangle,shift} from './kit.js'
 import {surface} from '../pavement.js'
-import {sites} from './index.js'
+import {sites,siteFrame} from './index.js'
 import {marketParking} from './plaza.js'
 const {stone,grass,paint,old}=surface
 const strip=[]
@@ -39,7 +39,7 @@ function layout(b){
   }
   return {area,row,walk,lawn,tree}
 }
-for(const site of sites)if(site.plan)site.plan(layout(site))
+for(const site of sites)if(site.plan)site.plan(layout(siteFrame(site)))
 
 export function sitePaving(tile,quad){
   for(const {corners,h,color,finish} of strip){

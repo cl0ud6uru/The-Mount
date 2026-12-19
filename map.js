@@ -48,6 +48,8 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   const layer=tile(roads,buildings,trees),route=createRouter(roads)
   const radar=$('radar').getContext('2d'),atlas=$('atlas'),full=atlas.getContext('2d')
   const stops=places.slice(0,35)
+  const repeated=new Set(places.filter((p,i)=>places.some((q,j)=>i!==j&&p.name===q.name)).map(p=>p.name))
+  const label=p=>p.address&&repeated.has(p.name)?p.name+' · '+p.address:p.name
   const visited=new Set()
   const roadNames=[]
   const labels=new Set()
@@ -74,7 +76,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     $('target').hidden=!dest
     $('dest').hidden=!dest
     if(dest){
-      $('targetName').textContent=p.name
+      $('targetName').textContent=label(p)
       calcRoute()
     }
     updateList()
@@ -82,16 +84,17 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   }
   function calcRoute(){
     if(!dest)return
-    line=route(player.x,player.z,dest.x,dest.z)
+    const [tx,tz]=dest.front||[dest.x,dest.z]
+    line=route(player.x,player.z,tx,tz)
     lastRouteX=player.x;lastRouteZ=player.z
     let d=0
     if(line.length){
       const last=line[line.length-1]
-      const gap=Math.hypot(last[0]-dest.x,last[1]-dest.z)
+      const gap=Math.hypot(last[0]-tx,last[1]-tz)
       if(gap>20)d+=gap
     }
     for(let i=1;i<line.length;i++)d+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1])
-    d=Math.max(d,Math.hypot(dest.x-player.x,dest.z-player.z))
+    d=Math.max(d,Math.hypot(tx-player.x,tz-player.z))
     if(Math.abs(prevDist-d)>.3){
       prevDist=d
       const format=d>245?(d/1609.344).toFixed(1)+' mi':Math.ceil(d*3.28084)+' ft'
@@ -106,7 +109,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   const buttons=stops.map((s,i)=>{
     const b=document.createElement('button')
     b.innerHTML='<svg><use href="#pin"/></svg>'
-    b.append(s.name)
+    b.append(label(s))
     b.onclick=()=>{mx=s.x;mz=s.z;zoom=Math.max(zoom,.7);setDest(s);search.blur()}
     $('list').append(b)
     return b
@@ -124,7 +127,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
       if(i>=0){$('list').append(buttons[i]);continue}
       const el=document.createElement('button')
       el.innerHTML='<svg><use href="'+(p.type?'#pin':'#mapIcon')+'"/></svg>'
-      el.append(p.name)
+      el.append(label(p))
       el.onclick=()=>{mx=p.x;mz=p.z;zoom=Math.max(zoom,.84);setDest(p);search.blur()}
       $('list').append(el)
     }

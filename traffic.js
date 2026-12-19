@@ -248,6 +248,8 @@ function parkCars(roads,parking,spaces,style) {
     }
     if(score<0){dx=-dx;dz=-dz;}
     const vehicle=style();
+    // Leave the Old Mill store entrance and its striped access aisle open.
+    if(z>1326&&z<1338&&[-1802.5,-1793.9,-1791.1,-1788.2,-1782.5].includes(x))continue;
     // One dark sedan at the Jungle fence, leaving both ends of the lot open.
     if(isCourtStall(x,z,angle)){
       if(x!==-210.01)continue;

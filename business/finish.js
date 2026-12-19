@@ -51,6 +51,16 @@ export function shopFinish(c,k){
       rect(x,164,69,8,'#241e19');rect(x,201,63,9,'#241e19')
       for(const dx of [0,57])rect(x+dx,167,7,87,'#201c18')
     }
+  }else if(k===85){
+    for(let i=0;i<3;i++){
+      const y=193+i*26
+      for(let j=0;j<17;j++){
+        const h=10+rand()*11
+        rect(3+14.8*j,y-h,11+rand()*3,h,['#416678','#c09c52','#b76251','#849b70','#cbc7ac'][Math.floor(rand()*5)])
+      }
+      rect(0,y,256,5,'#3c3430')
+      for(let j=0;j<7;j++)rect(j*36+8,y,12,4,'#e7c371')
+    }
   }else{
     for(let j=0;j<3;j++){
       const x=28+j*89

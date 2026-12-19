@@ -142,9 +142,17 @@ console.log({kilometers:meters/1000,streetNames:new Set(roads.map(r=>r.name).fil
 let farthest=0
 for(const place of places){
  const {x,z}=place
- const path=route(...home,x,z)
+ const [tx,tz]=place.front||[x,z]
+ const path=route(...home,tx,tz)
  assert(path.length>1&&path.flat().every(Number.isFinite),place.name)
- const [u,v]=path.at(-1)
+ if(place.front){
+   assert(place.front.length===4&&place.front.every(Number.isFinite),place.name+' invalid street approach')
+   const [u,v]=path.at(-1)
+   assert(Math.hypot(tx-u,tz-v)<8,place.name+' route misses the public entrance')
+ }
+ // Keep the free-map pin test as well. The preferred curb can be farther
+ // from the building center than the service lane behind a large store.
+ const [u,v]=(place.front?route(...home,x,z):path).at(-1)
  const gap=Math.hypot(x-u,z-v)
  farthest=Math.max(gap,farthest)
  assert(gap<115,place.name+' unreachable')

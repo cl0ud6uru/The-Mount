@@ -1,3 +1,4 @@
+import {generalStores} from './generalStores.js'
 import {oakbrooke} from './oakbrooke.js'
 import {pncBank,kfc} from './bypass.js'
 import {mcdonalds} from './mcdonalds.js'
@@ -8,13 +9,18 @@ import {rectangle,shift} from './kit.js'
 
 // Entries refer to the centers of the surveyed footprints. Sites that share
 // an address or brand can have completely different geometry and approaches.
-export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oakbrooke]
+export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oakbrooke,...generalStores]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
+
+// Survey rectangles sometimes face a side street or the service alley.
+// Rotate the architecture, parking plan and obstacles together.
+export const siteFrame=(site,b=site)=>site.rotation?shift(b,0,0,site.rotation):b
 
 export function siteColliders(b,circle,polygon){
   const site=siteFor(b)
   if(!site)return false
+  b=siteFrame(site,b)
   const solid=(x,z,w,d,a=0)=>polygon(rectangle(b,x,z,w,d,a))
   const post=(x,z,r)=>{
     const p=shift(b,x,z)

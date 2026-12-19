@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {sites} from '../business/index.js'
+import {sites,siteFor,siteFrame} from '../business/index.js'
 import {localParking} from '../business/grounds.js'
 import {shift} from '../business/kit.js'
 import spaces from '../data/parking.json' with {type:'json'}
@@ -7,6 +7,9 @@ import spaces from '../data/parking.json' with {type:'json'}
 // Local lane centerlines through the sites. Check the nose, middle and tail
 // of the same vehicle used for fast travel, including parked vehicles.
 const paths=[
+  [-478.87,[[18,48],[18,30],[15,26],[-9,25],[-41,21]]],
+  [518.63,[[2,59],[2,40],[1,30],[0,28]]],
+  [-1797.54,[[-42,65],[-30,37],[-24,33],[13,32]]],
   [490.17,[[-19,30],[-14,20],[-5,16],[25,18],[37,13],[42,6],[42,0],[36,-8],[30,-8],[15,-8],[1,-8],[-13,-8],[-18,-5],[-20,3],[-18,10],[-14,20]]],
   [577.12,[[-45,-30],[-24,-30],[-24,-14],[-25,-2],[-25,11],[-20,16],[25,17],[29,11],[29,-10],[26,-14],[-24,-14]]],
   [641.49,[[-16,-29],[-16,6]]],[641.49,[[-20,-27],[-20,5]]],
@@ -32,7 +35,7 @@ export function checkSites(index,town){
         assert(w>0&&h>0&&(typeof style==='function'||style?.text),'Invalid lettering at '+b.x)
       }
     }
-    for(const near of [false,true])site.draw(probe,b,near)
+    for(const near of [false,true])site.draw(probe,siteFrame(site,b),near)
     if(site.plan)assert.equal(b.angle,site.angle,'Rotated lot '+site.x)
   }
   const stalls=[...localParking,...spaces]
@@ -57,7 +60,8 @@ export function checkSites(index,town){
     assert(!road||road.d>=road.r.width/2+2.2,'Parked in road '+[x,z])
   }
   for(const [key,path] of paths){
-    const b=town.find(b=>b.x===key)
+    const footprint=town.find(b=>b.x===key)
+    const b=siteFrame(siteFor(footprint),footprint)
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],[u,v]=path[i],a=Math.atan2(u-x,v-z)
       const n=Math.ceil(Math.hypot(x-u,z-v)*4)
@@ -77,5 +81,5 @@ export function checkSites(index,town){
       assert(!index.hit(p.x,p.z,.31),'Blocked covered walk '+[id,x,z])
     }
   }
-  console.log('Checked',sites.length,'site plans,',localParking.length,'new occupied spaces and',paths.length,'drive-through paths.')
+  console.log('Checked',sites.length,'site plans,',localParking.length,'new occupied spaces and',paths.length,'drive-through and parking paths.')
 }

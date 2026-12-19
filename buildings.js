@@ -1,7 +1,7 @@
 import {shopFinish} from './business/finish.js';
 // Each wall bay has one UV rectangle, including the trim, inset windows and
 // masonry. All buildings in a neighborhood can share one material and mesh.
-import {siteFor} from './business/index.js';
+import {siteFor,siteFrame} from './business/index.js';
 import {signShop} from './business/lettering.js';
 import * as THREE from 'three';
 import { buildingMaterial } from './glazing.js';
@@ -346,7 +346,7 @@ function makeAtlas() {
       c.putImageData(image,0,0);
     }
   }
-  for(let k=0;k<=84;k++) {
+  for(let k=0;k<=85;k++) {
     paintTile(k);
     const x=(k%8)*256, y=(k>>3)*256;
     atlas.drawImage(c.canvas,x+8,y+8,240,240);
@@ -1505,7 +1505,7 @@ export function addBuildings(scene,buildings,index) {
     const batch=new Batch(),finishSigns=attachSigns(batch);
     for(const b of group.items) {
       const site=siteFor(b);
-      if(site){site.draw(batch,b,layer==='details');continue;}
+      if(site){site.draw(batch,siteFrame(site,b),layer==='details');continue;}
       const o=design(b,index);
       if(buildSissyNeighbors(batch,o,layer)||buildSissys(batch,o,layer)||
         buildDowntown(batch,o,layer)||buildNorthBlock(batch,o,layer)||
