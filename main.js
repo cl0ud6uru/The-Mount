@@ -211,6 +211,12 @@ async function init(){
   $('return').onclick=reset;$('mobileExit').onclick=foot
   $('pauseBtn').onclick=()=>screen('pause');$('play').onclick=()=>screen('')
   $('camBtn').onclick=cycle;$('soundBtn').onclick=toggleSound
+  function unlockSound(e){
+    if(e.isTrusted&&!e.target.closest?.('#soundBtn'))audio.unlock()
+  }
+  document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')unlockSound(e)},true)
+  document.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')unlockSound(e)},true)
+  document.addEventListener('click',unlockSound,true)
   $('extract').onclick=()=>{
     const a=document.createElement('a')
     a.download='Mount-Washington-map.json'
@@ -222,6 +228,7 @@ async function init(){
     const code=e.code
     if(code==='Space'||code.startsWith('Arrow'))e.preventDefault()
     if(e.repeat)return
+    if(e.isTrusted&&code!=='KeyV'&&code!=='Escape')audio.unlock()
     if(code==='Escape'||code==='KeyP')return screen(state?'':'pause')
     if(code==='KeyM')return state==='map'?screen(''):nav.open()
     if(state)return
