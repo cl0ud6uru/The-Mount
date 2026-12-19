@@ -1,6 +1,14 @@
 // Aerial spaces are line markings. Some sites have many more stripes
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
+  // This former drugstore was vacant during the street survey. Retain the
+  // stripes but leave the diamond windows and the drive lane unobstructed.
+  if(x>=-260&&x<=-204&&z>=-475&&z<=-380&&[-1.22128,-1.21286,.33282].includes(angle))return true
+  // Two overlapping rows at Speedy Mart cover the actual fuel forecourt.
+  if(x>=-595&&x<=-558&&z>=-1260&&z<=-1225&&(angle===1.9052||angle===1.8504))return true
+  // Keep the end bays open beside the diner and the Lakeview driveway.
+  if(angle===1.9048&&x>=-555&&x<=-525&&z>=-1175&&z<=-1092)
+    return ![-527.1,-531,-532.9,-535.8,-538.7,-540.6,-544.5,-548.4,-550.3].includes(x)
   // Keep the view of the Methodist portico and the Bethany walk open.
   if(x<-238&&x>-413&&z>-135&&z<51&&[-.44726,-.44668,-2.01671,-2.01179].includes(angle)){
     const u=(x+314.38)*Math.cos(2.76032)-(z+14.56)*Math.sin(2.76032)

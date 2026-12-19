@@ -16,8 +16,9 @@ import './vehicle-contact-test.mjs'
 import {createRouter} from '../routing.js'
 import {laneBias,curbParking} from '../bardstown.js'
 import {worldIndex} from '../physics.js'
+import {buildings as town,buildingData} from '../town.js'
 const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
-const roads=read('roads'),town=read('town'),places=read('places')
+const roads=read('roads'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 checkSites(index,town)
 checkEncounters()
@@ -85,7 +86,7 @@ function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
 assert(safe(...home,1.119))
-assert.equal(places.length,125)
+assert.equal(places.length,143)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -109,9 +110,13 @@ assert.equal(places.length,125)
   for(const [i,j] of [[19,7.5],[18,-1],[5.76,4.21],[25.12,-5.3],[20.15,14.32],[42.16,-1]])
     assert(index.hit(...at(i,j),.26),'Missing food court collision '+[i,j])
 }
-for(const b of town){
+for(const b of buildingData()){
  assert(b.p.length>=3&&b.w>0&&b.d>0&&Number.isFinite(b.angle))
  assert(b.p.every(p=>p.length===2&&p.every(Number.isFinite)))
+ if(b.name==="Wendy's"||b.name==="Zaxby's"){
+   assert(b.w*b.d>240&&b.w*b.d<300,'Full Spring Place building footprint')
+   assert(index.hit(b.x,b.z,.1),'Map outline must agree with the restaurant walls')
+ }
 }
 // The station roofs have custom pump islands. Check the actual vehicle
 // width through each lane, including both canopy ends and the approaches.

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import roads from './data/roads.json' with {type:'json'}
-import buildings from './data/town.json' with {type:'json'}
+import {buildings,buildingData} from './town.js'
 import {trees,furniture} from './scenery.js'
 import parking from './data/parking.json' with {type:'json'}
 import places from './data/places.json' with {type:'json'}
@@ -232,7 +232,7 @@ async function init(){
   $('extract').onclick=()=>{
     const a=document.createElement('a')
     a.download='Mount-Washington-map.json'
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({license:'ODbL 1.0 © OpenStreetMap contributors, Overture Maps Foundation, Microsoft, FEMA / ORNL, KyFromAbove, USDA NAIP. Coordinates in meters x east from -85.545, z south from 38.05.',roads,buildings,places,trees,parking,water,paths,details,furniture})],{type:'application/json'}))
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({license:'ODbL 1.0 © OpenStreetMap contributors, Overture Maps Foundation, Microsoft, FEMA / ORNL, KyFromAbove, USDA NAIP. Coordinates in meters x east from -85.545, z south from 38.05.',roads,buildings:buildingData(),places,trees,parking,water,paths,details,furniture})],{type:'application/json'}))
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   addEventListener('keydown',e=>{

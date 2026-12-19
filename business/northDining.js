@@ -1,0 +1,502 @@
+// Meadowview block, North Bardstown Road. The restaurant faces west,
+// opposite the therapy center and two white gables on the hill.
+import {turn,shift,white,black,iron,steel,brick,metal,glass,concrete,stone,
+  courses,panes,panel,entrance,gable,board,pylon,shrub,lantern,bollard,vent,flat} from './kit.js'
+import {type} from './lettering.js'
+import {fanlight,ramp} from './sanctuary.js'
+import {sculpture} from '../sissyPatio.js'
+import {surface} from '../pavement.js'
+
+const snow=0xf7f6ef, cream=0xd6ccba, pewter=0x59626b, tinted=0x303438,
+  clay=0xa15d4c, bronze=0x493930, amber=0xe6b73a, sidewalk=0xb9ad97
+
+function serviceDoor(m,x,z,paint=pewter){
+  m.box(x,.008,z,1.131,2.295,.113,white)
+  m.box(x,.024,z+.073,1.032,2.224,.042,paint)
+  m.box(x+.357,1.046,z+.142,.172,.061,.075,steel)
+  m.box(x,2.48,z+.08,.305,.167,.264,iron)
+  m.box(x,2.446,z+.114,.247,.04,.146,0xffedcb,0,0,true)
+}
+function curb(m,x,z,w){
+  m.box(x,.026,z,w,.121,.184,sidewalk,concrete)
+}
+function chinaName(c,w,h){
+  c.fillStyle='#96272d';c.fillRect(0,0,w,h*.787)
+  c.fillStyle='#f9ecd3';c.fillRect(0,.786*h,w,h*.215)
+  type(c,'China Cafe',w*.498,h*.438,w*.944,h*.535,'#fff9ea','italic bold 1em Georgia')
+  type(c,'CHINESE RESTAURANT',w*.5,h*.899,w*.836,h*.157,'#822d26')
+}
+function reader(c,w,h){
+  c.fillStyle='#f6edda';c.fillRect(0,0,w,h)
+  for(const [i,line] of ['OPEN','DINE IN','CARRY OUT','DRIVE THRU'].entries()){
+    type(c,line,w*.5,h*(.147+.238*i),w*.934,h*.157,i===3?'#98251d':'#232323')
+    c.fillStyle='#c5b49e';c.fillRect(0,h*(.237+i*.238),w,h*.015)
+  }
+}
+// Four sloping faces meet at the corners of the former fast-food roof.
+// The raised seams follow the pitch, including the taper at each corner.
+function mansard(m,b,near){
+  const center=shift(b,0,.107)
+  for(let i=0;i<4;i++){
+    m.place(shift(center,0,0,i*turn))
+    const x=i%2?11.889:5.611,z=i%2?5.611:11.889
+    const at=(u,t,d=0)=>[u*(x+.538*(1-t)),2.994+1.479*t,z+.538*(1-t)+d]
+    if(!near){
+      m.face(at(-1,0),at(1,0),at(1,1),at(-1,1),metal,clay)
+      m.box(0,2.903,z+.535,2*x+1.071,.107,.085,0x945244)
+      m.box(0,4.395,z+.016,2*x+.041,.164,.157,0xb77967)
+    }else{
+      const n=Math.round(2*x/.582)
+      for(let j=0;j<=n;j++){
+        const u=j*2/n-1
+        m.face(at(u-.016/x,0,.018),at(u+.016/x,0,.018),at(u+.016/x,1,.018),at(u-.016/x,1,.018),0,j%3?0xc1846c:0x884639)
+      }
+    }
+  }
+  m.place(b)
+  if(!near){
+    m.box(0,2.893,.107,12.284,.107,24.824,bronze,0,0,true)
+    m.box(0,4.426,.107,11.318,.316,23.84,0xac6b57,0,3)
+    m.box(0,4.743,.107,10.95,.027,23.428,0x817973)
+    vent(m,.184,4.763,-3.805,2.381,2.419,1.119)
+    vent(m,-2.1,4.778,3.646,1.946,1.044,.818)
+  }
+}
+function sunroom(m){
+  // The glass extension has a barrel-edge burgundy awning in front.
+  m.box(.749,.005,13.532,9.176,.649,4.001,0x925f47,brick)
+  courses(m,.749,.047,15.549,9.176,.582,0x8d5744)
+  panes(m,.749,.654,15.489,9.149,2.205,10,bronze,2,82)
+  const edge=[[11.784,3.425],[15.466,2.739],[15.691,2.616],[15.838,2.4],
+    [15.915,2.167],[15.92,1.712]]
+  for(let j=0;j<10;j++){
+    const x=-3.924+.937*j,tint=j%3===1?0x79303a:0x6d2431
+    for(let k=1;k<edge.length;k++){
+      const [z,y]=edge[k-1],[u,v]=edge[k]
+      const a=[x,v,u],d=[x+.938,v,u],e=[x+.938,y,z],f=[x,y,z]
+      m.face(a,d,e,f,0,tint)
+      m.face(f,e,d,a,0,0x432129)
+    }
+  }
+  m.sign(.751,2.901,14.809,2.388,.366,{text:'China Cafe',ink:'#fff0ce',font:'italic bold 1em Georgia'},-5.36)
+}
+const cafeSign={x:8.823,z:25.143,a:1.335}
+function cafe(m,b,near){
+  m.place(b)
+  mansard(m,b,near)
+  if(!near){
+    m.box(0,-.052,.053,10.89,3.085,23.247,0x915b44,brick)
+    flat(m,-3.735,-13.429,3.34,4.182,2.99,0x835644,brick,bronze)
+    courses(m,0,.025,11.691,10.88,2.916,0x955941)
+    sunroom(m)
+    for(const s of [-1,1]){
+      m.place(shift(b,5.453*s,.053,turn*s))
+      courses(m,0,.004,.018,23.211,2.945,0x89573e)
+      for(const v of [7.646,9.648])panes(m,-s*v,.811,.115,1.5,2.021,1,bronze,1,84)
+      entrance(m,-4.741*s,.032,.073,1.134,2.651,bronze,false)
+      m.box(-6.167*s,.038,.122,.612,2.842,.249,0x8a5644,brick)
+      m.place(shift(b,.749+4.582*s,13.529,s*turn))
+      panes(m,0,.648,.069,3.957,2.11,5,bronze,2,82)
+      m.face([-1.977,2.743,.087],[1.977,2.743,.087],[1.977*s,3.404,.087],null,0,tinted)
+    }
+    m.place(shift(b,-5.458,-4.212,-turn))
+    panes(m,0,1.072,.08,1.62,1.305,2,black)
+    m.box(0,.986,.268,1.985,.099,.532,steel)
+    m.box(0,2.403,.343,1.984,.153,.748,bronze)
+    m.place(b)
+    const {x,z,a}=cafeSign
+    pylon(m,b,x,z,a,3.896,2.074,4.023,chinaName,white,.223,1.099)
+    for(const r of [0,Math.PI]){
+      m.place(shift(b,x,z,a+r))
+      board(m,0,2.605,.01,2.123,1.696,reader,cream,.226)
+    }
+    return
+  }
+  m.box(.07,4.202,12.298,2.036,.822,.226,0x9f614d)
+  m.box(.073,4.288,12.448,1.684,.603,.08,0xcfac94)
+  for(const s of [-1,1]){
+    m.place(shift(b,s*5.467,0,s*turn))
+    for(const u of [7.682,9.722]){
+      m.box(-u*s,.741,.14,1.676,.143,.184,bronze)
+      for(let i=0;i<12;i++)m.box(-u*s,1.567+i*.097,.184,1.336,.047,.024,0xb6b1a4)
+    }
+    board(m,-9.644*s,1.869,.222,.585,.247,{text:'OPEN',ink:'#ff4d35',paper:'#221f22'},bronze,.041)
+    m.box(-4.76*s,1.068,.154,1.075,.139,.036,0xa48265)
+    m.box(-5.829*s,1.968,.22,.186,.364,.254,cream)
+  }
+  m.place(shift(b,6.061,7.026,turn))
+  for(const x of [-.686,.686])m.box(x,.036,0,.121,.409,.394,bronze)
+  m.box(0,.444,0,1.835,.079,.417,0xbba585)
+  m.place(shift(b,-2.081,-11.623,Math.PI))
+  serviceDoor(m,-3,0)
+  m.place(b)
+  for(const z of [-5.28,-3.072])bollard(m,-6.138,z,amber)
+  for(const x of [-6.38,6.939])m.box(x,.006,.313,.151,.116,23.958,amber)
+  for(const z of [-6.55,-3.66,-.77,2.12])m.box(7.157,.024,z,.177,.125,1.845,sidewalk)
+}
+const restaurant={
+  x:-257.96,z:-480.74,angle:-1.27909,draw:cafe,
+  plan({area,row,lawn,walk,tree}){
+    area(1.995,-4.232,31.992,41.417,0,0x605c5a)
+    area(12.889,17.587,11.968,21.809,-.017,0x625c58)
+    area(-8.291,20.754,7.049,21.191,.331,0x655f59)
+    walk(6.124,.743,1.498,24.779)
+    walk(-5.874,.184,1.056,23.821)
+    lawn(4.857,22.308,15.448,10.775)
+    row(10.233,.694,8,turn,[0,4,6,7],2.886,2)
+    tree(-15.204,-4.344,4.747,0)
+  },
+  collide(solid,post){
+    const {x,z,a}=cafeSign
+    solid(x,z,2.398,.226,a)
+    solid(6.06,7.026,1.835,.405,turn)
+    for(const z of [-5.28,-3.072])post(-6.138,z,.101)
+    solid(-5.704,-4.212,.518,1.985)
+  }
+}
+
+
+// The 2024 view shows the former auto store with its red parking lights,
+// blank overhanging fascia and EICS decals across the corner glazing.
+const burgundy=0x963f4a, blue=0x173e86
+const clinicLights=[[-14.766,26.823,1],[6.761,49.203,-1],[26.541,10.526,-1],[26.541,39.242,-1]]
+function lamp(m,x,z,s){
+  m.box(x,.012,z,.653,.896,.653,0x9d9281,concrete)
+  m.box(x,.895,z,.144,6.13,.144,burgundy)
+  m.box(x+s*.382,6.894,z,.808,.132,.145,burgundy)
+  m.box(x+s*.597,6.779,z,.638,.258,.457,0x75483c)
+  m.box(x+s*.597,6.753,z,.592,.03,.405,0xfff3dc,0,0,true)
+}
+function eicsMark(c,w,h){
+  for(let i=0;i<10;i++){
+    c.fillStyle=['#4b9c55','#cca81d','#125b9c','#ea8135'][i%4]
+    c.beginPath();c.arc(w*(.494+.33*Math.cos(i*.6283)),h*(.496+.335*Math.sin(i*.6283)),h*.077,0,Math.PI*2);c.fill()
+  }
+  type(c,'★',w*.5,h*.496,w*.579,h*.413,'#294e9b')
+}
+function decalBay(m,x,n,width,skip=false){
+  const pitch=width/n
+  m.box(x,.012,0,width,3.968,.112,tinted)
+  for(let i=0;i<n;i++){
+    const u=x+(i+.5-n/2)*pitch
+    if(skip&&i===2){
+      entrance(m,u,.037,.112,pitch,2.319,tinted,false)
+      panel(m,u,2.366,.068,pitch-.068,1.557,glass)
+      m.sign(u,1.581,.19,.575,.185,{text:'673'})
+      continue
+    }
+    panel(m,u,.08,.061,pitch-.069,3.781,84,0xededdf)
+    m.box(u,.102,.067,pitch-.072,1.228,.018,blue)
+    m.box(u,.931,.078,pitch-.066,.047,.03,steel)
+    m.box(u,1.33,.064,pitch-.071,.749,.027,0xebe7d8)
+    if(i%2===1)m.sign(u,1.644,.122,.871,.862,eicsMark)
+    else m.sign(u,1.662,.119,pitch*.786,.428,{text:'EICS',ink:'#254993',font:'italic 900 1em Arial'})
+  }
+}
+function clinic(m,b,near){
+  m.place(b)
+  if(!near){
+    // Cut the entrance into the northeast corner. The beam above it
+    // continues out to a single post, leaving the space beneath open.
+    m.box(-3.006,-.051,0,16.216,4.078,31.799,0xd5d1c4,brick)
+    m.box(8.105,-.032,-3.002,6.004,4.025,25.797,0xd5d1c4,brick)
+    m.face([5.102,0,15.901],[11.108,0,9.895],[11.108,4.012,9.895],[5.102,4.012,15.901],0,0x6d7371)
+    courses(m,-5.572,.036,15.921,11.058,3.986,0xe8e4d8,brick)
+    serviceDoor(m,-4.016,15.942)
+    m.box(0,3.919,0,23.456,2.01,32.948,0xb6b3aa,63,0,true)
+    m.box(0,5.931,0,23.588,.115,33.027,steel,0,3)
+    m.box(2.893,3.969,16.471,17.711,2.481,.221,pewter)
+    m.box(11.718,3.969,8.412,.164,2.481,16.327,pewter)
+    m.box(2.901,3.896,16.549,17.818,.135,.278,0x808890)
+    m.box(11.721,3.896,8.442,.259,.135,16.293,0x808890)
+    m.box(11.239,.042,15.936,.182,3.923,.182,iron)
+    m.place(shift(b,2.033,15.953))
+    decalBay(m,0,4,6.193)
+    m.place(shift(b,8.139,12.938,turn*.5))
+    decalBay(m,0,6,8.545,true)
+    m.place(shift(b,11.126,0,turn))
+    for(const x of [-2.643,7.473])serviceDoor(m,x,.024)
+    m.place(b)
+    for(const [x,z,s] of clinicLights)lamp(m,x,z,s)
+    return
+  }
+  for(const x of [5.715,9.806])bollard(m,x,17.005,amber)
+  for(let i=0;i<15;i++)m.box(-11.506+i*.375,3.933,16.513,.055,1.948,.076,0x9c998f)
+  for(let i=0;i<4;i++)curb(m,-10.452+2.933*i,17.138,1.819)
+  for(const x of [-11.7,-6.04,-1.981,3.824,7.373,11.117])shrub(m,x,50.87,.341,.403)
+  // Curbside mailbox with a raised red flag.
+  m.box(16.727,.022,51.573,.129,1.102,.129,0x534838)
+  m.box(16.727,1.083,51.573,.344,.306,.484,iron)
+  m.box(16.548,1.225,51.626,.038,.181,.063,burgundy)
+  for(const x of [-6.765,3.86])vent(m,x,6.046,-6.406,2.871,1.842,.834)
+  m.place(shift(b,0,-15.934,Math.PI))
+  serviceDoor(m,2.377,.041)
+}
+const therapy={
+  x:-339.09,z:-429.54,angle:1.86545,draw:clinic,open:true,
+  plan({area,row,walk,lawn}){
+    area(4.315,32.753,37.46,33.459,0,0xb7ad9d,surface.old)
+    area(18.761,-1.183,15.313,36.962,0,0xa99e90)
+    area(4.699,-20.343,33.907,9.776,0,0x897f72)
+    walk(.067,16.305,23.526,1.379)
+    walk(9.533,13.957,4.686,4.344)
+    lawn(.223,51.462,33.324,5.419)
+    row(-2.914,20.115,7,0,[0,3],2.932,5)
+    row(14.604,-2.018,8,turn,[1,2,5,7],2.795)
+  },
+  collide(solid,post){
+    solid(-3.006,0,16.216,31.799)
+    solid(8.105,-3.002,6.004,25.797)
+    solid(6.716,11.498,8.499,4.255,turn*.5)
+    for(const [x,z] of clinicLights)post(x,z,.374)
+    for(const x of [5.715,9.806])post(x,17.005,.113)
+    post(11.239,15.936,.135)
+    post(16.727,51.573,.172)
+  }
+}
+
+function rose(m,x,z,size){
+  shrub(m,x,z,size,size*1.161)
+  const {round}=sculpture(m,x,z)
+  for(let j=0;j<12;j++){
+    const phi=j*2.4
+    round(Math.sin(phi)*size*.925,(.586+.212*Math.sin(phi*2))*size,Math.cos(phi)*size*.925,
+      .075,.062,.07,[0xa7333d,0xee6972,0xbf3736][j%3],5,3)
+  }
+}
+function siding(m,b,x,z,w,d,y){
+  m.place(b)
+  m.box(x,-.062,z,w,y+.062,d,0xf5f4e9,63)
+  m.box(x,.006,z,w+.031,.194,d+.031,sidewalk)
+  for(const s of [-1,1]){
+    m.place(shift(b,x+w*.5*s,z,s*turn))
+    courses(m,0,.191,.013,d,y-.191,snow,63,4.9)
+    for(const v of [-1,1])m.box(v*(d*.5-.077),.181,.02,.123,y-.194,.092,white)
+  }
+  m.place(b)
+  courses(m,x,.192,z+d*.5+.011,w,y-.192,snow,63,4.709)
+}
+function lifeline(m,b,near){
+  m.place(b)
+  const trim=0xe8e8df
+  if(!near){
+    siding(m,b,0,-1.771,11.418,22.63,3.07)
+    siding(m,b,.461,11.213,5.17,3.782,2.856)
+    gable(m,0,-1.738,12.911,23.768,3.023,1.986,0x625e59,snow,trim,63)
+    gable(m,.466,11.637,6.33,3.891,2.794,.939,0x66615a,snow,trim,63)
+    for(const x of [-4.245,-2.806,3.612,5.064])panes(m,x,1.027,9.622,.812,1.723,1,trim)
+    panes(m,.46,.742,13.184,1.093,1.371,2,trim,2)
+    fanlight(m,.46,2.113,13.253,.522,trim)
+    m.sign(4.196,1.702,9.613,.631,.259,{text:'695',ink:'#50504a'})
+    m.place(shift(b,3.071,11.125,turn))
+    entrance(m,0,.282,.077,1.257,2.237,trim,false)
+    ramp(m,0,.268,.929,2.092,2.779)
+    m.box(0,.005,.448,2.091,.266,.967,cream,concrete)
+    for(const s of [-1,1]){
+      m.place(shift(b,s*5.731,-1.791,s*turn))
+      for(let i=0;i<8;i++)panes(m,-9.301+i*2.635,1.054,.062,.921,1.564,1,trim)
+    }
+    m.place(b)
+    rose(m,.352,14.419,1.294)
+    rose(m,-.686,21.235,.648)
+    return
+  }
+  for(const s of [-1,1]){
+    m.box(5.956*s,2.942,-1.639,.956,.143,23.68,snow)
+    m.box(5.744*s,.066,9.391,.123,2.934,.151,trim)
+    m.box(.466+s*2.887,2.778,11.576,.578,.132,3.982,snow)
+    m.box(.461+s*2.612,.203,12.995,.087,2.654,.104,trim)
+    const x=s*1.926
+    m.box(x,.018,19.091,.046,.271,.046,steel)
+    m.box(x,.259,19.091,.145,.115,.238,iron)
+    m.box(x,.264,18.961,.12,.104,.036,0xf8eac8)
+  }
+  m.box(3.159,2.015,12.612,.243,.282,.154,steel)
+  m.box(5.226,.021,22.843,.346,.659,.376,0x869175)
+  m.place(shift(b,7.09,.746,turn))
+  for(let i=0;i<7;i++)curb(m,-8.712+i*2.888,0,1.633)
+  m.place(shift(b,0,-13.128,Math.PI))
+  serviceDoor(m,-2.902,.01,trim)
+}
+const chapel={
+  x:-325.28,z:-473.32,angle:1.87192,draw:lifeline,
+  plan({area,row,lawn,walk}){
+    area(16.579,3.241,19.292,40.138,0,0x9b9488)
+    area(19.952,24.626,8.033,9.481,0,0x9b9488)
+    area(14.885,-17.884,7.943,19.916,.053,0x9b9488)
+    lawn(-1.363,18.635,16.149,16.759)
+    walk(5.167,11.184,4.153,2.581)
+    walk(6.384,-.218,1.477,23.371)
+    row(10.197,.79,7,turn,[3,6],2.888,0)
+  },
+  collide(solid,post){
+    post(5.226,22.843,.198)
+    solid(3.621,11.125,.969,2.091)
+  }
+}
+
+function lifelineSign(c,w,h){
+  c.fillStyle='#191e24';c.fillRect(0,0,w,h)
+  c.fillStyle='#db5936';c.beginPath();c.moveTo(.249*w,0)
+  c.lineTo(w,0);c.lineTo(w,h);c.lineTo(.751*w,h);c.fill()
+  for(const [v,paint] of [[.056,'#602b25'],[.642,'#cd5336']]){
+    c.fillStyle=paint;c.fillRect(.46*w,h*v,.08*w,.312*h)
+  }
+  c.fillStyle='#6f3128';c.fillRect(.371*w,.235*h,.258*w,.084*h)
+  type(c,'LifeLine',.5*w,.486*h,.744*w,.383*h,'#fff9e8','italic bold 1em Georgia')
+  type(c,'COMMUNITY FELLOWSHIP',.5*w,.751*h,.669*w,.067*h,'#fff4dc')
+}
+
+// The white hall is set well back above the smaller chapel. Its entrance
+// faces the street, opposite the longer edge used as the map's front.
+function rearHall(m,b,near){
+  m.place(b)
+  if(!near){
+    siding(m,b,0,-2.166,17.263,33.159,6.867)
+    gable(m,0,-2.146,18.243,34.011,6.794,2.433,0x42454a,snow,tinted,63,metal)
+    for(const x of [-6.227,-3.019,.528,3.851,7.021]){
+      panes(m,x,4.238,14.479,.772,1.493,1,iron)
+      if(Math.abs(x)>3.4)panes(m,x,1.107,14.479,.761,1.514,1,iron)
+    }
+    entrance(m,.748,.041,14.519,2.348,2.469,black)
+    for(const s of [-1,1])m.box(.748+s*2.157,-.02,18.281,.169,2.981,.169,iron)
+    gable(m,.748,16.383,5.641,4.559,2.928,.856,0x41464a,white,iron,63,metal)
+    // The LifeLine panel was still on this gable in September 2024.
+    board(m,.759,7.442,14.784,2.902,1.442,lifelineSign,black,.134)
+    for(const s of [-1,1]){
+      m.place(shift(b,8.672*s,-2.159,turn*s))
+      for(let i=0;i<6;i++)for(const y of [1.151,4.154])
+        panes(m,-13.129+5.17*i,y,.058,.845,1.532,1,tinted)
+    }
+    return
+  }
+  for(const s of [-1,1]){
+    m.box(8.589*s,.016,14.327,.156,6.849,.178,tinted)
+    m.box(8.872*s,6.719,-2.133,.481,.172,33.988,tinted)
+    m.box(.752+2.153*s,.008,18.273,.334,.229,.334,steel)
+  }
+  m.box(.751,.006,16.619,5.144,.067,4.314,cream,concrete)
+  m.place(shift(b,0,-18.803,Math.PI))
+  serviceDoor(m,2.548,.073)
+}
+const hall={
+  x:-379.96,z:-467.48,angle:-1.24293,rotation:Math.PI,draw:rearHall,open:true,
+  plan({area,row,walk}){
+    area(-1.47,25.479,29.669,22.034,0,0x969084)
+    area(-14.023,4.539,7.471,38.366,.04,0x908b81)
+    walk(.775,16.66,6.274,4.414)
+    row(-6.659,18.436,3,0,[1],2.859)
+  },
+  collide(solid,post){
+    solid(0,-2.166,17.263,33.159)
+    for(const s of [-1,1])post(.748+s*2.157,18.281,.164)
+  }
+}
+
+
+// 634 N Bardstown. A raised collar wraps the blue entrance at the corner
+// of the vacant pharmacy. Seven diamonds punctuate the low storefront.
+const shell=0xe2d7c8, border=0xeee4d1, masonry=0x958f84, cobalt=0x1d4480
+function diamonds(m,x,z,n){
+  m.box(x,2.771,z-.046,2.708*(n+2),.123,.105,white)
+  for(let i=0;i<n;i++){
+    const u=x+(i-(n-1)*.5)*2.708
+    const corner=(j,r,d)=>[u+Math.sin(j*turn)*r,2.833+Math.cos(j*turn)*r,z+d]
+    m.face(corner(0,.661,.081),corner(3,.661,.081),corner(2,.661,.081),corner(1,.661,.081),glass,0x9fa9b5)
+    for(let j=0;j<4;j++){
+      m.face(corner(j,.654,.127),corner(j+1,.654,.127),corner(j+1,.868,.127),corner(j,.868,.127),0,snow)
+      m.face(corner(j,.866,.127),corner(j+1,.866,.127),corner(j+1,.866,-.041),corner(j,.866,-.041),0,white)
+    }
+  }
+}
+function chamfer(m,x1,z,x2){
+  // Trim with short diagonal returns and square, full-height outer piers.
+  const top=[[x1,5.615],[x1+1.277,6.945],[x2-1.277,6.945],[x2,5.615]]
+  const bottom=[[x1+.919,5.232],[x1+1.71,6.066],[x2-1.71,6.066],[x2-.919,5.232]]
+  for(let i=0;i<3;i++){
+    const a=[...bottom[i],z],d=[...top[i],z],b=[...bottom[i+1],z],c=[...top[i+1],z]
+    m.face(a,b,c,d,0,border)
+    m.face(b,a,[...bottom[i],z-.541],[...bottom[i+1],z-.541],0,cream)
+    m.face(d,c,[...top[i+1],z-1.56],[...top[i],z-1.56],0,border)
+  }
+  for(const x of [x1+.458,x2-.458])m.box(x,.008,z-.336,.918,5.607,.666,border)
+  m.box((x1+x2)*.5,3.015,z-.613,x2-x1-1.821,3.065,1.028,shell,0,0,true)
+}
+function pharmacy(m,b,near){
+  m.place(b)
+  if(!near){
+    m.box(-2.056,-.029,-.726,34.978,5.43,27.987,shell,62)
+    m.box(17.486,-.032,-2.777,4.14,5.425,23.891,shell,62)
+    m.box(0,5.289,-.778,39.253,.184,28.023,shell,0,3)
+    m.box(-2.114,.018,13.279,34.841,1.148,.087,masonry,stone)
+    courses(m,-2.206,.011,13.329,34.742,1.168,masonry,stone)
+    diamonds(m,-3.647,13.328,7)
+    // Two matching wings meet over the recessed doors.
+    m.box(13.255,3.019,8.437,11.831,3.084,11.198,0xded5c8,62,0,true)
+    m.box(13.255,6.088,8.437,10.335,.841,10.196,border,0,3)
+    chamfer(m,6.935,14.511,19.985)
+    panes(m,11.78,1.194,13.377,7.381,1.878,8,cobalt,2)
+    m.box(11.756,1.142,13.415,7.533,.126,.254,white)
+    m.place(shift(b,19.566,0,turn))
+    m.box(2.817,.011,.024,23.835,1.165,.089,masonry,stone)
+    courses(m,2.686,.013,.078,23.564,1.156,masonry,stone)
+    diamonds(m,6.451,.089,3)
+    panes(m,-5.686,1.185,.091,7.174,1.884,8,cobalt,2)
+    m.box(-5.639,1.141,.107,7.236,.126,.234,white)
+    chamfer(m,-14.51,.42,-1.681)
+    m.place(shift(b,17.515,11.238,turn*.5))
+    panes(m,0,.056,.021,5.832,3.024,7,cobalt)
+    entrance(m,0,.067,.124,2.432,2.706,cobalt)
+    m.box(0,2.791,.122,5.883,.107,.113,cobalt)
+    m.place(shift(b,-19.58,-4.511,-turn))
+    m.box(0,3.163,1.183,6.071,1.067,2.713,shell)
+    panes(m,0,.881,.042,1.755,1.43,2,cobalt)
+    m.box(0,.768,.331,2.025,.119,.636,iron)
+    m.place(b)
+    board(m,8.954,1.114,38.873,1.497,.972,{text:'Available',sub:'FOR LEASE',paper:'#f5f1e8',ink:'#ad3832',second:'#172738'},white,.089)
+    for(const x of [8.394,9.514])m.box(x,.018,38.861,.114,.665,.093,white)
+    lantern(m,-18.441,34.452,7.527,true)
+    return
+  }
+  // Match the rhythm of plantings along the outer parking row, leaving
+  // the south corner and the delivery drive open to Meadowview.
+  for(let i=-4;i<8;i++){
+    const r=i%4===0?1.281:.724
+    shrub(m,i*4.663,34.72,r,r*.949)
+  }
+  for(let i=0;i<11;i++)shrub(m,43.584,-12.721+i*2.374,1.617,1.86+.116*Math.cos(i))
+  for(const z of [15.098,11.522])bollard(m,20.866,z,amber)
+  for(const x of [-11.986,-4.727,3.284,10.64])vent(m,x,5.475,-4.491,2.564,2.073,.941)
+  m.place(shift(b,0,-14.792,Math.PI))
+  serviceDoor(m,7.223,0)
+  m.box(-7.213,.021,.054,3.528,3.621,.174,pewter)
+  m.box(-7.213,.048,.176,3.221,3.415,.108,0xb0aba5,5)
+  for(const x of [-9.234,-5.223])bollard(m,x,.772,amber)
+}
+const formerPharmacy={
+  x:-224.45,z:-426.9,angle:-1.23702,draw:pharmacy,open:true,
+  plan({area,row,walk}){
+    area(6.469,23.988,70.612,19.626,0,0x67615f)
+    area(31.113,-3.515,22.313,37.514,0,0x696361)
+    area(-24.166,-1.586,9.372,34.617,0,0x696362)
+    area(.395,-19.654,57.612,9.057,0,0x6e6867)
+    walk(3.843,14.21,31.348,1.964)
+    walk(20.865,2.036,2.586,26.313)
+    walk(17.599,14.688,8.918,3.063)
+    row(2.747,18.251,9,0,[],2.881,5)
+  },
+  collide(solid,post){
+    solid(-2.056,-.726,34.978,27.987)
+    solid(17.486,-2.777,4.14,23.891)
+    solid(16.126,9.798,5.822,4.192,turn*.5)
+    for(const x of [7.394,19.523])solid(x,14.176,.92,.676)
+    solid(19.65,2.14,.676,.922)
+    solid(8.954,38.873,1.502,.102)
+    solid(-19.91,-4.511,.636,2.026)
+    post(-18.441,34.452,.342)
+    for(const z of [15.098,11.522])post(20.866,z,.101)
+    for(const x of [9.234,5.223])post(x,-15.564,.102)
+  }
+}
+
+export const northDining=[restaurant,therapy,chapel,hall,formerPharmacy]
