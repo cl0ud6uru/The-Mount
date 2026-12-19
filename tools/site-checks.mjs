@@ -4,6 +4,7 @@ import {localParking} from '../business/grounds.js'
 import {vacant} from '../business/occupancy.js'
 import {shift} from '../business/kit.js'
 import {hometownPizzaEncounter} from '../business/oldMillShops.js'
+import {mcdonaldsManagerEncounter} from '../business/mcdonalds.js'
 import spaces from '../data/parking.json' with {type:'json'}
 
 // Local lane centerlines through the sites. Check the nose, middle and tail
@@ -190,7 +191,9 @@ export function checkSites(index,town){
   // Walk up to the door from the lot. Include the path between the two
   // reserved cruisers and the Dunkin' entrance used for Donut Duty.
   assert(!index.hit(hometownPizzaEncounter.x,hometownPizzaEncounter.z,.31),'Blocked Hometown Pizza award')
+  assert(!index.hit(mcdonaldsManagerEncounter.x,mcdonaldsManagerEncounter.z,.31),'Blocked McDonald’s achievement')
   const walks=[
+    [577.12,[[-11.389,16],[-11.389,10.75]]],
     [1068.02,[[-39.32,9.344],[39.32,9.344]]],
     ...Array.from({length:10},(_,i)=>(i-4.5)*7.9248).map(x=>[1068.02,[[x,7.911],[x,10.445]]]),
     ...[-35.6616,19.812,27.7368,35.6616].map(x=>[1068.02,[[x,8.197],[x,20.408]]]),

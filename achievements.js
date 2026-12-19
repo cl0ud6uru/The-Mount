@@ -7,6 +7,7 @@ export const encounters=[
   {id:'tirelessly-waiting',name:'Tirelessly Waiting',radius:6,drive:true,detail:'Are you here for tires? Sorry, we forgot to order them.'},
   {id:'best-pizza-in-town',name:'Best Pizza in Town',radius:5,detail:'Ask three locals where to get pizza. Get one answer.'},
   {id:'tires-tomorrow',name:'Tires Should Be Here Tomorrow',radius:4.5,drive:true,minCarSpeed:2,detail:'Tomorrow is a state of mind, not a delivery date.'},
+  {id:'back-room-special',name:'Back Room Special',radius:5,detail:'The manager wants to see you in the back room.'},
 ]
 const key='ky.drive.achievements'
 

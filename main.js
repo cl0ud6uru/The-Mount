@@ -26,6 +26,7 @@ import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
 import {tireVisit,tireDriveBy} from './tireVisit.js'
 import {hometownPizzaEncounter} from './business/oldMillShops.js'
+import {mcdonaldsManagerEncounter} from './business/mcdonalds.js'
 import {addBuildings} from './buildings.js'
 import {addFeatures} from './features.js'
 import {laneBias} from './bardstown.js'
@@ -203,7 +204,7 @@ async function init(){
     $('hints').hidden=true
   }
   const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
-    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,'tires-tomorrow':()=>tireDriveBy}})
+    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,'tires-tomorrow':()=>tireDriveBy,'back-room-special':()=>mcdonaldsManagerEncounter}})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'

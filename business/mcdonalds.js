@@ -132,3 +132,6 @@ export const mcdonalds={
     row(34.817,-.763,8,turn,[0,2,6])
   }
 }
+
+// Outside the limestone entrance facing KY 44, clear of the doorway collider.
+export const mcdonaldsManagerEncounter=shift(mcdonalds,-11.389,10.75)
