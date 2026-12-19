@@ -1,6 +1,12 @@
 // Aerial spaces are line markings. Some sites have many more stripes
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
+  // Keep the view of the Methodist portico and the Bethany walk open.
+  if(x<-238&&x>-413&&z>-135&&z<51&&[-.44726,-.44668,-2.01671,-2.01179].includes(angle)){
+    const u=(x+314.38)*Math.cos(2.76032)-(z+14.56)*Math.sin(2.76032)
+    return Math.abs(u)<14||Math.abs(Math.round(x*11+z*3))%5!==0
+  }
+  if(angle===2.5699&&x<-1580&&x>-1610&&z<-920&&z>-940)return x!==-1597.9
   if(z>1326&&z<1338&&[-1802.5,-1793.9,-1791.1,-1788.2,-1782.5].includes(x))return true
   // Mount Washington Center. Leave an aisle at the salon and a clear
   // approach to the covered walk opposite the Meadowview signal.

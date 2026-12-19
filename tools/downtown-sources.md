@@ -59,3 +59,15 @@ The 2019 view from Meadowview and September 2024 views along North Bardstown sho
 The cruising SUV has original geometry and lettering inspired by the [Mount Washington Police Department fleet photos](https://www.mwpd.org/) and the [department's impound page](https://www.mwpd.org/impound-info). The [Dunkin’ store locator](https://www.dunkindonuts.com/locations/us/ky/mount-washington/140-shadowmeade-ln/store-358134/) confirms 140 Shadowmeade Lane; the parked cruisers and patrol behavior are fictional.
 
 The [DeFlock project](https://deflock.org/app) inspired the satirical roadside plate-reader props. All props are fictional placements on the game road network, not a map of actual camera locations. They do not capture or transmit anything.
+
+## Eastbrooke and the bypass banks
+
+December 2024 views show the green [Dollar Tree](https://locations.dollartree.com/ky/mount-washington/684-n-hwy-31-e-bypass-suite-1) tower beside [B&B Pharmacy](https://bandbpharmacy.com/locations/) on Shadowmeade Lane. The pharmacy lane, carts and the corner fence are modeled in the same local frame as the shops.
+
+The bank views from September and October 2024 show the second [Peoples Bank](https://www.peoplesbankmtw.com/locations-hours/), the blue metal roof over [Stock Yards Bank](https://www.syb.com/about/locations/mt-washington-mt-washington), the red brick at [L&N Federal](https://www.lnfcu.com/locations) and the gabled glass at [157 Eastbrooke Court](https://www.loopnet.com/Listing/157-Eastbrooke-Ct-Mt-Washington-KY/31764271/). The Eastbrooke building retains the game’s Park Community name. Its small plaque, back walls and teller islands are interpretations. The game depicts the location across several dates.
+
+## Fairlane, Flatlick and the churches along Old Mill
+
+The September 2024 views confirm both brick buildings at [317 Fairlane Drive](https://louisvillebible.net/first-christian-church-of-mount-washington-mount-washington-ky/), the dark façade at 221 South Bardstown and the gabled fronts on Flatlick Road and Sunnyside Drive. The former church footprint at 221 is modeled without a congregation name. The October and December 2024 views at Stringer Lane show the round window, cross and adjoining halls at St. Francis Xavier. Portions of the rear connections and covered drives follow the available footprints.
+
+The [Methodist conference](https://www.kyumc.org/churchdetail/769124) and [St. Francis Xavier parish](https://sfxmw.com/about-us/) place the churches on Flatlick and Stringer. The [Bullitt County tourism directory](https://travelbullitt.org/general-info/), [Calvary Christian Center](https://cccmw.churchcenter.com/home) and [Southeast Christian Church](https://my.southeastchristian.org/contact/) helped check the names and addresses. The street façades at Bethany, Boxwood Run, Calvary and the Bullitt County campus follow the road views. The game keeps the former map spelling of Calvary as a search term. The distant Armstrong Lane view leaves the entrance recesses and signs approximate.

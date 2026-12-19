@@ -84,7 +84,7 @@ function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
 assert(safe(...home,1.119))
-assert.equal(places.length,101)
+assert.equal(places.length,106)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -163,7 +163,10 @@ for(const place of places){
  const gap=Math.hypot(x-u,z-v)
  farthest=Math.max(gap,farthest)
  assert(gap<115,place.name+' unreachable')
- const h=place.front?index.nearest(...place.front.slice(0,2),true):index.nearest(x,z)
+ // Mirror the game's fallback to a drivable shopping aisle when the
+ // selected entrance is well away from the perimeter road.
+ const road=index.nearest(tx,tz,true)
+ const h=road.d>Math.max(32,index.nearest(x,z).d+8)?index.nearest(tx,tz):road
  const dir=h.r.oneway||-h.dx*Math.sin(1.119)-h.dz*Math.cos(1.119)>=0?1:-1
  const a=Math.atan2(-h.dx*dir,-h.dz*dir)
  const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
