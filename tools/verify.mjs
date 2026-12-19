@@ -1,3 +1,4 @@
+import {checkSites} from './site-checks.mjs'
 import {trees,additionalPoles} from '../scenery.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
@@ -7,12 +8,13 @@ import {worldIndex} from '../physics.js'
 const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
 const roads=read('roads'),town=read('town'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
+checkSites(index,town)
 const home=[166.58,140.38]
 function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
 assert(safe(...home,1.119))
-assert.equal(places.length,87)
+assert.equal(places.length,95)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {

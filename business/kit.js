@@ -90,7 +90,20 @@ export function pot(m,x,y,z,r=.26,flowers=false,tint=iron){
     round(r*Math.cos(i*1.8),y+(2.6+.4*Math.sin(i))*r,r*Math.sin(i*1.8),r*.42,r*.44,r*.4,[0xfff3e6,0xd93047,0xe2af45][i%3],5,3)
 }
 export function shrub(m,x,z,r=.7,h=.85,y=0){
-  sculpture(m,x,z).round(0,y+h*.49,0,r,h*.55,r*.91,(i,j)=>[0x475629,0x596935,0x71853f,0x809044][Math.min(3,j+(i%3?0:1))],7,4)
+  // Vary both the silhouette and the leaf tint. Use the foliage tile on
+  // the windward faces so even a short hedge has branch-scale highlights.
+  const a=Math.sin(4.7*x+z)*.12,phase=Math.round(x*17+z*9)
+  const point=(i,j)=>{
+    const theta=(i%9)*Math.PI*2/9+a+.043*j
+    const n=1+.062*Math.sin(phase+17*(i%9)+j*13)
+    const d=[.59,.94,1,.851,.369][j]*n
+    return [x+Math.sin(theta)*r*d,y+h*([.025,.181,.58,.871,1][j]+(n-1)*.35),z+Math.cos(theta)*r*d*.963]
+  }
+  const tints=[0xb3ae87,0xc0c392,0xd9e7b5,0xf8efc6,0xffffdf]
+  for(let i=0;i<9;i++){
+    for(let j=0;j<4;j++)m.face(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),78,tints[j+((phase+i)%3===0?1:0)])
+    m.face(point(i,4),point(i+1,4),[x,y+h*1.063,z],null,78,tints[4])
+  }
 }
 export function flowerBox(m,x,y,z,w){
   m.box(x,y,z,w,.27,.34,0x523c32,72)

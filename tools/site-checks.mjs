@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict'
+import {sites} from '../business/index.js'
+import {localParking} from '../business/grounds.js'
+import {shift} from '../business/kit.js'
+import spaces from '../data/parking.json' with {type:'json'}
+
+// Local lane centerlines through the sites. Check the nose, middle and tail
+// of the same vehicle used for fast travel, including parked vehicles.
+const paths=[
+  [490.17,[[-19,30],[-14,20],[-5,16],[25,18],[37,13],[42,6],[42,0],[36,-8],[30,-8],[15,-8],[1,-8],[-13,-8],[-18,-5],[-20,3],[-18,10],[-14,20]]],
+  [577.12,[[-45,-30],[-24,-30],[-24,-14],[-25,-2],[-25,11],[-20,16],[25,17],[29,11],[29,-10],[26,-14],[-24,-14]]],
+  [641.49,[[-16,-29],[-16,6]]],[641.49,[[-20,-27],[-20,5]]],
+  [632.14,[[17,-25],[1,-25],[-5,-17],[-8.6,-10],[-8.6,10],[-5,17],[-2,21],[16,22]]]
+]
+export function checkSites(index,town){
+  const mapped=site=>town.find(b=>b.x===site.x&&b.z===site.z)
+  const seen=new Set()
+  for(const site of sites){
+    const b=mapped(site)
+    assert(b,'Missing site footprint '+site.x)
+    assert(!seen.has(b),'Duplicate site '+site.x)
+    seen.add(b)
+    // Stream both layers without a browser. An invalid transform in even a
+    // distant tile can otherwise surface only when the player drives there.
+    const valid=(...v)=>assert(v.every(Number.isFinite),'Invalid geometry at '+b.x)
+    const probe={
+      place(o){valid(o.x,o.z,o.angle)},
+      face(a,c,d,e){valid(...a,...c,...d,...(e||[]))},
+      box(x,y,z,w,h,d){valid(x,y,z,w,h,d);assert(w>0&&h>0&&d>0,'Invalid box at '+b.x)},
+      sign(x,y,z,w,h,style){
+        valid(x,y,z,w,h)
+        assert(w>0&&h>0&&(typeof style==='function'||style?.text),'Invalid lettering at '+b.x)
+      }
+    }
+    for(const near of [false,true])site.draw(probe,b,near)
+    if(site.plan)assert.equal(b.angle,site.angle,'Rotated lot '+site.x)
+  }
+  const stalls=[...localParking,...spaces]
+  function clear(x,z,a,ignore=-1){
+    for(const l of [0,-1.43,1.43]){
+      const u=x+l*Math.sin(a),v=z+l*Math.cos(a)
+      if(index.hit(u,v,.92))return false
+      for(let i=0;i<stalls.length;i++){
+        const [r,s,theta]=stalls[i]
+        if(ignore===i||Math.abs(u-r)>4||Math.abs(v-s)>4)continue
+        const dx=(u-r)*Math.cos(theta)-(v-s)*Math.sin(theta)
+        const dz=(u-r)*Math.sin(theta)+(v-s)*Math.cos(theta)
+        if(Math.hypot(Math.max(0,Math.abs(dx)-.948),Math.max(0,Math.abs(dz)-2.37))<.92)return false
+      }
+    }
+    return true
+  }
+  for(const [i,[x,z,a]] of localParking.entries()){
+    assert([x,z,a].every(Number.isFinite))
+    assert(clear(x,z,a,i),'Obstructed parking bay '+[x,z])
+    const road=index.nearest(x,z,true)
+    assert(!road||road.d>=road.r.width/2+2.2,'Parked in road '+[x,z])
+  }
+  for(const [key,path] of paths){
+    const b=town.find(b=>b.x===key)
+    for(let i=1;i<path.length;i++){
+      const [x,z]=path[i-1],[u,v]=path[i],a=Math.atan2(u-x,v-z)
+      const n=Math.ceil(Math.hypot(x-u,z-v)*4)
+      for(let j=0;j<=n;j++){
+        const p=shift(b,x+(u-x)*j/n,z+(v-z)*j/n)
+        assert(clear(p.x,p.z,b.angle+a),'Blocked '+b.name+' drive at '+[p.x,p.z])
+      }
+    }
+  }
+  for(const [id,points] of [
+    [215.42,[[17.87,.49],[19.46,.49],[22.21,.49],[23.1,-.643]]],
+    [-185.91,[[-18.25,26.61],[-1.164,26.61],[9.411,26.64],[20.114,26.64]]]
+  ]){
+    const b=town.find(o=>o.x===id)
+    for(const [x,z] of points){
+      const p=shift(b,x,z)
+      assert(!index.hit(p.x,p.z,.31),'Blocked covered walk '+[id,x,z])
+    }
+  }
+  console.log('Checked',sites.length,'site plans,',localParking.length,'new occupied spaces and',paths.length,'drive-through paths.')
+}
