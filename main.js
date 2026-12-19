@@ -168,7 +168,7 @@ async function init(){
       drag=delta(bearing,player.a);lastDrag=elapsed-1
       view=1
     }
-    $('dash').hidden=false;$('mobileExit').textContent='Exit'
+    $('dash').hidden=false;$('mobileExit').textContent='Exit Car'
   }
   function foot(){
     if(player.onFoot){
@@ -185,7 +185,7 @@ async function init(){
       player.onFoot=true
     }
     view=drag=pitch=player.speed=steering=slip=0
-    $('dash').hidden=player.onFoot;$('mobileExit').textContent=player.onFoot?'Enter':'Exit'
+    $('dash').hidden=player.onFoot;$('mobileExit').textContent=player.onFoot?'Enter Car':'Exit Car'
     if(!mobile)toast(player.onFoot?'Walk with WASD · Shift to run · F to enter':'Back in the car')
     $('hints').hidden=true
   }
