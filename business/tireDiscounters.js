@@ -31,7 +31,7 @@ function unitCircle(m,x,y,z,r){
   // White circular rings around the three staggered windows on the southeast flank.
   for(let i=0;i<16;i++){
     const a=i*Math.PI/8,b=(i+1)*Math.PI/8
-    const pt=(t,n,dz=0)=>[x+Math.sin(t)*n,y+Math.cos(t)*n,z+dz]
+    const pt=(t,n,dz=0)=>[x+Math.cos(t)*n,y+Math.sin(t)*n,z+dz]
     m.face(pt(a,r),pt(b,r),pt(b,r*.8),pt(a,r*.8),0,0xd4d2c8)
     m.face([x,y,z-.004],pt(a,r*.82,-.004),pt(b,r*.82,-.004),null,0,0x26323a)
   }
