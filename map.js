@@ -292,10 +292,12 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
       return item
     }))
   }
-  function showDiscovery(tag,name){
+  function showDiscovery(tag,name,detail=''){
     audio.chime()
     $('discoveryTag').textContent=tag
     $('discoverName').textContent=name
+    $('discoveryDetail').textContent=detail
+    $('discoveryDetail').hidden=!detail
     $('discovery').hidden=false
     clearTimeout(showTimer);showTimer=setTimeout(()=>$('discovery').hidden=true,discoveryDuration)
   }
@@ -322,7 +324,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     const now=performance.now(),achievement=achievements.check(player,canApproach)
     if(achievement){
       achievementUntil=now+discoveryDuration
-      showDiscovery('ACHIEVEMENT UNLOCKED',achievement.name)
+      showDiscovery('ACHIEVEMENT UNLOCKED',achievement.name,achievement.detail)
     }
     if(!achievement&&deferredLandmark&&now>=achievementUntil){
       showDiscovery(...deferredLandmark)

@@ -61,7 +61,9 @@ async function init(){
   addSissyNeighborSigns(scene,buildings)
   const bpRegularGroup=addBPRegulars(scene,buildings)
   const bpEncounter=bpRegularGroup?.localToWorld(new T.Vector3(-5.69,0,9))
-  const regularGroups=[bpRegularGroup,addDairyQueenRegulars(scene,buildings)].filter(Boolean)
+  const dqRegularGroup=addDairyQueenRegulars(scene,buildings)
+  const dqEncounter=dqRegularGroup?.localToWorld(new T.Vector3(-5.69,0,9))
+  const regularGroups=[bpRegularGroup,dqRegularGroup].filter(Boolean)
   for(const group of regularGroups)group.visible=false
   await step(4)
   const forest=addTrees(scene,[...trees,...plazaShrubs])
@@ -195,7 +197,7 @@ async function init(){
     $('hints').hidden=true
   }
   const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
-    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter}})
+    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter}})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'
