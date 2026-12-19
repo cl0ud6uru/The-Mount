@@ -1,12 +1,15 @@
 import * as T from 'three'
 import {courtFrame} from './sissys.js'
 
-const patioLoop=[[16.8,4.18],[22.8,4.15],[23.55,4.65],[22.85,5.05],[17.35,5.05],[16.65,4.67]]
+// Walk around the rear lot and back past the outdoor tables.
+const patioLoop=[[17,4.46],[23.5,4.46],[26.1,4.46],[26.1,10.65],[33.75,10.65],
+  [33.75,-12],[35.2,-12],[35.2,11.2],[28,11.2],[25,10.65],[2.44,10.65],
+  [2.44,5.6],[2,5.6],[2.1,11.5],[16,11.5],[25.6,11.3],[25.7,5.41],[24.2,4.91]]
 const segments=patioLoop.map(([x,z],i)=>{
   const [nx,nz]=patioLoop[(i+1)%patioLoop.length],dx=nx-x,dz=nz-z
   return {x,z,dx,dz,length:Math.hypot(dx,dz)}
 })
-const loopLength=segments.reduce((n,s)=>n+s.length,0),speed=.57
+const loopLength=segments.reduce((n,s)=>n+s.length,0),speed=.84
 const {x:cx,z:cz,angle}=courtFrame,c=Math.cos(angle),s=Math.sin(angle)
 export const catLoopSeconds=loopLength/speed
 export function sissyCatPose(seconds){
