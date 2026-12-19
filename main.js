@@ -13,6 +13,7 @@ import {createAudio} from './audio.js'
 import {navigatorUI} from './map.js'
 import {addSissyNeighborSigns} from './sissyNeighbors.js'
 import {addSissySigns} from './sissys.js'
+import {addSissyCat} from './sissyCat.js'
 import {addDowntownSigns} from './downtown.js'
 import {addLocal,plazaShrubs} from './local.js'
 import {createWalker,addWalkers} from './pedestrian.js'
@@ -53,6 +54,7 @@ async function init(){
   const town=addBuildings(scene,buildings,index)
   addDowntownSigns(scene,buildings)
   addSissySigns(scene)
+  const updateTabby=addSissyCat(scene)
   addSissyNeighborSigns(scene,buildings)
   await step(4)
   const forest=addTrees(scene,[...trees,...plazaShrubs])
@@ -331,6 +333,7 @@ async function init(){
     }
     for(let rem=dt;rem>0;rem-=1/90)physics(Math.min(rem,1/90))
     audio.update(dt,player.speed,throttle,Math.abs(slip)>.13,player.onFoot)
+    updateTabby(dt,player)
     dash();nav.tick(dt);render(dt)
   }
   requestAnimationFrame(animate)

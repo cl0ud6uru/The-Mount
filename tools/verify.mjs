@@ -1,3 +1,5 @@
+import {Scene} from 'three'
+import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
 import {trees,additionalPoles} from '../scenery.js'
 import fs from 'node:fs'
@@ -9,6 +11,19 @@ const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
 const roads=read('roads'),town=read('town'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 checkSites(index,town)
+// The tabby stays on its own collision-free patio loop.
+for(let t=0;t<catLoopSeconds;t+=.04){
+  const {x,z}=sissyCatPose(t)
+  assert(!index.hit(x,z,.30),'Tabby patio path intersects scenery at '+[x,z])
+}
+{
+  const scene=new Scene(),update=addSissyCat(scene),cat=scene.children[0]
+  const before=cat.position.clone()
+  update(.12,before)
+  assert(cat.visible&&cat.position.distanceTo(before)>.05,'Tabby should walk on the patio')
+  update(.12,{x:1e4,z:1e4})
+  assert(!cat.visible,'Hide the tabby when far from the player')
+}
 const home=[166.58,140.38]
 function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
