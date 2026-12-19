@@ -5,6 +5,7 @@ export const encounters=[
   {id:'biscuit-shift',name:'The Biscuit Shift',radius:5,detail:'Before the first Blizzard, the bench is already full.'},
   {id:'donut-duty',name:'Donut Duty',radius:6,detail:'No time for red-light runners. It’s donut time.'},
   {id:'tirelessly-waiting',name:'Tirelessly Waiting',radius:6,drive:true,detail:'Are you here for tires? Sorry, we forgot to order them.'},
+  {id:'best-pizza-in-town',name:'Best Pizza in Town',radius:5,detail:'Ask three locals where to get pizza. Get one answer.'},
 ]
 const key='ky.drive.achievements'
 

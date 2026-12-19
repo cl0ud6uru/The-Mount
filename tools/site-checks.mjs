@@ -3,6 +3,7 @@ import {sites,siteFor,siteFrame} from '../business/index.js'
 import {localParking} from '../business/grounds.js'
 import {vacant} from '../business/occupancy.js'
 import {shift} from '../business/kit.js'
+import {hometownPizzaEncounter} from '../business/oldMillShops.js'
 import spaces from '../data/parking.json' with {type:'json'}
 
 // Local lane centerlines through the sites. Check the nose, middle and tail
@@ -117,7 +118,9 @@ export function checkSites(index,town){
   }
   // Walk up to the door from the lot. Include the path between the two
   // reserved cruisers and the Dunkin' entrance used for Donut Duty.
+  assert(!index.hit(hometownPizzaEncounter.x,hometownPizzaEncounter.z,.31),'Blocked Hometown Pizza award')
   const walks=[
+    [929.07,[[9.4,12],[9.4,3.461]]],
     [249.19,[[17,-8.11],[13.238,-8.113],[13.7,-8.113],[13.7,-5.26],[7.166,-5.25],[7.166,1.276],[6.611,1.276]]],
     [441.44,[[18,1.338],[7.621,1.338],[7.621,4.448],[7.013,4.448]]],
     [-106.75,[[-1.33,15],[-1.33,7.58]]],

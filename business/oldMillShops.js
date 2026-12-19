@@ -260,6 +260,9 @@ const pizza={
 }
 
 
+// On the outside edge of the side entrance’s covered walkway.
+export const hometownPizzaEncounter=shift(pizza,9.4,3.461)
+
 // The drugstore faces both highways, with a diagonal entrance between the
 // two rows of shaded windows. The pharmacy lane is behind the main wall.
 const walBrick=0xc97751,limestone=0xe5d7c0,walGreen=0x254734
