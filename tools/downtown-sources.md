@@ -45,3 +45,7 @@ The views also show [Louisville Gymnastics](https://louisvillegymnastics.com/con
 ## Discount stores
 
 September and December 2024 street views show three distinct Dollar General exteriors. The [store directory](https://www.dollargeneral.com/store-directory/ky/mount-washington) confirms the North Bardstown and Old Mill addresses. The [South Bardstown location](https://www.yellowpages.com/mount-washington-ky/mip/dollar-general-8321884) is modeled as photographed in 2024. Open storefronts in the simulation do not indicate current operating status. Carts, window merchandise, individual vehicles and drainage details are approximations.
+
+## Bank branches
+
+The September 2024 street views from Snapp Street show [First Harrison Bank](https://www.firstharrison.com/mount-washington-ky) with hipped roofs, arched windows, a flag, and a covered drive-through. The view at 375 Oakbrooke shows [German American Bank](https://germanamerican.com/about-us/locations/mt-washington). Its former Citizens Union name remains searchable. The [Peoples Bank directory](https://www.peoplesbankmtw.com/locations-hours/) identifies both local offices. The rear façades, equipment and teller islands are approximations based on the mapped outlines and road approaches.

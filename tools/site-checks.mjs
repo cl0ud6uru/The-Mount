@@ -7,6 +7,8 @@ import spaces from '../data/parking.json' with {type:'json'}
 // Local lane centerlines through the sites. Check the nose, middle and tail
 // of the same vehicle used for fast travel, including parked vehicles.
 const paths=[
+  ...[-15.91,-11.66,-7.435].map(x=>[378.79,[[x,-18],[x,17]]]),
+  ...[-4.18,-8.23,-12.18].map(z=>[459.85,[[-19,z],[15,z]]]),
   [-478.87,[[18,48],[18,30],[15,26],[-9,25],[-41,21]]],
   [518.63,[[2,59],[2,40],[1,30],[0,28]]],
   [-1797.54,[[-42,65],[-30,37],[-24,33],[13,32]]],
