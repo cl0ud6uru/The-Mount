@@ -74,6 +74,8 @@ details{margin-top:20px;font-size:13px}details p{margin-bottom:0}a,#extract{colo
 #target strong{display:block;color:var(--gold);margin-bottom:12px}
 #target button{font-size:14px;padding:10px 8px}
 #touch{display:none}
+/* Holding the driving controls must not select their labels on iOS. */
+#touch,#touch *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media(max-width:920px){#hints{max-width:42%;flex-wrap:wrap;justify-content:center;gap:7px 13px}#dest{top:85px}#sidebar{width:282px}.controls{font-size:14px}}
 @media(pointer:coarse),(max-width:720px){
 #touch{display:flex;justify-content:space-between;align-items:center;position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:var(--pad);right:var(--pad)}
