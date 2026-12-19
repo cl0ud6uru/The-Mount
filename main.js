@@ -94,7 +94,8 @@ async function init(){
     fragmentShader:'varying vec2 coord;void main(){vec2 p=abs(coord*2.-1.);gl_FragColor=vec4(.018,.012,.02,.74*(1.-smoothstep(.52,1.,max(p.x,p.y))));}'
   }))
   shadow.position.y=.017;car.add(shadow)
-  const player={x:166.58,z:140.38,a:1.119,speed:0,onFoot:false}
+  const startingPose={x:166.58,z:140.38,a:1.119-Math.PI}
+  const player={...startingPose,speed:0,onFoot:false}
   let camAngle=player.a,view=0,drag=.083,pitch=0,elapsed=0
   const locals=addLocal(scene),people=addWalkers(scene,roads,index),audio=createAudio()
   let state='',viewHidden=false,steering=0,slip=0,total=0,bumpTimer=0
@@ -172,7 +173,7 @@ async function init(){
       }
       if(spot)break
     }
-    Object.assign(player,spot||{x:166.58,z:140.38,a:1.119},{onFoot:false,speed:0})
+    Object.assign(player,spot||startingPose,{onFoot:false,speed:0})
     car.position.set(player.x,.03,player.z);car.rotation.set(0,player.a,0)
     drag=pitch=steering=slip=0;camAngle=player.a
     if(look&&Math.hypot(player.x-x,player.z-z)>8){
