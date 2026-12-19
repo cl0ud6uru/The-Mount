@@ -4,7 +4,7 @@ import {worldIndex} from '../physics.js'
 import {trees} from '../scenery.js'
 import {carDiscsClear} from '../vehicleContact.js'
 import {createEncounterAchievements,encounters} from '../achievements.js'
-import {tireVisit} from '../tireVisit.js'
+import {tireVisit,tireDriveBy} from '../tireVisit.js'
 const read=n=>JSON.parse(fs.readFileSync(new URL('../data/'+n+'.json',import.meta.url)))
 const index=worldIndex(read('roads'),read('town'),trees)
 const {front:[x,z]}=read('places').find(p=>p.name==='Tire Discounters')
@@ -24,4 +24,10 @@ for(const onFoot of [false,true]){
   assert.equal(awards.check({x,z,onFoot}),undefined)
   assert.equal(awards.check({...tireVisit,onFoot})?.name,'Tirelessly Waiting')
 }
-console.log('Tire Discounters fast travel, walk-up and drive-in award checked.')
+assert(carDiscsClear(tireDriveBy.x,tireDriveBy.z,angle,index.hit),'drive-by center clears fixed objects')
+assert(index.nearest(tireDriveBy.x,tireDriveBy.z,true).d>25,'drive-by stays away from main-road traffic')
+const both=createEncounterAchievements({'tirelessly-waiting':()=>tireVisit,'tires-tomorrow':()=>tireDriveBy},()=>({getItem:()=>null,setItem:()=>{}}))
+assert.equal(both.check({x,z,onFoot:false,speed:0}),undefined)
+assert.equal(both.check({x,z,onFoot:false,speed:3})?.id,'tires-tomorrow')
+assert.equal(both.check({...tireVisit,onFoot:false,speed:3})?.id,'tirelessly-waiting')
+console.log('Tire Discounters fast travel, walk-up, drive-in and rolling awards checked.')

@@ -63,6 +63,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   try{for(const i of JSON.parse(localStorage.getItem('ky.drive.stops')||'[]'))visited.add(i)}catch{}
   let dest=null,line=[],mx=0,mz=0,zoom=1,ratio=1,timer=0,lastRouteX=Infinity,lastRouteZ=Infinity
   let showTimer,prevDist=Infinity,achievementUntil=0,deferredLandmark
+  const queuedAchievements=[]
   const discoveryDuration=3100
   let trip=null
   // Discovery includes the nearest road outside large sites such as the stadium.
@@ -322,11 +323,13 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
       }
     }
     const now=performance.now(),achievement=achievements.check(player,canApproach)
-    if(achievement){
+    if(achievement)queuedAchievements.push(achievement)
+    if(queuedAchievements.length&&now>=achievementUntil){
+      const next=queuedAchievements.shift()
       achievementUntil=now+discoveryDuration
-      showDiscovery('ACHIEVEMENT UNLOCKED',achievement.name,achievement.detail)
+      showDiscovery('ACHIEVEMENT UNLOCKED',next.name,next.detail)
     }
-    if(!achievement&&deferredLandmark&&now>=achievementUntil){
+    if(deferredLandmark&&now>=achievementUntil){
       showDiscovery(...deferredLandmark)
       deferredLandmark=null
     }else for(let i=0;i<stops.length;i++){
