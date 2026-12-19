@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
+import {roads,buildings} from '../town.js'
 import {Box3,Vector3} from 'three'
 import {worldIndex} from '../physics.js'
 import {trees} from '../scenery.js'
 import {carDiscsClear} from '../vehicleContact.js'
 import {makePoliceCruiser} from '../policeCruiser.js'
 import {dunkinPoliceParking,dunkinPoliceEncounter} from '../policeSites.js'
-const read=n=>JSON.parse(fs.readFileSync(new URL('../data/'+n+'.json',import.meta.url)))
-const index=worldIndex(read('roads'),read('town'),trees)
+const index=worldIndex(roads,buildings,trees)
 const cruiser=makePoliceCruiser(),second=makePoliceCruiser()
 const box=new Box3().setFromObject(cruiser),size=box.getSize(new Vector3())
 assert.notEqual(cruiser,second,'parked and moving cruisers need independent scene transforms')

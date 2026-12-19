@@ -16,6 +16,8 @@ export function vacant(x,z,angle){
   }
   if(angle===2.5699&&x<-1580&&x>-1610&&z<-920&&z>-940)return x!==-1597.9
   if(z>1326&&z<1338&&[-1802.5,-1793.9,-1791.1,-1788.2,-1782.5].includes(x))return true
+  // The west El Nopal lot reuses these two rows with an open entrance aisle.
+  if(angle===.9619&&x>=-1724&&x<=-1698&&z>=1318&&z<=1349)return true
   // Mount Washington Center. Leave an aisle at the salon and a clear
   // approach to the covered walk opposite the Meadowview signal.
   if(x>-348&&x<-231&&z>-378&&z<-228&&[-1.30028,-1.32728,-2.11521].includes(angle)){

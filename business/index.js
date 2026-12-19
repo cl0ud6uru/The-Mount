@@ -1,3 +1,13 @@
+import {eastbrookeStation} from './eastbrookeStation.js'
+import {tractorSupply} from './tractorSupply.js'
+import {westMill} from './westMill.js'
+import {highPoint} from './highPoint.js'
+import {eastwood} from './eastwood.js'
+import {wawa} from './wawa.js'
+import {jimmyJohns} from './jimmyJohns.js'
+import {villageLane} from './villageLane.js'
+import {eastMill} from './eastMill.js'
+import {northCivic} from './northCivic.js'
 import {lakeview} from './lakeview.js'
 import {oakbrookeRetail} from './oakbrookeRetail.js'
 import {southBardstown} from './southBardstown.js'
@@ -42,7 +52,17 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...northDining,
   ...southBardstown,
   ...oakbrookeRetail,
-  ...lakeview]
+  ...lakeview,
+  ...northCivic,
+  ...eastMill,
+  ...villageLane,
+  ...jimmyJohns,
+  ...wawa,
+  ...eastwood,
+  ...highPoint,
+  ...westMill,
+  ...tractorSupply,
+  ...eastbrookeStation]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
 

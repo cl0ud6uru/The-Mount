@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import {roads,buildings} from '../town.js'
 import {worldIndex} from '../physics.js'
 import {trees} from '../scenery.js'
 import {carDiscsClear} from '../vehicleContact.js'
 import {createEncounterAchievements,encounters} from '../achievements.js'
 import {tireVisit,tireDriveBy} from '../tireVisit.js'
 const read=n=>JSON.parse(fs.readFileSync(new URL('../data/'+n+'.json',import.meta.url)))
-const index=worldIndex(read('roads'),read('town'),trees)
+const index=worldIndex(roads,buildings,trees)
 const {front:[x,z]}=read('places').find(p=>p.name==='Tire Discounters')
 const local=index.nearest(x,z),main=index.nearest(x,z,true)
 const radius=encounters.find(a=>a.id==='tirelessly-waiting').radius

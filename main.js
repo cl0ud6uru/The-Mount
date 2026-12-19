@@ -1,6 +1,5 @@
 import * as T from 'three'
-import roads from './data/roads.json' with {type:'json'}
-import {buildings,buildingData} from './town.js'
+import {roads,buildings,buildingData} from './town.js'
 import {trees,furniture} from './scenery.js'
 import parking from './data/parking.json' with {type:'json'}
 import places from './data/places.json' with {type:'json'}

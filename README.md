@@ -65,6 +65,12 @@ Search for **Taco Bell** on the map for a view of both white arches. The drive-t
 
 Search **Kroger** to pull into the grocery aisle, or **Kroger Fuel Center** to drive between the pump islands. The Commons storefronts run from El Nopal to Little Caesars. Across the bypass, visit the Dunkin’ on Shadowmeade Lane for Donut Duty.
 
+Try either lane at **7 Brew**, then follow High Point Court to Flipdaddy’s. Wingstop sits between T-Mobile and Sun Nails. Across from Burger King, pull through Wawa’s fuel canopy. At Eastwood Court, look for Paris Banh Mi and the mowers outside Tractor Supply.
+
+![Tractor Supply and its outdoor displays on Eastwood Court](docs/tractor-supply.png)
+
+Search **Eastbrooke Station** for Travelin’ Tom’s, Venus Nails and Verizon. The paved aisle connects both driveway entrances. For the other El Nopal, select the Highway 44 address beside Dale’s Pools and the western Dollar General.
+
 Search **Crossroads Station** for the shops at 10731 Highway 44 East. Take the covered walk past Subway, Scoops N Such and El Catrin toward Donut King. Farther east, look for Walgreens, the FiveStar forecourt and Hometown Pizza.
 
 Try the drive-through lanes at **Wendy’s** and **Zaxby’s** on Spring Place. Head back to downtown for the Circle K at the light, O’Reilly Auto Parts, Crazy Red’s and 44 CrossFit.
@@ -95,9 +101,9 @@ Look for the Dollar Tree tower by B&B Pharmacy, or visit the Oakbrooke Peoples B
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,559 building models including a narrow edge buffer. 6,581 have height estimates and 7,294 use roof colors sampled from aerial imagery.
-- 348 street names across 268.2 km of road centerlines, including 97.6 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 143 named destinations plus street search, 29,365 tree and shrub placements, including 155 additional estimates, local traffic, pedestrians and signals.
+- 7,562 building models including a narrow edge buffer. 6,587 have height estimates and 7,297 have roof colors based on aerial imagery or local references.
+- 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
+- 165 named destinations plus street search, 29,411 tree and shrub placements, including 201 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -111,7 +117,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 143 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 165 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

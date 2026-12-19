@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict'
-import fs from 'node:fs'
+import {roads,buildings} from '../town.js'
 import { Scene } from 'three'
 import { addFlockCameras, flockCameraSites, flockLookDistance } from '../flockCameras.js'
 import { worldIndex } from '../physics.js'
 import { trees } from '../scenery.js'
-const read=name=>JSON.parse(fs.readFileSync(new URL('../data/'+name+'.json',import.meta.url)))
-const index=worldIndex(read('roads'),read('town'),trees)
+const index=worldIndex(roads,buildings,trees)
 const scene=new Scene(),update=addFlockCameras(scene,()=>null)
 assert.equal(scene.children.length,flockCameraSites.length)
 for(const [i,[x,z]] of flockCameraSites.entries()){

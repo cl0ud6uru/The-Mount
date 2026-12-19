@@ -5,8 +5,13 @@ import base from './data/features.json' with {type:'json'}
 import mapped from './data/trees.json' with {type:'json'}
 import {residentialTrees} from './residential.js'
 
+// The former residential lots now contain Eastbrooke Station's shop row,
+// drive-through, back access lane and front parking.
+const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,-535.8',
+  '1123.2,-520.6','1101.8,-535.1','1120.7,-515.3'])
 export const trees=[
-  ...mapped.map(t=>t[0]===-949.7&&t[1]===-357.6?[-952.4,-366.1,5.3,0]:t),
+  ...mapped.filter(([x,z])=>!oldYards.has(x+','+z))
+    .map(t=>t[0]===-949.7&&t[1]===-357.6?[-952.4,-366.1,5.3,0]:t),
   ...residentialTrees,
   ...streetTrees,
   [193.34,163.33,2.14,0], // West Street, beside the brewery mailbox

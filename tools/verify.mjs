@@ -16,9 +16,9 @@ import './vehicle-contact-test.mjs'
 import {createRouter} from '../routing.js'
 import {laneBias,curbParking} from '../bardstown.js'
 import {worldIndex} from '../physics.js'
-import {buildings as town,buildingData} from '../town.js'
+import {roads,buildings as town,buildingData} from '../town.js'
 const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
-const roads=read('roads'),places=read('places')
+const places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 checkSites(index,town)
 checkEncounters()
@@ -86,7 +86,17 @@ function safe(x,z,a){
  return [0,1.43,-1.43].every(l=>!index.hit(x+Math.sin(a)*l,z+Math.cos(a)*l,.92))
 }
 assert(safe(...home,1.119))
-assert.equal(places.length,143)
+// The Dakota Court loop goes through the middle service bay on entry
+// and around the office on the return leg. Check each entire road segment.
+const oilLoop=roads.filter(r=>r.type==='service'&&r.oneway&&r.p.some(([x,z])=>Math.hypot(x+43.75,z+1099.61)<21))
+assert.equal(oilLoop.length,4)
+for(const {p} of oilLoop){
+  for(let i=1;i<p.length;i++){
+    const [x,z]=p[i-1],[u,v]=p[i],a=Math.atan2(u-x,v-z),n=Math.ceil(Math.hypot(x-u,z-v)*4)
+    for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
+  }
+}
+assert.equal(places.length,165)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -110,7 +120,8 @@ assert.equal(places.length,143)
   for(const [i,j] of [[19,7.5],[18,-1],[5.76,4.21],[25.12,-5.3],[20.15,14.32],[42.16,-1]])
     assert(index.hit(...at(i,j),.26),'Missing food court collision '+[i,j])
 }
-for(const b of buildingData()){
+const models=buildingData()
+for(const b of models){
  assert(b.p.length>=3&&b.w>0&&b.d>0&&Number.isFinite(b.angle))
  assert(b.p.every(p=>p.length===2&&p.every(Number.isFinite)))
  if(b.name==="Wendy's"||b.name==="Zaxby's"){
@@ -151,7 +162,7 @@ for(const r of roads){
    meters+=Math.hypot(x-u,z-v)
  }
 }
-console.log({kilometers:meters/1000,streetNames:new Set(roads.map(r=>r.name).filter(Boolean)).size,trees:trees.length,buildings:town.length,roofColors:town.filter(b=>b.roofColor).length,heights:town.filter(b=>b.height).length})
+console.log({kilometers:meters/1000,streetNames:new Set(roads.map(r=>r.name).filter(Boolean)).size,trees:trees.length,buildings:models.length,roofColors:models.filter(b=>b.roofColor).length,heights:models.filter(b=>b.height).length})
 let farthest=0
 for(const place of places){
  const {x,z}=place

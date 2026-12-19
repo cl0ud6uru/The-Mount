@@ -27,6 +27,32 @@ function mobile(c,w,h){
   for(const [x,y,color] of [[.514,.576,'#633949'],[.493,.482,'#fcf9f4']])
     type(c,'·T··Mobile·',w*x,h*y,w*.935,h*.776,color,'bold 1em Georgia')
 }
+function wingstop(c,w,h){
+  const green='#087748',cream='#faf8e9',edge='#16332a'
+  c.save();c.scale(w/440,h/178);c.translate(220,89)
+  // The wing tips rise above the inset stripe on the two sides of the roundel.
+  for(const s of [-1,1]){
+    c.save();c.scale(s,1)
+    for(let i=2;i>=0;i--){
+      const x=215-i*21,y=-65+i*31
+      c.beginPath();c.moveTo(62,y+16);c.lineTo(x,y);c.lineTo(x-17,y+28);c.lineTo(62,y+41)
+      c.closePath();c.lineWidth=6;c.strokeStyle=edge;c.stroke()
+      c.fillStyle=cream;c.fill();c.lineWidth=3;c.strokeStyle=green;c.stroke()
+    }
+    c.restore()
+  }
+  for(const [r,color] of [[86,edge],[82,cream],[78,green],[69,cream],[65,green]]){
+    c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fillStyle=color;c.fill()
+  }
+  type(c,'★',0,-48,30,29,cream)
+  type(c,'1994',0,47,56,19,cream)
+  c.rotate(-.064)
+  c.fillStyle=edge;c.fillRect(-163,-32,326,66)
+  c.fillStyle=cream;c.fillRect(-160,-30,320,60)
+  c.fillStyle=green;c.fillRect(-156,-27,312,54)
+  type(c,'WINGSTOP',0,1,293,45,cream,'900 1em Georgia')
+  c.restore()
+}
 function salonWindow(c,w,h){
   c.save();c.scale(w/270,h/264)
   c.fillStyle='#da748b';c.fillRect(0,0,270,264)
@@ -143,13 +169,15 @@ function outlets(m,b,near){
     shop(m,-19.452,-12.51,-14.796,83)
     shop(m,-12.497,-5.621,-6.904,85,105)
     shop(m,-4.772,6.623,-2.109,84,106)
-    shop(m,7.496,20.994,15.141,85,108)
+    shop(m,7.496,16,15.141,85,108)
+    shop(m,16.012,20.994,19.118,83,109)
     shop(m,21.86,28.041,24.119,84,110)
     shop(m,28.055,36.681,32.467,83,111)
     m.sign(-28.57,4.917,9.166,10.373,2.287,elNopal)
     m.sign(-9.003,4.983,9.182,5.495,1.757,smoke)
     salon(m)
     board(m,14.168,5.102,9.123,3.632,.832,mobile,0xad3b63,.168)
+    m.sign(18.501,5.044,9.182,4.341,1.756,wingstop)
     m.sign(24.896,4.989,9.128,3.595,.981,nails)
     m.sign(32.583,5.003,9.205,4.284,1.809,pizza)
     for(const x of [-29.094,-17.521,-8.126,1.579,13.767,25.134,33.568])vent(m,x,6.672,-1.174,2.164,1.466)
@@ -171,6 +199,8 @@ function outlets(m,b,near){
   m.box(4.927,.875,9.174,3.233,.052,.046,frame)
   for(const x of [8.271,9.691,11.111,12.531,13.951])
     m.box(x,1.736,9.119,1.338,1.407-.09*Math.sin(x*3.25),.038,0xd2d1bb)
+  m.sign(16.659,1.763,9.156,.95,.541,{text:'ORDER',sub:'P I C K U P',paper:'#116848',border:'#e4ebdb'})
+  m.sign(20.347,1.788,9.156,.942,.381,wingstop)
   for(let i=0;i<25;i++)m.box(-14.796,.239+i*.071,9.318,.848,.058,.019,0x996947)
   promoBoard(m,b)
 }
