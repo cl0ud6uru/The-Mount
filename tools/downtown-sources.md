@@ -171,3 +171,13 @@ The September 2024 Street View photographs show the recessed porch, post numbers
 The center at Mount Washington, the three Dollar Generals and Dollar Tree use the 2019 and 2024 views for individual window bays, canopy lights, parking aisles and service drives. Window displays, seasonal stock at Kroger and Tractor Supply, and fine lettering are illustrative. The rear pickup equipment at Taco Bell and sidewalk joints at Jimmy John’s are estimates. At High Point, the older restaurant windows inform the later Flipdaddy’s storefront.
 
 At the churches and banks, the public views guide the covered walks, ramps, accessible aisles and teller equipment. The brick sign at First Baptist and the blue jockey and curved glass at downtown Peoples Bank use simplified shapes. Roof pitches, plantings and the parts of the entrances hidden by parked vehicles are approximate.
+
+## Landis Lane and neighborhood homes
+
+Three September 2024 Google Maps Street View angles at 180 Landis Lane show the [police department](https://mtwashingtonky.org/departments/police/index.php) from Landis Lane and North Bardstown Road. They establish the blue metal ridge, brick piers, lettering on the end gable, offset parking entrance, flagpole and parking rows. Door markings, flag details and the grade across the lawn are simplified.
+
+The [Live Oaks community listing](https://lassocommunities.com/communities/live-oaks/) gives the address as 475 Landis Lane. Nine September 2024 Street View angles from Landis Lane and Black Oak Drive show both entrances, the sign, covered bench, ramp, porches, skirting and the mix of horizontal and vertical siding. The three buildings at the Black Oak entrance and two homes opposite the open field have estimated footprints. The other 94 models use surveyed locations, with variations in cladding, windows and deck placement inferred from the photographed rows. The map marks the community entrance. The exact use of the ramp building is unconfirmed. The terrain stays flat at the foot of raised porches and ramps.
+
+At the bend on Black Oak, the September images show grass and fencing across two older outlines. A low 10 mph sign and a white shelter with dark mail cabinets face the road. Shelter dimensions, cabinet spacing, pole locations and the fence length are estimates.
+
+September 2024 views of Sunnyside Drive show the blue-edged awnings, peaked stoop and glazed corner porch. The Woodpointe Court row has three projecting garage gables, a shared mailbox stand and individual drives. The backs of these homes are inferred. On Wilmington Drive the trees and paired drives frame low brick ranches. These views and the Snapp Street images informed the repeated window, shutter, door and light details on similar houses around town.

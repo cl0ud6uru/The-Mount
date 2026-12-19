@@ -6,6 +6,9 @@ import detail from './data/details.json' with {type:'json'}
 // bed and the cleared lot at Snapp. Leave the mapped extract intact.
 const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41'])
 const bins=detail.bins.filter(([x,z])=>!removedBins.has(x+','+z))
+// These lots use the shared cabinets on Black Oak and the three-box
+// stand on Woodpointe in place of single roadside mailboxes.
+const singleMailboxes=detail.boxes.filter(([x,z])=>!(x===-1149.27&&z===-1659.11||x===-630.81&&z===822.96))
 
 // The lamps and AI share one clock. Opposing approaches share a phase,
 // followed by an amber interval and one second of all-red clearance.
@@ -61,8 +64,8 @@ function signs() {
   label('stop',0,0,160,160);
   octagon(240,84,'#939897');
   label('back',160,0,160,160);
-  for (const [i,speed] of [25,35,45,55].entries()) {
-    const x = 330+i*124;
+  for (const [i,speed] of [25,35,45,55,10].entries()) {
+    const x = speed===10 ? 1760 : 330+i*124;
     plate(x,2,120,156,9,'#f6f5eb');
     plate(x+3,5,114,150,7,'#181818');
     plate(x+6,8,108,144,6,'#f6f5eb');
@@ -117,6 +120,19 @@ function signs() {
   }
   ctx.restore();
   label('ped',1330,0,160,160);
+  plate(1894,2,120,156,6,'#e5a926');
+  text('SLOW',1954,27,34,107,'#221e19');
+  ctx.beginPath();ctx.arc(1962,61,10,0,Math.PI*2);ctx.fill();
+  ctx.save();
+  ctx.lineCap=ctx.lineJoin='round';
+  ctx.strokeStyle='#221e19';
+  ctx.lineWidth=9;
+  ctx.beginPath();
+  ctx.moveTo(1923,90);ctx.lineTo(1956,76);ctx.lineTo(1976,91);ctx.lineTo(1988,80);
+  ctx.moveTo(1956,76);ctx.lineTo(1944,105);ctx.lineTo(1970,114);ctx.lineTo(1975,137);
+  ctx.moveTo(1944,105);ctx.lineTo(1935,126);ctx.lineTo(1919,134);
+  ctx.stroke();ctx.restore();
+  label('slow',1894,0,120,160);
   plate(1510,16,234,76,5,'#f3efdf');
   text('West St',1627,56,53,210,'#25241f');
   label('west',1510,16,234,76);
@@ -243,6 +259,14 @@ export function addFeatures(scene, roads, buildings) {
   }
   function speed([x,z,angle,limit]) {
     frame(x,z,angle);
+    if(limit===10){
+      box(0,.89,0,.105,1.78,.105,0xf3f0e6);
+      for(const [key,y] of [[10,1.574],['slow',.925]]){
+        box(0,y,.056,.465,.616,.034,0x979996);
+        sign(key,0,y,.079,.48,.64);
+      }
+      return;
+    }
     if(limit==='ped') {
       box(0,1.215,0,.067,2.47,.065,metal);
       box(0,2.375,0,.783,.783,.04,0x777d79,Math.PI/4);
@@ -555,7 +579,7 @@ export function addFeatures(scene, roads, buildings) {
       near(furniture.limits,280,speed);
       near(furniture.lights,420,signal);
       near(detail.hydrants,159,hydrant);
-      near(detail.boxes,142,mailbox);
+      near(singleMailboxes,142,mailbox);
       near(bins,150,bin);
       near([[189.14,140.52,2.55,0],[178.18,155.02,1.4,0]],150,bin);
       near(detail.benches,182,bench);

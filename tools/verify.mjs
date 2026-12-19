@@ -121,7 +121,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,188)
+assert.equal(places.length,189)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -148,6 +148,10 @@ assert.equal(places.length,188)
     assert(index.hit(...at(i,j),.26),'Missing food court collision '+[i,j])
 }
 const models=buildingData()
+for(const [x,z] of [[-1141.66,-1658.08],[-1132.52,-1671.6]]){
+  assert(!models.some(b=>b.x===x&&b.z===z),'Obsolete Black Oak footprint on the map')
+}
+assert(!index.hit(-1141.66,-1658.08,.31),'Hidden house on the Black Oak lawn')
 for(const b of models){
  assert(b.p.length>=3&&b.w>0&&b.d>0&&Number.isFinite(b.angle))
  assert(b.p.every(p=>p.length===2&&p.every(Number.isFinite)))

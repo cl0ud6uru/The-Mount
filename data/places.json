@@ -29,7 +29,7 @@
   {"x":3,"z":240,"name":"Mt. Washington Middle School","type":"school"},
   {"x":-72,"z":163,"name":"Mt. Washington Public Pool","type":"park"},
   {"x":-295,"z":-601,"name":"Mt. Washington Fire Department","type":"civic","front":[-327.3,-579.6,-304.4,-587.1],"address":"772 N Bardstown Rd","aliases":"Mount Washington Fire Department Station 1 MWFD"},
-  {"x":-689,"z":-1479,"name":"Mt. Washington Police Department","type":"civic"},
+  {"x":-689,"z":-1479,"name":"Mt. Washington Police Department","type":"civic","address":"180 Landis Ln","aliases":"MWPD Mt Washington Police Dept police station","front":[-716.22,-1445.58,-698.98,-1476.17]},
   {"x":-310,"z":-392,"name":"Mt. Washington Post Office","type":"civic","front":[-267.8,-406.4,-295.6,-395],"address":"645 N Bardstown Rd","aliases":"USPS United States Postal Service"},
   {"x":-900.2,"z":-1372.95,"name":"Iwo Jima Memorial","type":"park"},
   {"x":-1011.47,"z":-1446.23,"name":"Vietnam War Memorial","type":"park"},
@@ -186,5 +186,6 @@
   {"x":-1893.17,"z":1339.54,"name":"Tellennium Building A","type":"shop","front":[-1875.26,1398.85,-1895.79,1347.64],"address":"9050 Highway 44 E","category":"shops","unit":true},
   {"x":32.95,"z":453.04,"name":"The Council Cigar Lounge","type":"shop","front":[107.62,476.13,43.22,457.25],"address":"10424 Highway 44 E","category":"food","aliases":"The Council Lounge Old Mill Road","unit":true},
   {"x":-109.01,"z":-114.96,"name":"Allure Aesthetic Associates","type":"shop","front":[-113.38,-92.51,-111.84,-104.7],"address":"113 Snapp St","category":"shops","unit":true},
-  {"x":1814.67,"z":-890.52,"name":"Schoppenhorst Underwood & Brooks Funeral Home","type":"civic","front":[1886.44,-897.7,1842.56,-896.5],"address":"123 Winning Colors Dr","category":"shops","aliases":"Schoppenhorst Underwood and Brooks Chapel","unit":true}
+  {"x":1814.67,"z":-890.52,"name":"Schoppenhorst Underwood & Brooks Funeral Home","type":"civic","front":[1886.44,-897.7,1842.56,-896.5],"address":"123 Winning Colors Dr","category":"shops","aliases":"Schoppenhorst Underwood and Brooks Chapel","unit":true},
+  {"x":-1068.44,"z":-1720.34,"name":"Live Oaks","type":"house","front":[-1070.31,-1730.17,-1072.21,-1719.73],"address":"475 Landis Ln","aliases":"Landis Lane trailer park mobile homes manufactured home community Black Oak Drive Live Oak Drive","unit":true}
 ]

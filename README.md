@@ -107,13 +107,25 @@ Try **First Christian Church** to see the brick sanctuary and hall along Fairlan
 
 Look for the Dollar Tree tower by B&B Pharmacy, or visit the Oakbrooke Peoples Bank, Park Community, Stock Yards Bank and L&N Federal Credit Union. You can drive under the teller canopies.
 
+## Landis Lane and nearby homes
+
+Search for **Police station** to arrive on Landis Lane. The small blue canopy faces the parking lot. Follow the covered walk around the end of the building to see the sign facing North Bardstown Road.
+
+Farther along Landis Lane, search for **Live Oaks** or **trailer park**. The Black Oak Drive entrance has a blue and white sign, a covered bench and a long ramp. Continue past the 10 mph sign to pull off beside the shared mailboxes. Live Oak Drive loops back to Landis Lane. There is one search result for the community. Individual homes have no pins.
+
+![Live Oaks sign, front steps and covered bench on Landis Lane](docs/live-oaks.jpg)
+
+[Police station](docs/police-station.jpg) · [Black Oak Drive](docs/black-oak.jpg)
+
+Look for the white house with striped awnings and a screened porch on [Sunnyside Drive](docs/sunnyside.jpg), the low brick ranches on **Wilmington Drive** and three matching garage gables on [Woodpointe Court](docs/woodpointe.jpg). Walk closer to see storm doors, divided windows, shutters and porch lights.
+
 ## Geographic scope
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,558 building models including a narrow edge buffer. 6,586 have height estimates and 7,293 have roof colors based on aerial imagery or local references.
+- 7,562 building models including a narrow edge buffer. 6,590 have height estimates and 7,298 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 188 named destinations plus street search, 29,446 tree and shrub placements, including 236 additional estimates, local traffic, pedestrians and signals.
+- 189 named destinations plus street search, 29,458 tree and shrub placements, including 248 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -127,7 +139,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 188 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 189 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

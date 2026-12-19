@@ -9,6 +9,7 @@ export const residentialTrees=[
   [-1011.7,-175.6,5.5,0],[-1022.8,-194.2,4,2],[-1012.7,-209.1,9,0],
   [-996.5,-201.8,4.9,0],[-998.5,-225.7,10,0],[-975.8,-259,11.7,0],
   [-965.9,-277.8,4,2],[-944.9,-281.9,4.3,0],[-952.4,-297.6,12.9,0],
+  [-938.78,-289.35,5.9,0],
   [-939,-317.2,9.7,0],[-918.9,-315.6,5.3,0],[-931.1,-332.1,2,2],
   // Sunnyside Drive
   [-198.4,832.7,10.4,0],[-191.3,811.3,9,0],[-171.3,820,2,2],
@@ -26,7 +27,7 @@ export const residentialTrees=[
   [-982.5,-389,6.5,0],[-983.2,-370,8,0],[-942.5,-393.1,6.4,0],
   // Woodpointe Court
   [-700.3,748.7,6.9,1],[-668.7,765.8,6,1],[-681,775.6,2,2],
-  [-667.1,795.1,4.8,1],[-635.9,808.5,6.2,1],[-630.1,847,5.1,1]
+  [-667.1,795.1,4.8,1],[-635.88,803.63,5,0],[-630.1,847,5.1,1]
 ];
 
 // Approximate driveway centres relative to each house's survey origin. The
@@ -35,7 +36,7 @@ export const residentialTrees=[
 const aprons=new Map([
   // Wilmington Drive
   [-1047.75,7],[-1024.61,-8.8],[-1014.18,7],[-1002.94,6],[-997.03,7],
-  [-987.84,5],[-979.11,-7.6],[-964.15,9],[-941.98,-8.8],[-908.01,7],
+  [-987.84,5],[-979.11,-7.6],[-964.15,9],[-941.98,-8.8],[-919.46,8.9],[-908.01,7],
   // Sunnyside Drive
   [-128.05,8.2],[-108.24,6.5],[-97.12,8],[-74.37,11],[-38.3,10],
   [-16.83,-7.6],[3.66,7],[8.41,6.5],[35.46,-6.6],[82.21,-4.8],
@@ -61,7 +62,7 @@ export function ranchStyle(b,index,rand) {
   return {
     skin:brick?(rand()<.5?8:24):(rand()<.6?16:32),
     gable:snapp || (!wood && rand()<(local?.2:.35)),
-    wall,rise,wood,local,snapp,drive:local?aprons.get(b.x):undefined
+    wall,rise,wood,local,snapp,street:name,drive:local?aprons.get(b.x):undefined
   };
 }
 
@@ -117,9 +118,67 @@ function addDrive(m,{b,ranch,rand},index) {
   }
 }
 
+// Near details on the same bays as the residential wall tiles. The tall
+// storm doors and divided picture windows follow the Snapp, Sunnyside and
+// Wilmington views. Use a separate stable choice so gardens and drives
+// still consume exactly the same sequence of random numbers.
+function ranchFront(m,{b,ranch,doorX,door,entrance,width,base,wall,ring}) {
+  const bay=width/entrance,h=wall-base;
+  if(bay<2.55)return;
+  const style=Math.abs(Math.round(b.x*100)+Math.round(b.z*100)*7);
+  const pane=(x,y,z,w,height,tile,color)=>m.face(
+    [x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+height,z],[x-w/2,y+height,z],tile,color);
+  const garage=u=>ring.length===4 && ranch.drive!==undefined && Math.abs(u-ranch.drive)<1.65;
+  const sunny=ranch.street==='Sunnyside Drive',wilmington=ranch.street==='Wilmington Drive';
+  // Mount the light over the small fixture already painted on the entry.
+  const light=doorX-bay*.277,low=base+.565*h;
+  m.box(light,low,.065,bay*.061,.108*h,.15,charcoal,0,0,true);
+  pane(light,low+.05,.148,bay*.046,.065*h,0,0xf0ddae);
+  if(ranch.wood || ranch.snapp || sunny || style%3===0){
+    const w=.336*bay,top=Math.min(2.49,base+.77*h);
+    m.box(doorX,.309,.03,w,top-.309,.082,trim);
+    pane(doorX,.58,.079,w-.124,top-.66,81);
+    if(ranch.wood){
+      for(const s of [-1,1])pane(doorX+s*w*.14,.58,.089,.028,top-.66,0,trim);
+      for(const Y of [.93,1.65,2])pane(doorX,Y,.096,w-.124,.028,0,trim);
+    }
+    pane(doorX,1.28,.091,w-.08,.054,0,trim);
+    pane(doorX+w*.5-.058,1.19,.095,.09,.035,0,0x8a704a);
+  }
+  // Pale shutters on Sunnyside, dark green ones on Wilmington. Skip
+  // the narrower window pattern used on white clapboard houses.
+  if((sunny || wilmington) && ranch.skin!==16){
+    for(let i=0;i<entrance;i++){
+      const u=bay*(i+.5)-width/2;
+      if(i===door || i===door+1 || garage(u))continue;
+      for(const s of [-1,1])
+        m.box(u+s*bay*.265,base+.297*h,.023,.119*bay,.52*h,.06,sunny?0xffffff:0x405349,5);
+      m.box(u,base+h*.274,.049,bay*.43,.061,.132,trim);
+    }
+  }
+  // Local picture windows occupy the bay to the right of the door.
+  // A second Woodpointe entrance or garage takes priority over glazing.
+  const j=door+1,x=doorX+bay;
+  if(j>=entrance || (ranch.wood && (j===1 || j===entrance-2)) || garage(x))return;
+  const y=base+h*.289,H=h*.535,w=bay*.75;
+  m.box(x,y,.036,w,H,.09,trim);
+  m.box(x,y-.046,.079,w+.098,.064,.188,style%3?trim:0xb9a994,0,0,true);
+  // Paired sashes or a fixed center light flanked by two narrow sashes.
+  const paired=!ranch.wood && !sunny && style%2===0;
+  const outer=w*.5-.072,inner=paired?.032:w*.266;
+  if(!paired)pane(x,y+.066,.091,2*inner-.136,H-.132,81);
+  for(const s of [-1,1]){
+    const u=x+s*(outer+inner)/2;
+    pane(u,y+.066,.091,outer-inner,H-.132,81);
+    if(style%5<2)pane(u,y+H*.5,.101,outer-inner,H*.5-.066,5,0xd8d2bc);
+    pane(u,y+H*.5-.027,.11,outer-inner+.04,.054,0,trim);
+  }
+}
+
 export function frontGarden(m,o,porchSpan,index) {
   const {frame,doorX,width,ranch,rand}=o;
   m.place(frame);
+  ranchFront(m,o);
   if(ranch.local || rand()<.64)for(const side of [-1,1]) {
     const space=width/2-doorX*side-porchSpan/2;
     if(space<1.65 || Math.sign(ranch.drive)===side)continue;

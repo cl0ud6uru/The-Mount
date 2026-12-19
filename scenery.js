@@ -28,6 +28,7 @@ export const trees=[
     .map(t=>verges.get(t[0]+','+t[1])||t),
   ...residentialTrees,
   ...streetTrees,
+  [-1117,-1705,8.35,0],[-1098,-1697.8,9.2,0], // Black Oak by Live Oak Drive
   [193.34,163.33,2.14,0], // West Street, beside the brewery mailbox
   [260.2,102.6,10.3,0],
   // Tree line behind The Jungle food court.
@@ -39,7 +40,9 @@ export const trees=[
 const poles=base.poles.slice()
 for(const span of [
   [[18.9,180.72],[55.27,198.06],[89.93,214.55],[124.52,231.03]],
-  [[154.93,31.055],[202.28,54.3],[236.65,70.13]]
+  [[154.93,31.055],[202.28,54.3],[236.65,70.13]],
+  // Black Oak Drive, along the side opposite the mail shelter.
+  [[-1108.5,-1711],[-1134.92,-1687.26],[-1167,-1652],[-1182.4,-1637]]
 ]){
   for(let i=0;i<span.length;i++){
     const [x,z]=span[i]
@@ -50,6 +53,8 @@ for(const span of [
 export const additionalPoles=poles.slice(base.poles.length)
 export const furniture={
   ...base,poles,
+  // The low 10 mph sign faces the inbound lane at the edge of the lawn.
+  limits:base.limits.map(p=>p[0]===-1136.39&&p[1]===-1673.09?[-1151.5,-1671.3,2.39,10]:p),
   stops:base.stops.map(stop=>{
     const [x,z]=stop
     // West stops at both through roads. Keep the north approach behind

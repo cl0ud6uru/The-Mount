@@ -15,6 +15,9 @@ for(const query of ['WesBanco Amphitheater','WesBanco Amph','WesB']){
 }
 assert.deepEqual(places.slice(0,35),landmarks)
 assert.deepEqual(searchPlaces(places,'  ',landmarks),landmarks)
+assert.equal(searchPlaces(places,'police station')[0],landmarks[30])
+assert.equal(searchPlaces(places,'Landis Lane trailer park')[0].name,'Live Oaks')
+assert.equal(searchPlaces(places,'trailer park').length,1)
 
 // Duplicate names and other matches keep their relative order, including streets.
 const branches=places.filter(p=>p.name==='Dollar General')
