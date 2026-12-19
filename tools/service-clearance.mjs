@@ -7,6 +7,15 @@ import parking from '../data/parking.json' with {type:'json'}
 // Follow the actual road graph, including the connecting pieces before
 // and after the bank canopy. The hand-authored site paths test other bays.
 const drives=[
+  ["Dollar General North",[-444.61,-821.54],[-437.31,-897.35]],
+  ["Dollar General South",[539.4,356.69],[553.45,329.79]],
+  ["Dollar General Old Mill",[-1823.61,1377.45],[-1780.61,1337.96]],
+  ["Dollar General Old Mill loading",[-1816.01,1346.58],[-1819.26,1300.19]],
+  ["Mount Washington Center north",[-248.74,-351.46],[-407.07,-228.47]],
+  ["Mount Washington Center south",[-389.92,-260.35],[-271.96,-344.19]],
+  ["Dollar Tree",[193.57,-998.3],[220.88,-968.15]],
+  ["Domino’s main",[515.03,-256.19],[540.8,-219.24]],
+  ["Domino’s front apron",[523.68,-252.59],[532.48,-233.66]],
   ['ValuMarket west',[535.19,-413.17],[477.71,-312.46]],
   ['ValuMarket east',[489.19,-294.04],[553.19,-405.49]],
   ['Crossroads Station',[408.85,159.21],[383.27,146.48]],

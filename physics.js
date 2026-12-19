@@ -1,5 +1,5 @@
 import {siteColliders} from './business/index.js'
-import {addSissyNeighborColliders} from './sissyNeighbors.js'
+import {addPizzeriaColliders,addSissyNeighborColliders} from './sissyNeighbors.js'
 import {addSissyColliders} from './sissys.js'
 import {addLocalColliders} from './local.js'
 import {addPumpColliders} from './northBlock.js'
@@ -29,7 +29,8 @@ export function worldIndex(roads,buildings,trees){
     store(colliders,x-r-2,z-r-2,x+r+2,z+r+2,{x,z,r})
   }
   for(const b of buildings){
-    if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle)||addSissyColliders(b,polygon))continue
+    if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle)||
+       addSissyColliders(b,polygon)||addPizzeriaColliders(b,polygon))continue
     if(b.type!=='roof')polygon(b.p)
   }
   for(const ring of water)polygon(ring,true)
@@ -46,6 +47,8 @@ export function worldIndex(roads,buildings,trees){
   for(const [x,z,h,kind] of trees)if(kind!==2&&h>4)circle(x,z,.22)
   // First Baptist entrance stairs project beyond the front wall.
   polygon([[-30.35,34.95],[-14.19,43.74],[-11.76,39.28],[-27.93,30.49]])
+  // First Baptist's brick sign beside the public walk.
+  polygon([[-2.82,45.36],[1.55,47.74],[1.18,48.42],[-3.19,46.05]])
   circle(118.84,97.5,3.6);circle(-2243.05,1760.75,8)
   circle(2589.62,-513.8,1.7)
   for(let i=0;i<8;i++)circle(2589.62+10.5*Math.sin(i*Math.PI/4),-513.8+10.5*Math.cos(i*Math.PI/4),.5)

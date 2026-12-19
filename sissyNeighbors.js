@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {courtFrame as court} from './sissys.js';
 import {sculpture} from './sissyPatio.js';
 import {surface} from './pavement.js';
+import {rectangle} from './business/kit.js';
 
 const half=Math.PI/2, ink=0x29292b, cream=0xf2eee3, white=0xf7f6f1;
 const shingle=1, sheet=2, siding=16, stucco=62, brick=67, pane=81;
@@ -190,6 +191,19 @@ function rail(m,x,z,length,slats,parallel=false,color=0x958372){
 }
 
 const pizza={x:-255.49,z:-298.77,angle:2.56413};
+const porchPosts=[5.49,8.62,12.14],pizzaTables=[-3.11,-.41];
+
+// The survey includes the roof over the recessed entry. Leave the path
+// between the storefront and the timber posts open from the parking lot.
+export function addPizzeriaColliders(b,polygon){
+  if(b.x!==pizza.x||b.z!==pizza.z)return false;
+  polygon(rectangle(b,-1.61,0,6.54,24.77));
+  polygon(rectangle(b,3.27,-3.66,3.22,17.46));
+  for(const z of porchPosts)polygon(rectangle(b,4.75,z,.137,.137));
+  for(const x of pizzaTables)polygon(rectangle(b,x,13.89,1.88,1.406));
+  return true;
+}
+
 function pizzeria(m,b,near){
   m.place(b);
   const red=0xb33d3e,brown=0x715f54;
@@ -207,7 +221,8 @@ function pizzeria(m,b,near){
     m.face([1.66,2.82,5.07],[4.88,2.82,5.07],[1.66,3.58,5.07],null,siding,cream);
     m.face([4.88,2.82,-12.39],[1.66,2.82,-12.39],[1.66,3.58,-12.39],null,siding,cream);
     m.box(5.24,2.61,0,.145,.171,25.5,white);
-    for(const z of [5.49,8.62,12.14])m.box(4.75,.03,z,.137,2.84,.137,brown);
+    m.box(4.75,2.64,8.83,.17,.223,7.52,0x524137);
+    for(const z of porchPosts)m.box(4.75,.03,z,.137,2.77,.137,0xb39d83);
     windowBay(m,-1.61,.92,12.46,5.83,2.29,4,white);
     windowBay(m,3.11,.09,5.081,2.24,2.42,2,ink);
     m.box(.08,-.043,13.94,9.92,.142,3.22,0x9a8976,0,72);
@@ -219,7 +234,7 @@ function pizzeria(m,b,near){
   rail(m,0,15.54,9.76,56);
   rail(m,-4.85,13.98,3.26,19,true);
   rail(m,4.86,14.09,2.96,17,true);
-  for(const x of [-3.11,-.41]){
+  for(const x of pizzaTables){
     for(const t of [-1,1]){
       m.box(x+t*.551,.09,13.89,.092,.74,.47,brown);
       m.box(x,.491,13.89+t*.559,1.88,.088,.288,brown);
@@ -602,7 +617,33 @@ export function addSissyNeighborSigns(scene,buildings){
       text('Derby City',57,62,'#dfd4bc','italic Georgia');
       text('PIZZA',112,55,'#c7b99f','bold Georgia');
     });
-    for(let i=0;i<4;i++)windows(shift(pizza,-3.796+1.458*i,12.572),1.524,.913,.413);
+    // White vinyl slices above the lettering on the four street-facing panes.
+    const slice=art(596,448,180,180,null,()=>{
+      c.translate(90,90);c.rotate(-.4);
+      c.strokeStyle=c.fillStyle=paper;
+      c.lineWidth=4;c.beginPath();
+      for(let i=0;i<28;i++){
+        c.moveTo(0,61);c.lineTo(0,i%2?74:85);c.rotate(Math.PI/14);
+      }
+      c.stroke();
+      c.lineWidth=10;c.lineCap='round';c.beginPath();
+      c.moveTo(-40,-31);c.quadraticCurveTo(0,-56,40,-31);c.stroke();
+      c.beginPath();c.moveTo(-36,-20);c.quadraticCurveTo(0,-42,36,-20);
+      c.lineTo(0,52);c.closePath();
+      for(const [x,y] of [[-13,-12],[14,-9],[0,15]]){
+        c.moveTo(x+7,y);c.arc(x,y,7,0,Math.PI*2);
+      }
+      c.fill('evenodd');
+    });
+    for(let i=0;i<4;i++){
+      const glass=shift(pizza,-1.61+(i-1.5)*5.83/4,12.572);
+      slice(glass,2.695,.636,.636);
+      windows(glass,1.524,.913,.413);
+    }
+    const address=art(803,448,52,184,null,text=>{
+      for(const [i,digit] of [...'587'].entries())text(digit,33+58*i,56,dark,'bold Arial');
+    });
+    address(shift(pizza,4.75,12.215),2.25,.131,.464);
   }
   if(active.has(service)){
     const serviceFace=art(4,277,291,231,paper,text=>{

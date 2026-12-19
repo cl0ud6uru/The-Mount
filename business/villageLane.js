@@ -231,7 +231,7 @@ const fitness={x:9.73,z:-1006.12,angle:-.8366,rotation:Math.PI,draw:anytime,
     for(const [x,z] of gymLights)post(x,z,.262)
   }}
 // The Village Lane FiveStar predates the available building outlines.
-// The clock tower and the near canopy corner are common to three views.
+// The brick tower and the near canopy corner are common to three views.
 // Keep the store and its L-shaped shelter in separate coordinate frames.
 const chocolate=0x93735b,smoke=0x666360,cap=0xce2630,silver=0xc3c3ba
 function fiveStar(c,w,h){
@@ -252,32 +252,41 @@ function helios(c,w,h){
   }
   c.restore()
 }
-function dial(c,w,h){
-  c.save();c.scale(w/100,h/100);c.translate(50,50)
-  c.fillStyle='#efebd3';c.beginPath();c.arc(0,0,48,0,Math.PI*2);c.fill()
-  c.fillStyle='#373736'
-  for(let i=0;i<12;i++){c.fillRect(-1,-42,2,7);c.rotate(Math.PI/6)}
-  c.strokeStyle='#26282b';c.lineWidth=4
-  c.beginPath();c.moveTo(-16,-15);c.lineTo(0,0);c.lineTo(24,-17);c.stroke()
-  c.restore()
-}
 function tower(m,b){
-  // Open walkway below the clock. A shallow arch joins the two masonry piers.
+  // A vaulted passage joins the forecourt to the service side.
   for(const x of [5.278,7.855])m.box(x,.006,11.847,.432,3.272,2.043,chocolate,brick)
-  m.box(6.566,3.251,11.847,3.024,3.982,2.046,chocolate,brick,0,true)
+  const arch=(i,z)=>[6.566-1.073*Math.cos(i*Math.PI/10),2.083+Math.sin(i*Math.PI/10),z]
   for(let i=0;i<10;i++){
-    const at=j=>{
-      const a=Math.PI*j/10
-      return [6.566-1.079*Math.cos(a),2.234+Math.sin(a),12.879]
+    for(const s of [-1,1]){
+      const z=11.847+s*1.023,l=arch(s>0?i:i+1,z),r=arch(s>0?i+1:i,z)
+      m.face(l,r,[r[0],3.251,z],[l[0],3.251,z],0,chocolate)
     }
-    const l=at(i),r=at(i+1)
-    m.face(l,r,[r[0],3.267,r[2]],[l[0],3.267,l[2]],brick,chocolate)
+    m.face(arch(i,12.87),arch(i,10.824),arch(i+1,10.824),arch(i+1,12.87),0,0x674a39)
   }
+  // The Dakota Court view shows sky through the round opening above the arch.
+  m.box(6.566,3.251,11.847,3.024,1.692,2.046,chocolate,brick)
+  m.box(6.566,6.989,11.847,3.024,.225,2.046,chocolate,brick,0,true)
+  for(const s of [-1,1]){
+    const l=6.566-1.512*s,r=6.566+1.512*s,z=11.847+s*1.023
+    m.face([l,4.943,z],[r,4.943,z],[r,6.989,z],[l,6.989,z],brick,chocolate)
+  }
+  m.place(shift(b,6.566,11.847,turn))
+  const ring=(i,z,r)=>{
+    const a=i*Math.PI/8,c=Math.cos(a),s=Math.sin(a)
+    r??=1.023/Math.max(Math.abs(c),Math.abs(s))
+    return [c*r,5.966+s*r,z]
+  }
+  for(let i=0;i<16;i++){
+    for(const z of [-1.512,1.512]){
+      const l=z>0?i:i+1,r=z>0?i+1:i
+      m.face(ring(l,z,.688),ring(l,z),ring(r,z),ring(r,z,.688),0,chocolate)
+      m.face(ring(l,z,.568),ring(l,z,.688),ring(r,z,.688),ring(r,z,.568),0,i%2?0x805e47:0x795842)
+    }
+    m.face(ring(i,1.512,.568),ring(i+1,1.512,.568),ring(i+1,-1.512,.568),ring(i,-1.512,.568),0,0x604939)
+  }
+  m.place(b)
   m.box(6.568,7.214,11.847,3.103,.126,2.132,smoke)
   board(m,6.565,5.966,12.941,2.129,1.289,fiveStar,0xa2805c,.136)
-  m.place(shift(b,5.022,11.859,-turn))
-  m.sign(0,5.881,.067,1.317,1.317,dial)
-  m.place(b)
 }
 const martLights=[[-10.781,30.577],[10.576,31.871],[19.029,30.979],[18.812,18.366]]
 function quickMart(m,b,near){
@@ -301,7 +310,20 @@ function quickMart(m,b,near){
     m.box(7.44,2.663,5.382,2.219,.137,4.282,silver,0,metal)
     return
   }
-  for(const [x,z] of martLights)lantern(m,x,z,6.23)
+  // Three dishes break the roofline above the service equipment.
+  for(const [z,y] of [[9.32,5.76],[1.17,6.97],[-2.26,6.89]]){
+    const {rod}=sculpture(m,0,z)
+    m.box(0,y-.73,z,.077,.73,.077,steel)
+    rod([0,y,0],[0,y+.071,-.118],.099,.364,silver,10)
+    rod([0,y-.199,-.273],[0,y+.18,-.61],.027,.038,iron,4)
+  }
+  for(const [x,z] of martLights){
+    const side=x>15?-1:1
+    m.box(x,-.04,z,.522,.82,.522,0x807464,concrete)
+    m.box(x,.773,z,.134,5.457,.134,white)
+    m.box(x+.45*side,6.112,z,.941,.118,.151,white)
+    m.box(x+.722*side,6.056,z,.524,.15,.337,white,0,0,true)
+  }
   for(const z of [-3.897,-.69]){
     m.box(7.323,.031,z,1.762,1.457,2.371,0x919385,5,6)
     m.box(6.755,1.379,z,.313,.461,.079,steel)

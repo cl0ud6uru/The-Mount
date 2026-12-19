@@ -1,6 +1,6 @@
 import {turn,white,black,iron,brick,metal,shift,courses,panes,entrance,board,shrub,vent,lantern,hip,
   flagpole,fence,awning,bollard} from './kit.js'
-import {clearance,orderStation,pickup} from './driveThrough.js'
+import {clearance,orderStation,pickup,lampRow} from './driveThrough.js'
 import {type} from './lettering.js'
 
 const blue=0x496ea1,cream=0xedeae4,buff=0xd7be9e,oak=0x2b2a2c
@@ -15,6 +15,19 @@ function pnc(c,w,h){
   }
   type(c,'PNC BANK',(w+2.1*s)*.5,h*.526,w-2.47*s,h*.638,'#174374','bold 1em Georgia')
 }
+// The five tall red shrubs by the service door have clipped sides and
+// rounded shoulders. The lower row beneath the glass stays green.
+function pncHedge(m,x,h){
+  const corners=[[-.7,1],[.7,1],[1,.7],[1,-.7],[.7,-1],[-.7,-1],[-1,-.7],[-1,.7]]
+  const ring=(r,y)=>corners.map(([u,v])=>[x+r*u,y,9.83+r*v])
+  const base=ring(.59,.04),side=ring(.745,h-.23),top=ring(.597,h)
+  for(let i=0;i<8;i++){
+    const j=(i+1)%8
+    m.face(base[i],base[j],side[j],side[i],79,0xc56a8a)
+    m.face(side[i],side[j],top[j],top[i],79,0xde7a93)
+    m.face(top[i],top[j],[x,h+.041,9.83],null,79,0xea8c9f)
+  }
+}
 function branch(m,b,near){
   m.place(b)
   if(!near){
@@ -25,24 +38,32 @@ function branch(m,b,near){
     courses(m,-1.609,.174,8.477,16.662,4.09,buff,brick)
     m.box(-1.618,.031,8.502,16.772,.476,.229,0xb29d87)
     m.box(-1.612,4.165,8.514,16.905,.237,.302,white)
-    m.box(3.44,0,8.527,6.792,5.27,.858,white,66)
-    m.box(3.449,5.254,8.533,6.979,.171,1.021,cream)
-    for(const x of [.508,6.44])m.box(x,.065,9.041,.71,5.07,.345,white)
-    panes(m,3.458,.845,9.08,5.199,2.397,5,white)
-    m.sign(3.448,4.181,9.153,4.74,1.068,pnc)
-    m.box(-8.469,0,8.552,1.185,2.822,.223,cream)
-    // The Old Mill elevation has a picture window. The door is on the return.
+    // Bring the white sign surround forward of the hip's 9.14 m eave.
+    // The central picture window is unbroken between the divided sidelights.
+    m.box(3.45,0,8.68,6.79,.87,1.28,buff,brick)
+    m.box(3.45,.87,8.68,6.79,4.4,1.04,white)
+    m.box(3.45,5.254,8.68,6.979,.171,1.4,cream)
+    panes(m,3.45,.89,9.247,1.52,2.49,1,white)
+    for(const s of [-1,1]){
+      m.box(3.45+s*2.99,.87,9.19,.81,4.38,.26,cream)
+      panes(m,3.45+s*1.18,.89,9.247,.84,2.49,1,white,2)
+      panes(m,3.45+s*2.23,.89,9.247,.61,2.49,1,white,2)
+    }
+    m.sign(3.45,4.267,9.24,4.52,.83,pnc)
+    m.box(-8.76,0,8.55,1.2,2.47,.223,0x8e867e)
+    m.box(-8.76,.056,8.665,1.068,2.329,.045,cream)
+    // On the return, keep the door sign below the projecting soffit.
     m.place(shift(b,10.052,-1.899,turn))
     m.box(0,-.015,0,6.69,5.188,.397,cream)
     panes(m,0,.12,.243,5.9,3.326,6,white)
     entrance(m,0,.12,.299,2.26,3.326,white)
-    m.sign(0,4.364,.268,4.951,1.163,pnc)
+    m.sign(0,3.925,.268,4.52,.83,pnc)
     m.place(b)
     // Blue-roofed motor bank extends past the west wall on slender columns.
     hip(m,-16.056,-2.117,14.29,10.399,4.037,1.734,blue)
     m.box(-16.046,3.545,-2.119,14.28,.358,10.254,white,0,0,true)
     for(const x of [-22.471,-18.209,-13.659]){
-      for(const z of [-6.44,2.027])m.box(x,0,z,.398,3.605,.401,0x928983)
+      for(const z of [-6.44,2.027])m.box(x,0,z,.56,3.605,.56,buff,brick)
       m.box(x,.011,-2.203,.716,.167,9.396,0xb5aaa0)
       m.box(x,.151,-1.47,.561,1.466,.873,iron)
       m.box(x,1.61,-1.47,.665,.243,1.015,white)
@@ -54,11 +75,18 @@ function branch(m,b,near){
     fence(m,2.957,27.37,65.078,1.203,oak)
     return
   }
-  for(const x of [-6.001,-4.58,-3.315,-1.842,1.087,2.34,4.448,5.843])shrub(m,x,9.828,.713,x<0?1.202:.781)
+  // Service entrance, hooded light and the two vents below the gutter.
+  m.box(-8.36,1.018,8.724,.151,.055,.082,iron)
+  m.box(-8.76,2.575,8.58,.49,.25,.204,iron,0,0,true)
+  m.box(-8.76,2.565,8.623,.39,.075,.163,0xfff0cd,0,0,true)
+  for(const [x,w] of [[-8.96,.62],[-6.08,.23]])m.box(x,4.191,8.688,w,.166,.071,cream,5)
+  m.box(-.24,.065,8.65,.128,4.39,.15,white)
+  for(let i=0;i<5;i++)pncHedge(m,-7.27+1.6*i,1.55+.046*Math.cos(i*1.55))
+  for(const x of [1.6,2.82,4.06,5.29])shrub(m,x,9.956,.686,.781)
   for(const x of [-26,-15.09,-5.09,4.55,14.37,24.093,33.47])shrub(m,x,28.281,.926,1.277)
   for(const x of [-22.471,-18.209,-13.659]){
     bollard(m,x,2.476,white);bollard(m,x,-6.94,white)
-    board(m,x+1.866,3.291,2.961,1.413,.356,{paper:'#18654b',text:'OPEN'},black)
+    board(m,x+1.866,3.37,2.927,1.413,.356,{paper:'#18654b',text:'OPEN'},black)
   }
   flagpole(m,b,13.471,8.077,9.387,1.126)
   lantern(m,4.188,22.879,6.34)
@@ -67,6 +95,9 @@ function branch(m,b,near){
 export const pncBank={
   x:641.49,z:-236.15,angle:.50406,draw:branch,
   collide(solid,post){
+    // The picture window and entrance project beyond the surveyed walls.
+    solid(3.45,8.68,6.79,1.28)
+    solid(10.24,-1.899,.46,6.69)
     for(const x of [-22.471,-18.209,-13.659])solid(x,-2.214,.69,9.539)
     solid(2.957,27.37,65.078,.164)
     post(13.471,8.077,.099);post(4.188,22.879,.268);post(-25.86,16.81,.273)
@@ -106,8 +137,11 @@ function chicken(m,b,near){
     m.box(-1.229,7.357,9.12,7.88,.148,3.351,gray)
     m.box(-1.229,4.393,10.881,5.51,1.724,.149,black)
     m.sign(-1.229,5.256,10.976,5.13,1.674,kfcLetters)
-    panes(m,4.083,.34,10.223,2.563,3.428,2,white)
-    awning(m,4.083,3.747,10.205,2.613,.937,1.23,red,.171)
+    // The bypass-facing glass bay sits inside a tall, dark surround.
+    m.box(4.083,.026,10.18,2.558,4.835,.2,black)
+    panes(m,4.083,.117,10.309,2.149,3.317,2,white)
+    for(const y of [1.106,2.491])m.box(4.083,y,10.377,2.149,.08,.058,white)
+    awning(m,4.083,3.433,10.273,2.224,.937,1.237,red,.091)
     for(const side of [-1,1]){
       m.place(shift(b,side*5.63,0,side*turn))
       m.box(0,4.147,.069,20.331,1.182,.155,red)
@@ -126,6 +160,13 @@ function chicken(m,b,near){
     fence(m,-6.835,29.601,123.165,1.167,oak)
     return
   }
+  // A center seam divides the two louvered red panels.
+  for(let i=1;i<8;i++){
+    const y=3.433+1.237*i/8,z=11.21-.937*i/8
+    m.face([2.971,y,z+.036],[5.195,y,z+.036],[5.195,y+.043,z-.033],[2.971,y+.043,z-.033],0,0xe26159)
+  }
+  m.face([4.053,3.433,11.249],[4.113,3.433,11.249],[4.113,4.67,10.312],[4.053,4.67,10.312],0,0xf18a78)
+  lampRow(m,-1.229,10.79,6.936,2.798,2)
   for(const z of [-6.259,2.293])vent(m,.677,6.091,z,2.073,2.294,.714)
   for(const x of [-4.912,-3.693,-2.423,-1.32,.046,1.546])shrub(m,x,11.429,.72,.785)
   orderStation(m,b,-1.181,-14.31,turn,red)

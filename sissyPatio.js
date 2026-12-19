@@ -39,7 +39,7 @@ export function sculpture(m,x,z,yaw=0) {
   return {round,rod};
 }
 
-export function picnic(m,x,z,cloth,elevation=0){
+export function picnic(m,x,z,cloth,elevation=0,flare=.32){
   const {rod,round}=sculpture(m,x,z);
   // A-frame trestles and through-bolted wooden planks.
   for(const dx of [-.65,.65]){
@@ -52,15 +52,18 @@ export function picnic(m,x,z,cloth,elevation=0){
   for(const dz of [-.634,.634])m.box(x,elevation+.445,z+dz,1.88,.062,.285,timber,0,0,true);
   for(let i=-1;i<=1;i++)m.box(x,elevation+.737,z+i*.234,1.88,.057,.223,i?timber:darkWood,0,0,true);
   if(!cloth)return;
+  // The folded umbrellas sit in heavy round stands under the tables.
+  rod([0,elevation+.009,0],[0,elevation+.059,0],.246,.183,iron,8);
   rod([0,elevation+.01,0],[0,elevation+2.69,0],.023,.023,iron);
   round(0,elevation+2.68,0,.055,.045,.055,iron,6,3);
+  // A short, pleated cap overlaps the long folds. The back row includes
+  // one umbrella that hangs much looser than the others.
   const fold=(i,j)=>{
-    const a=tau*i/16,r=[.32,.17,.14,.057][j]*(i%2?.64:1);
-    return [x+r*Math.sin(a),elevation+[1.33+.052*Math.cos(3*a),1.92,2.47,2.64][j],z+r*Math.cos(a)];
+    const a=tau*i/16,r=[flare,flare*.5+.052,.105,.18,.05][j]*(i%2?.69:1);
+    return [x+r*Math.sin(a),elevation+[1.33+.052*Math.cos(3*a),1.92,2.51,2.436+.014*(i%2),2.66][j],z+r*Math.cos(a)];
   };
-  for(let i=0;i<16;i++)for(let j=0;j<3;j++)
+  for(let i=0;i<16;i++)for(let j=0;j<4;j++)
     m.face(fold(i,j),fold(i+1,j),fold(i+1,j+1),fold(i,j+1),0,cloth);
-  rod([0,elevation+2.44,0],[0,elevation+2.49,0],.143,.142,cloth,8);
 }
 
 function giraffe(m,x,z) {
@@ -263,8 +266,8 @@ export function drawWelcomeStack(m,x,z) {
 
 const burgundy=0x972337;
 const tables=[
-  [.97,1.18,burgundy],[4.35,1.21,0xd43b42],[7.22,1.21,burgundy],
-  [10.55,1.21,burgundy],[14.9,1.14,0xee815c],
+  [.97,1.18,burgundy],[4.35,1.21,0xd43b42,0,.27],[7.22,1.21,burgundy,0,.23],
+  [10.55,1.21,burgundy,0,.465],[14.9,1.14,0xee815c,0,.26],
   [4.27,3.16,burgundy],[7.24,3.16],[10.61,3.16,burgundy]
 ];
 const planters=[[.26,4.4],[4.15,4.43],[9.91,4.32],[12.84,2.92]];
@@ -316,12 +319,28 @@ function cactus(m) {
   m.box(x,1.076,z+.03,.307,.052,.098,iron);
 }
 
-const signs=[[3.63,3.124,6.63,.698],[8.526,2.931,2.91,1.1]];
+const signs=[[3.63,3.124,6.63,.698],[8.526,2.87,2.91,1.21]];
+
+function patioWall(m){
+  const {rod}=sculpture(m,0,0);
+  // Gray downspouts step out to meet the red gutter above the signs.
+  const pipe=0x3a3b40;
+  for(const x of [.073,10.26]){
+    m.box(x,.028,.064,.094,3.45,.09,pipe);
+    rod([x,3.444,.063],[x,3.742,.519],.061,.061,pipe,4);
+  }
+  // The short yellow loop hangs from a tap below the right-hand board.
+  const hose=0xc8a24b;
+  rod([9.78,.89,0],[9.78,.89,.154],.034,.034,iron,5);
+  for(const x of [9.75,9.81])rod([x,.91,.132],[x,.172,.133],.013,.013,hose,4);
+  rod([9.75,.172,.133],[9.81,.172,.133],.013,.013,hose,4);
+}
 
 export function drawPatio(m,layer) {
   if(layer==='shell'){
     for(const [x,y,w,h] of signs)m.box(x,y-h/2,.046,w,h,.103,0x302623);
   } else if(layer==='details') {
+    patioWall(m);
     for(const table of tables)picnic(m,...table);
     lights(m);
     for(const [draw,x,z] of animals)draw(m,x,z);
@@ -368,14 +387,14 @@ function jungle(c){
 }
 
 // Original cartoon portrait, sombrero and taco for the red sign.
-export function paintSissyLogo(c,x,y,w,h) {
+export function paintSissyLogo(c,x,y,w,h,bg='#b41f37') {
   const ivory='#fff3ce',dark='#47202c',gold='#f9be38',skin='#ffc88c';
   function oval(x,y,w,h,fill,angle=0) {
     c.fillStyle=fill;c.beginPath();c.ellipse(x,y,w,h,angle,0,tau);c.fill();
   }
   c.save();c.translate(x,y);c.scale(w/830,h/360);c.beginPath();c.rect(0,0,830,360);c.clip();
   c.fillStyle=ivory;c.fillRect(0,0,830,360);
-  c.fillStyle='#b41f37';c.fillRect(8,8,814,344);
+  c.fillStyle=bg;c.fillRect(8,8,814,344);
   c.textAlign='center';c.textBaseline='middle';
   function label(text,x,y,width,size) {
     c.font='bold '+size+'px Georgia, serif';

@@ -254,13 +254,21 @@ function drive(m,b){
   m.box(-18.736,-.034,-.913,15.254,.057,11.268,0xb2aba0)
 }
 function details(m,b){
+  // The Water Street doors have a reserved bay on each side of the
+  // striped aisle. Both placards are on the outer pillars.
+  m.place(shift(b,...entries[1]))
+  for(const x of [-3.13,3.13])
+    board(m,x,1.248,3.03,.33,.437,{text:'♿',paper:'#215b94',border:'#fff'},white,.043)
   m.place(b)
-  for(const x of [-8.01,2.066]){
+  // Keep the downspouts on the brick piers, clear of the tall windows.
+  for(const x of [-7.185,2.846]){
     m.box(x,.034,9.685,.107,4.55,.126,trim)
     m.box(x,4.517,10.026,.117,.127,.813,trim)
   }
-  for(const x of [-15.04,-22.32])for(const z of [3.983,-5.91]){
+  for(const i of [0,2])for(const end of [-1,1]){
+    const x=islands[i],z=-.962+end*4.934
     m.box(x,.15,z,.122,4.571,.124,trim)
+    m.box(x,.157,z+end*.128,.14,.13,.364,bronze)
   }
   for(const x of [-5.64,.07]){
     shrub(m,x,13.473,.809,2.889)
@@ -285,7 +293,14 @@ function details(m,b){
   board(m,-8.926,.891,24.451,.42,.562,{text:'EXIT',sub:'ONLY',ink:'#a12626',paper:'#fff'},steel,.034)
   m.box(6.225,.018,24.02,.094,.999,.094,steel)
   m.box(6.225,.991,24.02,.421,.365,.568,0xbebdb5)
+  m.box(6.225,1.332,24.02,.446,.043,.591,white)
+  m.box(6.32,1.282,24.315,.185,.031,.035,0xa12d24)
+  m.box(6.393,1.218,24.315,.046,.083,.035,0xa12d24)
   m.sign(6.225,1.186,24.314,.285,.158,{text:'279',ink:'#38393a'})
+  // Grate in the concrete ramp where the brick sidewalk ends at the exit.
+  m.place(shift(b,-10.064,26.454,.082))
+  m.box(0,.006,0,.43,.008,1.477,shadow)
+  for(let j=-6;j<=6;j++)m.box(0,.014,j*.106,.424,.006,.037,steel)
   // Slatted bench beside the brick walk southeast of the drive.
   m.place(shift(b,-27.972,25.249,.082))
   m.box(0,.012,0,2.566,.062,1.286,stone)
@@ -336,6 +351,7 @@ export const wesbanco=[{
     area(-1.633,-16.58,2.924,5.445,0,0x62686b,surface.old,-.012)
     for(let i=-3;i<=3;i++)area(-1.633,-16.58+i*.746,2.835,.091,.284,0x68a9dd,surface.paint,.012)
     for(const x of [-3.195,-.084])area(x,-16.58,.102,5.534,0,0x68a9dd,surface.paint,.013)
+    for(const x of [-6.315,3.036])area(x,-16.58,.101,5.534,0,0xe5e0d4,surface.paint,.013)
     walk(-1.76,-13.635,7.628,1.304)
     walk(21.582,-12.211,24.076,1.717)
     walk(29.626,-2.146,9.592,1.18)

@@ -153,6 +153,8 @@ function shop(m,near){
 
 function kitchen(m,near){
   const {x,z,w,d}=trailer,F=z+d/2,L=x-w/2,R=x+w/2
+  const hatches=[[19.42,1.24],[22.48,1.024]]
+  const {rod,round}=sculpture(m,0,0)
   if(!near){
     m.box(x,.18,z,w,.24,d-.26,rubber)
     m.box(x,.337,z,w,2.325,d,0xa32a36)
@@ -160,9 +162,21 @@ function kitchen(m,near){
     m.box(x,2.633,z,w+.057,.095,d+.065,steel,0,0,true)
     for(const u of [L,R])for(const v of [F,F-d])m.box(u,.32,v,.072,2.393,.071,steel)
     for(const u of [17.68,20.22])m.box(u,2.726,8.05,.86,.587,.409,0xdfddd1)
+    // The printed artwork stays visible beyond the detail cutoff.
+    for(const [u,width] of hatches)m.box(u,1.24,F+.139,width+.063,.059,.341,steel,0,0,true)
+    for(const [u,v,width,height] of [[15.863,9.29,.64,.964],[18.939,9.155,.653,.964],[21.24,9.41,2.24,1.495],[23.89,8.068,.68,1.06]]){
+      m.box(u,.055,v,width+.055,height+.04,.068,rubber)
+      for(const k of [-1,1])rod([u+k*width*.48,height,v],[u+k*width*.48,.019,v-.403],.027,.025,steel,4)
+    }
+    m.box(19.99,1.22,8.918,.222,.77,.052,0x423090)
+    m.box(19.99,1.246,8.952,.181,.717,.026,0x28111d)
     return
   }
-  const {rod,round}=sculpture(m,0,0)
+  // Conduit and outlet above the hot dog decals, just below the marker lamps.
+  m.box(L+.194,2.468,F+.033,.021,.182,.025,steel)
+  m.box(L+.194,2.35,F+.052,.131,.135,.061,steel)
+  rod([L+.194,2.391,F+.082],[L+.194,2.391,F+.094],.024,.024,charcoal,8)
+  for(const u of [L+.125,17.62,20.79,R-.125])m.box(u,2.664,F+.039,.061,.032,.024,0xc56427)
   for(let i=0;i<26;i++)m.box(L+.153+i*.3,.322,F+.024,.167,.087,.018,i%2?red:snow)
   for(const u of [19.785,20.692])for(const s of [-1,1]){
     const tire=(v,r,t,col)=>rod([u,.411,z+s*v],[u,.411,z+s*(v+t)],r,r,col,18)
@@ -172,21 +186,28 @@ function kitchen(m,near){
       const a=j*2*Math.PI/7
       m.box(u+.167*Math.cos(a),.395+.167*Math.sin(a),z+s*1.327,.032,.032,.02,trim)
     }
-    m.box(20.235,.824,z+s*1.219,1.973,.086,.408,steel)
   }
+  for(const s of [-1,1])m.box(20.235,.824,z+s*1.219,1.973,.086,.408,steel)
   // Both hatches have a deep serving shelf, raised stainless lid and sash.
-  for(const [u,width] of [[19.42,1.24],[22.48,1.024]]){
+  for(const [u,width] of hatches){
     m.box(u,1.43,F+.03,width,1.076,.081,steel)
     m.box(u,1.49,F+.08,width-.085,.942,.055,0x281d21)
     m.box(u+.16,1.507,F+.118,width*.54,.891,.042,0x847977,71)
     m.box(u+.12,1.51,F+.15,.038,.917,.063,snow)
-    m.box(u,1.24,F+.139,width+.063,.059,.341,steel,0,0,true)
     m.box(u,2.423,F+.3,width+.085,.063,.674,steel,0,0,true)
     for(const s of [-1,1]){
       const a=u+s*(width/2-.04)
       rod([a,2.04,F+.07],[a,2.419,F+.52],.013,.013,steel)
+      rod([u+s*.32,1.084,F],[u+s*.32,1.246,F+.225],.014,.014,steel,4)
     }
   }
+  // The order window has an extra sliding pane and a small chalk panel.
+  m.box(19.14,1.496,F+.141,.024,.929,.042,steel)
+  m.box(18.99,1.551,F+.133,.218,.762,.024,charcoal)
+  for(let j=0;j<7;j++)m.box(18.99,2.233-.079*j,F+.149,.18-.019*(j%3),.01,.009,0xb8a294)
+  m.box(18.99,1.595,F+.151,.185,.104,.01,snow)
+  m.box(22.75,1.536,F+.151,.216,.187,.013,0xe7e5d9)
+  m.box(22.711,1.557,F+.161,.094,.087,.01,0x829859)
   for(let i=0;i<10;i++){
     const u=18.964+i*.088,v=F+.151
     rod([u,1.3,v],[u,1.47,v],.032,.033,[0x2d468c,0x3b9061,0xa32433,0xe68937,0x722624][i%5])
@@ -206,7 +227,7 @@ function kitchen(m,near){
   rod([16.61,2.92,8],[16.61,3.3,8],.36,.416,steel,12)
   for(let i=0;i<28;i++)m.box(L+.126+i*.28,2.6,F+.035,.037,.026,.027,i%4?0xb7b9ff:0xffbf81)
   m.box(L,.307,z,.079,.603,d-.06,steel)
-  for(let i=0;i<3;i++){
+  for(let i=0;i<2;i++){
     const u=L-.36-.303*i,v=z+.474
     rod([u,.014,v],[u,.53,v],.138,.152,steel,10)
     rod([u,.53,v],[u,.588,v],.148,.091,steel,10)
@@ -231,17 +252,14 @@ function kitchen(m,near){
   m.box(19.67,.001,9.586,1.66,.024,.68,rubber)
   m.box(23.011,.77,9.377,1.38,.058,.598,snow,0,0,true)
   for(const u of [22.456,23.556])for(const v of [9.15,9.6])m.box(u,0,v,.036,.772,.036,trim)
-  for(let j=0;j<3;j++){
-    const u=22.66+.147*j
-    rod([u,.835,9.345],[u,1.044,9.345],.056,.05,[gold,red,snow][j])
-    m.box(u,1.035,9.345,.024,.061,.034,snow)
+  // Two pump dispensers on the folding table at the pickup hatch.
+  for(let j=0;j<2;j++){
+    const u=22.71+.174*j
+    rod([u,.828,9.345],[u,.982,9.345],.072,.077,j?red:gold)
+    rod([u,.982,9.345],[u,1.003,9.345],.079,.079,snow)
+    m.box(u,.998,9.345,.023,.109,.026,snow)
+    m.box(u+.024,1.09,9.345,.078,.023,.026,snow)
   }
-  for(const [u,v,width,height] of [[15.863,9.29,.64,.964],[18.939,9.155,.653,.964],[21.24,9.41,2.24,1.495],[23.89,8.068,.68,1.06]]){
-    m.box(u,.055,v,width+.055,height+.04,.068,rubber)
-    for(const k of [-1,1])rod([u+k*width*.48,height,v],[u+k*width*.48,.019,v-.403],.027,.025,steel,4)
-  }
-  m.box(19.99,1.22,8.918,.222,.77,.052,0x423090)
-  m.box(19.99,1.246,8.952,.181,.717,.026,0x28111d)
 }
 
 function roadside(m,near){
@@ -254,16 +272,25 @@ function roadside(m,near){
       rod([x,0,14.325],[x,.139,14.325],.775,.775,0xb73c43,18)
       rod([x,.139,14.325],[x,.149,14.325],.647,.647,0x79723e,18)
     }
+    // Keep supports for the address, banners and marquee with the shell.
+    m.box(21.003,.13,14.385,.093,1.076,.093,wood)
+    m.box(21.003,1.09,14.405,.223,.172,.596,rubber)
+    for(const h of [.106,1.596])m.box(42.16,h,-8.151,.049,.052,41.28,0x898784)
+    m.box(42.175,.031,-8.15,.021,1.452,41.206,0x716e5c,5)
+    m.box(28.225,.1,-25,13.978,1.49,.08,0x5b5a47,5)
     m.place(at(marquee))
     m.box(0,.314,0,3.32,1.37,.123,rubber)
     m.box(0,1.64,0,3.66,.209,.178,rubber)
+    for(const x of [-1.432,1.432]){
+      m.box(x,.003,0,.087,1.734,.105,rubber)
+      for(const s of [-1,1])rod([x,.719,0],[x,0,s*.522],.036,.036,rubber,4)
+    }
     m.place(at(pylon))
     m.box(0,0,0,.14,3.95,.148,charcoal)
     m.box(0,3.039,0,2.68,1.57,.39,charcoal,0,0,true)
     m.place(frame)
     return
   }
-  m.box(21.003,.13,14.385,.093,1.076,.093,wood)
   // Thin gravel band outside the fence, with grass breaking through along it.
   for(let j=0;j<112;j++){
     const x=41.92+Math.sin(98*j)*.145,z=12.3-j*.315
@@ -285,7 +312,6 @@ function roadside(m,near){
   }
   rod([17.824,.186,14.141],[21.61,.199,14.08],.018,.019,steel)
   rod([18.55,.18,14.705],[21.31,.21,14.599],.014,.016,rubber)
-  m.box(21.003,1.09,14.405,.223,.172,.596,rubber)
   rod([21.003,1.244,14.103],[21.003,1.244,14.703],.113,.113,rubber,10)
   m.box(21.117,1.187,14.461,.021,.046,.144,red)
   for(let i=0;i<4;i++){
@@ -307,10 +333,6 @@ function roadside(m,near){
   }
   rod([42.89,0,13.5],[42.89,7.3,13.5],.13,.089,wood,8)
   m.place(at(marquee))
-  for(const x of [-1.432,1.432]){
-    m.box(x,.003,0,.087,1.734,.105,rubber)
-    for(const s of [-1,1])sculpture(m,0,0).rod([x,.719,0],[x,0,s*.522],.036,.036,rubber,4)
-  }
   for(const s of [-1,1]){
     const z=.105*s
     m.face([-1.63,1.739+s*.349,z],[-2.081,1.739,z],[-1.63,1.739-s*.349,z],null,0,rubber)
@@ -319,10 +341,7 @@ function roadside(m,near){
   }
   m.place(frame)
   for(let j=0;j<13;j++)m.box(42.16,0,12.479-j*3.44,.074,1.698,.074,0x868579)
-  for(const h of [.106,1.596])m.box(42.16,h,-8.151,.049,.052,41.28,0x898784)
-  m.box(42.175,.031,-8.15,.021,1.452,41.206,0x716e5c,5)
   for(let j=0;j<5;j++)m.box(21.24+3.494*j,0,-25,.087,1.67,.086,0x868579)
-  m.box(28.225,.1,-25,13.978,1.49,.08,0x5b5a47,5)
   m.box(33.756,0,-26.849,2.09,1.392,1.544,0x484540)
   m.box(33.756,1.394,-26.849,2.188,.194,1.632,0x2a2827)
 }

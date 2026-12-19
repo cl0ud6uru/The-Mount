@@ -73,13 +73,13 @@ function canopy(m,b){
       m.box(4.435,.953,2.263,2.278,.113,.363,steel)
       m.sign(-2.784,2.027,2.013,3.431,.663,arrows)
     }else{
-      panes(m,3.064,.976,2.076,1.868,1.482,2,blue,1,82)
+      panes(m,3.064,.976,2.076,1.868,1.482,2,blue)
       m.sign(-4.344,1.037,2.128,1.653,.691,seven)
     }
   }
   m.place(shift(b,6.096,0,turn))
   m.sign(0,4.36,.036,3.576,1.484,seven)
-  panes(m,0,.164,.061,3.864,2.64,4,blue,2,84)
+  panes(m,0,.164,.061,3.864,2.64,4,blue,2)
   m.box(0,.871,.127,3.911,.076,.073,blue)
   m.place(b)
 }
@@ -207,13 +207,19 @@ const parking={
 const stucco=0xdaba96,sienna=0xb87555,cornice=0xaf6147,umber=0x925139,
   wood=0x8d7963,clay=0xb46b50,sand=0xc1a583,canvas=0x201f24
 function burgers(c,w,h){
-  c.fillStyle='#8d352c';c.fillRect(0,0,w,h)
-  for(const y of [.11,.633]){
-    c.fillStyle='#f9eccb'
-    c.fillRect(.034*w,y*h,w*.932,.024*h)
+  // The older storefront has a round-headed sign over the doors.
+  // Keep its silhouette with the current name and an original color scheme.
+  for(const [inset,ink] of [[0,'#392829'],[.034,'#f9eccb'],[.061,'#8d352c']]){
+    c.fillStyle=ink
+    c.beginPath()
+    c.ellipse(w*.5,h*.642,w*(.5-inset),h*(.642-inset),0,Math.PI,2*Math.PI)
+    c.lineTo(w*(1-inset),h*(1-inset))
+    c.lineTo(w*inset,h*(1-inset))
+    c.fill()
   }
-  type(c,'FLIPDADDY’S',w*.5,h*.396,w*.923,h*.398,'#fffcf0','900 1em Georgia')
-  type(c,'BRILLIANT BURGERS & CRAFT BEER',w*.5,h*.807,w*.886,h*.138,'#f7e7c1')
+  c.fillStyle='#392829';c.fillRect(w*.061,h*.679,w*.878,h*.26)
+  type(c,'FLIPDADDY’S',w*.5,h*.478,w*.806,h*.313,'#fffcf0','900 1em Georgia')
+  type(c,'BRILLIANT BURGERS & CRAFT BEER',w*.5,h*.809,w*.825,h*.138,'#f7e7c1')
 }
 function burgerShade(c,w,h){
   c.fillStyle='#be5738'
@@ -238,8 +244,8 @@ function dinerBays(m,bays){
     m.box(x,.034,.063,w+.038,.954,.172,sand,brick)
     m.box(x,.929,.118,w+.041,.087,.203,0xe1c3a0)
     if(glass){
-      panes(m,x,1.035,.083,w,1.859,3,0xb7b4a9,2,82)
-      m.box(x,1.942,.153,w,.044,.042,0xc8c2b7)
+      panes(m,x,1.035,.083,w,1.859,3,0xb7b4a9,1,83)
+      m.box(x,2.185,.153,w,.044,.042,0xc8c2b7)
     }
     awning(m,x,2.934,.018,w+.028,.864,.573,canvas,.059)
     m.sign(x,3.208,.509,Math.min(w*.661,1.972),.488,burgerShade,-1.507)
@@ -257,12 +263,15 @@ function streetFront(m,b){
   }
   m.box(-10.024,4.93,.206,5.082,.235,.551,cornice)
   m.box(-10.023,5.154,.225,5.171,.092,.584,sienna)
-  panes(m,-10.017,.055,.38,2.936,2.801,5,0xc5c1b9,1,84)
+  panes(m,-10.017,.055,.38,2.936,2.801,1,0xc5c1b9)
   entrance(m,-10.029,.05,.471,1.839,2.227,0xc5c1b9)
+  for(const x of [-10.949,-9.109])m.box(x,.077,.457,.052,2.763,.062,0xc5c1b9)
+  for(const x of [-11.211,-8.823])for(const y of [.724,1.489])
+    m.box(x,y,.458,.512,.049,.055,0xc5c1b9)
   m.box(-10.009,2.229,.521,2.963,.073,.07,white)
-  board(m,-10.013,3.867,.407,2.883,1.603,burgers,umber,.138)
-  m.sign(-10.028,2.563,.507,.897,.277,{text:'240'})
-  m.sign(-9.989,1.819,.584,.581,.202,{text:'OPEN',paper:'#301a20',ink:'#ff6445'})
+  m.sign(-10.013,3.913,.327,2.883,1.856,burgers)
+  board(m,-8.061,1.345,.351,.539,.255,{text:'240',paper:'#f7e7c1',ink:'#40291f'},umber,.065)
+  board(m,-10.017,2.562,.467,.688,.304,{text:'OPEN',paper:'#301a20',ink:'#ff6445'},iron,.064)
   m.box(10.565,.029,.163,1.179,2.328,.165,cornice)
   m.box(10.117,1.077,.271,.166,.074,.139,iron)
   m.box(10.569,2.532,.174,.251,.134,.313,steel)
@@ -312,6 +321,7 @@ function restaurant(m,b){
 }
 
 const restaurantLights=[[-16.834,-11.916],[-46.788,18.62],[-32.108,-12.464]]
+const reservedPost=[-12.24,13.81]
 function restaurantLot({area,row,lawn,tree,walk}){
   area(-32.007,4.842,39.415,34.208)
   area(-24.213,26.867,59.848,15.976)
@@ -368,9 +378,16 @@ const dining={
   draw(m,b,near){
     m.place(b)
     if(near)restaurantDetails(m,b)
-    else restaurant(m,b)
+    else{
+      restaurant(m,b)
+      // The blue parking marker stands left of the doors at the curb.
+      const [x,z]=reservedPost
+      m.box(x,.022,z,.055,1.766,.055,steel)
+      board(m,x,1.632,z+.048,.379,.509,{text:'♿',ink:'#fff',paper:'#254b86',border:'#fff'},steel,.049)
+    }
   },
   collide(solid,post){
+    post(...reservedPost,.065)
     solid(10.797,15.855,4.319,3.919)
     solid(-12.586,-13.101,.233,2.982)
     solid(-26.251,37.21,1.191,.763)

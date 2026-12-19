@@ -188,10 +188,14 @@ function playTower(m,b,near){
   }
 }
 function tufts(m,x,z){
-  for(let i=0;i<23;i++){
-    const c=Math.cos(2.401*i),s=Math.sin(2.401*i),r=.36+.242*Math.sin(i*9.73)
-    m.face([x-s*.067,.006,z+c*.067],[x+s*.067,.006,z-c*.067],
-      [x+c*r,.833-r*.507,z+s*r],null,0,[0x747d37,0x878036,0x9e984f][i%3])
+  // Grass bends over the bases of the two mailboxes.
+  for(let i=0;i<42;i++){
+    const c=Math.cos(2.401*i),s=Math.sin(2.401*i),r=.456+.255*Math.sin(i*9.73)
+    const point=(d,h,w)=>[x+c*d-s*w,h,z+s*d+c*w]
+    const a=point(r*.57,.87-r*.383,.052),b=point(r*.57,.87-r*.383,-.052)
+    const tint=[0x61652d,0x858642,0xb1a264][i%3]
+    m.face(point(r*.33,.006,-.074),point(r*.33,.006,.074),a,b,0,tint)
+    m.face(b,a,point(r,.974-r*1.036,0),null,0,tint)
   }
 }
 function court(m,b,near){
@@ -216,11 +220,18 @@ function court(m,b,near){
       m.box(x,.012,0,.113,.604,.118,iron)
       m.box(x,.374,0,1.053,1.274,.503,0x25282c)
     }else{
-      for(let j=0;j<5;j++){
-        m.box(x,.565+j*.223,.255,1.037,.016,.027,iron)
-        for(const k of [-1,1])m.box(x+.092*k,.641+j*.221,.279,.044,.047,.044,steel)
+      m.box(x,.02,0,.239,.048,.223,iron)
+      m.box(x,1.644,0,1.082,.039,.554,iron)
+      panel(m,x,.379,.254,.018,1.261,0,iron)
+      for(let j=0;j<7;j++){
+        const y=.377+j*.18
+        panel(m,x,y,.255,1.038,.012,0,iron)
+        for(const k of [-1,1]){
+          panel(m,x+.416*k,y+.078,.258,.056,.034,0,steel)
+          panel(m,x+.137*k,y+.071,.258,.039,.046,0,0xbcb9ae)
+        }
       }
-      tufts(m,x*2.902,.101)
+      tufts(m,x*2.902,-.052)
     }
   }
 }
@@ -234,7 +245,10 @@ function wing(m,b,s,inner,outer,back,front,near){
   facade(m,s,inner,outer,front,near)
   m.place(shift(b,0,0,Math.PI))
   facade(m,-s,-inner,-outer,-back,near)
-  if(!near){
+  if(near){
+    m.place(shift(b,inner,z,-s*turn))
+    courses(m,0,.086,.009,d,eave-.084,clay,brick,2.575)
+  }else{
     m.place(shift(b,x,z,s*turn))
     pitched(m,0,0,d,w,eave,1.886)
     m.place(shift(b,outer,z,s*turn))
@@ -282,7 +296,7 @@ function courtCollisions(wall){
   }
   wall(4.088,-27.491,.102,8.437)
 }
-function apartment(x,z,angle,rotation,w,mid,left,right,serviceEnd,main=false){
+function apartment(x,z,angle,rotation,w,mid,left,right,serviceEnd,{main=false,number}={}){
   // Opposite halves step forward by different amounts. Preserve their
   // surveyed outlines while removing the collision across the passage.
   const halves=[[-1,mid-gap,-w*.5,...left],[1,mid+gap,w*.5,...right]]
@@ -293,6 +307,13 @@ function apartment(x,z,angle,rotation,w,mid,left,right,serviceEnd,main=false){
       for(const half of halves)wing(m,b,...half,near)
       passage(m,b,mid,near)
       if(near){
+        // The two entries seen from West have diagonal numbers on the right pier.
+        if(number){
+          m.place(b)
+          const pier=mid+gap+.516
+          for(let i=0;i<number.length;i++)
+            m.sign(pier+(i-1)*.285,3.17-(i-1)*.263,right[1]+.188,.289,.532,{text:number[i],ink:'#17171a'})
+        }
         endServices(m,b,end,serviceEnd)
         chair(m,b,mid,main?0xa3383d:trim)
       }
@@ -314,9 +335,9 @@ function apartment(x,z,angle,rotation,w,mid,left,right,serviceEnd,main=false){
   }
 }
 
-const waterWing=apartment(105.92,238.37,2.60461,0,23.74,.097,[-7.777,7.148],[-7.24,7.781],1,true)
-const gardenWing=apartment(81.44,275.25,1.02582,turn,23.76,.112,[-7.646,7.634],[-7.206,7.634],-1)
-const westWing=apartment(72.64,247.5,2.60479,-turn,29.95,2.796,[-7.659,6.614],[-7.277,7.658],1)
+const waterWing=apartment(105.92,238.37,2.60461,0,23.74,.097,[-7.777,7.148],[-7.24,7.781],1,{main:true})
+const gardenWing=apartment(81.44,275.25,1.02582,turn,23.76,.112,[-7.646,7.634],[-7.206,7.634],-1,{number:'190'})
+const westWing=apartment(72.64,247.5,2.60479,-turn,29.95,2.796,[-7.659,6.614],[-7.277,7.658],1,{number:'180'})
 
 function porch(m){
   m.box(-2.853,.033,1.163,4.857,.787,2.284,0x93765b,72)

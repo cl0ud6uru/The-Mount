@@ -1,6 +1,6 @@
 import {sculpture} from '../sissyPatio.js'
 import {turn,white,black,iron,steel,brick,concrete,shift,courses,panes,entrance,
-  board,lantern,bollard,shrub,vent,flat,fence,gable} from './kit.js'
+  board,lantern,bollard,shrub,vent,flat,fence,gable,panel} from './kit.js'
 import {type} from './lettering.js'
 import {carts} from './generalStores.js'
 
@@ -316,17 +316,26 @@ function loadingWing(m,b){
     for(const z of [-9.384,11.358,24.648])vent(m,x,8.209,z,3.165,2.519,1.038)
 }
 
+// Shelf cards reproduce the September 2024 display, including its red header.
+function priceCard(m,x,y,z,text){
+  m.box(x,y-.107,z,.337,.214,.026,iron)
+  m.box(x,y+.076,z+.016,.314,.019,.012,0xb03526)
+  m.sign(x,y-.012,z+.019,.315,.175,{text,ink:'#302016',paper:'#ffda27'})
+}
+
 // Seasonal produce bins on the blue pallets in front of the liquor shop.
 function pumpkins(m){
   for(let i=0;i<4;i++){
     const x=16.674+i*1.43,z=41.276+.175*(i%2)
-    m.box(x,.018,z,1.399,.116,1.069,blue)
+    m.box(x,.018,z,1.399,.116,1.069,i===3?0xb8956e:blue)
     for(const s of [-1,1])m.box(x+.321*s,.034,z+.538,.393,.065,.016,iron)
-    m.box(x,.133,z,1.332,.465,1.002,0xa37544,72)
+    const rim=[.817,.44,.881,.684][i]
+    m.box(x,.133,z,1.332,rim-.133,1.002,0xa37544,72)
+    if(i===1)priceCard(m,x,.233,z+.514,'2/$5')
     const {round}=sculpture(m,x,z)
     for(let j=0;j<10;j++){
       const u=(j%4-1.5)*.304+.034*Math.sin(i+j),v=.272*Math.cos(3*j)
-      const y=.641+(j>=8?.238:0),r=.158+.035*Math.sin(2.67*(i+j))
+      const y=rim+.027+(j>=8?.205:0),r=.158+.035*Math.sin(2.67*(i+j))
       round(u,y,v,r,r*.88,r,(k)=>k%2?0xe78628:0xd46a17,7,4)
       m.box(x+u,y+r*.764,z+v,.049,.072,.054,0x72603a)
     }
@@ -427,21 +436,49 @@ function blooms(m,x,z){
     }
   }
 }
+function bottlePanel(c,w,h){
+  c.save();c.scale(w/140,h/154)
+  c.fillStyle='#e3e6dd';c.fillRect(0,0,140,154)
+  c.fillStyle='#2f3843';c.beginPath();c.arc(23,23,16,0,Math.PI*2);c.fill()
+  c.fillStyle='#1a2026';c.beginPath();c.arc(24,25,12,0,Math.PI*2);c.fill()
+  c.fillStyle='#558aca';c.fillRect(61,3,76,38)
+  type(c,'BOTTLE',99,14,66,12)
+  type(c,'EXCHANGE',99,30,66,12)
+  c.fillStyle='#527749';c.beginPath()
+  c.moveTo(0,44);c.quadraticCurveTo(104,40,113,154);c.lineTo(0,154);c.fill()
+  type(c,'WATER',42,83,71,20)
+  c.fillStyle='#bbdef0';c.fillRect(104,78,14,19)
+  c.beginPath();c.ellipse(111,121,23,32,0,0,Math.PI*2);c.fill()
+  c.fillRect(88,111,46,38)
+  c.fillStyle='#3b6188';c.fillRect(102,76,18,7)
+  for(const y of [107,116,139,148])c.fillRect(88,y,46,3)
+  c.restore()
+}
 function firewood(m){
-  // Bundle stacks flank a bottle exchange cabinet.
-  m.box(-.223,.168,41.187,1.397,1.964,.836,steel)
-  m.box(-.223,.219,41.591,1.267,1.815,.054,cream,5)
-  m.sign(-.223,1.354,41.642,1.112,.695,{text:'WATER',sub:'BOTTLE EXCHANGE',paper:'#376582'})
+  // The dispenser has a recessed bottom shelf and a round return port.
+  m.box(-.223,.018,41.187,1.397,.091,.836,aluminum)
+  m.box(-.223,.109,40.863,1.393,.491,.184,iron,5)
+  for(const x of [-.89,.444])m.box(x,.109,41.187,.061,.491,.836,aluminum)
+  m.box(-.223,.6,41.187,1.397,1.532,.836,aluminum,0,0,true)
+  m.sign(-.223,1.365,41.616,1.324,1.458,bottlePanel)
   for(const x of [-1.813,1.364]){
-    m.box(x,.052,41.244,1.458,.121,.918,blue)
-    for(let j=0;j<4;j++)for(let i=0;i<5-j;i++){
+    m.box(x,.018,41.244,1.458,.135,.918,x<0?0xb8956e:blue)
+    for(let j=0;j<(x<0?5:6);j++)for(let i=0;i<4;i++){
       const offset=Math.sin(i+24*j)*.039
-      m.box(x+.248*(i-2+j*.5),.168+j*.186,41.276+offset,.228,.179,.774,0x966944,72)
-      m.box(x+.248*(i-2+j*.5),.169+j*.186,41.668+offset,.228,.163,.044,
-        (i+j)%2?0xc3976c:0xdeb384)
+      const u=x+.282*(i-1.5)+.078*Math.cos(4*j),y=.153+j*.218
+      m.box(u,y,41.23+offset,.276,.218,.774,0x966944,72)
+      panel(m,u,y+.007,41.621+offset,.257,.199,0,(i+j)%2?0xc3976c:0xdeb384)
     }
+    const tag=x+Math.sign(x)*.444
+    m.box(tag,.133,41.684,.028,.32,.032,steel)
+    priceCard(m,tag,.491,41.707,'$6.49')
   }
-  carts(m,3.32,41.39,2,blue)
+  carts(m,3.32,41.39,1,steel)
+  for(const z of [41.138,41.642]){
+    m.box(2.99,.121,z,.707,.038,.036,steel)
+    m.box(2.722,.018,z,.126,.121,.053,black)
+    m.box(2.722,.146,z,.036,.308,.035,steel)
+  }
 }
 
 // The aerial survey separates the garden roof from the store. Only the posts,

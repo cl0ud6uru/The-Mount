@@ -1,6 +1,7 @@
-import {turn,shift,white,iron,black,courses,panes,entrance,board,vent,bollard,fence,shrub,lantern,flagpole} from './kit.js'
+import {turn,shift,white,iron,black,courses,panes,entrance,vent,bollard,fence,shrub,lantern,flagpole} from './kit.js'
 import {clearance,direction,orderStation,pickup} from './driveThrough.js'
 import {type} from './lettering.js'
+import {sculpture} from '../sissyPatio.js'
 
 const gold=0xffbc22,brown=0x473933,slab=0x9a9b94,stone=0xe2c9a3,ivory=0xf4eee4
 const store={text:'McDonald’s',ink:'#fff9ef',font:'bold 1em Arial'}
@@ -13,11 +14,22 @@ function arches(c,w,h){
   c.bezierCurveTo(86,1,58,-14,56,90);c.lineTo(44,90)
   c.bezierCurveTo(42,-14,14,1,13,94);c.closePath();c.fill()
 }
-function delivery(c,w,h){
-  c.save();c.translate(0,h*.09);arches(c,w*.221,h*.84);c.restore()
-  c.fillStyle='#efac32';c.fillRect(w*.249,h*.071,w*.75,h*.86)
-  type(c,'McDelivery',w*.623,h*.379,w*.637,h*.303,'#402e23')
-  type(c,'ORDER  IN  THE  APP',w*.623,h*.743,w*.634,h*.099,'#402e23')
+function appBanner(c,w,h){
+  c.save();c.translate(0,h*.06);arches(c,w*.303,h*.93);c.restore()
+  c.fillStyle='#efac32';c.fillRect(w*.345,h*.03,w*.655,h*.94)
+  type(c,'Download',w*.56,h*.34,w*.357,h*.238,'#402e23')
+  type(c,'the App',w*.56,h*.658,w*.314,h*.238,'#402e23')
+  c.fillStyle='#493729';c.fillRect(w*.795,h*.119,w*.153,h*.762)
+  c.fillStyle='#fff4db';c.fillRect(w*.807,h*.186,w*.129,h*.608)
+  c.translate(w*.828,h*.348);arches(c,w*.086,h*.271)
+}
+function burgerPoster(c,w,h){
+  c.fillStyle='#f2dbb6';c.fillRect(0,0,w,h)
+  c.fillStyle='#24443c';c.fillRect(.036*w,.026*h,.928*w,.948*h)
+  c.save();c.translate(.35*w,.12*h);arches(c,.3*w,.234*h);c.restore()
+  for(const [y,r,color] of [[.74,.102,'#dd8835'],[.67,.087,'#743421'],[.599,.061,'#f3b425'],[.55,.052,'#9fbc50'],[.498,.107,'#efa444']]){
+    c.fillStyle=color;c.beginPath();c.ellipse(.5*w,y*h,.382*w,r*h,0,0,Math.PI*2);c.fill()
+  }
 }
 function bow(m,w,z,y,top){
   // A shallow bent yellow beam stands free above the shorter elevation.
@@ -52,14 +64,14 @@ function restaurant(m,b,near){
     m.box(-11.395,6.889,8.112,5.235,.193,1.245,0x93918a)
     m.sign(-11.395,5.181,8.622,1.554,1.56,arches)
     m.sign(-2.729,5.736,8.135,7.826,.98,store)
-    m.sign(10.79,2.55,7.978,8.743,1.943,delivery)
+    m.sign(8.096,2.255,7.978,4.65,1.48,appBanner)
     entrance(m,-11.389,.149,8.64,2.32,2.956,ivory)
     eyebrow(m,-11.395,8.622,3.461)
-    for(const [u,w] of [[-15.965,3.792],[-7.027,3.114],[-3.67,3.302],[-.146,3.411],[3.025,2.866]]){
+    for(const [u,w] of [[-15.965,3.792],[-7.027,3.114],[-3.67,3.302],[-.146,3.411],[3.025,2.866]])
       panes(m,u,.612,8.089,w,2.606,3,0x878686,1,83)
-      eyebrow(m,u,7.961,w+.092,slab)
-      for(const d of [-1,1])m.box(u+d*w*.478,3.328,8.936,.032,.724,.031,0x9b9994)
-    }
+    eyebrow(m,-15.965,7.961,3.884,slab)
+    eyebrow(m,-2.063,7.961,13.134,slab)
+    m.box(11.271,3.176,7.958,13.534,.217,.195,slab)
     m.place(shift(b,-18.095,0,-turn))
     m.box(0,.054,.08,15.943,5.298,.434,stone,4)
     courses(m,0,.077,.316,15.88,5.242,stone,4,2.65)
@@ -92,6 +104,14 @@ function restaurant(m,b,near){
     }
     return
   }
+  // The two KY 44 shades hang from the wall on diagonal stays.
+  const {rod}=sculpture(m,0,0)
+  for(const x of [-17.77,-15.965,-14.16,-8.36,-5.26,-2.16,.94,4.04])
+    rod([x,4.443,7.91],[x,3.366,9.022],.021,.021,0x9b9994,5)
+  for(const x of [-15.965,-6.01,3.025])m.sign(x,1.958,8.168,.812,1.333,burgerPoster)
+  m.place(shift(b,-18.095,0,-turn))
+  m.sign(.421,1.976,.466,1.067,1.542,burgerPoster)
+  m.place(b)
   for(const x of [-16,-14.411,-7.841,-5.526,-3.183,-1.23,2.017])shrub(m,x,8.871,.689,.808,.094)
   for(const z of [-7.032,-6.034,-1.41,.351,1.651,3.394,4.554,6.081,7.14])shrub(m,-19.216,z,.619,.684,.107)
   for(const [x,z] of lights)lantern(m,x,z,7.686,true)

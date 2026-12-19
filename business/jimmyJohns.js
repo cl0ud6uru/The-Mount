@@ -268,6 +268,13 @@ function lot({area,row,walk,lawn,tree}){
   row(22.356,22.445,2,Math.PI,[0],2.831)
   walk(0,10.671,24.706,2.227)
   walk(12.865,-.25,1.465,20.433)
+  // Old Mill's jointed sidewalk predates the shops. Leave the new
+  // driveway open between the two runs, with a grass strip at the road.
+  for(const [left,right] of [[-34.75,1.048],[8.435,26.75]]){
+    walk((left+right)/2,33.94,right-left,1.312)
+    for(let x=left+1.56;x<right-.4;x+=1.56)
+      area(x,33.94,.026,1.312,0,0x958b80,surface.stone,.023)
+  }
   lawn(-13.49,26.674,28.964,1.175)
   lawn(17.362,26.662,17.473,1.171)
   lawn(18.293,22.09,2.464,6.105)

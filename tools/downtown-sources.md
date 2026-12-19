@@ -163,3 +163,11 @@ The September 2024 views from Old Mill Road and Winning Colors Drive show both c
 The [Bullitt County tourism listing](https://travelbullitt.org/listing/lloyd-house-museum/) and the mapped address point place Lloyd House Museum at 180 South Bardstown Road. A [2012 museum newsletter](https://bullittcountyhistory.org/newsletters/newsletter29nov12.html) lists 103, which resolves to a different stretch of road. The [National Register description](https://npgallery.nps.gov/GetAsset/c85085cc-dfc3-490b-b7d2-4d624387a857#page=5) places the house at East Street and describes the porch, raised-seam roof, chimneys and rear wing.
 
 September 2024 views and a June 2013 view of the corner informed the museum and the neighboring tan house. Behind Circle K the September views show brick entrances facing Bardstown and raised decks and garages facing East Street. The flat game terrain approximates the change in grade below the decks. Both residential buildings remain unnamed.
+
+## Storefronts, porches and parking
+
+The September 2024 Street View photographs show the recessed porch, post numbers and window decals at Derby City Pizza opposite Sissy’s. At Gallant Fox, they show the brick path by the wing mural, the door transoms and the small information plaque. Table lengths and bench spacing allow a person to pass between the rows. A barber window faces Snapp Street on the Beauty Lounge building. The model leaves its tenant unnamed.
+
+The center at Mount Washington, the three Dollar Generals and Dollar Tree use the 2019 and 2024 views for individual window bays, canopy lights, parking aisles and service drives. Window displays, seasonal stock at Kroger and Tractor Supply, and fine lettering are illustrative. The rear pickup equipment at Taco Bell and sidewalk joints at Jimmy John’s are estimates. At High Point, the older restaurant windows inform the later Flipdaddy’s storefront.
+
+At the churches and banks, the public views guide the covered walks, ramps, accessible aisles and teller equipment. The brick sign at First Baptist and the blue jockey and curved glass at downtown Peoples Bank use simplified shapes. Roof pitches, plantings and the parts of the entrances hidden by parked vehicles are approximate.

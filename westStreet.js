@@ -32,8 +32,47 @@ function roof(m,x,z,w,d,y,rise,color,across=false){
     m.face(point(-.48*s,z,0),point(.48*s,z,0),point(0,z,rise),null,0,ivory)
   }
 }
+// The Snapp elevation has a separate barber entrance under the side canopy.
+// Keep the September 2024 window lettering independent of any tenant name.
+function snappWindows(m,b,near){
+  m.place(shift(b,9.9,0,Math.PI/2))
+  if(!near){
+    for(let i=0;i<6;i++)panel(m,-8.3+(i+.5)*2.75,0,0,2.75,2.98,whiteBrick,0xe4e5e6)
+    for(const x of [-5.25,.09,5.69]){
+      windowBay(m,x,.91,.035,2.18,1.83,dark,2)
+      m.box(x,1.78,.094,2.18,.062,.044,dark)
+      m.box(x,.8,.086,2.27,.116,.17,ivory,whiteBrick)
+    }
+    m.box(-2.02,.2,.04,1.07,2.53,.12,dark)
+    panel(m,-2.02,1.54,.107,.65,.94,pane)
+    m.box(-2.02,.21,.107,.84,.18,.025,ivory)
+    return
+  }
+  for(const x of [-7.95,-4.13,-.94,2.99,8.18]){
+    for(const dx of [-.09,.09])m.box(x+dx,.17,1.25,.033,2.81,.037,dark)
+    for(const y of [.34,1.18,2.65])m.box(x,y,1.25,.18,.032,.031,dark)
+  }
+  for(const x of [-7.17,2.04]){
+    m.box(x,1.64,.047,.91,.74,.112,dark)
+    m.box(x,1.83,.158,.55,.38,.18,0xbcb8ae)
+    panel(m,x,1.87,.253,.45,.3,5,0x847f76)
+  }
+  m.box(-1.62,1.18,.142,.055,.073,.1,0xb7a988)
+  // Diagonal red and blue bands on the pole between the door and glass.
+  const x=-1.23
+  m.box(x,1.84,.135,.149,.61,.174,ivory)
+  for(let i=0;i<5;i++){
+    const y=1.85+i*.112
+    m.face([x-.074,y+.077,.226],[x+.074,y,.226],[x+.074,y+.055,.226],[x-.074,y+.132,.226],0,i%2?0x305584:0xb93932)
+  }
+  for(const y of [1.79,2.45])m.box(x,y,.135,.19,.061,.205,0xaaa599)
+  m.sign(-.44,2.28,.1,.89,.5,{text:'WALK-INS',sub:'WELCOME',paper:'#151723',ink:'#ff655a',second:'#6f96ff'})
+  m.sign(.61,2.21,.1,.58,.22,{text:'OPEN',ink:'#fb574c',paper:'#262128'})
+}
+
 // White painted brick office and the attached storefront at 180 West.
 function offices(m,b,near){
+  snappWindows(m,b,near)
   m.place(b)
   if(!near){
     m.box(4.66,-.05,.03,10.46,3.24,16.54,0xf0efec,whiteBrick)
@@ -54,12 +93,9 @@ function offices(m,b,near){
     m.box(10.57,2.96,0,1.48,.19,16.89,dark,0,shingle,true)
     m.box(8.12,-.05,9.35,6.67,.25,2.16,0xbeb6a6)
     m.box(10.69,-.05,0,1.72,.25,16.69,0xbeb6a6)
-    m.place(shift(b,9.9,0,Math.PI/2))
-    for(let i=-2;i<=2;i++)windowBay(m,i*3.08,.89,.02,2.57,1.69,0x524f4a,2)
     return
   }
   for(const x of [5.28,8.06])m.box(x,.2,10.13,.068,2.52,.068,dark)
-  for(const z of [-8,-3,.9,4.85,8.18])m.box(11.15,.17,z,.08,2.85,.08,dark)
   m.box(6.74,2.056,10.43,2.12,.62,.048,0x654030)
   for(const x of [5.91,7.56])m.box(x,2.62,10.43,.029,.443,.028,dark)
   for(const x of [5.5,7.87])m.box(x,.2,10.13,.031,2.52,.033,dark)

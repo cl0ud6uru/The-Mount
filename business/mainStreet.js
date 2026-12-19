@@ -68,10 +68,12 @@ function florist(m,b,near){
     m.place(b)
     m.box(-4.9,-.04,7.7,31,.062,2.54,0x555454,0,3)
     courses(m,12.9,.095,6.868,7.76,3.315,red)
-    panes(m,14.21,.78,6.96,3.64,2.05,5,black,3,83)
-    entrance(m,10.83,.06,6.954,1.3,2.49,black,false)
+    panes(m,14.21,.78,6.96,3.64,2.05,8,black,5,83)
+    entrance(m,10.83,.06,6.954,1.17,2.12,black,false)
     awning(m,10.8,2.88,6.96,2.21,.83,.31,black,.08)
-    m.sign(10.84,2.72,7.049,1.19,.34,{text:'DRIVE  THRU',ink:'#ff79d2'})
+    m.box(10.83,2.18,6.939,1.17,.71,.148,black)
+    for(const [i,text] of ['DRIVE','THRU','OPEN'].entries())
+      m.sign(10.83,2.723-i*.211,7.023,.67,.224,{text,ink:'#ff79d2'})
     for(const x of [-16,-6.11,4.62])m.box(x,.029,6.92,1.34,2.44,.13,black)
     panes(m,-11,.98,6.91,1.55,1.08,2)
     board(m,-1,2.09,6.962,2.19,1.07,{text:'COFFEE',sub:'DRIVE THRU',paper:'#322e2e'})
@@ -114,7 +116,15 @@ function florist(m,b,near){
   m.place(front)
   m.box(.995,.022,24.82,.027,3.19,.027,black)
   m.sign(-4.94,1.84,17.01,1.19,.48,{text:'OPEN',ink:'#aae4ff'})
+  m.box(0,5.355,17.206,.73,.423,.066,cream)
+  for(let i=0;i<5;i++)m.box(0,5.396+.069*i,17.249,.652,.04,.029,pewter)
   m.place(b)
+  // West Avenue has shuttered doors and a separate gold coffee light.
+  for(const side of [-1,1]){
+    m.box(10.83+side*.796,.21,6.915,.393,1.967,.112,iron,16)
+    rod([10.83+side*.773,2.176,6.983],[10.83+side*.773,2.97,7.625],.048,.048,black,4)
+  }
+  m.sign(14.21,2.619,7.05,1.297,.372,{text:'Coffee',ink:'#ffcf86',font:'italic 1em Georgia'})
   flowerBox(m,14.14,.16,7.22,3.67)
   for(const x of [12.13,16.34])pot(m,x,.05,7.3,.32,true)
   for(const x of [-18.33,-13.28,-7.4,-2.43,2.8,7.8]){
@@ -147,18 +157,28 @@ function grace(m,b,near){
     m.sign(0,3.65,9.558,2.83,.887,{text:'Grace',sub:'O N   M A I N',ink:'#efd390',font:'italic bold 1em Georgia'},-1.045)
     m.sign(3.114,2.56,8.907,.98,.34,{text:'OPEN'})
     m.box(0,.04,10.17,10.26,.056,3.21,0xb07c64,0,brick)
+    m.place(shift(b,4.96,6.78,turn))
+    panes(m,0,.53,.048,2.78,2.344,2,white,1,82)
     m.place(shift(b,-5,1.82,-turn))
     panes(m,-3.89,5.12,.04,2.24,1.26,1,cream)
-    entrance(m,1.4,3.49,.04,1.24,2.39,black,false)
+    entrance(m,.16,3.49,.04,1.24,2.39,black,false)
     return
   }
-  for(const x of [-3.71,-2.04,2.04,3.71])flowerBox(m,x,.121,9.053,1.54)
-  for(const x of [-1.18,1.16,4.85])pot(m,x,.103,9.19,.22,true)
-  for(let i=0;i<9;i++){
-    const x=i<5?-4.18+i*.7:1.68+(i-5)*.74
-    m.box(x,2.76,8.974,.044,.09,.055,0xffd78c)
+  for(const x of [-3.71,-2.04,2.04,3.71]){
+    flowerBox(m,x,.322,9.053,1.54)
+    for(const dx of [-.66,.66])m.box(x+dx,.095,9.053,.048,.233,.088,black)
   }
+  for(const x of [-1.18,1.16,4.85])pot(m,x,.103,9.19,.22,true)
   const {rod}=sculpture(m,0,0)
+  // Two short runs of lights sag from the eaves to the awning cheeks.
+  for(const side of [-1,1]){
+    const cord=t=>[side*(4.91-t*3.48),3.112-1.02*t*(1-t),9.04+t*.31]
+    for(let i=0;i<5;i++){
+      rod(cord(i/5),cord((i+1)/5),.011,.011,black,4)
+      const [x,y,z]=cord((i+.5)/5)
+      m.box(x,y-.087,z,.047,.096,.055,0xffd78c)
+    }
+  }
   // Exterior stairs on the narrow side between the coffee bar and boutique.
   for(let j=0;j<19;j++)m.box(-5.67,.103+j*.179,8.53-j*.28,1.29,.178,.281,iron)
   m.box(-5.67,3.265,1.98,1.4,.24,3.03,iron,0,0,true)
@@ -167,6 +187,10 @@ function grace(m,b,near){
     for(let i=0;i<19;i+=2)m.box(x,.154+i*.18,8.53-i*.28,.05,1.08,.05,black)
     m.box(x,0,.69,.095,5.89,.095,iron)
   }
+  rail(m,-5.665,3.497,.69,1.17,.965,black)
+  m.place(shift(b,-6.25,2.04,-turn))
+  rail(m,0,3.497,0,2.7,.965,black)
+  m.place(b)
   m.box(-5.65,5.934,1.8,1.82,.128,2.95,black,0,0,true)
   for(let i=0;i<5;i++)m.box(0,.051+i*.021,10.14-i*.275,1.73,.034,.277,0xb9977b)
 }
@@ -226,11 +250,13 @@ function row(m,b,near){
     }
     entrance(m,9.631,.118,12.601,1.33,2.672,cream,false)
     awning(m,11.8,3.14,12.39,12.699,1.274,.83,pewter,.112)
-    board(m,9.71,2.932,12.962,5.862,.565,{text:'THE  MODERN  MARKET',font:'bold 1em Georgia',ink:'#f4e7d6'},0x373936)
+    board(m,9.71,2.842,13.565,5.862,.45,{text:'THE  MODERN  MARKET',font:'bold 1em Georgia',ink:'#f4e7d6'},0x373936)
     entrance(m,13.965,.142,12.601,1.079,2.49,0xb63732,false)
     panes(m,16.177,.676,12.614,2.73,1.889,2,cream,1,84)
     m.box(15.741,2.588,12.813,4.55,.43,.19,0x273445)
-    m.sign(16.1,1.718,12.711,2.464,.832,{text:'N A I L S',sub:'PEDICURE   •   MANICURE',font:'italic 1em Georgia'})
+    // The September 2024 view shows white lettering beside the red door.
+    for(const [i,text] of ['TATTOO','&','PIERCING'].entries())
+      m.sign(16.177,2.135-.366*i,12.711,2.428,.434,{text,font:'1em Georgia'})
     // The end panel with painted wings turns the corner toward the pub.
     m.place(shift(b,17.985,9.94,turn))
     m.box(0,.061,.053,4.82,2.761,.135,0x36232a)
@@ -243,15 +269,25 @@ function row(m,b,near){
     m.box(x+1.227,.092,(12.408+edge)/2,.022,.009,edge-12.408,0x887768)
   }
   m.box(-12.1,.001,14.751,11.78,.117,.43,0xcdc1ad)
-  m.box(-11.39,3.837,13.337,.063,.064,1.643,iron)
+  const {rod}=sculpture(m,0,0)
+  m.box(-11.39,3.837,13.396,.063,.064,1.847,iron)
+  for(const z of [13.093,14.091])m.box(-11.39,3.71,z,.042,.138,.042,iron)
   for(const side of [-1,1]){
+    rod([-11.39+side*.96,4.478,12.465],[-11.39,3.869,14.277],.018,.018,iron,4)
     m.place(shift(b,-11.39,13.592,side*turn))
     board(m,0,3.191,.073,1.434,1.059,{paper:'#f5f4eb',text:'ME',sub:'MINGUS ELECTRIC',ink:'#314589',second:'#2c5446'},white)
+    m.place(b)
   }
-  m.place(b)
   for(const x of [-5.36,-3.11,1.49,4.893,14.789])pot(m,x,.109,13.12,.246,false)
   for(let i=0;i<7;i++)m.box(-5.135,.152+i*.181,12.775-i*.072,1.237,.127,.195,0x754b37)
-  for(let i=0;i<20;i++)m.box(13.619+i*.221,2.882,13.553,.053,.085,.059,0xffdc8d)
+  m.box(15.718,2.97,13.65,4.39,.022,.022,black)
+  for(const x of [13.555,17.881])m.box(x,2.97,13.65,.022,.068,.022,black)
+  for(let i=0;i<20;i++)m.box(13.619+i*.221,2.882,13.65,.053,.092,.059,0xffdc8d)
+  for(const x of [13.3,17.954]){
+    m.box(x,2.589,12.973,.124,.071,.291,iron)
+    m.box(x,2.412,13.086,.124,.177,.124,0xffda9c)
+    m.box(x,2.389,13.086,.153,.032,.153,black)
+  }
   for(const x of [5.797,13.3,17.954])m.box(x,.103,12.824,.096,3.161,.105,cream)
   for(const x of [-15.7,14.72])vent(m,x,x<0?6.621:3.396,-5.19)
   for(const x of [-15.58,-10.31,4.182,13.769]) {

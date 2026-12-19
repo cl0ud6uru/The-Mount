@@ -3,6 +3,8 @@
 import {turn,shift,white,black,iron,steel,brick,metal,shingle,glass,
   courses,panes,entrance,hip,gable,board,shrub,fence,lantern,bollard,flagpole,flat,vent,stone} from './kit.js'
 import {type} from './lettering.js'
+import {reservedPair} from './banking.js'
+import {surface} from '../pavement.js'
 
 const sand=0xe3d1b3, putty=0xd2c7b4, ash=0xbcb7ad, bronze=0x332e2a,
   pearl=0xf5f1e8, slate=0x51525b, wheat=0xdaa379
@@ -103,6 +105,7 @@ function peoples(m,b,near){
     m.box(0,-.043,0,.758,3.846,.815,0xd6d6ca)
     m.box(0,3.627,0,3.222,.766,.505,black,0,0,true)
     m.box(0,4.438,0,3.368,1.788,.579,ash,0,0,true)
+    for(const x of [-.97,.97])m.box(x,4.38,0,.118,.08,.242,iron)
     for(const s of [-1,1]){
       m.place(shift(b,oakSign.x,oakSign.z,oakSign.angle+(s<0?Math.PI:0)))
       m.sign(0,5.33,.301,3.304,1.739,peoplesMark)
@@ -113,13 +116,21 @@ function peoples(m,b,near){
     for(const x of [-2.37,13.933]){
       for(const z of [-8.18,8.357])m.box(x,.014,z,.117,4.162,.136,bronze)
     }
-    for(const x of [-1.327,.061,1.784,3.387,6.966,8.414,13.812])
+    for(const x of [-1.655,-.325,1.005,2.335,8.331])
+      m.box(x,1.116,8.247,.024,2.791,.014,0xbeb8ac)
+    for(const x of [-1.016,1.178,3.387,8.414,13.812])
       shrub(m,x,8.894,.326,.374)
     for(const z of [-6.244,-3.025,1.481,4.185,7.334])shrub(m,14.926,z,.567,.481)
     for(const x of [-12.39,-7.01,-3.18])m.box(x,3.179,4.102,.164,.178,.185,0x79736b)
-    for(const x of [7.719,13.97])m.box(x,.005,10.408,.077,1.403,.082,steel)
-    board(m,7.719,1.516,10.442,.346,.472,{text:'P',ink:'#effbfc',paper:'#275992'},steel,.051)
+    for(const x of [7.719,13.97]){
+      m.box(x,.005,10.408,.077,1.403,.082,steel)
+      board(m,x,1.516,10.442,.346,.472,{text:'♿',paper:'#275992',border:'#fff'},steel,.051)
+    }
     lantern(m,22.43,9.651,6.883,true)
+    // The west drive exits toward Oakbrooke, to the left of the reader board.
+    m.place(shift(b,-4.01,36.31,.042))
+    m.face([-.147,.014,.23],[.147,.014,.23],[.147,.014,-1.028],[-.147,.014,-1.028],0,white)
+    m.face([0,.014,1.061],[.623,.014,.23],[-.623,.014,.23],null,0,white)
   }
   tellerIslands(m,b,peoplesLanes,near)
 }
@@ -145,7 +156,10 @@ const peoplesOakbrooke={
     lawn(15.642,1.067,2.873,17.926)
     lawn(-1.914,13.627,1.823,6.282)
     lawn(20.286,10.759,5.865,3.671)
-    row(8.463,13.621,6,0,[5],2.984,3)
+    // The yellow curb cut connects the marked aisle to the entrance walk.
+    row(8.463,13.621,6,0,[5],2.984)
+    reservedPair(area,9.955,13.621,2.984)
+    area(9.955,10.48,1.64,.484,0,0xe7ae41,surface.paint,.028)
     row(6.067,-28.328,10,0,[1,4,8])
     row(30.485,-1.487,6,turn,[0,3])
     tree(10.411,31.338,5.576);tree(-19.777,32.164,6.967)
@@ -200,17 +214,27 @@ function parkCommunity(m,b,near){
       m.box(x,3.638,8.01,.447,.235,.418,sill)
     }
     panes(m,-5.705,2.055,7.977,.745,.739,1,sand)
-    panes(m,3.588,.949,7.984,8.372,1.967,7,pearl)
+    // Narrow lights flank the larger panes along the Eastbrooke frontage.
+    panes(m,3.588,.949,7.984,8.372,1.967,3,pearl)
+    for(const x of [.798,3.588,6.378])for(const s of [-1,1])
+      m.box(x+s*.668,.958,8.048,.057,1.944,.062,pearl)
     m.box(3.588,2.246,8.051,8.339,.053,.045,white)
-    for(const x of [.63,3.078,5.437])m.box(x,.923,8.062,.124,2.008,.127,pearl)
+    for(const x of [2.193,4.983])m.box(x,.923,8.062,.124,2.008,.127,pearl)
     m.box(3.588,2.919,8.017,8.577,.154,.221,sill)
     // White double doors, exposed metal brackets and a high fan of glass.
     const door=-3.324
-    m.box(door,.021,8.012,3.607,4.642,.569,buff,brick)
+    m.box(door,.021,8.201,3.607,4.642,.714,buff,brick)
     gable(m,door,6.932,4.085,3.603,4.579,.957,cap,buff,white,brick)
     panes(m,door,.091,8.608,3.044,4.437,4,white,4)
     glassGable(m,door,4.524,8.68,3.207,.81)
     entrance(m,door,.058,8.738,1.939,2.364,white)
+    // White door leaves with deep kick panels and a narrow meeting stile.
+    for(const s of [-1,1]){
+      m.box(door+s*.484,.079,8.817,.952,.349,.066,white)
+      m.box(door+s*.895,.414,8.809,.151,1.856,.072,white)
+    }
+    m.box(door,.411,8.808,.159,1.862,.061,white)
+    m.box(door,1.986,8.813,1.957,.423,.078,white)
     rake(m,door,2.938,9.905,3.967,1.459,.772,slate,white,metal)
     for(const s of [-1,1]){
       m.box(door+s*1.588,.722,8.644,.291,2.311,.318,sill)
@@ -220,12 +244,14 @@ function parkCommunity(m,b,near){
     // branch name on the small visitor plaque beside the doorway.
     board(m,-1.713,1.641,8.821,.558,.396,{text:'Park Community',sub:'CREDIT UNION',paper:'#224c52'},iron,.055)
     m.place(shift(b,-6.649,0,-turn))
-    panes(m,5.799,.728,.094,3.786,3.056,3,white,4)
+    // The bypass sees a two-column corner window with closely spaced transoms.
+    panes(m,5.799,.728,.094,3.786,3.056,2,white,7)
     m.place(shift(b,-11.766,-2.269,-turn))
     courses(m,0,.831,.01,11.386,2.922,buff)
     for(const u of [1.55,3.488]){
       panes(m,u,1.854,.095,1.066,1.023,1,sill)
       m.box(u,2.906,.117,1.415,.159,.267,sill)
+      m.box(u,1.778,.141,1.174,.093,.253,sill)
     }
     for(const x of [.082,5.208]){
       m.box(x,.061,.144,.827,3.766,.405,buff,brick)
@@ -249,8 +275,8 @@ function parkCommunity(m,b,near){
     m.place(shift(b,bypassFence.x,bypassFence.z,bypassFence.angle))
     fence(m,0,0,78.117,1.242,0x242321,4)
   }else{
-    for(const x of [-5.968,-5.167,-.738,.55,1.417,2.271,3.172,6.443,7.907])
-      shrub(m,x,8.581,.496,.623)
+    for(const x of [-5.968,-5.167,-.738,.55,1.417,2.271,3.172,4.214,5.282,6.443,7.907])
+      shrub(m,x,8.581,.552,.711+.151*Math.cos(x*1.329))
     for(const [x,z] of [[-7.381,7.652],[-8.224,5.427],[-9.678,4.779],[-11.604,4.819],
       [-12.781,3.394],[-12.978,1.895],[-13.092,.493],[-13.106,-1.691],[-13.145,-3.162],[-13.221,-4.719]])
       shrub(m,x,z,.839,.922)
@@ -267,6 +293,9 @@ function parkCommunity(m,b,near){
     }
     lantern(m,2.655,27.487,7.678,true)
     lantern(m,22.308,-5.034,7.328)
+    m.place(shift(b,-11.766,-2.269,-turn))
+    m.box(2.519,3.076,.141,.394,.126,.316,bronze)
+    m.box(2.519,3.032,.186,.342,.046,.219,0xfff4da,0,0,true)
     m.place(shift(b,0,0,turn))
     for(const x of [-3.213,3.207])fence(m,x,-27.428,3.451,1.124,0xd5caba,3)
   }
@@ -302,8 +331,8 @@ const park={
     row(20.185,12.93,4,0,[0,3])
     tree(12.406,12.527,4.684);tree(-10.88,10.37,4.165)
     for(let i=-4;i<=4;i++){
-      const p=shift(bypassFence,8.754*i,-3.865)
-      tree(p.x,p.z,7.087+.681*Math.sin(1.5*i))
+      const p=shift(bypassFence,8.754*i+3.2,-3.865)
+      tree(p.x,p.z,5.2+.45*Math.sin(1.5*i))
     }
   }
 }
@@ -321,6 +350,9 @@ function silverShade(m,x,y,z,w,d=1.566,rise=1.437){
   m.box(x,y+rise-.057,z,w+.122,.123,.131,ash)
   for(const t of [l,r]){
     m.box(t,y-.102,z+d*.5,.072,.073,d,steel)
+    // Folded edge of the sheet and the open triangular end frame.
+    const A=[t,y,z+d],B=[t,y+rise,z],C=[t,y+rise-.101,z],D=[t,y-.101,z+d]
+    m.face(A,B,C,D,0,ash);m.face(D,C,B,A,0,ash)
     for(const k of [.297,.977]){
       const u=t+(t===l?.038:-.038)
       const L=[u,y,z+d*k],R=[u,y+.094,z+d*k],U=[u,y+rise-.126,z],V=[u,y+rise-.221,z]
@@ -358,8 +390,10 @@ function lnEntry(m,x,red,limestone){
     const u=x+s*2.74
     m.box(u,.019,1.487,.663,3.623,.684,red,brick)
     m.box(u,.013,1.487,.754,1.264,.79,limestone,stone)
+    m.box(u,1.26,1.487,.788,.079,.823,putty)
     m.box(u,3.454,1.487,.762,.184,.766,putty)
-    m.box(u,1.605,1.854,.133,.743,.092,pearl)
+    m.box(u,1.586,1.846,.207,.804,.094,bronze)
+    m.box(u,1.624,1.91,.147,.726,.076,pearl,0,0,true)
   }
   barrel(m,x,3.585,2.223,6.354,2.141,.508,.236)
   m.box(x,3.282,2.041,3.342,.413,.217,iron)
@@ -398,8 +432,9 @@ function lnFederal(m,b,near){
         m.box(s*t,.021,19.457,1.26,1.095,.744,limestone,stone)
         m.box(s*t,5.976,19.444,1.264,.149,.763,edge)
       }
-      panes(m,s*7.074,1.176,19.206,3.846,2.165,3,black)
-      silverShade(m,s*7.074,3.214,19.259,4.284)
+      // The metal shades fit between the projecting brick piers.
+      panes(m,s*7.075,1.176,19.206,3.385,2.165,3,steel)
+      silverShade(m,s*7.075,3.214,19.259,3.35)
     }
     m.box(0,1.111,19.333,8.277,4.913,.391,red,brick)
     courses(m,0,1.135,19.537,8.251,4.853,red)
@@ -419,7 +454,7 @@ function lnFederal(m,b,near){
     for(const s of [-1,1]){
       vent(m,s*4.127,6.155,3.742,2.331,1.657,1.02)
       vent(m,s*4.851,6.155,12.277,1.69,1.807,.903)
-      for(const z of [.722,1.712,3.164,4.893,14.271,15.726,17.139,18.441])
+      for(const z of [.722,1.712,3.164,4.893,14.271,15.726,18.441])
         shrub(m,s*11.206,z,.598,.469+.278*Math.cos(z*3.6)**2)
       for(const x of [1.126,2.065,3.164,4.127,5.166,6.194,8.008,9.463])
         shrub(m,s*x,20.942,x>5?.357:.627,x>5?.447:1.112)
@@ -448,7 +483,7 @@ const federal={
     for(const s of [-1,1])post(s*19.842,-17.307,.279)
     islandCollisions(solid,lnLanes)
   },
-  plan({area,walk,lawn,row,tree}){
+  plan({area,walk,row,tree}){
     area(.513,-17.816,41.808,22.282)
     area(1.486,-25.894,39.227,6.544)
     area(-21.183,.077,17.883,29.462)
@@ -461,15 +496,20 @@ const federal={
     area(-8.686,34.175,32.316,6.474,-.434)
     area(-16.74,27.994,7.069,12.813,.552)
     area(.111,34.53,7.166,12.338,-.388)
+    // Keep the mulch below the entry walks. The two corner trees sit
+    // inside the planting beds, clear of the parking stalls and doors.
+    const mulch=0x876b55
     for(const s of [-1,1]){
-      lawn(s*11.102,9.288,2.047,19.728)
+      area(s*11.102,9.288,2.047,19.728,0,mulch,surface.old,.009)
       walk(s*12.936,9.188,1.598,20.193)
-      walk(s*11.485,8.903,3.018,3.596)
+      walk(s*11.485,s<0?9.995:9.111,3.018,3.596)
+      walk(s*11.594,21.336,1.547,5.718,-s*.551)
       row(s*16.703,3.177,7,turn,s<0?[0,4,6]:[1,5],2.956,2)
-      tree(s*14.088,15.529,3.563)
+      tree(s*11.329,17.091,3.226)
       tree(s*24.236,-22.031,6.831)
     }
-    lawn(-.041,21.366,20.782,3.018)
+    area(0,20.475,24.249,2.646,0,mulch,surface.old,.009)
+    area(0,22.378,22.374,1.16,0,mulch,surface.old,.009)
     walk(.029,23.597,20.544,1.274)
   }
 }
@@ -480,6 +520,7 @@ const blue=0x365b95,navy=0x223d60,redBrick=0xb65f47
 const stockLanes={frame:{x:0,z:-.815,angle:0},wall:-5.302,dividers:[-8.959,-12.624],
   half:3.835,beam:3.469,trim:0xcfb399,base:redBrick}
 const railLine={x:.08,z:36.612,angle:.246}
+const stockDrive={x:14.285,z:-14.663,angle:Math.PI}
 function stockName(c,w,h){
   const face='bold 1em Georgia'
   for(const [i,t] of ['Stock','Yards','Bank & Trust'].entries()){
@@ -505,9 +546,13 @@ function stockPortal(m,door){
   if(door){
     panes(m,0,.048,.052,3.757,3.034,4,bronze)
     entrance(m,0,.066,.156,2.017,2.479,black)
-    board(m,0,2.989,.321,1.118,.28,{text:'160',ink:'#fff4df',paper:'#544034'},bronze,.056)
+    m.box(0,2.896,.388,3.782,.264,.852,sand)
+    board(m,0,3.026,.839,1.118,.28,{text:'160',ink:'#fff4df',paper:'#544034'},bronze,.056)
   }else{
     panes(m,0,.968,.076,3.755,2.162,3,bronze,2)
+    // The upper lights are shaded behind the bypass window mullions.
+    for(const x of [-1.23,0,1.23])
+      m.box(x,2.085,.141,1.167,.973,.013,0x75817b)
     m.box(0,.849,.119,3.857,.115,.367,sand)
   }
 }
@@ -530,8 +575,9 @@ function stockYards(m,b,near){
     m.place(shift(b,4.976,11.173))
     courses(m,0,1.027,.008,15.223,2.128,redBrick)
     for(const x of [-5.248,5.219]){
-      panes(m,x,1.772,.064,1.183,1.231,1,bronze)
+      panes(m,x,1.772,.064,1.183,1.231,2,bronze)
       m.box(x,1.699,.092,1.356,.099,.231,sand)
+      m.box(x,2.996,.092,1.287,.167,.186,sand)
     }
     stockPortal(m,false)
     m.place(shift(b,12.751,2.159,turn))
@@ -563,16 +609,18 @@ function stockYards(m,b,near){
     for(const z of [-3.981,-2.892,-1.856,6.164,7.026,8.843,10.261])
       shrub(m,13.77,z,.528,.654)
     for(const x of [-2.483,1.537,6.569])shrub(m,x,-12.121,.641,.611)
-    lantern(m,25.626,-13.211,7.332)
+    lantern(m,12.807,-14.122,7.332)
     lantern(m,-14.713,22.65,6.776)
     m.place(shift(b,12.751,2.159,turn))
     for(const x of [-2.642,2.642]){
       m.box(x,1.378,.795,.184,.554,.179,navy)
       m.box(x,1.435,.861,.134,.439,.136,pearl)
     }
-    m.place(shift(b,24.547,-14.811,Math.PI))
-    for(const u of [-.652,.652])m.box(u,-.017,0,.069,.735,.065,iron)
-    board(m,0,.816,0,1.63,.714,{text:'DRIVE THRU',sub:'←   ATM',paper:'#20345a'},navy)
+    // The sign stands on the right of the Dakota Court approach.
+    // Turning right here leads toward the two teller lanes at local -X.
+    m.place(shift(b,stockDrive.x,stockDrive.z,stockDrive.angle))
+    for(const u of [-.652,.652])m.box(u,-.017,0,.069,1.143,.065,iron)
+    board(m,0,.816,0,1.63,.714,{text:'DRIVE THRU  →',sub:'ATM  →',paper:'#20345a'},navy)
   }
   tellerIslands(m,b,stockLanes,near)
 }
@@ -586,8 +634,8 @@ const stock={
     for(const z of [-.492,4.81])solid(12.96,z,1.123,1.637)
     islandCollisions(solid,stockLanes)
     post(17.333,13.421,.085)
-    post(25.626,-13.211,.29);post(-14.713,22.65,.29)
-    solid(24.547,-14.811,1.491,.128)
+    post(12.807,-14.122,.29);post(-14.713,22.65,.29)
+    solid(stockDrive.x,stockDrive.z,1.63,.145,stockDrive.angle)
     solid(railLine.x,railLine.z,64.986,.172,railLine.angle)
   },
   plan({area,walk,lawn,row,tree}){
@@ -604,9 +652,10 @@ const stock={
     lawn(5.335,13.222,15.711,3.617)
     lawn(17.651,13.473,6.512,4.214)
     lawn(2.174,-12.717,13.728,2.513)
+    lawn(12.59,-13.616,6.948,4.862)
     row(29.184,.432,8,turn,[0,5,7],2.94,3)
     row(4.448,-26.418,7,.066,[2,6])
-    tree(15.271,13.174,5.142);tree(26.282,-9.439,5.535)
+    tree(15.271,13.174,5.142);tree(11.521,-12.435,5.535)
     for(let i=-3;i<=3;i++){
       if(i===1)continue // Sightline from the bypass to the bank gable
       const p=shift(railLine,8.443*i,3.351)

@@ -1,5 +1,7 @@
 import {ky44Approach,ky44Section,ky44LaneOffset,paintKy44Approach} from '../ky44Approach.js'
 import './tire-visit-check.mjs'
+import './place-search-check.mjs'
+import './fast-travel-check.mjs'
 import './police-traffic-check.mjs'
 import './police-site-check.mjs'
 import './flock-camera-check.mjs'
@@ -129,11 +131,13 @@ assert.equal(places.length,188)
   const at=(i,j)=>[x+i*Math.cos(a)+j*Math.sin(a),z-i*Math.sin(a)+j*Math.cos(a)]
   const walk=(i,j)=>assert(!index.hit(...at(i,j),.31),'Blocked food court walkway '+[i,j])
   // The north drive ends at the giraffe. Stop one car length before the tables.
-  for(let j=17;j>=7.8;j-=.1){
+  for(let j=23;j>=7.8;j-=.1){
     for(const i of [5.4,26.7,33.75])assert(safe(...at(i,j),a),'Blocked driveway '+[i,j])
   }
-  for(let j=7.8;j>=-13;j-=.1)assert(safe(...at(33.75,j),a),'Blocked rear drive')
-  for(let i=1;i<29;i+=.1)walk(i,10.65)
+  for(let j=7.8;j>=-22;j-=.1)assert(safe(...at(33.75,j),a),'Blocked rear drive')
+  for(let i=1;i<=33.75;i+=.1)walk(i,10.65)
+  for(const j of [-3.58,-7])for(let i=33.75;i>=26.77;i-=.1)walk(i,j)
+  for(let j=-1.45;j>=-10;j-=.1)walk(26.77,j)
   for(let j=10.6;j>=.45;j-=.1){
     walk(2.44,j);walk(12.1,j);walk(26.1,j)
   }

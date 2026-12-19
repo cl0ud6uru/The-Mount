@@ -1,5 +1,5 @@
 import {shift,turn,white,iron,steel,brick,black,glass,stone,concrete,flat,
-  courses,panes,entrance,awning,board,vent,lantern,bollard,shrub} from './kit.js'
+  courses,panel,panes,entrance,awning,board,vent,lantern,bollard,shrub} from './kit.js'
 import {type} from './lettering.js'
 import {surface} from '../pavement.js'
 import {carts} from './generalStores.js'
@@ -7,7 +7,7 @@ import {carts} from './generalStores.js'
 // 337 Oakbrooke Drive. The shop row and two parking rows share one
 // coordinate frame. The donation lane runs through the south canopy.
 const putty=0xd0b997,sand=0xe7d5b4,biscuit=0xc4a17d,charcoal=0x404043,
-  creamEdge=0xdec8a5,sidewalk=0xbdb09b,asphalt=0x797573,blue=0x0a4193,red=0xc52f35,brickTint=0xb77053,frame=0xd1cfc8
+  creamEdge=0xdec8a5,sidewalk=0xbdb09b,asphalt=0x797573,blue=0x1e61b7,red=0xc52f35,brickTint=0xb77053,frame=0xd1cfc8
 function rearDoor(m,x,z){
   m.box(x,.003,z,1.182,2.426,.11,iron)
   m.box(x,.044,z+.081,1.091,2.324,.069,0x9c9991)
@@ -70,11 +70,22 @@ function pavilion(m,b,s){
       m.box(u,6.897,d+.123,.273,.197,.216,sand)
     }
     if(s<0){
+      // The low stone course turns the corner just under the blue awnings.
+      m.box(0,2.986,d+.059,a?w+.014:w+.236,.148,.118,creamEdge,0,0,true)
       if(a)board(m,3.113,6.121,d+.285,1.148,1.861,goodwill,iron,.221)
       else board(m,-3.171,5.522,d+.238,.781,1.061,goodwill,iron,.243)
     }else if(a)board(m,-3.274,5.156,d+.173,1.294,1.427,balloon,putty,.205)
   }
   m.place(b)
+}
+// Pale diamond panels above the Goodwill entrance and behind H&R Block.
+function frieze(m,x,w){
+  m.box(x,4.011,15.901,w,1.183,.091,putty)
+  const count=Math.round(w/.48),pitch=w/count
+  for(let i=0;i<count;i++){
+    const u=x+(i+.5-count/2)*pitch,r=pitch*.48
+    m.face([u-r,4.60,15.966],[u,4.02,15.966],[u+r,4.60,15.966],[u,5.18,15.966],0,sand)
+  }
 }
 function storefront(m,x,z,w,door=0,skin=glass,double=false){
   panes(m,x,.163,z,w,2.924,Math.round(w/1.156),frame,1,skin)
@@ -130,7 +141,7 @@ function dropoff(m,b,near){
     m.box(.406,.062,.278,3.285,3.169,.117,0x9c968b,5)
     rearDoor(m,-3.03,.161)
     // The end window wraps the tower and looks over the donation drive.
-    storefront(m,11.982,.231,4.809,null,83)
+    storefront(m,11.982,.231,4.809,null)
     return
   }
   for(const z of [-3.587,3.596]){
@@ -164,7 +175,7 @@ function shops(m,b,near){
     for(const [x,w] of [[-8.825,7.034],[16.938,7.487]]){
       m.box(x,.007,15.326,w,5.392,1.143,putty)
       m.box(x,5.323,15.426,w,.197,1.123,creamEdge)
-      m.box(x,4.011,15.901,w,1.183,.091,sand,63)
+      frieze(m,x,w)
     }
     for(const s of [-1,1]){
       m.place(shift(b,s*30.799,2.604,s*turn))
@@ -173,14 +184,15 @@ function shops(m,b,near){
     }
     // Three plate-glass displays, double doors, three empty bays and
     // neighboring storefronts with the same dark blue canvas awnings.
-    storefront(m,-26.954,16.241,4.742,null,83)
-    storefront(m,-20.731,16.015,4.733,null,83)
-    storefront(m,-15.196,16.015,4.366,null,83)
-    storefront(m,-8.816,16.002,6.417,0,83,true)
+    m.box(-17.718,2.986,15.974,10.642,.148,.118,creamEdge,0,0,true)
+    storefront(m,-26.954,16.241,4.742,null)
+    storefront(m,-20.731,16.015,4.733,null)
+    storefront(m,-15.196,16.015,4.366,null)
+    storefront(m,-8.816,16.002,6.417,0,glass,true)
     for(const [x,w,entry] of [[-2.387,4.388,.497],[3.352,5.459,1.101],[9.422,4.987,-.561]]){
       storefront(m,x,16.019,w,entry)
     }
-    storefront(m,16.934,16.009,6.984,0,84)
+    storefront(m,16.934,16.009,6.984)
     m.box(14.424,4.186,16.059,1.032,1.031,.18,0x57c644)
     m.sign(17.438,4.667,16.139,4.537,.881,{text:'H&R BLOCK',ink:'#fff9ec'})
     storefront(m,25.894,16.238,5.889,.482,glass)
@@ -193,6 +205,11 @@ function shops(m,b,near){
     return
   }
   dropoff(m,b,true)
+  m.place(b)
+  // Notices on the two outer displays and the glass facing the donation lane.
+  for(const [x,z] of [[-26.36,16.31],[-20.15,16.084]])panel(m,x,1.43,z,.56,.36,0,0xa9b5b4)
+  m.place(shift(b,-30.822,0,-turn))
+  panel(m,11.39,1.43,.30,.56,.36,0,0xa9b5b4)
   m.place(b)
   // The trash cans and wire carts sit behind the curb beside the double doors.
   carts(m,-7.158,16.872,4,blue)

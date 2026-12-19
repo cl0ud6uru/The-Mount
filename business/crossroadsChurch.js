@@ -1,5 +1,5 @@
 import {turn,shift,white,black,iron,steel,brick,concrete,metal,panes,entrance,
-  courses,gable,lantern,vent,bollard,shrub} from './kit.js'
+  board,courses,gable,lantern,vent,bollard,shrub} from './kit.js'
 import {type} from './lettering.js'
 import {sculpture} from '../sissyPatio.js'
 
@@ -9,6 +9,7 @@ const charcoal=0x343439,graphite=0x24242a,gray=0xa29f9e,gravel=0xddcdb8
 const pillars=[[-12.245,1.304],[-5.929,.774],[-2.376,1.195]]
 const arcade=[-1.238,3.128,7.518,11.872]
 const guards=[27.226,28.331,29.443]
+const reserved=[6.87,12.842]
 const islands=[[3.294,39.118,3.292,11.362],[53.562,15.162,11.577,3.285],[74.376,-8.881,11.585,3.473]]
 
 function kids(c,w,h){
@@ -99,6 +100,23 @@ function bed(m,x,z,w,d){
   m.box(x,.015,z,w,.123,d,0xc5bcae,concrete)
   m.box(x,.132,z,w-.262,.029,d-.262,gravel,0,73)
 }
+function parkingDetails(m,b){
+  // The blue sleeves flank the striped aisle, on the seam between rows.
+  for(const x of reserved){
+    m.place(shift(b,x,39.118,Math.PI))
+    m.box(0,-.02,0,.162,.96,.162,0x498fcc)
+    m.box(0,.94,0,.051,.927,.055,steel)
+    board(m,0,1.696,.049,.379,.509,{text:'♿',ink:'#fff',paper:'#254b86',border:'#fff'},steel,.049)
+  }
+  // Flush channel across the concrete apron at the south Old Mill exit.
+  m.place(shift(b,81.06,41.79,-.03))
+  m.box(0,-.006,0,.221,.032,8.19,iron)
+  for(let i=-31;i<=31;i++){
+    const z=i*.13
+    m.face([-.11,.031,z+.024],[.11,.031,z+.024],[.11,.031,z-.024],[-.11,.031,z-.024],0,steel)
+  }
+  m.place(b)
+}
 function crossRoads(m,b,near){
   m.place(b)
   if(!near){
@@ -124,6 +142,7 @@ function crossRoads(m,b,near){
     m.box(74.37,.138,-8.978,.689,1.659,.583,0xbbbbb3)
     return
   }
+  parkingDetails(m,b)
   bed(m,-23.266,17.794,14.216,4.528)
   bed(m,21.091,16.617,9.624,2.218)
   bed(m,32.186,1.664,2.517,17.267)
@@ -144,6 +163,7 @@ const crossroads={
     solid(13.739,17.665,3.402,5.121)
     solid(31.113,-.488,.453,10.524)
     for(const x of guards)post(x,16.73,.098)
+    for(const x of reserved)post(x,39.118,.105)
     post(3.318,38.678,.264)
     post(53.767,15.083,.264)
     solid(74.37,-8.978,.689,.583)
@@ -159,6 +179,7 @@ const crossroads={
     area(-29.857,-27.319,22.761,9.965,-.625,tint)
     area(-37.082,51.458,8.581,12.311,0,tint)
     area(81.738,42.104,12.819,10.118,-.213,tint)
+    walk(81.06,41.79,4.397,8.21,-.03)
     walk(.291,17.817,33.688,4.988)
     walk(22.969,16.156,15.676,1.358)
     walk(31.528,.082,1.351,31.301)
@@ -182,11 +203,11 @@ const crossroads={
 // Its cross is fixed to a pale inset, between the two brick shoulders.
 const russet=0xa6624a,wood=0x704839
 function endCross(m){
-  m.box(0,.021,10.012,2.669,4.342,.215,0xf6f5ee,63)
-  m.face([-1.335,4.334,10.123],[1.335,4.334,10.123],[0,4.84,10.123],null,0,white)
-  m.box(0,1.072,10.191,.145,3.537,.132,wood)
-  m.box(0,3.663,10.197,1.811,.149,.138,wood)
-  for(const x of [-.741,0,.742])m.box(x,3.715,10.276,.026,.026,.021,iron)
+  m.box(0,.021,10.012,2.669,4.571,.215,0xf6f5ee,63)
+  m.face([-1.335,4.588,10.123],[1.335,4.588,10.123],[0,5.109,10.123],null,0,white)
+  m.box(0,1.072,10.191,.145,3.788,.132,wood)
+  m.box(0,3.907,10.197,1.811,.149,.138,wood)
+  for(const x of [-.741,0,.742])m.box(x,3.959,10.276,.026,.026,.021,iron)
 }
 function powerPole(m){
   const {rod}=sculpture(m,10.126,-17.293)
@@ -194,7 +215,8 @@ function powerPole(m){
   rod([-.307,8.363,0],[-.307,9.097,0],.21,.21,steel,8)
   rod([-.308,8.644,0],[.396,8.644,0],.061,.061,iron)
   const lamp=sculpture(m,5.808,9.627)
-  lamp.rod([0,3,0],[.16,3.619,0],.033,.029,steel)
+  m.box(5.785,2.772,9.627,.112,.173,.158,steel)
+  lamp.rod([0,2.859,0],[.16,3.619,0],.033,.029,steel)
   lamp.rod([.16,3.619,0],[.622,3.796,0],.029,.026,steel)
   lamp.rod([.622,3.796,0],[.622,3.686,0],.063,.156,black,8)
   lamp.rod([.622,3.688,0],[.622,3.547,0],.114,.088,white,8)
@@ -230,16 +252,18 @@ function walesRun(m,b,near){
   m.place(b)
   if(!near){
     m.box(0,-.031,0,10.81,2.931,19.79,russet,brick)
-    gable(m,0,0,11.465,20.465,2.897,1.947,0xaaa7a4,russet,white,brick)
+    gable(m,0,0,11.465,20.465,2.897,2.212,0xaaa7a4,russet,white,brick)
     for(const s of [-1,1]){
       m.place(shift(b,0,9.895*s,s>0?0:Math.PI))
       courses(m,0,.008,.012,10.81,2.889,russet)
       m.place(shift(b,5.405*s,0,s*turn))
       courses(m,0,.008,.012,19.79,2.889,russet)
+      m.box(0,2.792,.145,20.43,.108,.295,white,0,0,true)
       m.box(0,2.769,.326,20.438,.148,.128,white)
       for(const x of [-9.804,9.804]){
         m.box(x,.047,.079,.096,2.764,.092,white)
         m.box(x,2.738,.214,.102,.086,.346,white)
+        for(const y of [.463,2.264])m.box(x,y,.069,.121,.05,.141,white)
       }
       for(const u of [-5.661,-.738,4.186]){
         panes(m,u,.993,.078,.655,1.592,1,white,1,71)

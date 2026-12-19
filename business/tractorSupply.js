@@ -305,6 +305,14 @@ function rack(m,x,z,w){
   }
 }
 function harvest(m){
+  // Stacked bales sit under the right awning, behind the nursery pots.
+  m.box(5.454,.025,1.379,1.586,.156,1.237,umber,72)
+  for(const s of [-1,1]){
+    const x=5.454+s*.391
+    for(let j=0;j<5;j++)
+      m.box(x,.181+j*.392,1.379,.769,.392,1.184,j%2?0xfff0b5:0xffdc88,72)
+    for(const u of [-.208,.208])m.box(x+u,.181,1.379,.021,1.967,1.207,0x925d2a)
+  }
   // Pumpkins, mums and nursery pots flank a clear walk to the sliding doors.
   for(let i=0;i<3;i++){
     const x=-5.169+i*1.086
@@ -317,7 +325,7 @@ function harvest(m){
     }
   }
   for(let i=0;i<8;i++){
-    const x=4.996+i*.821,h=1.221+.539*Math.cos(i*.712)
+    const x=6.301+i*.569,h=1.221+.539*Math.cos(i*.712)
     m.box(x,.057,3.137,.522,.442,.459,black)
     m.box(x,.451,3.141,.058,h,.055,umber)
     shrub(m,x,3.139,.427,h*.805,h*.631)
@@ -337,7 +345,7 @@ function stock(m,b){
   rack(m,-9.336,1.341,8.015)
   rack(m,14.477,1.353,6.998)
   carts(m,-17.88,2.615,7,crimson)
-  carts(m,6.265,1.383,7,crimson)
+  carts(m,7.089,1.383,7,crimson)
   harvest(m)
   for(const [x,t] of notices){
     const color=t==='P'?0x325789:yellow
@@ -409,6 +417,10 @@ const center={x:645.55,z:-997.32,angle:-.293934,
     row(12.986,front+8.487,4,0,[],2.99,2)
     row(-12.884,front+8.487,4,0,[],3.146,3)
     row(-40.27,front+8.487,7,0,[],3.146)
+    // White hatch marks between the kennel display and the side drive.
+    area(-52.867,front+3.862,.105,14.512,0,ivory,surface.paint,.006)
+    area(-51.281,front+1.231,.105,9.25,0,ivory,surface.paint,.006)
+    for(let i=0;i<16;i++)area(-52.074,front-2.916+i*.898,1.75,.091,.44,ivory,surface.paint,.007)
     for(let i=0;i<6;i++)area(-.017,front+7.266+i*1.453,2.824,.53,0,ivory,surface.paint,.009)
     lawn(-11.537,front+28.654,75.824,3.527)
     lawn(38.728,front-16.917,7.159,51.993)

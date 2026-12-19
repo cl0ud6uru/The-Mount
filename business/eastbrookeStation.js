@@ -47,8 +47,8 @@ function coming(c,w,h){
 
 // The corner storefronts wrap around the ends. The center pair share a
 // single wide parapet. Only the exposed siding gets the vertical ribs.
-function parapet(m,x,z,w){
-  m.box(x,4.391,z,w,2.777,.678,sand)
+function parapet(m,x,z,w,base=4.391){
+  m.box(x,base,z,w,7.168-base,.678,sand)
   m.box(x,6.912,z,w+.109,.239,.768,edge)
   m.box(x,7.129,z,w+.143,.091,.804,cap)
 }
@@ -71,15 +71,21 @@ function suspension(m,x,z,reach){
   rod([0,4.325,.158],[0,3.294,reach-.091],.022,.022,charcoal,4)
   m.box(x,4.266,.174+z,.116,.134,.107,bronze)
 }
+// The middle pair and the two end bays have transoms over the shades.
+// At suites 3 and 8 the sand-colored panel drops to the shade instead.
+const transom=n=>n===1||n===5||n===6||n===10
+const shadeDepth=n=>transom(n)?1.46:1.023
 function storefront(m,n){
-  const x=suite(n),tall=[1,3,5,6,8,10].includes(n),w=bay-1.024
-  const top=tall?4.395:3.196
+  const x=suite(n),w=bay-1.024
+  const top=transom(n)?4.395:3.196
   panes(m,x,.107,front+.066,w,top-.107,5,bronze,1,n===10?83:n===9?85:n===8?84:81)
+  canopy(m,x,front,w+.074,shadeDepth(n))
   for(const y of [.826,2.482,3.169])
     m.box(x,y,front+.123,w,.056,.052,bronze)
   entrance(m,x,.046,front+.164,1.162,2.414,bronze,false)
   m.sign(x,2.781,front+.213,.628,.321,{text:'156',sub:'SUITE '+n})
-  if(!tall){
+  if(n===3||n===8)parapet(m,x,front+.144,bay+.935,3.196)
+  else if(!transom(n)){
     m.box(x,3.305,front+.083,bay,3.188,.154,oak)
     if(n===9){
       for(let i=1;i<18;i++)m.box(x,3.314+i*.17,front+.171,bay-.13,.021,.025,groove)
@@ -93,10 +99,9 @@ function facade(m){
     pier(m,x+(i===0?.44:i===10?-.44:0),z+.111)
   }
   for(let n=1;n<=10;n++)storefront(m,n)
-  for(const n of [1,3,8,10])parapet(m,suite(n),z+.144,bay+.935)
+  for(const n of [1,10])parapet(m,suite(n),z+.144,bay+.935)
   parapet(m,0,z+.144,bay*2+.958)
   m.box(0,6.331,z+.077,half*2,.224,.287,edge)
-  canopy(m,0,z,half*2+.232,1.952)
   m.sign(suite(8),5.576,z+.502,4.428,1.467,venus)
   m.sign(suite(9),4.802,z+.234,4.33,1.207,verizon)
   m.sign(suite(10),5.638,z+.507,5.314,1.643,toms)
@@ -154,6 +159,17 @@ function back(m,b,near){
 const lights=[[-33.683,30.396],[-5.141,30.373],[29.162,30.367],
   [53.781,3.884],[-63.363,15.917],[-58.429,-17.577]]
 const bluePosts=[[-21.303,10.338],[21.303,10.338]]
+// On the grass between the outer parking row and the Hardy Lane crossing.
+const hydrant=[44.35,32.13]
+function cornerHydrant(m){
+  const {rod}=sculpture(m,...hydrant)
+  const red=0xba2719,cap=0xde3727
+  rod([0,.006,0],[0,.835,0],.147,.126,red,8)
+  rod([0,.783,0],[0,.851,0],.172,.172,cap,8)
+  rod([0,.851,0],[0,.976,0],.15,.046,cap,8)
+  rod([-.276,.588,0],[.276,.588,0],.093,.093,cap,6)
+  rod([0,.479,.097],[0,.479,.253],.098,.081,iron,6)
+}
 function enclosure(m){
   for(const s of [-1,1])m.box(50.127,.02,-4.527+2.82*s,4.482,1.868,.232,0xb4afa1,stone)
   m.box(52.264,.02,-4.527,.234,1.869,5.631,0xb4afa1,stone)
@@ -170,10 +186,11 @@ function station(m,b,near){
     enclosure(m)
     for(const s of [-1,1])endWall(m,b,s)
   }else{
+    cornerHydrant(m)
     for(let n=1;n<=10;n++){
       const x=suite(n)
-      for(const k of [-1,1])suspension(m,x+k*2.851,front,1.942)
-      m.box(x,3.149,front+1.199,.286,.061,.249,white,0,0,true)
+      if(transom(n))for(const k of [-1,1])suspension(m,x+k*2.851,front,shadeDepth(n))
+      m.box(x,3.149,front+shadeDepth(n)*.66,.286,.061,.249,white,0,0,true)
     }
     for(let i=0;i<=10;i++){
       const x=(i-5)*bay+(i===0?.44:i===10?-.44:0)
@@ -200,6 +217,7 @@ const shops={
   x:1068.02,z:-540.66,angle:-.249,draw:station,
   newFootprint:{name:'Eastbrooke Station',type:'shop',w:half*2,d:front*2,height:6.464,roofColor:0xb9b4aa},
   collide(wall,post){
+    post(...hydrant,.17)
     for(const [x,z]of lights)post(x,z,.271)
     for(const [x,z]of bluePosts)post(x,z,.049)
     wall(50.127,-4.527,4.558,5.888)

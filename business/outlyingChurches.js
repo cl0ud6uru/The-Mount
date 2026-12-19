@@ -2,7 +2,7 @@
 // classified as homes. The churches keep the axes of the measured roofs.
 import {shift,turn,white,black,iron,steel,brick,concrete,metal,shingle,panes,rail,
   courses,entrance,gable,board,shrub,flagpole} from './kit.js'
-import {cross,steps} from './sanctuary.js'
+import {cross,steps,reservedBay} from './sanctuary.js'
 import {type} from './lettering.js'
 import {sculpture} from '../sissyPatio.js'
 
@@ -83,6 +83,15 @@ function walkway(m,b,near,x,z,a,w,d,start,end,edges=[-1,1]){
     const railing=edges.includes(s)
     if(near){
       if(!railing)continue
+      // Timber knee braces on the exposed, high end of the descending run.
+      if(start>end&&s===1){
+        const {rod}=sculpture(m,0,0)
+        for(let j=0;j<n;j++){
+          const v=d*j/n,h=p(u,v)[1]
+          if(h<.76)break
+          rod([u,h-.17,v],[u,.087,v+d/n],.063,.063,0x8b4132,4)
+        }
+      }
       const bars=Math.ceil(d/.17)
       for(let j=0;j<bars;j++){
         const v=d*(j+.5)/bars
@@ -158,6 +167,8 @@ function assembly(m,b,near){
     assemblyMarker(m,b)
     return
   }
+  // Dark balustrades between the porch columns leave the stairs open.
+  for(const s of [-1,1])rail(m,-.105+s*3.094,1.448,11.1,2.967,.961,iron)
   // A curved gooseneck light and the utility pad stand clear of the ramp.
   const {rod}=sculpture(m,16.213,6.806)
   rod([0,.012,0],[0,5.305,0],.066,.05,steel,8)
@@ -223,7 +234,7 @@ function condensers(m,b){
   }
   m.place(shift(b,x,z,turn))
   for(const s of [-1,1]){
-    m.box(s*1.641,.007,0,.039,1.854,2.101,black,5)
+    for(const y of [.389,1.781])m.box(s*1.641,y,.047,.053,.057,2.057,black)
     for(const t of [-.959,1.053])m.box(s*1.641,0,t,.071,1.936,.075,black)
   }
   m.box(0,1.781,1.047,3.334,.056,.055,iron)
@@ -309,7 +320,9 @@ const missionary={
     walk(5.614,16.703,10.461,1.256)
     walk(-5.129,16.711,9.267,1.248)
     walk(9.836,.813,1.277,33.218)
-    row(13.299,1.096,11,-turn,[1],2.886,9)
+    const pitch=2.886
+    row(13.299,1.096,11,-turn,[1],pitch,9)
+    for(const i of [3,5])reservedBay(area,14.29,1.096+i*pitch,-1)
     row(26.122,1.174,8,turn,[2,6],2.855)
     row(32.241,1.149,8,-turn,[3],2.855)
     row(44.321,1.047,11,turn,[4,5],2.886)
@@ -379,7 +392,7 @@ function assemblyMarker(m,b){
     m.box(u,.333,0,.514,1.473,.543,red,brick)
     m.box(u,1.774,0,.597,.101,.619,mortar)
     sculpture(m,u,0).round(0,2.022,0,.127,.181,.127,0xe2d6b1,7,4)
-    shrub(m,u,.563,.375,.696)
+    shrub(m,s*2.018,0,.513,.696)
   }
   m.box(0,.685,0,2.77,1.083,.184,steel)
   for(const angle of [a,a+Math.PI]){
@@ -393,7 +406,8 @@ function delainaMarker(m,b){
   m.place(shift(b,x,z,a))
   m.box(0,.002,0,4.738,.064,1.582,mortar,brick)
   m.box(0,.066,0,4.538,.017,1.373,garden)
-  m.box(0,.031,0,3.562,.457,.433,umber,brick)
+  // A low brick sill leaves daylight under the message panel.
+  m.box(0,.031,0,3.562,.253,.433,umber,brick)
   for(const s of [-1,1]){
     const u=s*1.605
     m.box(u,.029,0,.531,1.568,.574,umber,brick)
@@ -404,7 +418,7 @@ function delainaMarker(m,b){
   }
   for(const angle of [a,a+Math.PI]){
     m.place(shift(b,x,z,angle))
-    board(m,0,1.024,.067,2.691,1.168,missionaryText,brownDoor,.168)
+    board(m,0,1.13,.067,2.691,1.168,missionaryText,brownDoor,.168)
   }
   m.place(b)
 }

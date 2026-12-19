@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {addEastColliders} from './eastBrooke.js';
 import {siteFor} from './business/index.js';
+import {shift,rectangle as siteRectangle} from './business/kit.js';
 
 // Local landmarks. Site coordinates are east and south from the game origin.
 // Each site's opaque parts share one vertex-coloured batch.
@@ -116,6 +117,14 @@ const seats=[[-4.23,-5.39,-.58],[5.57,-3.48,.95],[6.01,.56,1.61],[4.22,6.22,2.5]
 const acorns=[[-7.59,.79],[4.56,7.96],[7.99,-27.85]];
 const libraryLights=[[19.11,-6.11],[18.48,-25.07],[35.23,-17.2],[68.52,-40.57],[88.72,-57.72],[48.71,1.31]];
 const hallFront=[175.8,14.4,-1.204];
+// The survey stops at the precast wall. The seven glass bays bow out
+// toward North Bardstown, with a narrow stone bed on either side.
+export const peoplesEntry={
+  glass:[[-5.36,0],[-4.05,1.51],[-2.59,2.45],[-.97,2.91],
+         [.97,2.91],[2.59,2.45],[4.05,1.51],[5.36,0]],
+  urns:[[-1.78,3.06],[1.78,3.06]],jockey:[-4.05,2.64],
+  sign:[-14.1,1.61,-1.29]
+};
 const flowerBeds=[[-8,4.6,2.4],[7.48,5.39,4.45],[3.65,-22.4,2.45],[13,-25,3]];
 // Share the town's broadleaf instances and their texture atlas.
 export const plazaShrubs=(()=>{
@@ -819,6 +828,21 @@ export function addLocalColliders(circle,polygon,buildings=[]) {
   };
   const roofs=buildings.length?buildings:[{x:124,z:64,angle:-.574,w:13.5,d:46,type:'roof',name:'Farmers Market'}];
   for(const b of roofs) {
+    if(b.x===129.56&&b.z===155.84){
+      // The first edge of this footprint is the street wall, right to left.
+      const [[x,z],[u,v]]=b.p;
+      const front={x:(x+u)/2,z:(z+v)/2,angle:Math.atan2(v-z,x-u)};
+      const {glass,urns,jockey,sign}=peoplesEntry;
+      polygon(glass.map(([a,d])=>{
+        const p=shift(front,a,d);
+        return [p.x,p.z];
+      }));
+      for(const point of [...urns,jockey]){
+        const p=shift(front,...point);
+        circle(p.x,p.z,.24);
+      }
+      polygon(siteRectangle(shift(front,...sign),0,0,2.76,.36));
+    }
     // A custom open site already placed its real pumps and posts in
     // siteColliders. A second set of generic posts would block its lanes.
     if(siteFor(b)?.open)continue;

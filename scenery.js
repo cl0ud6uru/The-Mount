@@ -11,6 +11,9 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1123.2,-520.6','1101.8,-535.1','1120.7,-515.3'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // Keep the trunks inside the lawn behind the PNC rail fence.
+  ['647.5,-208.5',[644.74,-208.82,13.2,0]],
+  ['663.6,-216.7',[662.53,-218.63,13,0]],
   // WesBanco's Water Street approach and the verge beside the exit lamp.
   ['24.5,157.12',[13.42,165.78,5.5,0]],
   ['26.88,161.75',[32.76,159.89,4.4,0]],

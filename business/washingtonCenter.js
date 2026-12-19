@@ -77,21 +77,37 @@ function center(m,b,near){
       m.box(x,h-.034,18.34,.771,.118,.787,0xe2d4bf)
       m.box(x,.018,18.344,.746,.23,.727,cap)
     }
-    // South pizza counter, outfitters and the small mansard over the salon.
-    for(const [x,w,skin] of [[-38.48,8.243,83],[-28.828,6.438,85],[-21.532,5.034,84]]){
-      panes(m,x,.437,16.568,w,2.37,Math.round(w/1.17),glassTrim,1,skin)
-      entrance(m,x+w*.311,.051,16.673,1.229,2.776,glassTrim,false)
-    }
-    m.sign(-38.493,4.705,18.721,5.131,2.089,papa)
-    board(m,-28.559,4.582,18.772,4.713,1.289,outfitter,iron)
-    awning(m,-21.552,3.307,18.681,6.102,.761,2.409,0x756e5c)
-    m.sign(-21.711,2.087,16.641,3.217,.887,salon)
-    panes(m,-.96,.046,16.564,7.641,2.877,6,glassTrim,1,85)
-    entrance(m,-.483,.048,16.671,2.309,2.847,iron)
-    m.sign(-.959,4.763,18.742,7.441,1.41,family)
-    panes(m,24.117,.814,16.549,23.681,2.083,17,glassTrim)
+    // The three south bays have different sill heights and door reveals.
+    panes(m,-39.566,.437,16.568,6.071,2.37,5,glassTrim,1,83)
+    entrance(m,-35.916,.051,16.673,1.229,2.776,glassTrim,false)
+    panes(m,-34.83,.437,16.568,.943,2.37,1,glassTrim,1,83)
+    m.sign(-38.493,4.705,18.628,5.131,2.089,papa)
+
+    // A masonry return separates the outfitter's door and right display.
+    panes(m,-30.65,.625,16.568,2.79,2.202,2,glassTrim,1,82)
+    entrance(m,-28.64,.051,16.673,1.229,2.776,glassTrim,false)
+    panes(m,-26.278,.625,16.568,1.341,2.202,1,glassTrim,1,82)
+    board(m,-30.65,2.39,16.65,2.494,.669,outfitter,iron,.055)
+
+    awning(m,-21.573,3.307,18.592,5.52,.85,2.409,0x90938b)
+    panes(m,-22.342,.964,16.568,3.412,1.863,2,glassTrim,1,84)
+    entrance(m,-20.021,.051,16.673,1.229,2.776,glassTrim,false)
+    m.sign(-22.342,2.384,16.641,3.073,.764,salon)
+    // Family Dollar's paired orange cards sit above a raised masonry sill
+    // to the left of the offset doors in the September 2024 view.
+    panes(m,-3.208,.906,16.509,3.145,1.989,3,glassTrim,1,85)
+    panes(m,1.765,.046,16.509,2.19,2.849,2,glassTrim,1,85)
+    entrance(m,-.483,.048,16.524,2.309,2.847,iron)
+    for(const x of [-4.235,-3.208])board(m,x,1.35,16.57,.92,.63,
+      {text:'$1',sub:'EVERYDAY',paper:'#e86a21',ink:'#fff2ca'},white,.018)
+    m.sign(-.959,4.763,18.628,7.441,1.41,family)
+    // The pale divider under the fitness sign sits just right of the doors.
+    panes(m,17.691,.814,16.549,10.829,2.083,8,glassTrim)
     entrance(m,24.288,.054,16.684,2.365,2.869,glassTrim)
-    m.sign(24.876,4.875,18.745,2.741,2.66,fitness)
+    m.box(25.795,.033,16.562,.648,3.101,.182,sandstone,brick)
+    panes(m,31.038,.814,16.549,9.838,2.083,7,glassTrim)
+    m.box(24.117,2.897,16.563,23.681,.219,.212,sandstone)
+    board(m,24.876,4.875,18.693,3.033,2.955,fitness,iron,.178)
     // One pylon close to the shared entrance, visible in both directions.
     pylon(m,b,44.557,91.363,-turn,4.338,4.171,2.769,directory,iron,.235,1.309)
     return
@@ -101,13 +117,8 @@ function center(m,b,near){
     vent(m,x,5.751,4.46,1.884,1.401,.872)
   }
   for(const x of [-25.371,-18.199,-11.904,-5.677,3.958,11.97,34.91,40.828])bollard(m,x,19.541,0xe7bd54)
-  for(const x of [-3.52,2.144])board(m,x,1.544,16.704,.642,1.122,{text:'$1',sub:'EVERYDAY',paper:'#dd4024',ink:'#ffe89c'},white,.037)
-  carts(m,5.172,17.181,7,0xc4422c)
-  for(const x of [-39.874,-37.812])board(m,x,1.381,16.647,1.119,.894,{text:'PIZZA',sub:'CARRYOUT',paper:'#176142'},white,.033)
-  for(let j=0;j<7;j++){
-    const x=13.22+j*1.296
-    m.sign(x,1.95,16.629,1.031,.564,{text:'FITNESS'[j],ink:'#b9cef3'})
-  }
+  carts(m,5.522,17.181,7,0xc4422c)
+  for(const x of [-40.767,-38.365])board(m,x,1.381,16.647,1.119,.894,{text:'PIZZA',sub:'CARRYOUT',paper:'#176142'},white,.033)
   for(const [x,z] of lightPosts)lantern(m,x,z,8.757,true)
   // Loading doors are on the back wall, well away from the covered walk.
   m.place(shift(b,9.55,-18.584,Math.PI))
@@ -123,7 +134,7 @@ export const washingtonCenter={
     for(const x of [-25.371,-18.199,-11.904,-5.677,3.958,11.97,34.91,40.828])post(x,19.541,.106)
     for(const [x,z] of lightPosts)post(x,z,.301)
     for(const i of [-1,1])post(44.557,91.363+i*1.309,.17)
-    solid(5.811,17.181,2.911,.592)
+    solid(6.161,17.181,2.911,.592)
   },
   plan({area,walk,lawn}){
     const lot=(x,z,w,d,a=0)=>area(x,z,w,d,a,0x918a81,surface.old,-.019)

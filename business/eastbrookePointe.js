@@ -56,12 +56,19 @@ function dollarGable(m){
   }
 }
 function dollarWindows(m,x,w,cols,door){
-  panes(m,x,.107,12.619,w,2.974,cols,alloy,1,85)
-  m.box(x,2.221,12.677,w,.061,.052,alloy)
-  if(door)entrance(m,x,.059,12.725,2.067,2.99,alloy)
+  // Only the entrance bays run to the sidewalk. The smaller windows sit on stone.
+  const sill=door?.107:1.411
+  panes(m,x,sill,12.619,w,3.081-sill,cols,alloy,1,85)
+  if(door){
+    m.box(x,2.221,12.677,w,.061,.052,alloy)
+    entrance(m,x,.059,12.725,2.067,2.99,alloy)
+  }
   if(x< -12)return
   m.box(x,2.855,12.716,w,.216,.054,green)
-  for(const s of [-1,1])m.sign(x+s*w*.315,1.391,12.703,.788,.788,treeDecal)
+  for(const i of door?[0,2,5,7]:[1]){
+    const u=x+(i+.5-cols/2)*(w-.064)/cols
+    m.sign(u,1.814,12.711,.788,.788,treeDecal)
+  }
 }
 const monument=[-33.95,33.44],shopLights=[[-32.9,-8.28],[-32.86,19.527],[31.72,18.63]]
 function dollarTree(m,b,near){
@@ -84,10 +91,13 @@ function dollarTree(m,b,near){
       m.box(u,0,12.467,1.106,6.708,.579,sand,62)
       m.box(u,6.378,12.491,1.309,.187,.77,trim)
       m.box(u,6.572,12.483,1.516,.187,.927,white)
-      m.box(2.07+s*11.998,5.869,12.457,17.683,.164,.562,trim)
+      // The arch is off center, so each cornice spans a different distance to its corner.
+      const edge=s*21.07
+      m.box((edge+u)/2,5.869,12.457,Math.abs(edge-u),.164,.562,trim,0,0,true)
     }
     dollarGable(m)
     m.box(2.07,3.074,12.46,9.975,3.078,.443,sand)
+    m.sign(2.07,6.654,12.735,.988,.988,treeDecal)
     m.sign(2.07,4.917,12.809,7.599,2.137,dollar)
     dollarWindows(m,-16.312,2.808,4,true)
     dollarWindows(m,2.07,9.336,8,true)
@@ -115,10 +125,14 @@ function dollarTree(m,b,near){
     const x=-2.501+i*1.834
     rod([x,3.233,14.369],[x,3.831,12.649],.021,.021,steel,4)
   }
-  for(const x of [-20.25,-18.071,-14.552,-3.356,7.489,20.23]){
-    const y=Math.abs(x+16.31)<2?2.486:4.727
-    m.box(x,y,12.802,.258,.143,.351,iron)
-    m.box(x,y-.024,12.879,.211,.028,.194,white)
+  for(const x of [-20.25,-3.356,7.489,20.23]){
+    m.box(x,4.727,12.852,.258,.143,.351,iron)
+    m.box(x,4.703,12.929,.211,.028,.194,white)
+  }
+  for(const x of [-18.071,-14.552,-3.356,7.489]){
+    const z=x< -12?12.464:12.805
+    m.box(x,2.486,z,.112,.225,.135,iron)
+    m.box(x,2.51,z+.069,.076,.169,.019,white)
   }
   carts(m,-2.445,13.315,6,green)
   for(const x of [-17.019,-15.602])m.sign(x,1.48,12.804,.395,.306,{text:'Rx',ink:'#fff',paper:'#224d9a'})
@@ -144,7 +158,10 @@ const shadowmeade={
     row(8.158,18.584,10,0,[0,2,5,6,8,9],2.896,3)
     row(-10.644,30.088,13,0,[0,1,4,7,8,12],2.89)
     row(27.335,1.466,9,turn,[1,3,8],2.89)
-    lawn(-33.424,32.59,4.83,7.21)
+    // Rounded ends on the island around the green roadside sign.
+    lawn(-33.424,32.59,4.667,2.38)
+    for(const z of [31.4,33.78])for(let i=0;i<6;i++)
+      lawn(-33.424,z,4.667,1.25,i*Math.PI/6)
     lawn(-33.754,-1.589,4.084,23.31)
     for(const z of [-10.8,-4.863,8.136,21.122])tree(-49.636,z,6.98)
   }

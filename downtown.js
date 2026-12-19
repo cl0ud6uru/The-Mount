@@ -1,6 +1,7 @@
 // Hand-built North Bardstown Road frontages. Dimensions in metres, with the
 // original survey centre as origin and local +Z facing the street.
 import * as THREE from 'three';
+import {sculpture} from './sissyPatio.js';
 
 const white=0xf6f2e7, iron=0x202126, slate=0x44464d, glass=64, darkGlass=71;
 const steel=2, wall=62, siding=63, plants=78, flowers=79, vent=5, fan=6, door=68;
@@ -111,7 +112,9 @@ function funeral(m,b) {
 
 // On the West Street side the positive X axis runs toward the back lot.
 const patio=b=>shift(b,9.4,0,halfPi);
+const tableLength=1.67, timber=0x392e28;
 const tables=[-9.67,-6.24,-2.81,.62,4.05].flatMap(x=>[[x,1.99],[x,4.42]]);
+const plaque=[11.25,13.56,.46,.27];
 const rails=[[-2.87,5.62,17.06,.05],[-11.4,2.81,.05,5.62],[5.66,3.41,.05,4.42]];
 const posts=[.24,5.49].flatMap(z=>[-8.4,-3.82,.76,5.34].map(x=>[x,z]));
 const serviceFence=[[7.69,-19.56,8.1,.14],[11.67,-15.54,.14,8.04],[3.71,-15.54,.14,8.04]];
@@ -129,6 +132,22 @@ function planter(m,x,y,z) {
     const l=point(a-.12,r,.42),h=point(b+.12,r,.42);
     m.face(l,h,point(b,.12,.69),point(a,.12,.69),j%3===0?flowers:plants);
     m.face(point(a+.22,r-.08,tip),h,l,null,plants);
+  }
+}
+
+function wingWalk(m) {
+  // The brick path flares against the mural, then bends into the narrow alley.
+  // Each cross section gives the depth and the two edges between the walls.
+  const walk=[[14.4,-11.33,-9.78],[13.35,-11.32,-9.71],[12.55,-11.28,-9.54],
+    [10.55,-11.28,-9.47],[8.46,-11.31,-9.54],[6.53,-11.12,-9.49],
+    [4.24,-11.04,-9.49],[1.73,-11.16,-9.61],[-.78,-11.25,-9.7],
+    [-3.29,-11.19,-9.64],[-5.8,-11.09,-9.54],[-8.31,-11.09,-9.54],
+    [-10.82,-11.24,-9.69],[-13.25,-11.36,-9.81]];
+  for(let i=1;i<walk.length;i++){
+    const [z,l,r]=walk[i-1],[Z,L,R]=walk[i];
+    m.face([l,.085,z],[r,.085,z],[R,.085,Z],[L,.085,Z],67,white);
+    m.face([l,.085,z],[L,.085,Z],[L,0,Z],[l,0,z],0,0x8b4632);
+    m.face([r,0,z],[R,0,Z],[R,.085,Z],[r,.085,z],0,0x8b4632);
   }
 }
 
@@ -153,28 +172,36 @@ function brewery(m,b) {
   }
   m.box(0,4.52,10.52,18.94,.07,2.78,cap);
   for(const x of [-9.09,-3.04,3.04,9.09])m.box(x,0,11.81,.45,2.72,.29,0x66615e,stone);
-  for(const x of [-8.28,-3.93,-2.24,2.24,3.93,8.28]){
-    m.box(x,1.82,11.84,.12,.27,.18,iron);
-    m.box(x,1.81,11.88,.105,.02,.1,0xffe3a9);
-  }
+  // Aligned transoms above the broad picture window and paired doors.
+  const pane=81;
   m.box(-6.1,.75,11.81,3.56,2,.1,iron);
-  panel(m,-6.1,.82,11.87,3.4,1.89,darkGlass);
-  doors(m,0,.104,11.88,3.4,2.61);
-  for(const x of [-.91,.91])m.box(x,.1,11.97,.074,2.55,.08,iron);
+  panel(m,-6.1,.82,11.87,3.4,1.89,pane);
+  m.box(0,.104,11.88,3.4,2.61,.13,iron);
+  panel(m,0,.21,11.95,3.25,2.43,pane);
+  for(const s of [-1,1]){
+    m.box(-6.1+s*.97,.8,11.89,.065,1.92,.06,iron);
+    m.box(s*.91,.1,11.97,.074,2.55,.08,iron);
+    m.box(s*.079,.91,12,.033,.49,.042,white);
+  }
+  m.box(-6.1,2.13,11.89,3.48,.06,.06,iron);
+  m.box(0,2.13,11.97,3.37,.06,.08,iron);
+  m.box(0,.1,11.97,.067,2.03,.08,iron);
   m.box(2.04,2.75,12.34,13.72,.19,1.32,0x37383a,0,0,true);
+  m.box(2.09,2.94,12.07,8.55,.11,.075,iron);
   for(const x of [-4.48,8.55]){
     m.face([x,3.47,11.87],[x,2.94,12.93],[x,2.97,12.93],[x,3.50,11.87],0,slate);
     m.face([x,3.50,11.87],[x,2.97,12.93],[x,2.94,12.93],[x,3.47,11.87],0,slate);
   }
   function overhead(x,z,w) {
     m.box(x,.06,z,w,2.68,.14,iron);
-    panel(m,x,.14,z+.079,w-.17,2.52,darkGlass);
+    panel(m,x,.14,z+.079,w-.17,2.52,pane);
     for(let j=1;j<5;j++)m.box(x,.12+.51*j,z+.09,w-.05,.065,.055,iron);
     for(const dx of [-1,1])m.box(x+dx*w/6,.1,z+.09,.06,2.56,.048,iron);
   }
   overhead(6.1,11.83,3.53);
 
   // Red brick paths meet the existing sidewalk and leave the curb bay open.
+  wingWalk(m);
   for(const [x,w] of [[-.68,5.94],[10.22,1.24]]){
     m.box(x,-.04,13,w,.125,2.88,white,0,67);
   }
@@ -190,11 +217,6 @@ function brewery(m,b) {
   m.box(7.62,.01,18.36,.08,1.04,.08,iron);
   m.box(7.62,1.05,18.36,.29,.31,.54,iron);
   m.box(7.77,1.21,18.37,.022,.088,.23,0xd34034);
-  planter(m,7.93,.1,16.92);
-  // A hanging basket on the utility pole between the patio and the corner.
-  m.box(15.24,3.77,15.68,.063,.06,.85,iron);
-  m.box(15.24,3.01,16.07,.042,.79,.04,iron);
-  planter(m,15.24,2.51,16.07);
 
   m.place(patio(b));
   m.box(-10.48,.01,.01,2.52,2.71,.12,block,stone);
@@ -208,10 +230,45 @@ function brewery(m,b) {
   // Black-stained pergola and twin rows of picnic tables.
   m.box(-2.87,-.04,2.85,17.27,.11,5.83,0xba9c7a);
   verge(-11.49,5.94,5.73,6.96,9.16);
-  const timber=0x392e28;
   for(const [x,z] of posts)m.box(x,.07,z,.16,2.65,.16,timber);
   for(const z of [.24,5.49])m.box(-1.53,2.72,z,14.55,.19,.18,timber);
   for(let i=0;i<32;i++)m.box(-8.78+i*.47,2.91,2.85,.13,.17,5.9,timber);
+}
+
+function breweryDetails(m,b) {
+  m.place(b);
+  for(const x of [-8.28,-3.93,-2.24,2.24,3.93,8.28]){
+    m.box(x,1.82,11.84,.12,.27,.18,iron);
+    m.box(x,1.81,11.88,.105,.02,.1,0xffe3a9);
+  }
+  planter(m,7.93,.1,16.92);
+  // A hanging basket on the utility pole between the patio and the corner.
+  m.box(15.24,3.77,15.68,.063,.06,.85,iron);
+  m.box(15.24,3.01,16.07,.042,.79,.04,iron);
+  planter(m,15.24,2.51,16.07);
+
+  // The angled information plaque is in the grass, clear of the brick path.
+  const [px,pz,w,d]=plaque;
+  m.box(px,.02,pz,.075,.84,.075,iron);
+  const plate=(x,z,h)=>[px+x,.86-.75*z+h,pz+z];
+  const inset=(l,r,D,h,col)=>m.face(plate(l,D,h),plate(r,D,h),plate(r,-D,h),plate(l,-D,h),0,col);
+  inset(-w/2,w/2,d/2,0,0xc6a276);
+  inset(-.21,.21,.119,.004,slate);
+  inset(.092,.19,.09,.008,white);
+  m.face(plate(-w/2,-d/2,0),plate(w/2,-d/2,0),plate(w/2,d/2,0),plate(-w/2,d/2,0),0,iron);
+  m.box(11.5,.77,11.435,.29,.21,.03,white);
+  m.box(11.5,.86,11.454,.29,.032,.015,slate);
+
+  m.place(patio(b));
+  m.box(8.65,1.16,.09,.38,.83,.19,0xca6037);
+  for(const x of [8.56,8.75])m.box(x,.02,.068,.048,1.14,.058,0xad5230);
+  const {rod}=sculpture(m,0,0);
+  for(const [x,z] of posts){
+    // The end braces span the patio. Interior braces meet the long beams.
+    const end=x===-8.4||x===5.34;
+    const top=end?[x,2.98,z+(z<1?.72:-.72)]:[x+.65,2.8,z];
+    rod([x,2.18,z],top,.075,.075,timber,4);
+  }
   for(const z of [1.93,4.29]){
     m.box(-1.53,2.89,z,14.55,.03,.03,iron);
     for(let i=0;i<19;i++){
@@ -226,9 +283,9 @@ function brewery(m,b) {
     for(let j=0;j<=n;j++)m.box(x+w*(j/n-.5),.07,z+d*(j/n-.5),.055,1.05,.055,iron);
   }
   for(const [x,z] of tables) {
-    m.box(x,.84,z,.78,.076,1.87,0x53504d);
+    m.box(x,.84,z,.78,.076,tableLength,0x53504d);
     for(const s of [-1,1]) {
-      m.box(x+s*.66,.47,z,.32,.074,1.87,0x53504d);
+      m.box(x+s*.66,.47,z,.32,.074,tableLength,0x53504d);
       m.box(x,.41,z+s*.61,1.59,.11,.085,iron);
       for(const k of [-1,1])m.box(x+s*.33,.07,z+k*.61,.08,.77,.09,iron);
     }
@@ -254,7 +311,8 @@ export function addDowntownColliders(circle,polygon,buildings) {
       for(const fence of serviceFence)rectangle(front,...fence);
       for(const rail of rails)rectangle(side,...rail);
       for(const [x,z] of posts)rectangle(side,x,z,.16,.16);
-      for(const [x,z] of tables)rectangle(side,x,z,1.64,1.87);
+      for(const [x,z] of tables)rectangle(side,x,z,1.64,tableLength);
+      rectangle(front,...plaque);
       rectangle(front,7.62,18.36,.29,.54);
     }
   }
@@ -318,6 +376,7 @@ export function buildDowntown(m,{b},layer) {
   const fn=match(b);
   if(!fn)return false;
   if(layer==='shell')fn(m,frame(b,fn));
+  if(layer==='details'&&fn===brewery)breweryDetails(m,frame(b,fn));
   return true;
 }
 
@@ -405,6 +464,8 @@ export function addDowntownSigns(scene,buildings) {
     marquee(c);
     label(shift(front,2.09,12.12),3.55,8.55,1.56,0,804,1024,192);
     foxBadge(c);
+    label(shift(front,-.45,11.966),1.51,.4,.4,16,1052,416,416);
+    label(shift(side,6.83,.163),1.5,.4,.4,16,1052,416,416);
     label(shift(side,-10.42,.134),3.59,1.95,1.95,16,1052,416,416);
     label(shift(side,9.93,.081),2.31,2.05,2.05,16,1052,416,416);
   }

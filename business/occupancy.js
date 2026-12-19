@@ -8,6 +8,8 @@ export function washApproach(x,z,angle){
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
   if(washApproach(x,z,angle))return true
+  // Keep the bend in Mount Washington Center's north service loop clear.
+  if(x===-300.59&&z===-344.55&&angle===-1.32728)return true
   // Keep most of the marked bays empty behind WesBanco, as on Water Street.
   if(x>=-15.4&&x<=25.6&&z>=119.6&&z<=154.3&&
     [-.54042,-.5586,-2.08994,-2.04991,-2.09407,-2.09086].includes(angle))

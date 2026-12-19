@@ -175,6 +175,7 @@ async function init(){
       if(spot)break
     }
     Object.assign(player,spot||startingPose,{onFoot:false,speed:0})
+    if(look)traffic.arrive(player)
     car.position.set(player.x,.03,player.z);car.rotation.set(0,player.a,0)
     drag=pitch=steering=slip=0;camAngle=player.a
     if(look&&Math.hypot(player.x-x,player.z-z)>8){

@@ -48,7 +48,7 @@ export function buildingMaterial(atlas,glass,door,smoked,plain){
     shader.fragmentShader='uniform sampler2D streetReflection;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec2 cell=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,${atlas.image.height/256}.));
       float tileId=cell.x+8.*cell.y;
-      if(tileId==${glass}. || tileId==${door}. || tileId==${smoked}. || (tileId>=${plain}.&&tileId<=84.)){
+      if(tileId==${glass}. || tileId==${door}. || tileId==${smoked}. || (tileId>=${plain}.&&tileId<=85.)){
         vec3 eye=normalize(vViewPosition);
         vec3 ray=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
         vec2 t=vec2(atan(ray.x,ray.z)*.159155+.5, .5+.625*ray.y);

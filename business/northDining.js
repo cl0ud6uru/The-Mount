@@ -285,9 +285,9 @@ function lifeline(m,b,near){
     gable(m,0,-1.738,12.911,23.768,3.023,1.986,0x625e59,snow,trim,63)
     gable(m,.466,11.637,6.33,3.891,2.794,.939,0x66615a,snow,trim,63)
     for(const x of [-4.245,-2.806,3.612,5.064])panes(m,x,1.027,9.622,.812,1.723,1,trim)
-    panes(m,.46,.742,13.184,1.093,1.371,2,trim,2)
+    panes(m,.46,.742,13.184,1.093,1.371,3,trim,2)
     fanlight(m,.46,2.113,13.253,.522,trim)
-    m.sign(4.196,1.702,9.613,.631,.259,{text:'695',ink:'#50504a'})
+    board(m,4.339,1.702,9.576,.592,.219,{text:'695',ink:'#50504a',font:'bold 1em Georgia'},snow,.067)
     m.place(shift(b,3.071,11.125,turn))
     entrance(m,0,.282,.077,1.257,2.237,trim,false)
     ramp(m,0,.268,.929,2.092,2.779)
@@ -297,7 +297,7 @@ function lifeline(m,b,near){
       for(let i=0;i<8;i++)panes(m,-9.301+i*2.635,1.054,.062,.921,1.564,1,trim)
     }
     m.place(b)
-    rose(m,.352,14.419,1.294)
+    rose(m,.407,14.716,1.563)
     rose(m,-.686,21.235,.648)
     return
   }
@@ -306,15 +306,24 @@ function lifeline(m,b,near){
     m.box(5.744*s,.066,9.391,.123,2.934,.151,trim)
     m.box(.466+s*2.887,2.778,11.576,.578,.132,3.982,snow)
     m.box(.461+s*2.612,.203,12.995,.087,2.654,.104,trim)
+    // Short exposed returns from the two gutters to the vestibule corners.
+    const {rod}=sculpture(m,.461,13.074)
+    rod([s*3.095,2.806,0],[s*3.095,2.651,0],.047,.047,steel)
+    rod([s*3.095,2.651,0],[s*2.608,2.524,0],.047,.047,steel)
     const x=s*1.926
     m.box(x,.018,19.091,.046,.271,.046,steel)
     m.box(x,.259,19.091,.145,.115,.238,iron)
     m.box(x,.264,18.961,.12,.104,.036,0xf8eac8)
   }
-  m.box(3.159,2.015,12.612,.243,.282,.154,steel)
-  m.box(5.226,.021,22.843,.346,.659,.376,0x869175)
-  m.place(shift(b,7.09,.746,turn))
-  for(let i=0;i<7;i++)curb(m,-8.712+i*2.888,0,1.633)
+  m.box(3.096,2.032,12.612,.123,.295,.152,iron)
+  m.box(3.219,2.065,12.612,.143,.184,.14,0xeadfbe)
+  m.box(3.219,2.249,12.612,.201,.069,.199,bronze)
+  const {rod,round}=sculpture(m,5.226,22.843)
+  rod([0,0,0],[0,.599,0],.184,.172,0x869175,8)
+  round(0,.593,0,.174,.076,.174,0xa9b59a,8,4)
+  // Leave the striped aisle beside the entrance ramp free of wheel stops.
+  m.place(shift(b,7.09,.79,turn))
+  for(let i=1;i<7;i++)curb(m,(i-3)*2.888,0,1.633)
   m.place(shift(b,0,-13.128,Math.PI))
   serviceDoor(m,-2.902,.01,trim)
 }
@@ -329,9 +338,9 @@ const chapel={
     walk(6.384,-.218,1.477,23.371)
     row(10.197,.79,7,turn,[3,6],2.888,0)
   },
+  // The ramp and landing are walkable up to the surveyed side wall.
   collide(solid,post){
     post(5.226,22.843,.198)
-    solid(3.621,11.125,.969,2.091)
   }
 }
 
@@ -376,6 +385,8 @@ function rearHall(m,b,near){
     m.box(.752+2.153*s,.008,18.273,.334,.229,.334,steel)
   }
   m.box(.751,.006,16.619,5.144,.067,4.314,cream,concrete)
+  m.box(0,4.063,14.462,17.274,.054,.055,steel)
+  m.box(.748,2.849,18.324,4.584,.146,.177,iron)
   m.place(shift(b,0,-18.803,Math.PI))
   serviceDoor(m,2.548,.073)
 }

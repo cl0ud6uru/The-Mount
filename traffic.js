@@ -1,6 +1,6 @@
 import {ky44Approach,ky44LaneOffset} from './ky44Approach.js'
 import {localParking} from './business/grounds.js'
-import {hitsTrafficCar,escapesTraffic} from './vehicleContact.js'
+import {carDiscsClear,hitsTrafficCar,escapesTraffic} from './vehicleContact.js'
 import {vacant} from './business/occupancy.js'
 // Local traffic uses the same directed centerlines as the roads. Cars are batched by
 // shape, with per-instance paint so 32 vehicles still take only three draw calls.
@@ -429,7 +429,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     visible=[...moving,...parked];
   }
 
-  function advance(v,player,dt){
+  function advance(v,player,dt,arriving){
     if(v.arrived) return;
     const {edge,next}=v;
     const quick=edge.slowLeft && v.leftLane ? 0 : v.quickPace||0;
@@ -459,6 +459,9 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       const x=o.x-v.x,z=o.z-v.z;
       const ahead=x*v.dx+z*v.dz,lateral=Math.abs(x*v.dz-z*v.dx);
       if(ahead>0 && ahead<(quick?62:28) && lateral<2.04) {
+        // On a map jump, retained traffic had no chance to brake for
+        // the new car in its lane. Start it at a safe approach speed.
+        if(arriving && o===player)v.speed=Math.min(v.speed,coastTo(0,ahead-7));
         const closing=Math.max(0,(o.speed||0)*(v.dx*o.dx+v.dz*o.dz||0));
         target=Math.min(target,Math.max(0,(ahead-6)*.76+closing),quick?coastTo(closing,ahead-7):Infinity);
       }
@@ -474,13 +477,29 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     locate(v);
   }
 
-  const update=(x,z,dt=0)=>{
-    const player={x,z},jump=distance2(player,last)>100**2;
+  let arrival=null;
+  const update=(x,z,dt=0,arriving=false)=>{
+    const player={x,z},jump=arriving||distance2(player,last)>100**2;
+    if(arrival && (x!==arrival.x || z!==arrival.z))arrival=null;
     refreshTime-=dt;
     if (jump || refreshTime<=0) {repopulate(player,jump);refreshTime=.48;}
     last=player;
-    for (const car of moving) advance(car,player,Math.max(0,Math.min(.10,dt)));
+    const step=Math.max(0,Math.min(.10,dt));
+    for(const car of moving){
+      // A turning car may enter from outside the forward braking cone.
+      // While the player remains at the arrival spot, check its next pose.
+      if(arrival && distance2(player,car)<10**2){
+        const next={...car};
+        advance(next,player,step,arriving);
+        if(carDiscsClear(x,z,arrival.a,(u,v,r)=>hitsTrafficCar(next,u,v,r,lengths[next.kind])))Object.assign(car,next);
+        else car.speed=0;
+      }else advance(car,player,step,arriving);
+    }
     draw(visible);
+  };
+  update.arrive=({x,z,a})=>{
+    arrival={x,z,a};
+    update(x,z,0,true);
   };
   update.hit=(x,z,radius=.8)=>visible.some(v=>hitsTrafficCar(v,x,z,radius,lengths[v.kind]));
   update.escapes=(from,to)=>escapesTraffic(visible,lengths,from,to);

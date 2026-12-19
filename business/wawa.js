@@ -200,6 +200,16 @@ function fuelTower(m,b){
   }
   m.place(b)
 }
+// Paired red discs above the pumps in the Oakbrooke sunset view.
+// Share one transparent tile across both faces of every crossbar.
+function islandMarkers(c,w,h){
+  c.fillStyle='#bc2933'
+  for(const x of [h/2,w-h/2]){
+    c.beginPath()
+    c.arc(x,h/2,h*.48,0,2*Math.PI)
+    c.fill()
+  }
+}
 function fuel(m,b,near){
   m.place(b)
   if(!near){
@@ -222,12 +232,18 @@ function fuel(m,b,near){
   for(const [j,x] of islands.entries()){
     if(!near)m.box(x,.006,0,1.433,.169,12.065,0xbfbab0,concrete)
     for(const s of [-1,1]){
-      const z=4.58*s
+      const z=4.58*s,column=2.361*s
       if(!near){
-        m.box(x,.141,s*2.361,.894,1.539,.894,clay,brick)
-        m.box(x,1.639,s*2.361,.951,.107,.956,sand)
-        m.box(x,1.721,s*2.361,.657,3.307,.659,white)
+        m.box(x,.141,column,.646,2.158,.646,clay,brick)
+        m.box(x,2.282,column,.704,.107,.704,sand)
+        m.box(x,2.367,column,.378,2.661,.378,white)
       }else{
+        m.box(x,2.884,column,1.031,.062,.056,iron)
+        for(const a of [0,Math.PI]){
+          m.place(shift(b,x,column,a))
+          m.sign(0,2.915,.034,1.421,.393,islandMarkers)
+        }
+        m.place(b)
         for(const u of [-2.681,2.681])m.box(x+u,4.889,z,.95,.082,.731,white,0,0,true)
         m.box(x,.173,s*1.327,.758,.912,.529,iron)
         m.box(x,1.091,s*1.327,.797,.12,.563,black)

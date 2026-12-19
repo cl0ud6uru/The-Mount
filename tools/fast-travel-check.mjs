@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import {Scene,Group} from 'three'
+import {addTraffic} from '../traffic.js'
+import {carDiscsClear} from '../vehicleContact.js'
+import {worldIndex} from '../physics.js'
+import {roads,buildings} from '../town.js'
+import {trees} from '../scenery.js'
+import {laneBias} from '../bardstown.js'
+import {dunkinPoliceParking} from '../policeSites.js'
+import places from '../data/places.json' with {type:'json'}
+import parking from '../data/parking.json' with {type:'json'}
+
+const index=worldIndex(roads,buildings,trees)
+const critter='Critter Connection',bullitt='Bullitt Automotive Care',spalding='Spalding Mattress Plus'
+// These curbside stops are close enough that a moving vehicle remains in
+// the simulation across both jumps. It can be clear at arrival yet too
+// close to stop before hitting the player a fraction of a second later.
+for(const [from,to,delay,heading] of [
+  [critter,bullitt,2,1.119-Math.PI],[bullitt,spalding,1,1.119-Math.PI],
+  [bullitt,critter,2,1.119],[spalding,bullitt,1,1.119]
+]){
+  for(const police of [false,true]){
+    const traffic=addTraffic(new Scene(),roads,parking,{
+      makePoliceCruiser:()=>new Group(),policeParking:dunkinPoliceParking,policeRandom:()=>police?0:1
+    })
+    let a=heading
+    traffic(166.58,140.38,0)
+    for(const [name,seconds] of [[from,delay],[to,3]]){
+      const [tx,tz]=places.find(p=>p.name===name).front
+      const h=index.nearest(tx,tz,true)
+      const dir=-h.dx*Math.sin(a)-h.dz*Math.cos(a)>=0?1:-1
+      const bias=laneBias(h.r,h.x,h.z,h.dx*dir)*dir
+      const x=h.x-h.dz*bias,z=h.z+h.dx*bias
+      a=Math.atan2(-h.dx*dir,-h.dz*dir)
+      const clear=()=>carDiscsClear(x,z,a,(u,v,r)=>index.hit(u,v,r)||traffic.hit(u,v,r))
+      assert(clear(),'Expected a clear arrival before jumping to '+name)
+      traffic.arrive({x,z,a})
+      for(let frame=0;frame<=30*seconds;frame++){
+        if(frame)traffic(x,z,1/30)
+        assert(clear(),'Traffic hit a stationary car at '+name+' after '+frame+' frames')
+      }
+    }
+  }
+}
+// Simulate a nose protruding into a cross street. The player center is
+// outside the normal following lane, but the front disc is in the way.
+{
+  const road={p:[[500,1000],[1600,1000]],type:'primary',lanes:1,oneway:true,width:6,name:'Test road'}
+  const traffic=addTraffic(new Scene(),[road])
+  const x=1000,z=1002.5,a=0
+  traffic(1000,1015)
+  traffic.arrive({x,z,a})
+  for(let i=0;i<450;i++){
+    traffic(x,z,1/30)
+    assert(carDiscsClear(x,z,a,traffic.hit),'A crossing car hit the front bumper after fast travel')
+  }
+  assert(traffic.hit(996,1000),'The crossing car should wait at the bumper')
+  let passed=false
+  for(let i=0;i<120;i++){
+    traffic(1000,1015,1/30)
+    if(traffic.hit(1000,1000))passed=true
+  }
+  assert(passed,'Cross traffic should resume when the player moves')
+}
+console.log('Checked nearby fast travel in both directions, quick cruisers and crossing traffic after arrival.')

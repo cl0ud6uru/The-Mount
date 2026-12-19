@@ -10,8 +10,9 @@ import {surface} from '../pavement.js'
 
 const whiteTrim=0xf5f3eb,red=0x9e5142,gray=0x88888c,limestone=0xe1d5bf
 
-// Bethany's two front porches match in detail, but the right entry is
-// shallower, with no freestanding columns or spire.
+// The main portico has four white columns. The smaller one has brick piers.
+const bethanyWings=[[-16.511,9.337,11.665,3.724,2.233],[16.566,9.508,12.195,3.322,1.983]]
+const bethanyRails=[-.401,.401]
 function wreath(m,x,y,z){
   const p=(i,r)=>[x+r*Math.cos(i*Math.PI/8),y+r*Math.sin(i*Math.PI/8),z]
   for(let i=0;i<16;i++)m.face(p(i,.156),p(i,.257),p(i+1,.257),p(i+1,.156),78,i%2?0x898165:0xb1ba7e)
@@ -20,7 +21,10 @@ function wreath(m,x,y,z){
 function bethanyMarker(m,b){
   m.place(shift(b,5.221,52.23,turn-.082))
   m.box(0,.009,0,3.147,1.869,.534,red,brick)
-  m.box(0,1.857,0,3.261,.095,.623,limestone)
+  // Recess the letter boards between the brick ends, above a projecting sill.
+  for(const s of [-1,1])m.box(s*1.447,.009,0,.269,1.858,.754,red,brick)
+  m.box(0,.343,0,2.656,.108,.767,0x844536,brick)
+  m.box(0,1.857,0,3.261,.095,.823,limestone)
   for(const a of [0,Math.PI]){
     m.place(shift(b,5.221,52.23,turn-.082+a))
     board(m,0,1.089,.296,2.632,1.269,bethanyLettering,black,.094)
@@ -38,7 +42,6 @@ function bethanyLettering(c,w,h){
 }
 function bethany(m,b,near){
   m.place(b)
-  const ends=[[-16.511,9.337,11.665,3.724,2.233],[16.566,9.508,12.195,3.322,1.983]]
   if(!near){
     // The low classroom range closes the back of the grassy courtyard.
     m.place(shift(b,.128,-4.801,turn))
@@ -48,14 +51,14 @@ function bethany(m,b,near){
     m.box(-10.299,-.017,-12.057,4.58,3.367,3.642,red,brick)
     courses(m,0,.027,1.011,23.815,3.184,red)
     for(let i=-3;i<=3;i++)sash(m,i*3.045,1.148,1.066,.953,1.411)
-    for(const [x,w,z,h,rise] of ends){
+    for(const [x,w,z,h,rise] of bethanyWings){
       const main=x<0,rear=main?-13.748:-12.585
       m.place(shift(b,x,z))
       m.box(0,-.033,(rear-z)*.5,w,h+.035,z-rear,red,brick)
       courses(m,0,.011,.012,w,h-.021,red)
       gable(m,0,(rear-z)*.5,w+.785,z-rear+.793,h-.027,rise,gray,red,whiteTrim,brick)
       m.box(0,.004,1.089,main?8.23:5.885,.289,2.187,white,concrete,concrete)
-      steps(m,0,.291,2.184,2.765,2,.323,[-.401,.401])
+      steps(m,0,.291,2.184,2.765,2,.323,bethanyRails)
       m.box(0,.283,.078,2.229,2.591,.131,whiteTrim)
       for(const s of [-1,1]){
         m.box(s*.511,.312,.151,1.006,2.411,.057,white)
@@ -82,8 +85,9 @@ function bethany(m,b,near){
     bethanyMarker(m,b)
     return
   }
-  for(const [x,w,z] of ends){
+  for(const [x,w,z] of bethanyWings){
     m.place(shift(b,x,z))
+    m.box(0,x<0?4.394:4.119,2.243,.361,.379,.076,whiteTrim,5)
     for(const s of [-1,1]){
       wreath(m,s*.502,1.941,.184)
       m.box(s*1.482,2.399,.095,.112,.169,.089,black)
@@ -98,7 +102,7 @@ function bethany(m,b,near){
     m.box(5.221+s*.925,.02,52.23,.129,.109,4.872,limestone,stone)
     m.box(5.221,.02,52.23+s*2.368,1.853,.109,.136,limestone,stone)
   }
-  m.box(5.221,.011,52.23,1.779,.042,4.609,0x705842)
+  m.box(5.221,.011,52.23,1.779,.042,4.609,0x818347)
   for(const x of [10.093,10.891])shrub(m,x,3.672,.787,1.521)
 }
 const bethanyBaptist={
@@ -108,9 +112,15 @@ const bethanyBaptist={
     solid(16.566,-.195,9.508,24.78)
     solid(.128,-4.801,25.398,11.602)
     solid(-10.299,-12.057,4.58,3.642)
-    solid(-16.511,12.754,8.23,2.187)
-    solid(16.566,13.284,5.885,2.187)
-    solid(5.221,52.23,3.147,.534,turn-.082)
+    // Both sets of steps lead between the rails and up to the double doors.
+    for(const [x,,z] of bethanyWings){
+      for(const s of [-1,1]){
+        if(x<0)solid(x+s*1.264,z+1.923,.197,.197)
+        solid(x+s*(x<0?3.767:2.815),z+1.923,x<0?.195:.339,x<0?.195:.344)
+      }
+      for(const u of bethanyRails)solid(x+u,z+2.507,.044,.367)
+    }
+    solid(5.221,52.23,3.163,.767,turn-.082)
   },
   plan({area,walk,tree,row}){
     area(-31.776,26.46,8.56,68.345,-.018)
@@ -134,7 +144,7 @@ const bethanyBaptist={
 
 // Walnut Avenue. Two steep roofs meet above the offset plan. A white
 // privacy fence hides the mechanical plant in the inside corner.
-const walnutBrick=0xa35b4a
+const walnutBrick=0x914d41
 function walnut(m,b,near){
   m.place(b)
   if(!near){
@@ -177,11 +187,20 @@ function walnut(m,b,near){
     m.box(8.876,.037,8.462,.117,1.733,.119,whiteTrim)
     return
   }
+  // White return ducts and the raised post caps visible above the screening.
+  for(const x of [4.811,7.219]){
+    m.box(x,1.92,8.151,.889,.484,2.436,whiteTrim)
+    m.box(x,1.819,9.221,.883,.481,.483,whiteTrim)
+  }
+  for(const [x,z] of [[2.781,11.087],[4.821,11.087],[6.861,11.087],[8.878,11.087],[8.876,8.462]])
+    m.box(x,1.724,z,.164,.069,.164,whiteTrim)
+  m.box(9.802,3.185,7.462,15.944,.128,.161,whiteTrim)
+  m.box(17.288,3.095,7.249,.091,.101,.525,whiteTrim)
   for(let j=0;j<5;j++){
     shrub(m,10.201+j*1.577,8.14,.981,1.147)
     shrub(m,18.391,6.101-j*1.174,.813,1.107)
-    shrub(m,-15.946+j*2.422,14.008,1.215,.811)
   }
+  for(const x of [-14.668,-11.737,-1.086])shrub(m,x,14.008,.814,1.118)
   shrub(m,17.888,7.342,1.159,2.015)
   for(const x of [2.623,3.49,4.429,8.574])shrub(m,x,11.637,.379,.315)
   m.box(5.619,.046,9.177,7.435,.045,4.104,0xcac0ae,0,73)
@@ -242,12 +261,14 @@ function calvary(m,b,near){
     courses(m,mid,.052,20.784,26.654,10.152,red)
     gable(m,mid,3.712,27.801,35.034,10.186,4.553,roofGray,red,whiteTrim,brick,metal)
     steeple(m,b,mid,9.364,15.108,2.421,9.191,whiteTrim)
-    // High clerestory with sloped head, a separate flat-fronted projection.
-    panes(m,mid,8.424,20.876,6.32,2.791,5,white,2,83)
-    m.face([mid-3.128,11.199,20.888],[mid+3.128,11.199,20.888],[mid,12.241,20.888],null,0,0x475267)
-    for(let i=-2;i<=2;i++)m.box(mid+i*1.211,11.177,20.923,.059,1.059-Math.abs(i)*.403,.069,white)
-    const {rod}=sculpture(m,mid,20.921)
-    for(const s of [-1,1])rod([s*3.15,11.188,0],[0,12.289,0],.048,.048,white)
+    // The five lights sit forward of the brick gable at z=21.069.
+    // Continue their four mullions into the sloped head above the transom.
+    m.box(mid,9.024,20.915,6.32,1.164,.286,white)
+    panes(m,mid,9.064,21.109,6.32,2.636,5,white,2)
+    m.face([mid-3.128,11.699,21.164],[mid+3.128,11.699,21.164],[mid,12.741,21.164],null,0,0x475267)
+    for(const i of [-1.5,-.5,.5,1.5])m.box(mid+i*1.2512,11.677,21.175,.059,1.064-Math.abs(i)*.417,.069,white)
+    const {rod}=sculpture(m,mid,21.175)
+    for(const s of [-1,1])rod([s*3.15,11.688,0],[0,12.741,0],.048,.048,white)
     flat(m,mid,21.216,21.027,1.759,8.963,sand,brick,0xb4a27f)
     courses(m,mid,.026,22.107,21.018,8.886,sand)
     cross(m,mid,2.722,22.185,4.602,0x282626,.292)
@@ -337,6 +358,9 @@ const calvaryCenter={
 // Armstrong Lane. The long metal wall is the side of the auditorium. The
 // glass entrance turns the corner where the approach lane passes the front.
 const aluminum=0xc9cacc,granite=0x686669,cap=0x474546
+// The striped access aisle leads straight onto the walk beside the metal wall.
+const parkingAisle=2,parkingPitch=3.167
+const parkingSigns=Array.from({length:11},(_,i)=>(i-5)*parkingPitch).filter((_,i)=>i!==parkingAisle)
 const lotLights=[[-9.085,49.604],[18.831,49.356],[53.356,49.603],
   [86.322,49.426],[58.697,4.546],[90.918,4.389],[102.441,18.957],[57.441,-14.03]]
 function southeast(m,b,near){
@@ -360,25 +384,24 @@ function southeast(m,b,near){
     // The high charcoal surround carries white lettering over a low band
     // of dark glazing. The corner entrance is angled towards the lot.
     flat(m,3.277,22.365,13.542,1.141,7.624,cap,brick,granite)
-    panes(m,3.007,.136,23.021,12.556,3.493,8,black,2,83)
+    panes(m,3.007,.136,23.021,12.556,3.493,8,black,2)
     for(const x of [1.36,5.347])entrance(m,x,.136,23.119,2.492,2.934,iron)
     m.sign(3.158,5.555,22.975,10.798,2.191,{text:'SOUTHEAST',sub:'CHRISTIAN CHURCH',ink:'#faf9f7'})
     m.place(shift(b,12.732,21.969,.367))
     m.box(0,.034,-1.426,6.031,7.591,2.987,cap,brick)
-    panes(m,0,.094,.142,5.814,3.534,4,black,2,83)
+    panes(m,0,.094,.142,5.814,3.534,4,black,2)
     entrance(m,0,.096,.225,2.572,2.868,iron)
     m.place(b)
     m.box(22.274,.013,19.733,14.219,3.617,.228,granite,brick)
-    panes(m,22.342,1.07,19.918,10.467,1.529,8,iron,2,83)
+    panes(m,22.342,1.07,19.918,10.467,1.529,8,iron,2)
     for(const x of [-3.536,9.948,15.598,28.972])m.box(x,.018,x<11?22.991:20.061,.55,x>20?5.591:7.731,.531,iron)
     for(const [x,z] of lotLights)lantern(m,x,z,9.557,true)
     return
   }
-  m.place(shift(b,29.463,-1.512,turn))
-  for(let j=-5;j<=5;j++){
-    const x=j*3.166
+  m.place(shift(b,29.463,-1.478,turn))
+  for(const x of parkingSigns){
     m.box(x,.011,1.039,.047,2.34,.045,granite)
-    board(m,x,2.077,1.066,.329,.525,{text:'P',sub:'ACCESSIBLE',paper:'#285b91'},white,.055)
+    board(m,x,2.077,1.066,.329,.525,{text:'♿',sub:'ACCESSIBLE',paper:'#285b91',border:'#fff'},white,.055)
   }
   for(const u of [-18.773,19.614])entrance(m,u,.046,.071,1.312,2.405,aluminum,false)
   m.place(shift(b,0,-22.711,Math.PI))
@@ -400,7 +423,7 @@ const southeastChristian={
     solid(3.277,22.365,13.542,1.141)
     solid(12.22,20.623,6.031,2.987,.367)
     for(const [x,z] of lotLights)post(x,z,.259)
-    for(let j=-5;j<=5;j++)post(30.502,-1.512-j*3.166,.037)
+    for(const x of parkingSigns)post(30.502,-1.478-x,.037)
   },
   plan({area,walk,row,tree}){
     const lot=0x868283
@@ -413,7 +436,7 @@ const southeastChristian={
     walk(21.107,21.65,17.98,3.206)
     walk(30.504,-1.183,2.436,44.124)
     walk(-21.946,20.41,13.302,5.682)
-    row(34.56,-1.478,11,turn,[],3.167,2)
+    row(34.56,-1.478,11,turn,[],parkingPitch,parkingAisle)
     row(79.828,19.066,22,0,[2,7])
     row(79.828,7.528,22,Math.PI,[2])
     row(79.828,1.683,22,0,[])

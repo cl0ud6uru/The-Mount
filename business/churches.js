@@ -4,7 +4,7 @@ import {surface} from '../pavement.js'
 import {fanlight,sash,handrail,ramp,steps,steeple} from './sanctuary.js'
 import {sculpture} from '../sissyPatio.js'
 
-const chalk=0xf8f5ed,pewter=0x76767c,graphite=0x445065,weathered=0x786b62
+const chalk=0xf8f5ed,pewter=0x76767c,graphite=0x606a7b,weathered=0x786b62
 const asphalt=0x827e79
 
 // 221 S Bardstown. The survey lists this as a church. The entrance in the
@@ -39,7 +39,7 @@ function bardstown(m,b,near){
     m.box(-1,.009,13.402,2.396,.263,2.563,white,concrete,concrete)
     ramp(m,-1,.272,14.68,2.396,1.993)
     gable(m,-1,13.357,4.467,2.908,2.747,.992,weathered,chalk,chalk,63)
-    m.box(-1,2.618,14.459,3.794,.165,.202,chalk)
+    m.box(-1,2.598,14.574,3.794,.185,.202,chalk)
     m.box(-1,.271,12.236,2.369,2.429,.192,white)
     m.box(-1,.261,12.349,1.893,2.108,.07,0x7d7c75)
     for(const x of [-1.463,-.537]){
@@ -69,14 +69,15 @@ function bardstown(m,b,near){
     m.box(-1+s*2.101,.001,12.423,.068,2.712,.072,white)
   }
   m.box(-1.463,1.409,12.477,.509,.358,.019,0x767983)
-  m.sign(-1,2.702,14.565,.478,.161,{text:'221',ink:'#313337'})
+  m.sign(-1,2.69,14.685,.478,.161,{text:'221',ink:'#313337'})
   for(const [x,y,z] of [[-1,2.97,14.693],[3.96,3.88,11.943],[9.013,3.08,11.942]]){
     m.box(x,y,z,.24,.261,.144,iron)
     m.box(x,y-.027,z,.189,.03,.126,0xffedb2,0,0,true)
   }
   // Timber landscape ties, condensers and conduits along the white wing.
   m.box(5.282,.022,13.057,8.891,.063,1.843,0x554230)
-  for(let j=0;j<3;j++)m.box(6.24,.052+j*.115,13.919,7.143,.102,.158,0x96806a)
+  for(const [x,w,n] of [[3.31,1.28,2],[5.19,2.44,4],[7.27,1.68,2],[8.97,1.68,3]])
+    for(let j=0;j<n;j++)m.box(x,.025+j*.112,13.899,w,.109,.158,j%2?0x9f8d75:0x8b775f)
   for(const [x,h] of [[4.683,1.083],[7.162,.731]]){
     m.box(x,.078,12.387,1.143,h,.549,0xd7d4ca)
     panel(m,x,.157,12.669,.691,h-.121,6)
@@ -118,14 +119,17 @@ const bardstown221={
     area(10.904,16.709,3.276,38.387,-.016,asphalt)
     area(-2.082,13.718,22.674,5.316,0,asphalt)
     walk(-1.884,15.065,14.767,1.337)
-    for(let j=0;j<9;j++)area(10.347,16.619+j*.697,1.873,.102,.357,0xf1ca64,surface.paint,.009)
+    // The yellow hatching encloses the mouth of the narrow side lane.
+    for(const s of [-1,1])area(10.71+s*1.11,18.68,.104,8.56,0,0xf1ca64,surface.paint,.009)
+    for(const z of [14.45,22.91])area(10.71,z,2.22,.104,0,0xf1ca64,surface.paint,.009)
+    for(let j=0;j<11;j++)area(10.71,15.17+j*.699,2.322,.102,.357,0xf1ca64,surface.paint,.008)
   }
 }
 
 
 // First Christian, 317 Fairlane Drive. Two survey polygons with slightly
 // different axes, linked by the low red-roofed covered walk.
-const roseBrick=0xa95f48,slate=0x777b86,concreteGray=0x96979f
+const roseBrick=0xa76e5b,slate=0x777b86,concreteGray=0x969bad
 function fairlaneHall(m,b,near){
   m.place(b)
   if(!near){
@@ -154,7 +158,7 @@ function fairlaneHall(m,b,near){
       m.box(s*6.071,.04,14.716,.071,3.098,.087,white)
     }
     gable(m,0,15.449,6.027,2.252,3.082,1.441,slate,0xffffff,white,16)
-    m.box(0,2.992,16.35,5.501,.121,.204,white)
+    m.box(0,2.982,16.35,5.501,.163,.204,white)
     // Small louvred roundel above the secondary pediment.
     rod([0,5.181,14.859],[0,5.181,14.958],.311,.31,chalk,16)
     rod([0,5.181,14.958],[0,5.181,14.967],.25,.25,pewter,16)
@@ -166,7 +170,7 @@ function fairlaneHall(m,b,near){
     return
   }
   for(let i=-3;i<=3;i++)m.box(0,5.163+i*.061,14.98,.482-.019*i*i,.029,.025,white)
-  m.sign(0,3.079,16.466,.411,.146,{text:'317',ink:'#343434'})
+  m.sign(0,3.064,16.466,.411,.146,{text:'317',ink:'#343434'})
   for(const s of [-1,1]){
     m.box(s*.092,1.315,14.876,.065,.072,.071,pewter)
     m.box(s*1.147,2.141,14.721,.178,.289,.133,iron)
@@ -175,7 +179,13 @@ function fairlaneHall(m,b,near){
     m.box(s*3.525,.021,15.485,5.195,.016,1.643,0x644a32)
     for(const z of [-11.46,-4.22,6.028])m.box(s*6.141,.032,z,.076,3.098,.092,white)
   }
-  for(let i=0;i<4;i++)m.box(-1.163+i*.741,4.476,9.525,.219,.296,.219,pewter)
+  // Two capped stacks on the chapel-facing slope, two vents on the ridge.
+  for(const z of [6.07,9.52]){
+    m.box(-3.78,4.43,z,.129,.552,.129,pewter)
+    m.box(-3.78,4.973,z,.253,.069,.253,iron)
+    m.box(0,6.325,z-1.27,.198,.214,.198,iron)
+    m.box(0,6.531,z-1.27,.32,.089,.32,iron)
+  }
 }
 
 function fairlaneChapel(m,b,near){
@@ -186,7 +196,8 @@ function fairlaneChapel(m,b,near){
     m.box(cx,-.032,2.9,10.637,1.251,18.681,0xd1caba,concrete)
     courses(m,cx,1.205,front+.015,10.565,3.18,roseBrick)
     gable(m,cx,2.839,11.328,19.514,4.377,3.443,slate,roseBrick,white,brick)
-    steeple(m,b,cx,8.838,8.148,1.575,5.003,0xe6e9ed)
+    // Expose the louvred base above the sanctuary ridge from Fairlane.
+    steeple(m,b,cx,11.275,8.958,1.575,5.003,0xe6e9ed)
     m.place(shift(b,.018,-9.139,turn))
     m.box(0,-.064,0,6.123,4.461,14.611,roseBrick,brick)
     m.box(0,.028,0,6.161,1.191,14.633,0xd1caba,concrete)
@@ -208,7 +219,7 @@ function fairlaneChapel(m,b,near){
     // Three flights share one wide landing. Four square porch columns stand
     // directly behind the handrails, leaving both door leaves unobstructed.
     m.box(0,.015,1.194,6.824,1.334,2.432,concreteGray)
-    steps(m,0,1.349,2.413,6.839,7,.298,posts,black)
+    steps(m,0,1.349,2.413,6.839,7,.298,posts,black,0xc5deff)
     m.box(0,1.331,.086,1.869,2.349,.121,white)
     for(const s of [-1,1]){
       m.box(s*.432,1.39,.158,.851,2.192,.053,chalk)
@@ -222,13 +233,15 @@ function fairlaneChapel(m,b,near){
     gable(m,0,1.243,7.309,2.848,4.161,2.326,slate,0xffffff,white,16)
     m.box(0,4.071,2.415,6.799,.159,.216,chalk)
     m.place(b)
+    m.box(-4.034,.005,21.142,.82,.064,.82,0xb4afa0,concrete,concrete)
     flagpole(m,b,-4.034,21.142,8.57,.239)
     return
   }
+  panel(m,cx,7.68,12.07,1.234,1.086,5)
   m.place(shift(b,cx,front))
   const {rod,round}=sculpture(m,0,0)
   for(const x of posts){
-    for(let j=0;j<7;j++){
+    for(let j=1;j<6;j++){
       const y=(1-j/7)*1.349
       m.box(x,y,2.562+j*.298,.024,.937,.029,black)
     }
@@ -266,7 +279,8 @@ const fairlane317={
     walk(-8.258,9.557,1.456,18.886,.013)
     walk(-8.321,.344,4.759,2.649)
     walk(-4.312,18.131,9.805,1.385)
-    walk(-8.243,1.624,1.417,21.824)
+    // The chapel's wider rear wing narrows the walk to the parking lot.
+    walk(-7.26,-7.845,1.417,16.937)
     tree(10.481,12.587,7.858)
   }
 }

@@ -104,7 +104,8 @@ const driveMarker=[11.843,29.443,-1.462]
 function dunkin(m,b,near){
   m.place(b)
   if(!near){
-    flat(m,0,0,11.804,16.074,5.232,cream,0,slate)
+    // Keep the kitchen roof cap behind the DD panel.
+    flat(m,0,-.09,11.804,15.894,5.232,cream,0,slate)
     // The short DD section steps up to a slatted wood corner tower.
     flat(m,-3.272,6.418,5.354,3.388,6.272,cream,0,slate)
     flat(m,2.661,5.309,6.579,5.639,7.753,cream,0,slate)
@@ -115,11 +116,10 @@ function dunkin(m,b,near){
     }
     m.sign(-4.036,5.299,8.162,2.381,1.346,doubleD)
     m.sign(2.634,7.025,8.166,4.596,.838,coffeeName)
-    for(let j=0;j<11;j++){
-      const y=4.36+j*.176
-      m.box(2.666,y,8.166,6.537,.171,.078,[0xb08055,0xdaae79,0xe7c189,0xbc905d][j%4])
-      if(j===2||j===5||j===8)m.box(.927+j*.356,y,8.217,j===5?3.941:2.363,.066,.036,j===5?pink:cream)
-    }
+    for(let j=0;j<11;j++)m.box(2.666,4.36+j*.176,8.166,6.537,.171,.078,[0xb08055,0xdaae79,0xe7c189,0xbc905d][j%4])
+    for(const x of [-.61,5.91])m.box(x,4.347,8.168,.125,3.406,.155,slate)
+    for(const [j,x,w,tint] of [[2,.63,2.353,pink],[2,3.83,4.005,cream],[5,1.69,4.37,cream],[8,.03,1.146,pink],[8,3.239,5.204,cream]])
+      m.box(x,4.41+j*.176,8.217,w,.066,.036,tint)
     panes(m,1.882,.162,8.191,7.549,3.563,7,aluminum,1,83)
     m.box(1.883,.911,8.261,7.544,.053,.071,aluminum)
     suspended(m,.417,3.817,8.209,12.582,1.036,slate,orange,4)
@@ -166,7 +166,14 @@ function dunkin(m,b,near){
   lantern(m,23.82,-16.703,7.442,true)
   clearance(m,b,-8.066,-21.613,Math.PI,orange)
   coffeeStation(m,b)
-  direction(m,b,-5.614,9.427,.212,'DD','#e96b2c','EXIT')
+  // Single orange return bracket on the small white exit marker.
+  m.place(shift(b,-5.614,9.427,.212))
+  m.box(.716,.012,0,.154,1.454,.173,orange)
+  m.box(0,1.377,0,1.59,.103,.177,orange)
+  m.box(-.078,.772,0,1.433,.605,.145,white)
+  m.sign(-.393,1.075,.083,.666,.359,doubleD)
+  m.sign(.287,1.075,.083,.604,.272,{text:'EXIT',ink:'#b73d21'})
+  m.place(b)
   arrows(m,16.725,1.213,0,2)
   arrows(m,-9.069,6.118,Math.PI)
   const {rod}=sculpture(m,10.269,29.348)
@@ -265,7 +272,8 @@ function kingRestaurant(m,b,near){
     flat(m,-.904,9.099,10.992,6.482,5.365,buff,0,slate)
     kingFacade(m,1.697,12.351,5.851)
     kingStone(m,1.614,12.382,6.054)
-    kingTower(m,-4.128,12.443,4.581)
+    // Project the wood cladding past the flat roof's metal drip edge.
+    kingTower(m,-4.128,12.468,4.581)
     m.box(-4.137,.006,12.451,4.581,3.071,.103,tomato)
     for(const y of [.796,1.544,2.292])m.box(-5.856,y,12.507,1.124,.018,.024,burgundy)
     panes(m,-4.657,.831,12.578,1.36,1.98,1,burgundy)
@@ -281,7 +289,7 @@ function kingRestaurant(m,b,near){
     entrance(m,-4.422,.057,.278,2.598,2.817,iron)
     panes(m,-1.86,.839,.118,1.914,1.926,2,iron)
     suspended(m,-2.649,3.142,.207,7.488,1.122,aluminum,aluminum,4)
-    board(m,-.038,3.337,1.323,1.719,.326,{text:'BURGER KING',ink:'#633726'},aluminum,.152)
+    board(m,-.82,3.286,1.334,3.753,.483,{text:'BURGER KING',ink:'#575552',paper:'#eae9e3'},aluminum,.152)
     m.place(shift(b,4.628,0,turn))
     kingFacade(m,-9.167,.01,6.312)
     kingStone(m,-9.178,.036,6.336)
@@ -317,6 +325,8 @@ function kingRestaurant(m,b,near){
   m.place(b)
   for(const x of [-2.348,2.431])vent(m,x,5.517,-5.22,1.964,1.836,.673)
   for(const z of [2.613,6.5])bollard(m,8.176,z,amber)
+  // Leave the blue access aisle and the route to the side doors clear.
+  for(let i=0;i<8;i++)if(i!==4)m.box(9.78,.012,-.167+(i-3.5)*3.023,.189,.107,1.762,ash,66,66)
   planting(m,-.692,14.574,10.699,1.05,8,.633)
   planting(m,12.546,14.256,6.335,2.518,5,.673)
   planting(m,28.904,11.621,8.423,2.731,6,.722)
@@ -441,6 +451,18 @@ function roastBand(m,x,z,w,overhang=.193){
   m.box(x,2.945,z+overhang*.5,w,.568,overhang,roastRed,0,0,true)
   m.box(x,3.432,z+overhang,w+.038,.111,.123,0xdd3541)
 }
+// The two driveway markers are legible from both Village Lane and the bypass.
+function roastDirection(m,b,x,z,a,label){
+  m.place(shift(b,x,z,a))
+  for(const u of [-.611,.611])m.box(u,.02,0,.088,.614,.089,iron)
+  m.box(0,.55,0,1.59,.827,.158,roastRed,0,0,true)
+  for(const angle of [a,a+Math.PI]){
+    m.place(shift(b,x,z,angle))
+    m.sign(-.417,.963,.089,.608,.603,roastHat)
+    m.sign(.318,.963,.089,.837,.337,{text:label})
+  }
+  m.place(b)
+}
 function roastRestaurant(m,b,near){
   m.place(b)
   if(!near){
@@ -504,8 +526,8 @@ function roastRestaurant(m,b,near){
   m.box(3.455,.021,7.591,.615,.044,.836,steel)
   planting(m,-8.749,7.342,10.329,1.026,4,.468)
   planting(m,26.559,22.482,11.762,1.423,7,.611)
-  direction(m,b,22.148,24.205,-.682,'Arby’s','#c32d3d','ENTER')
-  direction(m,b,10.687,25.836,.692,'Arby’s','#c32d3d','EXIT')
+  roastDirection(m,b,22.148,24.205,-.682,'Enter')
+  roastDirection(m,b,10.687,25.836,.692,'Exit')
   clearance(m,b,16.803,-5.139,.051,roastRed)
   orderStation(m,b,11.126,-7.616,2.202,roastRed)
   lantern(m,29.57,-14.733,7.621)

@@ -47,7 +47,9 @@ function stackedStone(m,x,z){
 function portal(m,near,endWall=false){
   // The white crest bridges a gap above the stucco. The stepped piers
   // flank a recessed entrance, one facing the lot and one at the short end.
-  const w=endWall?4.773:4.91
+  // The parking-side coping sits below the long parapet. At the short
+  // end the coping clears the roof and the whole portal stands taller.
+  const w=endWall?4.773:4.91,cap=endWall?5.715:4.862
   if(!near){
     for(const side of [-1,1]){
       const x=side*(w*.5-.403)
@@ -56,14 +58,14 @@ function portal(m,near,endWall=false){
       m.box(x,1.939,.868,.98,.091,2.097,0x765a44)
       sconce(m,x,1.799,2.671)
     }
-    m.box(0,2.986,.824,w,2.44,1.812,terra,0,3,true)
-    m.box(0,5.42,.869,w+.109,.116,1.904,ridge)
+    m.box(0,2.986,.824,w,cap-2.986,1.812,terra,0,3,true)
+    m.box(0,cap-.006,.869,w+.109,.116,1.904,ridge)
     m.box(0,2.934,1.944,w-1.264,.294,1.562,trim,0,0,true)
     m.box(0,3.212,1.954,w-1.304,.056,1.567,0x625446)
     m.sign(0,3.485,2.752,2.94,.443,letters)
-    m.sign(0,5.008,1.961,1.889,1.677,bell)
+    m.sign(0,cap-.047,1.961,1.889,1.677,bell)
     entrance(m,endWall?.377:0,.045,.068,endWall?1.19:1.85,2.55,trim,!endWall)
-    const crest=i=>[w*1.101*(i/20-.5),5.622+.786*Math.sin(Math.PI*i/20)**2]
+    const crest=i=>[w*1.101*(i/20-.5),cap+.49+.786*Math.sin(Math.PI*i/20)**2]
     for(let i=0;i<20;i++){
       const [u,y]=crest(i),[v,Y]=crest(i+1)
       const a=[u,y,1.83],b=[v,Y,1.83],c=[v,Y+.265,1.83],d=[u,y+.265,1.83]
@@ -74,7 +76,9 @@ function portal(m,near,endWall=false){
       if(!i)m.face(back(a),a,d,back(d),0,cream)
       if(i===19)m.face(b,back(b),back(c),c,0,cream)
     }
-    for(const x of [-1.88,1.88])m.box(x,5.512,1.589,.127,.384,.161,0xb2aca4)
+    for(const x of [-1.88,1.88])for(const z of [1.349,1.723])
+      m.box(x,cap+.095,z,.127,.598,.141,cream)
+    for(const x of [-.384,.384])m.box(x,cap-.439,1.829,.098,.644,.205,iron)
     return
   }
   m.box(0,2.826,.93,.69,.045,.484,0xffecc1,0,0,true)
@@ -84,7 +88,12 @@ function portal(m,near,endWall=false){
     rod([side*.976,4.511,1.754],[side*1.45,3.254,2.484],.024,.024,iron,5)
     m.box(side*.976,4.434,1.761,.116,.139,.126,iron)
     m.box(side*1.167,3.23,2.676,.047,.157,.053,iron)
-    m.box(side*.384,4.597,1.829,.098,.644,.205,iron)
+  }
+  if(!endWall){
+    // Two paper notices on the right leaf of the double doors.
+    panel(m,.261,1.633,.132,.206,.314,0,cream)
+    panel(m,.633,1.709,.132,.228,.219,0,white)
+    panel(m,.633,1.762,.138,.079,.079,0,0x445240)
   }
 }
 function shades(m,x,z,w){
@@ -97,6 +106,13 @@ function shades(m,x,z,w){
     rod([u,3.78,0],[u,3.018,.697],.02,.02,black,5)
     m.box(x+u,3.71,z+.029,.135,.133,.099,iron)
   }
+}
+// Amber pendant shades visible below the transoms, on the same plane as
+// the dining-room glazing. No additional lights or transparent materials.
+function pendant(m,x,z){
+  panel(m,x,1.975,z,.015,.277,0,trim)
+  m.face([x-.083,1.847,z],[x+.083,1.847,z],[x+.038,1.975,z],[x-.038,1.975,z],0,0xfba74d)
+  panel(m,x,1.825,z,.132,.022,0,0xffdfa3)
 }
 // Scored crosses along the brown parapet and on the recessed stucco panel.
 function scoring(m,x,y,z,w,h,n,tint){
@@ -191,6 +207,9 @@ function dining(m,b,near){
   if(!near)return
   for(const x of [-8,3,9])vent(m,x,5.592,.217,2.705,1.983,.633)
   scoring(m,0,4.317,4.993,24.782,1.021,11,0x816957)
+  for(const x of [-10.51,-9.99,-8.86,-7.52,-6.18])pendant(m,x,5.078)
+  m.place(shift(b,-12.38,0,-turn))
+  pendant(m,-3.294,.115)
   m.place(shift(b,end,0,-turn))
   scoring(m,0,4.317,.017,9.861,1.021,5,0x816957)
   m.place(b)

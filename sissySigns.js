@@ -41,8 +41,8 @@ export function addCourtArt(scene,frame,marquee,pylon){
   for(let i=0;i<2;i++){
     const y=382+i*247
     rect(0,y,608,234,white)
-    const lines=i?['SISSY’S TACOS   ZOE’S ICE CREAM','BURRITOS    CHEESESTEAKS','BURGERS   GYROS   DOGS','OPEN  7  DAYS      12 - 8 PM']:
-      ['WWW SISSYSTACOS  COM','CARRYOUT       DELIVERY','NEW INDOOR SEATING W/ A/C','GOD LOVES U !']
+    const lines=i?['SISSY’S TACOS + ZOE’S ICE CREAM','BURRITOS    CHEESESTEAKS','BURGERS   GYROS   DOGS','OPEN  7  DAYS      12 - 8 PM']:
+      ['WWW.SISSYSTACOS.COM','CARRYOUT       DELIVERY','NEW INDOOR SEATING W/ A/C','GOD LOVES U !']
     for(let j=0;j<4;j++){
       rect(0,y+57*j,608,2,'#d2cbb9')
       text(lines[j],304,y+33+j*56,569,59,black,'Impact, Arial, sans-serif')
@@ -79,17 +79,34 @@ export function addCourtArt(scene,frame,marquee,pylon){
     for(let i=0;i<19;i++)oval(.724*Math.sin(i*3.5),-.078-(i%5)*.126,.057,.022,white)
     c.restore()
   }
+  // Sunset and thatched stall on the orange banner next to the pylon.
+  function fruitShack(x,y,name,bottom){
+    const sky=c.createLinearGradient(0,y,0,y+205)
+    sky.addColorStop(0,'#ffdf85');sky.addColorStop(.65,'#ec8150');sky.addColorStop(1,'#77362d')
+    rect(x+3,y+3,354,217,sky)
+    oval(x+68,y+96,45,45,'#fff4ab')
+    for(let k=0;k<9;k++)rect(x+3,y+137+k*9,354,3,k%2?'#fda142':'#582d21')
+    for(const u of [x+110,x+241])rect(u,y+62,10,143,'#693923')
+    for(let k=-9;k<=9;k++){
+      c.beginPath();c.moveTo(x+180,y+8);c.lineTo(x+175+k*11,y+76)
+      c.lineTo(x+187+k*11,y+76);c.fillStyle=k%2?'#d29342':'#f5bf62';c.fill()
+    }
+    rect(x+30,y+79,300,103,'#975132')
+    text(name,x+180,y+107,285,49,red,condensed,cream)
+    text(bottom,x+180,y+157,262,44,white,condensed,black)
+  }
   const vendors=[
     ['COLTDADDY’S','CHEESE STEAKS','#f3ad4b',red],
-    ['MADELEINE’S','BURGERS & DOGS','#e75439',white],
+    ['MADELEINE’S','FRUIT SHACK','#e75439',white],
     ['SISSY’S','TACOS',black,white],
-    ['Zoe’s','Ice Cream','#4aaec2',pink],
-    ['Tyson’s','CHOCOLATE SHOP','#83b64e',red]
+    ['Zoe’s','Ice Cream','#74c5c6',pink],
+    ['Tyson’s','KNOCKOUT SUBS','#83b64e',red]
   ]
   const banners=vendors.map(([name,bottom,bg,ink],i)=>{
     const x=912+376*(i%3),y=380+245*Math.floor(i/3)
     rect(x,y,360,223,cream);rect(x+3,y+3,354,217,bg)
-    if(i===2)paintSissyLogo(c,x+2,y+2,356,219)
+    if(i===1)fruitShack(x,y,name,bottom)
+    else if(i===2)paintSissyLogo(c,x+2,y+2,356,219,black)
     else if(i===3){
       sundae(x+65,y+94,70)
       text(name,x+222,y+73,228,95,ink,serif,white)
@@ -106,8 +123,8 @@ export function addCourtArt(scene,frame,marquee,pylon){
   panel(banners[3],22.989,.548,7.54,1.64,.89,Math.PI/2)
   rect(1664,628,360,217,white);text('ORDER',1844,686,318,88,red);arrow(1844,771,215,-1)
   for(const z of [6.476,8.494])panel([1664,628,360,217],22.992,1.646,z,.314,.432,Math.PI/2)
-  rect(651,681,216,166,'#16151e')
-  text('580',759,764,194,128,white,condensed)
+  rect(651,681,216,166,white)
+  text('580',759,764,194,143,black,condensed)
   panel([651,681,216,166],21.003,1.122,14.708,.186,.143)
 
   // The large white trailer menu. Keep the same two-column split and the
@@ -143,21 +160,34 @@ export function addCourtArt(scene,frame,marquee,pylon){
   rect(492,1448,483,51,black)
   text('SISSYSTACOS.COM     •     WE CATER',733,1475,456,29,white,condensed)
   panel([0,880,984,627],17.245,.611,8.75,2.665,1.622)
-  // Three freestanding vendor boards, each with its own color and heading.
-  for(let i=0;i<3;i++){
-    const x=1000+i*348
-    rect(x,880,341,649,['#f1b26d','#faf2cc','#d74937'][i])
-    const labels=[
-      ['THE CLASSIC','THE PHILLY SPECIAL','THE MIRANDA','THE MADELEINE','THE BIG CHARGER'],
-      ['CHEESE STEAK','NACHOS','BREAKFAST','CHEESE GRITS','NACHOS'],
-      ['HALF POUND','BURGERS','ALL BEEF DOGS','SPECIALTY','BURGERS']
-    ][i]
-    labels.forEach((name,j)=>{
-      const top=925+j*95
-      text(name,x+170,top,309,33,[black,red,'#d5ea84'][i],condensed)
-      lines(x+19,top+27,301,4,i===2?'#fadaa9':'#8b684b',10)
-    })
-    sandwich(x+166,1454,81)
+  // The center strip is about half as wide as either menu beside it.
+  rect(1000,880,1038,649,'#744134')
+  rect(1000,880,410,649,'#f1b26d')
+  const specials=['THE CLASSIC','THE PHILLY SPECIAL','THE MIRANDA','THE MADELEINE','THE BIG CHARGER']
+  specials.forEach((name,j)=>{
+    const top=912+j*98
+    text(name,1174,top,302,34,black,condensed)
+    lines(1020,top+25,365,4,'#976e4d',11)
+  })
+  sandwich(1294,1461,72)
+  text('COLTDADDY’S',1294,1507,205,25,red,serif)
+  lines(1020,1402,150,8,'#976e4d',12)
+  rect(1416,880,206,649,cream)
+  rect(1416,880,206,106,'#94bf5e')
+  text('Tyson’s',1519,912,179,51,red,serif,white)
+  text('KNOCKOUT SUBS',1519,964,189,23,white,condensed,red)
+  sandwich(1519,1084,82)
+  text('CHEESESTEAK',1519,1115,193,43,'#fed759',condensed,black)
+  text('NACHOS',1519,1161,190,49,red,condensed)
+  for(const [j,label] of ['BREAKFAST BURRITOS','GREEK GYROS','ITALIAN SUB'].entries()){
+    text(label,1519,1217+j*106,186,29,red,condensed)
+    lines(1427,1241+j*106,182,5,'#847875',10)
+  }
+  rect(1628,880,410,649,'#d74937')
+  text('MADELEINE’S',1833,925,386,69,'#80b94f',condensed,white)
+  for(const [j,label] of ['Half Pound Burgers','All Beef Dogs','Specialty Burgers'].entries()){
+    text(label,1833,999+j*178,377,42,'#a9cf60',serif,'#77362d')
+    lines(1650,1034+j*178,361,8,'#fadaa9',15)
   }
   panel([1000,880,1038,649],21.24,.081,9.455,2.211,1.474)
   const board=(x,bg,fg,rows)=>{
@@ -192,7 +222,7 @@ export function addCourtArt(scene,frame,marquee,pylon){
     rect(x-101,1554,204,245,red)
     sandwich(x,1683,64)
     text(label,x,1592,188,40,white,condensed,black)
-    text(i===2?'TACOS':'HOT DOG',x,1755,187,42,'#f2c143',condensed,black)
+    text(['CONEY DOG','HOT DOG','TACOS'][i],x,1755,187,42,'#f2c143',condensed,black)
     panel([x-101,1554,204,245],i===2?20.4:15.566,i===1?1.068:1.81,8.753,.446,.524)
   }
   rect(989,1885,545,87,'#cf4a32')

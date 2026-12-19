@@ -1,9 +1,9 @@
 // Flatlick Road, Sunnyside Drive and the church grounds at Stringer Lane.
 import {shift,turn,white,iron,black,brick,shingle,stone,concrete,panel,
-  panes,gable,courses,shrub,entrance,board,pylon,rail} from './kit.js'
+  panes,gable,courses,shrub,entrance,board,rail} from './kit.js'
 import {arch} from './banking.js'
 import {type} from './lettering.js'
-import {steps,handrail} from './sanctuary.js'
+import {steps,handrail,reservedBay} from './sanctuary.js'
 import {sculpture} from '../sissyPatio.js'
 import {surface} from '../pavement.js'
 
@@ -116,7 +116,16 @@ function methodist(m,b,near){
     courses(m,0,.01,.014,16.937,3.5,redBrick)
     for(const x of [-6.073,-3.115,3.115,6.073])darkPane(m,x,.081,1.233,2.184,.719)
     entrance(m,0,.036,.064,1.914,2.504,bronze)
-    pylon(m,b,-13.95,57.062,turn-.067,2.918,1.316,.56,methodistBoard,white,.104,1.427)
+    // The thin, two-sided Flatlick board hangs between capped white posts.
+    m.place(shift(b,-13.95,57.062,turn-.067))
+    for(const x of [-1.407,1.407]){
+      m.box(x,0,0,.104,1.916,.119,white)
+      m.box(x,1.903,0,.162,.055,.165,white)
+      m.box(x,.002,0,.271,.052,.271,limestone)
+    }
+    board(m,0,1.218,0,2.728,1.316,methodistBoard,white,.084)
+    m.place(shift(b,-13.95,57.062,-turn-.067))
+    m.sign(0,1.218,.05,2.688,1.276,methodistBoard)
     return
   }
   for(const [x,z,a] of [[-2.421,-22.548,Math.PI],[14.35,-6.67,turn]]){
@@ -125,6 +134,9 @@ function methodist(m,b,near){
     entrance(m,0,.02,.074,1.267,2.316,bronze,false)
   }
   m.place(b)
+  m.sign(-13.194,3.216,20.889,.564,.184,{text:'253',ink:'#3e3833'})
+  m.box(-15.617,.019,20.908,.459,.398,.462,iron)
+  shrub(m,-15.617,20.908,.242,.257,.398)
   for(const x of [-10.939,12.588,-7.005,8.61])m.box(x,.011,Math.abs(x)>9?20.47:21.46,.095,4.528,.088,0xdfd8ce)
   for(const s of [-1,1]){
     for(let i=0;i<12;i++){
@@ -146,6 +158,7 @@ const flatlickMethodist={
     solid(.804,21.52,8.973,1.866)
     solid(-6.353,5.042,19.216,25.618)
     solid(-15.611,19.16,.701,2.854)
+    solid(-15.617,20.908,.459,.462)
     solid(-2.411,-16.857,11.017,11.346)
     solid(12.936,2.55,2.802,27.89)
     solid(14.089,6.677,3.58,16.989)
@@ -200,18 +213,19 @@ function stoneLight(m,x,z){
   m.box(x,y-.069,z+.075,1.161,.088,.203,limestone)
 }
 function christ(m,b,near){
-  const red=0xc69575,roof=0x3c3f44,front=7.575
+  const red=0xc69575,roof=0x3c3f44,front=7.575,clay=0xe2edf0
   m.place(b)
   if(!near){
     m.box(0,-.059,-1.51,13.275,4.785,18.17,red,67)
     m.box(0,.014,-1.514,13.311,1.033,18.23,limestone,stone)
-    courses(m,0,1.06,front+.012,13.275,3.656,0xfce9d5,67)
+    courses(m,0,1.06,front+.012,13.275,3.656,clay,67)
     m.box(0,1.021,-1.519,13.367,.103,18.308,limestone)
-    gable(m,0,-1.498,14.194,18.932,4.692,2.422,roof,0xfce9d5,brown,67)
+    gable(m,0,-1.498,14.194,18.932,4.692,2.422,roof,clay,brown,67)
+    gableCourses(m,4.652,7.824,3.442,1.231,2,67,clay)
     for(const s of [-1,1]){
       stoneLight(m,s*3.852,front+.05)
       m.place(shift(b,s*6.639,-1.509,s*turn))
-      courses(m,0,1.047,.012,18.127,3.658,0xfce9d5,67)
+      courses(m,0,1.047,.012,18.127,3.658,clay,67)
       for(const x of [-6.479,-2.164,2.164,6.479]){
         panes(m,x,1.793,.072,1.047,1.799,2,bronze,3)
         const y=3.592
@@ -259,10 +273,12 @@ function christ(m,b,near){
       for(let j=0;j<12;j++)m.box(s*2.11,1.438+j*.237,z,.133,.019,.032,black)
     }
   }
+  m.box(-5.705,2.69,7.615,.352,.479,.04,white)
+  for(let i=1;i<=3;i++)m.box(9.164,.023,-4.557+(4-i)*2.886,.221,.115,1.928,limestone,concrete,concrete)
   m.box(4.046,0,9.252,.113,1.02,.112,0x735343)
   shrub(m,4.046,9.252,.833,1.314,.702)
   m.place(shift(b,0,-10.605,Math.PI))
-  courses(m,0,1.056,.004,13.279,3.657,0xfce9d5,67)
+  courses(m,0,1.056,.004,13.279,3.657,clay,67)
   entrance(m,-3.556,.037,.092,1.166,2.326,bronze,false)
 }
 const pewterGray=0x77767a
@@ -298,6 +314,19 @@ const sunnysideChrist={
 // St Francis Xavier. The round window faces Old Mill. The glass passage
 // leads to the brick hall along Stringer Lane, east of the transverse nave.
 const terra=0xbb6249,ashlar=0xe1d8c8,coping=0x4d4041
+const frontBoards=[[-14.246,1.651],[26.738,1.116]]
+function parishDirections(c,w,h){
+  c.fillStyle='#1e3264'
+  c.beginPath()
+  c.moveTo(0,h*.23)
+  c.quadraticCurveTo(w*.5,-h*.18,w,h*.23)
+  c.lineTo(w,h)
+  c.lineTo(0,h)
+  c.fill()
+  type(c,'ST. FRANCIS XAVIER',w*.5,h*.325,w*.825,h*.157)
+  type(c,'←     →',w*.5,h*.586,w*.897,h*.313)
+  type(c,'CATHOLIC CHURCH',w*.5,h*.844,w*.83,h*.148)
+}
 function roseWindow(c,w,h){
   c.save()
   c.translate(w/2,h/2)
@@ -312,11 +341,12 @@ function roseWindow(c,w,h){
   ring(.878,'#151d27')
   ring(.831,'#778296')
   c.clip()
-  const colors=['#535b6f','#818195','#6b7386','#99a1b7','#616f80','#8e98ac']
-  for(let i=0;i<29;i++)for(let j=0;j<29;j++){
-    c.fillStyle=colors[(i*17+j*3+i*j)%colors.length]
-    c.fillRect(-.87+i*.061,-.87+j*.061,.061,.061)
-  }
+  const reflection=c.createLinearGradient(0,-1,0,1)
+  reflection.addColorStop(0,'#65667a')
+  reflection.addColorStop(.54,'#9298a2')
+  reflection.addColorStop(1,'#5d6264')
+  c.fillStyle=reflection
+  c.fillRect(-1,-1,2,2)
   for(const s of [-1,1]){
     c.fillStyle='#181e29'
     c.fillRect(s*.275-.023,-1,.046,2)
@@ -324,16 +354,22 @@ function roseWindow(c,w,h){
   }
   c.restore()
 }
-// Keep the limestone blocks at the same scale up to the ridge. Each course
-// ends in a triangle under the rake so the masonry cannot spill onto the roof.
-function limestoneGable(m){
-  const w=3.472,h=1.691,z=25.352
-  for(let i=0;i<5;i++){
-    const inner=(4-i)*w,y=4.009+i*h
-    for(let j=i-4;j<4-i;j++)panel(m,(j+.5)*w,y,z,w,h,stone,ashlar)
-    m.face([-inner-w,y,z],[-inner,y,z],[-inner,y+h,z],null,stone,ashlar)
-    m.face([inner,y,z],[inner+w,y,z],[inner,y+h,z],null,stone,ashlar)
+// Stop each course at the rake instead of stretching one masonry panel
+// across the whole gable.
+function gableCourses(m,base,z,w,h,n,skin,tint){
+  for(let i=0;i<n;i++){
+    const tiles=n-i-1,inner=tiles*w,y=base+i*h
+    for(let j=-tiles;j<tiles;j++)panel(m,(j+.5)*w,y,z,w,h,skin,tint)
+    m.face([-inner-w,y,z],[-inner,y,z],[-inner,y+h,z],null,skin,tint)
+    m.face([inner,y,z],[inner+w,y,z],[inner,y+h,z],null,skin,tint)
   }
+}
+// Stringer Lane has one access aisle by the road and two against the
+// church. Derive the paint and wheel stops from the same bay centres.
+const pitch=3.486,streetRow=-5.591,churchRow=-5.622
+function stringerAisle(area,x,z,s){
+  for(let i=-2;i<=2;i++)area(x+i*.927,z,3.67,.102,.342-s*turn,white,surface.paint,.009)
+  for(const offset of [-pitch,pitch])reservedBay(area,x,z+offset,s)
 }
 function francis(m,b,near){
   m.place(b)
@@ -345,7 +381,7 @@ function francis(m,b,near){
     m.place(b)
     m.box(0,.012,6.251,35.001,4.041,37.695,ashlar,stone)
     gable(m,0,6.309,35.839,38.372,4.018,8.437,slate,ashlar,coping)
-    limestoneGable(m)
+    gableCourses(m,4.009,25.352,3.472,1.691,5,stone,ashlar)
     for(const y of [.012,2.012])courses(m,0,y,25.107,34.975,2,ashlar,stone,3.479)
     m.box(0,-.041,24.823,10.391,6.595,4.354,terra,brick)
     courses(m,0,.845,27.009,10.389,5.693,terra)
@@ -370,10 +406,12 @@ function francis(m,b,near){
     m.place(shift(b,-23.304,11.927,-turn))
     // Projecting brick piers frame the pointed sanctuary window.
     m.box(0,.01,.446,4.016,9.345,1.004,ashlar,stone)
+    courses(m,0,.021,.962,3.713,9.237,ashlar,stone)
     gable(m,0,.607,5.181,1.714,9.082,1.244,slate,ashlar,coping,stone)
     panes(m,0,.922,1.017,2.567,3.621,3,bronze,5)
     m.face([-1.286,4.539,1.047],[1.286,4.539,1.047],[0,5.121,1.047],null,0,0x2c3439)
     lintel(m,0,4.492,1.068,2.574,.597,limestone)
+    m.box(0,.784,1.023,2.824,.121,.235,limestone)
     for(const x of [-1.896,1.896])m.box(x,.011,.716,.524,9.117,1.059,terra,brick)
     // A sheltered drop-off runs directly through the rear gable.
     m.place(shift(b,0,-12.598,Math.PI))
@@ -395,8 +433,24 @@ function francis(m,b,near){
     panes(m,0,.762,2.582,2.981,2.537,4,white,2)
     m.place(b)
     panes(m,-25.645,.772,.397,4.876,2.468,5,iron,2)
+    // The low directional board and the notice by the steps have two
+    // posts each. Keep the lettering and supports in the same layer.
+    for(const [x,w] of frontBoards){
+      for(const s of [-1,1])m.box(x+s*(w/2-.043),0,28.783,.069,1.521,.086,black)
+      if(x<0){
+        m.box(x,.761,28.783,w,.773,.082,0x1e3264)
+        m.sign(x,1.263,28.838,w,1.016,parishDirections)
+      }else board(m,x,1.141,28.783,w,1.064,{text:'ST. FRANCIS',sub:'XAVIER',ink:'#213b6f',paper:'#f3f1ea',border:'#213b6f'},black,.096)
+    }
     return
   }
+  m.place(shift(b,-23.311,11.93,-turn))
+  for(const x of [6.378,8.946]){
+    m.box(x,2.392,.103,.177,.232,.178,bronze)
+    m.box(x,2.413,.202,.138,.142,.061,white)
+  }
+  m.place(b)
+  m.box(0,.009,27.831,10.472,.055,1.545,0x523c32)
   for(let j=-4;j<=4;j++)shrub(m,j*1.118,27.878,.573,2.154+.383*Math.cos(2.64*j))
   for(const s of [-1,1]){
     for(let j=0;j<3;j++)shrub(m,s*(12.416+j*2.129),26.428,.939,3.298+j*.106)
@@ -406,19 +460,15 @@ function francis(m,b,near){
   }
   m.box(-25.401,0,.861,5.491,.124,1.681,0x5d4633)
   for(let j=0;j<6;j++)shrub(m,-27.897+.885*j,1.242,.667,.951)
-  for(const x of [-14.246,26.738]){
-    m.box(x,0,28.783,.082,1.544,.082,black)
-    board(m,x,1.289,28.801,1.761,.893,{text:'ST. FRANCIS XAVIER',sub:'CATHOLIC CHURCH',paper:'#213b6f'},black)
-  }
   steps(m,24.937,.815,23.51,1.943,5,.316,[-.897,.897])
   m.box(24.94,.018,21.018,1.946,.801,4.997,limestone,concrete,concrete)
-  for(const z of [-15.451,-11.95,-8.494,-4.99,-1.485,2.036,5.514,9.017,12.494]){
-    m.box(-56.08,.022,z,.246,.118,2.183,limestone,concrete,concrete)
+  for(let i=-3;i<=5;i++){
+    if(i!==3)m.box(-56.08,.022,streetRow+i*pitch,.246,.118,2.183,limestone,concrete,concrete)
   }
 }
 const stFrancis={
   x:-307.54,z:850.3,angle:-2.61669,open:true,draw:francis,
-  collide(solid,post){
+  collide(solid){
     solid(0,11.927,46.607,24.904)
     solid(0,6.251,35.001,37.695)
     solid(0,24.823,10.391,4.354)
@@ -426,7 +476,7 @@ const stFrancis={
     solid(-25.66,-1.241,5.065,3.183)
     solid(24.94,21.807,1.946,6.576)
     for(const x of [-5.019,5.019])for(const z of [-16.681,-25.914])solid(x,z,.851,.839)
-    for(const x of [-14.246,26.738])post(x,28.783,.101)
+    for(const [x,w] of frontBoards)solid(x,28.783,w,.096)
   },
   plan({area,walk,row,lawn}){
     // Keep the loop under the covered doors and both Stringer entrances
@@ -445,11 +495,13 @@ const stFrancis={
     lawn(.007,-33.921,11.668,14.247)
     walk(-27.561,19.443,8.651,2.945)
     walk(24.974,27.838,2.04,6.272)
-    walk(-34.336,-.934,13.84,1.854)
-    walk(-37.769,-17.904,1.798,36.815)
+    walk(-32.978,-.934,11.124,1.854)
+    walk(-37.9,-16.643,2.465,39.337)
     walk(0,-14.207,23.443,3.282)
-    row(-54.098,-5.591,13,turn,[1,10],3.486,3)
-    row(-41.627,-5.622,13,-turn,[2,4],3.486,8)
+    row(-54.098,streetRow,13,turn,[1,10],pitch)
+    row(-41.627,churchRow,13,-turn,[2,4],pitch)
+    stringerAisle(area,-54.098,streetRow+3*pitch,-1)
+    for(const i of [2,5])stringerAisle(area,-41.627,churchRow+i*pitch,1)
     row(-54.412,-63.954,16,turn,[0,6,8,13],3.116)
     row(-41.201,-64.295,16,-turn,[6,12],3.111)
     row(48.447,-17.282,27,turn,[2,6,8,15,23])

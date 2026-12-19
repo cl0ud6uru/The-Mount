@@ -2,6 +2,22 @@
 import {arch} from './banking.js'
 import {white,iron,panes,panel,shift,turn} from './kit.js'
 import {sculpture} from '../sissyPatio.js'
+import {surface} from '../pavement.js'
+
+// The white wheelchair stencils face drivers entering from the side aisles.
+export function reservedBay(area,x,z,side){
+  const paint=(u,v,w,d,a=0)=>area(x+side*v,z+side*u,w,d,a-side*turn,white,surface.paint,.009)
+  for(let i=0;i<10;i++){
+    const a=1.99+i*.446
+    paint(-.158+.379*Math.cos(a),-.27+.379*Math.sin(a),.194,.102,a+turn)
+  }
+  paint(-.202,.587,.236,.236)
+  paint(-.137,.207,.12,.528,.132)
+  paint(.041,.263,.45,.093)
+  paint(.119,-.022,.531,.113)
+  paint(.423,-.259,.118,.578,.375)
+  paint(.605,-.494,.226,.11)
+}
 
 export function fanlight(m,x,y,z,r,trim=white,n=4){
   const p=(i,d,t=.013)=>[x+d*Math.cos(Math.PI*i/n),y+d*Math.sin(Math.PI*i/n),z+t]
@@ -36,9 +52,9 @@ export function ramp(m,x,y,z,w,d){
   m.face([l,.012,z],L,[l,y,z],null,66,0xdfd9cf)
 }
 
-export function steps(m,x,y,z,w,n,d=.305,rails=[],color=iron){
+export function steps(m,x,y,z,w,n,d=.305,rails=[],color=iron,tread=0xd9cfc2){
   const {rod}=sculpture(m,x,z)
-  for(let i=0;i<n;i++)m.box(x,0,z+d*(i+.5),w,(1-i/n)*y,d,0xd9cfc2,66,66)
+  for(let i=0;i<n;i++)m.box(x,0,z+d*(i+.5),w,(1-i/n)*y,d,tread,66,66)
   for(const u of rails){
     for(const i of [0,n-1])m.box(x+u,(1-i/n)*y,z+d*(i+.5),.044,.94,.044,color)
     for(const h of [.47,.92])rod([u,y+h,d*.5],[u,y/n+h,d*(n-.5)],.025,.025,color)
@@ -53,6 +69,7 @@ export function cross(m,x,y,z,h,tint=white,w=.072){
   m.box(x,y+h*.681,z,h*.524,w,w*1.014,tint)
 }
 export function steeple(m,b,x,z,y,width,height,roof=white){
+  m.place(b)
   m.box(x,y-1.562,z,width,1.59,width,0xeaeaea,16)
   for(const h of [0,width*1.08]){
     m.box(x,y+h-.147,z,width+.158,.136,width+.158,0xc3c1c0)

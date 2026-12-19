@@ -17,37 +17,58 @@ function domino(c,w,h){
 }
 function pizza(c,w,h){
   domino(c,h,h)
-  type(c,'Domino’s',(w+h)/2,h*.52,w-h,h*.61,'#00729e')
+  type(c,'Domino’s',(w+h)/2,h*.56,w-h,h*.66,'#154369')
+  type(c,'Domino’s',(w+h)/2,h*.51,w-h,h*.61)
 }
 function pizzaPole(c,w,h){
   c.fillStyle='#00699c';c.fillRect(0,0,w,h)
-  c.save();c.translate(w*.5-h*.308,0);domino(c,h*.61,h*.61);c.restore()
-  type(c,'Domino’s',w*.5,h*.659,w*.883,h*.266)
-  c.fillStyle='#cb2441';c.fillRect(0,h*.863,w,h*.137)
-  type(c,'P I Z Z A',w*.5,h*.931,w*.92,h*.083)
+  c.save();c.translate(w*.5-h*.228,0);domino(c,h*.456,h*.456);c.restore()
+  type(c,'Domino’s',w*.5,h*.597,w*.883,h*.266)
+  c.fillStyle='#cb2441';c.fillRect(0,h*.785,w,h*.215)
+  type(c,'PICK-UP WINDOW',w*.5,h*.896,w*.92,h*.128)
+}
+// The two blue tables sit diagonally across the apron, clear of the door.
+const patio=[[21.7,-1.93],[23.47,-3.75]]
+const pizzaLamp=[-14.38,18.449] // grass strip outside the service lane
+function pizzaTable(m,x,z){
+  const {rod}=sculpture(m,x,z),paint=0x225ca4
+  m.box(x,.028,z,.091,.692,.091,black)
+  m.box(x,.028,z,1.55,.053,.05,black)
+  m.box(x,.028,z,.05,.053,1.55,black)
+  rod([0,.709,0],[0,.77,0],.473,.473,paint,12)
+  for(const [u,v] of [[-.747,0],[.747,0],[0,-.747],[0,.747]]){
+    m.box(x+u,.031,z+v,.056,.394,.056,black)
+    rod([u,.42,v],[u,.479,v],.218,.218,paint,8)
+  }
 }
 function pizzaStore(m,b,near){
   m.place(b)
   if(!near){
-    flat(m,1.976,.109,33.567,14.98,4.936,0xcbbfaf,62,red)
+    flat(m,1.976,.109,33.567,14.98,4.936,0xe0cdb1,16,red)
     flat(m,-16.729,-2.483,4.071,6.975,3.316,0xbeaf9b,62,gray)
     m.box(1.936,-.074,.129,33.719,1.323,15.096,0x31323a,brick)
     m.box(1.983,3.524,7.671,33.756,.152,.266,white)
     m.sign(1.966,4.252,7.83,10.355,1.666,pizza)
     for(const x of [-13.28,-10.16,-7.13,-4.037,10.636,13.673,16.863])m.box(x,.534,7.664,.067,1.373,.155,0x45474a)
     for(const x of [-8.299,.85,12.013])vent(m,x,5.123,1.184,1.878,1.365,.634)
-    // A recessed west-facing shop front and a taller domino tile over the door.
+    // The stone skirt and white window trim stop at the dark tower uprights.
     m.place(shift(b,18.795,0,turn))
-    m.box(0,.029,.133,14.986,4.941,.342,cream)
+    m.box(0,.029,.133,14.986,4.941,.342,0xe0cdb1,16)
     m.box(0,4.903,.135,15.189,.141,.41,red)
-    for(const x of [-4.788,4.853])panes(m,x,.607,.423,4.631,2.498,3,iron,1,83)
-    for(const x of [-4.792,4.789])awning(m,x,3.158,.36,4.651,.687,.171,red,.122)
-    m.box(.035,.015,.374,4.341,6.009,.762,0x533935,brick)
-    m.box(.036,6.018,.433,4.521,.144,.996,0x595551)
+    m.box(0,3.524,.335,14.986,.152,.137,white)
+    for(const s of [-1,1]){
+      m.box(s*4.82,.029,.332,5.35,1.238,.117,0xb9957a,stone)
+      panes(m,s*4.03,.843,.423,2.881,1.727,2,cream,1,83)
+      awning(m,s*4.03,2.921,.299,3.21,.878,.589,red,.092)
+      m.box(s*1.91,.02,.785,.51,6.002,.196,0x394250,metal)
+    }
+    m.box(.035,.015,.374,4.341,6.009,.762,0xe0cdb1,16)
+    m.box(.036,6.018,.433,4.521,.144,.996,red)
     entrance(m,0,.123,.824,1.887,2.772,cream)
-    m.sign(0,4.527,.796,2.981,2.967,domino)
-    m.box(0,3.006,1.15,4.331,.124,1.031,blue,0,0,true)
-    for(const x of [-1.472,1.466])panes(m,x,.141,.844,.867,2.722,1,gray)
+    m.sign(0,4.755,.796,2.981,2.619,domino)
+    awning(m,0,2.94,.751,3.276,.961,.575,red,.092)
+    for(const x of [-1.305,1.305])panes(m,x,.141,.844,.674,2.722,1,cream)
+    board(m,-6.464,1.905,.37,1.484,1.252,{text:'OPEN',sub:'LATE',paper:'#386994',border:'#fff'},cream)
     m.place(shift(b,0,-7.421,Math.PI))
     for(const x of [-11.672,-7.381,-3.099])panes(m,x,.509,.062,3.592,2.485,3,iron,1,83)
     awning(m,-7.486,3.142,.044,12.794,.901,.133,red)
@@ -57,13 +78,8 @@ function pizzaStore(m,b,near){
   }
   for(const x of [-13.166,-7.091,.239,6.574,11.745,15.352])shrub(m,x,18.373,.829,.876)
   for(const x of [32.48,33.87,35.55,36.801])shrub(m,x,-8.354,.956,.654)
-  m.place(shift(b,18.716,-4.128,turn))
-  m.box(0,.672,2.946,1.884,.081,.811,0x314562)
-  for(const x of [-.595,.595])m.box(x,.108,2.953,.093,.624,1.64,gray)
-  for(const z of [2.307,3.604])m.box(0,.449,z,1.917,.055,.387,blue)
-  rail(m,0,.089,4.119,5.819,1.186,blue)
-  m.place(b)
-  lantern(m,-17.449,13.433,6.12)
+  for(const [x,z] of patio)pizzaTable(m,x,z)
+  lantern(m,...pizzaLamp,6.12)
 }
 const signColors=['#0d74b8','#4a5359','#f2eddb','#1e4e68']
 function jewelry(m,b,near){
@@ -86,12 +102,25 @@ function jewelry(m,b,near){
       panes(m,x,.181,z+.112,4.837,3.013,4,iron,2,i?81:84)
       m.box(x,5.197,z,5.303,.178,.413,white)
       awning(m,x,3.171,z+.112,5.118,.997,.669,0x99816a,.145)
+      for(let j=-11;j<=11;j++){
+        const u=x+j*.222
+        m.face([u-.055,3.182,z+1.11],[u+.055,3.182,z+1.11],
+          [u+.055,3.85,z+.112],[u-.055,3.85,z+.112],0,0x665346)
+      }
       if(!i)entrance(m,x-.865,.181,z+.23,1.215,2.708,iron,false)
     }
     for(const x of [-4.594,4.57])panes(m,x,.19,10.227,4.551,3.16,4,iron,2)
     m.box(0,.055,10.244,4.572,6.677,.682,0x9e6757,brick)
     m.box(0,6.589,10.378,4.964,.263,.631,white)
     entrance(m,0,.188,10.649,2.932,3.449,cream)
+    // Shallow arched transom and central keystone below the jeweler's name.
+    const curve=(t,h)=>[t*1.466,3.65+.36*(1-t*t)+h,10.747]
+    for(let i=-5;i<5;i++){
+      const a=i/5,b=(i+1)/5
+      m.face([a*1.466,3.61,10.747],[b*1.466,3.61,10.747],curve(b,0),curve(a,0),0,0x29323c)
+      m.face(curve(a,0),curve(b,0),curve(b,.141),curve(a,.141),0,cream)
+    }
+    m.box(0,3.979,10.744,.199,.282,.191,cream)
     m.sign(0,5.222,10.623,4.05,1.837,{text:'JAMES’',sub:'Jewel Box',font:'bold 1em Georgia',subFont:'italic 1em Georgia'})
     m.sign(-15.644,4.413,10.654,4.035,1.296,{text:'● at&t',ink:signColors[0],font:'bold 1em Arial'})
     m.sign(-9.502,4.339,8.08,4.395,1.129,{text:'Great Clips',ink:signColors[1],font:'italic bold 1em Arial'})
@@ -109,6 +138,8 @@ function jewelry(m,b,near){
   for(const x of [-17.578,-5.821,5.791,17.984])shrub(m,x,33.718,.863,.811)
 }
 const vcolor=0xd9cdb1
+const cartPiers=[-34.533,-27.667,-20.866,-14.067],pharmacyPiers=[16.713,27.398],
+  annexWindows=[32.376,38.333,44.413],groceryBollards=[-7.138,-3.774,-1.847,1.044]
 function valu(c,w,h){
   c.fillStyle='#555553';c.fillRect(0,h*.386,w*.107,h*.568)
   for(let i=0;i<3;i++){
@@ -126,7 +157,12 @@ function grocery(m,b,near){
     flat(m,11.17,26.169,35.627,7.42,8.722,vcolor,62,0xa2967c)
     m.box(-21.589,4.002,29.878,27.659,4.966,1.529,vcolor,62,0,true)
     m.sign(-24.21,6.628,30.696,13.318,2.655,valu)
-    for(const x of [-34.533,-27.667,-20.866,-14.067])m.box(x,0,30.997,.627,4.238,.647,cream)
+    // The long brown fascia rests on two-tone masonry piers on the cart side.
+    m.box(-24.72,3.784,30.914,21.27,.462,.88,0x897561,0,0,true)
+    for(const x of cartPiers){
+      m.box(x,0,30.997,.627,1.268,.647,0xa5856f,stone)
+      m.box(x,1.268,30.997,.599,2.54,.619,cream,stone)
+    }
     for(const x of [-30.66,-24.199,-17.667])panes(m,x,1.226,30.159,4.693,1.948,4,gray)
     // The entrance gable projects in front of the arcaded wall.
     m.box(-9.092,.071,29.981,11.235,6.954,1.316,0xb4a28c)
@@ -139,6 +175,7 @@ function grocery(m,b,near){
       const x=-9.05+s*5.05
       m.box(x,.068,35.104,.764,8.624,.794,cream)
       m.box(x,0,35.1,1.164,1.342,1.234,0xa78768,stone)
+      hip(m,x,35.104,.912,.912,8.843,.52,pine,metal,cream)
       rod([-9.05,8.308,35.862],[-9.05+s*2.547,10.043,35.862],.247,.247,cream,4)
     }
     m.box(-9.05,8.497,35.86,.254,3.151,.28,cream)
@@ -146,13 +183,14 @@ function grocery(m,b,near){
     for(const x of [-16.139,-1.978])hip(m,x,31.51,5.48,6.54,4.538,1.63,pine)
     for(const x of [1.297,6.028,10.765])panes(m,x,.839,29.922,4.174,2.763,4,cream)
     m.sign(21.927,5.035,30.05,8.673,1.259,{text:'PHARMACY',ink:'#b92e40',font:'italic bold 1em Arial'})
-    for(const x of [16.713,27.398])m.box(x,0,30.391,.628,4.248,.597,cream)
+    for(const x of pharmacyPiers)m.box(x,0,30.391,.628,4.248,.597,cream)
     // Low return behind the pharmacy sign with its own two tenants.
     flat(m,38.364,17.39,19.486,23.48,5.918,vcolor,62,cream)
     awning(m,38.491,3.421,29.16,19.992,1.944,1.099,pine,.248)
-    for(const x of [32.376,38.333,44.413]){
+    m.box(38.491,3.31,30.9,19.84,.125,.4,pine)
+    for(const x of annexWindows){
       panes(m,x,.375,29.222,5.837,2.822,5,iron,1,x>42?84:83)
-      m.box(x-2.958,.077,30.749,.21,3.469,.225,cream)
+      m.box(x-2.958,.077,30.749,.21,3.34,.225,cream,stone)
     }
     for(const x of [34.707,43.711])entrance(m,x,.099,29.288,1.564,2.821,cream)
     m.sign(34.885,5.137,29.216,9.996,1.095,{text:'NEW CHINA BUFFET',ink:'#b92a2a',font:'bold 1em Georgia'})
@@ -163,7 +201,7 @@ function grocery(m,b,near){
     return
   }
   for(const x of [-37.008,-15.62,9.028,30.118,51.779])lantern(m,x,53.678,9.551,true)
-  for(const x of [-7.138,-3.774,-1.847,1.044])bollard(m,x,34.303,0xd8cfb0)
+  for(const x of groceryBollards)bollard(m,x,34.303,0xd8cfb0)
   for(let i=0;i<8;i++){
     const x=-33.71+1.159*i
     m.box(x,.419,31.552,.632,.646,.761,0x989b92,5)
@@ -215,13 +253,14 @@ function gym(m,b,near){
 export const oakbrooke=[
   {x:549.17,z:-256.11,angle:-2.63621,draw:pizzaStore,
     collide(solid,post){
-      solid(22.835,-4.128,.127,5.824);solid(21.662,-4.128,1.643,1.938)
-      solid(34.624,-8.393,2.847,.247,-.229);post(-17.449,13.433,.257)
+      solid(19.344,0,.673,4.344)
+      for(const [x,z] of patio)post(x,z,.965)
+      solid(34.624,-8.393,2.847,.247,-.229);post(...pizzaLamp,.257)
     },
     plan({area,walk,lawn,row}){
       area(1.163,.15,54.189,35.448)
       area(32.347,-5.667,15.089,19.559)
-      walk(20.163,.21,5.411,15.58)
+      walk(21.119,.21,7.322,15.58)
       walk(1.838,8.426,34.821,1.987)
       lawn(34.771,-8.474,6.731,2.218,-.229)
       lawn(1.114,18.449,30.237,1.153)
@@ -241,9 +280,21 @@ export const oakbrooke=[
       row(31.57,-.247,12,turn,[1,6,9])
       tree(27.771,-21.106,6.6);tree(30.71,25.42,7.76)
     }},
-  {x:438.16,z:-300.72,angle:2.05657,draw:grocery,
+  {x:438.16,z:-300.72,angle:2.05657,open:true,draw:grocery,
     collide(solid,post){
+      // The survey includes the open gable over the two entrance doors.
+      // Follow the actual storefront and keep the walk under it open.
+      solid(-3.33,-4.971,64.045,60.928)
+      solid(-17.051,26.674,36.635,6.734)
+      solid(11.17,26.169,35.627,7.42)
+      solid(-9.092,29.981,11.235,1.316)
       solid(38.364,17.39,19.486,23.48)
+      for(const x of [-14.1,-4])solid(x,35.1,1.164,1.234)
+      for(const x of cartPiers)solid(x,30.997,.627,.647)
+      for(const x of pharmacyPiers)solid(x,30.391,.628,.597)
+      for(const x of annexWindows)solid(x-2.958,30.749,.21,.225)
+      for(const x of groceryBollards)post(x,34.303,.098)
+      solid(-29.654,31.552,8.854,.842)
       for(const x of [-37.008,-15.62,9.028,30.118,51.779])post(x,53.678,.299)
     },
     plan({area,walk,row,tree}){

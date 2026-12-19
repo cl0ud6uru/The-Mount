@@ -3,16 +3,38 @@ import {turn,white,black,iron,shift,panes,courses,entrance,board,rail,flowerBox,
 import {type} from './lettering.js'
 const base={x:-185.91,z:-87.01,angle:1.97232}
 const roof=0xc4c9db,cream=0xf6f2e9,green=0x1d4541,wood=0x52362b
+const timber=[-17.133,-13.071,-8.93,-4.769,-.589,3.711]
+const columns=[-21.871,...timber,7.873,12.021,16.19,20.66]
 const galan={paper:'#29232e',text:'GALAN’S',sub:'MEAT MARKET  &  DELI',font:'bold 1em Georgia',second:'#ffb097'}
 const press={paper:'#f6f4e9',ink:'#244433',text:'the local press',sub:'C  O  F  F  E  E',font:'italic bold 1em Georgia'}
 const mercantile={paper:'#f8f4ed',ink:'#333331',text:'Main Street',sub:'M E R C A N T I L E',font:'italic 1em Georgia'}
 function milano(c,w,h){
   c.fillStyle='#ebe6d7';c.fillRect(0,0,w,h)
-  for(const [fraction,color] of [[.05,'#375a39'],[.68,'#a9483e']]){
-    c.fillStyle=color;c.fillRect(w*.05,h*fraction,w*.9,h*.026)
+  for(const s of [-1,1]){
+    c.save()
+    c.translate(w*.5,0);c.scale(s*w,h)
+    c.fillStyle=s<0?'#375a39':'#a9483e'
+    for(const y of [.1,.56])c.fillRect(.15,y,.3,.026)
+    c.fillStyle='#46553d'
+    c.translate(.318,.835);c.rotate(-.46)
+    c.fillRect(-.052,0,.19,.012)
+    for(const x of [0,.052,.104])for(const k of [-1,1]){
+      c.beginPath();c.ellipse(x,.044*k,.019,.054,-.35*k,0,Math.PI*2);c.fill()
+    }
+    c.restore()
   }
-  type(c,'M I L A N O',w/2,h*.373,w*.92,h*.41,'#292832','bold 1em Georgia')
-  type(c,'I T A L I A N   R E S T A U R A N T',w/2,h*.825,w*.887,h*.106,'#343128','bold 1em Georgia')
+  type(c,'M I L A N O',w/2,h*.35,w*.92,h*.337,'#292832','bold 1em Georgia')
+  type(c,'I T A L I A N   R E S T A U R A N T',w/2,h*.704,w*.61,h*.094,'#343128','bold 1em Georgia')
+}
+function milanoRound(c,w,h){
+  c.beginPath();c.arc(w/2,h/2,w*.48,0,Math.PI*2)
+  c.fillStyle='#faf7ef';c.fill();c.strokeStyle='#394838';c.lineWidth=w*.028;c.stroke()
+  type(c,'MILANO',w/2,h*.495,w*.86,h*.193,'#262727','bold 1em Georgia')
+  type(c,'ITALIAN RESTAURANT',w/2,h*.64,w*.69,h*.062,'#343128')
+}
+function beef(c,w,h){
+  for(const [i,word] of ['HERE’S','THE','BEEF'].entries())
+    type(c,word,w/2,h*(.17+i*.333),w*.96,h*.29,'#f8f4ef','bold 1em Georgia')
 }
 function mural(c,w,h){
   // Trompe-l’oeil café arches and a cook holding a platter.
@@ -92,6 +114,9 @@ function arcade(m,b,near){
     m.box(-20.136,6.989,-1.106,.287,.103,55.53,cream)
     for(let i=0;i<8;i++)m.box(-20.11+i*3.15,5.913,26.568,.049,1.1,.048,0xb8b2a8)
     mansard(m,-.204,28.841,44.72)
+    // The shingle hip turns back to the north wall above the steps.
+    m.face([22.156,3.687,28.841],[22.156,3.687,25.48],[19.866,5.861,25.48],[19.866,5.861,26.551],1,roof)
+    m.box(22.057,3.56,27.092,.197,.134,3.16,cream)
     // Exposed return running down the south parking aisle.
     m.place(shift(b,0,0,-turn))
     mansard(m,.016,22.564,57.65,false)
@@ -103,7 +128,10 @@ function arcade(m,b,near){
     }
     for(const x of [21.16,23.73])panes(m,x,.635,19.7,1.88,2.191,1,iron,1,83)
     board(m,22.341,5.146,22.72,2.6,1.811,galan)
-    m.sign(22.349,1.748,19.826,1.716,1.702,{text:'HERE’S',sub:'THE   BEEF',font:'bold 1em Georgia'})
+    const {rod}=sculpture(m,0,0)
+    for(const x of [21.225,23.457])rod([x,5.785,22.66],[x,4.88,21.25],.027,.027,iron,4)
+    m.sign(23.73,1.548,19.768,1.654,1.534,beef)
+    m.sign(23.99,2.493,19.768,.796,.252,{text:'OPEN',ink:'#ff6655',paper:'#211c25',border:'#585bac'})
     m.box(-.242,.003,20.716,57,.097,3.239,0xcec1a7,0,66)
     m.place(b)
     // The public walkway is under the overhang, with a separate raised
@@ -112,8 +140,10 @@ function arcade(m,b,near){
     m.box(-5.856,.004,29.16,22.724,.199,2.923,0xa8957d,4,66)
     m.box(15.491,.002,29.427,11.902,.193,2.26,0xb5a68d,4,66)
     courses(m,1.087,.115,25.503,41.209,3.594,0xfffefa)
-    for(const x of [-21.871,-17.133,-13.071,-8.93,-4.769,-.589,3.711,7.873,12.021,16.19,20.66])
-      post(m,x,28.277)
+    for(const x of columns){
+      if(timber.includes(x))m.box(x,.124,28.277,.365,3.475,.365,0xa88775,72)
+      else post(m,x,28.277)
+    }
     panes(m,-18.13,.768,25.553,2.298,2.091,2,iron,1,83)
     for(const x of [-15.22,-11.28,-7.314,-3.462,.605,4.79])m.box(x,.125,25.686,.204,3.464,.243,wood,72)
     m.sign(-13.253,1.824,25.69,3.765,3.065,{text:'Welcome',sub:'W I N E     &     D I N E',font:'italic bold 1em Georgia',paper:'#40382d'})
@@ -126,14 +156,26 @@ function arcade(m,b,near){
     for(const x of [8.757,16.843])entrance(m,x,.139,25.66,1.61,2.893,white,false)
     board(m,-5.935,4.984,28.988,4.816,1.918,milano)
     for(const x of [-8.137,-5.932,-3.73])m.box(x,3.657,28.9,.062,.878,.083,0xc3c5c0)
-    for(const [x,art] of [[7.98,mercantile],[12.09,mercantile],[16.25,press],[20.645,press]]){
-      m.place(shift(b,x,28.37,-.526))
-      m.box(.453,3.416,0,1.223,.051,.051,iron)
-      board(m,.546,2.946,0,1.132,.848,art,white,.063)
+    // Three projecting signs, legible from both ends of the arcade.
+    for(const [x,art] of [[3.711,milanoRound],[7.873,mercantile],[16.19,press]]){
+      const bracket=shift(b,x,28.37,-1.1),round=art===milanoRound,w=round?.84:1.079
+      m.place(bracket)
+      m.box(.7,3.416,0,1.41,.051,.051,iron)
+      m.box(.827,3.27,0,.035,.15,.035,iron)
+      if(!round)m.box(.827,2.435,0,w+.032,.872,.063,white)
+      for(const a of [0,Math.PI]){
+        m.place(shift(bracket,.827,0,a))
+        m.sign(0,2.869,round?.003:.04,w,.84,art)
+      }
     }
     return
   }
   const {rod}=sculpture(m,0,0)
+  for(const x of timber){
+    m.box(x,2.832,28.529,.179,.334,.174,black)
+    m.box(x,2.88,28.621,.107,.225,.019,0xffda99)
+    m.box(x,3.155,28.529,.219,.05,.216,iron)
+  }
   for(const x of [-8.141,-5.935,-3.73])rod([x,3.689,28.938],[x,5.573,27.078],.028,.028,cream,4)
   for(const x of [-17.11,-13.071,-8.93,-4.769,-.589,3.711]){
     const length=x===3.711?1.19:3.59
@@ -183,7 +225,7 @@ export const plaza=[{
     solid(13.94,13.842,15.71,23.277)
     solid(-5.86,30.577,22.72,.148);solid(15.698,30.502,11.467,.132)
     for(const x of [-17.14,5.384,10.036,21.312])solid(x,29.477,.127,2.141)
-    for(const x of [-21.871,-17.133,-13.071,-8.93,-4.769,-.589,3.711,7.873,12.021,16.19,20.66])post(x,28.277,.263)
+    for(const x of columns)post(x,28.277,.263)
     for(const x of [-20.085,-15.295,-11.256,-7.115,-2.954,1.226,5.526,12.49,17.793])solid(x,29.063,1.987,.823)
     post(-20.351,33.007,.063)
     for(let i=0;i<15;i++)post(-22.013,-27.9+i*3.875,.279)

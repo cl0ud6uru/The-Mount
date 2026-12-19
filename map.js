@@ -45,6 +45,22 @@ function arrow(ctx,x,z,theta,size){
   ctx.fillStyle=cyan;ctx.lineWidth=.22;ctx.strokeStyle='white';ctx.stroke();ctx.fill()
   ctx.restore()
 }
+
+const searchText=s=>s.toLowerCase().replace(/mt[.]? |mount /g,'').replace(/[^a-z0-9]/g,'')
+export function searchPlaces(items,query,defaults=[]){
+  const q=searchText(query.trim())
+  if(!q)return defaults
+  // Enter selects the first button. Keep the original order within each group.
+  const exact=[],prefix=[],other=[]
+  for(const p of items){
+    const name=searchText(p.name)
+    if(name===q)exact.push(p)
+    else if(name.startsWith(q))prefix.push(p)
+    else if(name.includes(q)||[p.aliases,p.address].some(s=>s&&searchText(s).includes(q)))other.push(p)
+  }
+  return [...exact,...prefix,...other]
+}
+
 export function navigatorUI({roads,buildings,trees,places,player,index,car,travel,screen,toast,audio,encounterLocations}){
   const layer=tile(roads,buildings,trees),route=createRouter(roads)
   const radar=$('radar').getContext('2d'),atlas=$('atlas'),full=atlas.getContext('2d')
@@ -118,13 +134,10 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     return b
   })
   const search=$('find')
-  const format=s=>s.toLowerCase().replace(/mt[.]? |mount /g,'').replace(/[^a-z0-9]/g,'')
+  const searchable=[...places,...roadNames]
   function results(){
-    const q=format(search.value.trim())
+    const options=searchPlaces(searchable,search.value,stops)
     $('list').replaceChildren()
-    if(!q){$('list').append(...buttons);$('list').scrollTop=0;return}
-    const options=[...places,...roadNames].filter(p=>[p.name,p.aliases,p.address].some(s=>s&&format(s).includes(q)))
-    options.sort((a,b)=>Number(format(b.name).startsWith(q))-Number(format(a.name).startsWith(q)))
     for(const p of options){
       const i=stops.indexOf(p)
       if(i>=0){$('list').append(buttons[i]);continue}

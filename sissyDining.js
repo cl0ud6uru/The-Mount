@@ -39,7 +39,15 @@ function pavilion(m) {
     m.box(u,.36,v,.229,.081,.229,0x58524b);
   }
   for(const u of [23.55,26.74,30.23])m.box(u,3.061,mid,.153,.175,10.72,0x70442e,0,0,true);
-  m.box(30.37,.04,.02,.083,3.68,.087,0x484040);
+  for(const z of [-.04,-10.89])m.box(30.43,3.04,z,.114,.88,.113,red);
+  // The front gutter steps back to the corner post below the red trim.
+  const {rod}=sculpture(m,0,0);
+  const pipe=0x535257;
+  m.box(30.37,.04,.02,.083,3.35,.087,pipe);
+  rod([30.37,3.37,.02],[30.37,3.68,.48],.064,.064,pipe,4);
+  m.box(30.37,3.65,.48,.097,.12,.099,pipe);
+  rod([24.28,5.44,mid],[24.28,5.84,mid],.074,.074,iron,8);
+  rod([24.28,5.81,mid],[24.28,5.94,mid],.081,.123,iron,8);
 }
 
 function lights(m,a,b,n) {
@@ -234,11 +242,21 @@ function pineapple(m,x,z) {
   rod([0,1.07,0],[0,1.55,0],.129,0,0x19613d);
 }
 
+const sharkBase=[25.24,-.38],white=0xe6e2dc;
+
+// Both the lettering and blue surf follow the twelve facets of the tilted body.
+function sharkPaint(j,y) {
+  const a=j*Math.PI/6,t=(y-deck)/(1.66-deck),r=.45-.203*t,dx=r*Math.sin(a);
+  return [sharkBase[0]-.047*t+dx,y+.03*dx,sharkBase[1]+r*Math.cos(a)];
+}
+
 function shark(m,x,z) {
   const {round,rod}=sculpture(m,x,z);
-  const white=0xe6e2dc;
-  rod([0,deck,0],[-.047,1.66,0],.446,.243,white,12);
-  round(-.066,1.737,0,.522,.209,.235,white,10,6);
+  for(let j=0;j<12;j++){
+    const p=sharkPaint(j,.168),q=sharkPaint(j+1,.168);
+    m.face(sharkPaint(j,deck),sharkPaint(j+1,deck),q,p,0,0x276291);
+    m.face(p,q,sharkPaint(j+1,.24+.038*(j%3)),null,0,0x4a99bd);
+  }
   round(-.041,1.22,.245,.26,.311,.076,0xbea098);
   round(-.041,1.22,.268,.221,.26,.068,0x442c32);
   for(const s of [-1,1]){
@@ -264,7 +282,6 @@ function gorilla(m,x,z) {
   }
 }
 
-const sharkBase=[25.24,-.38];
 const statues=[
   [alligator,24.03,.66,1.13,.48],[pig,25.26,.66,.99,.46],
   [bigfoot,27.25,.57,.89,.52],[elephant,28.52,.59,1.14,.53],
@@ -273,7 +290,13 @@ const statues=[
 ];
 
 export function drawDining(m,layer) {
-  if(layer==='shell')pavilion(m);
+  if(layer==='shell'){
+    pavilion(m);
+    // Keep the silhouette behind the always-visible restaurant lettering.
+    const {round,rod}=sculpture(m,...sharkBase);
+    rod([0,deck,0],[-.047,1.66,0],.446,.243,white,12);
+    round(-.066,1.737,0,.522,.209,.235,white,10,6);
+  }
   if(layer==='details'){
     furnishing(m);
     for(const [draw,x,z] of statues)draw(m,x,z);
@@ -401,11 +424,8 @@ export function addDiningArt(scene,frame) {
   }
   indices.push(0,1,2,0,2,3);
   for(let j=-2;j<=2;j++){
-    const a=j*Math.PI/6;
     for(const v of [0,1]){
-      const y=.566+v*.166,t=(y-deck)/(1.66-deck),r=.45-.203*t;
-      const dx=r*Math.sin(a);
-      positions.push(sharkBase[0]-.047*t+dx,y+.03*dx,sharkBase[1]+r*Math.cos(a));
+      positions.push(...sharkPaint(j,.566+v*.166));
       uv.push(.5+j*.25,.006+v*.188);
     }
     const k=positions.length/3-2;
