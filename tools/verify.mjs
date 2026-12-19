@@ -1,4 +1,5 @@
-import {Scene} from 'three'
+import {Scene,Vector3} from 'three'
+import {addBPRegulars,bpRegulars} from '../bpRegulars.js'
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
@@ -12,6 +13,16 @@ const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
 const roads=read('roads'),town=read('town'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 checkSites(index,town)
+{
+  const group=addBPRegulars(new Scene(),town)
+  assert.equal(group.children.filter(o=>o.name.startsWith('BP regular ')).length,5)
+  assert.equal(bpRegulars.filter(p=>p[3]).length,2)
+  for(const [u,w] of bpRegulars){
+    const {x,z}=group.localToWorld(new Vector3(u,0,w))
+    const road=index.nearest(x,z)
+    assert(road.d>road.r.width/2+2,'BP regular outside forecourt')
+  }
+}
 // The tabby stays on its own collision-free parking lot loop.
 for(let t=0;t<catLoopSeconds;t+=.04){
   const {x,z}=sissyCatPose(t)
