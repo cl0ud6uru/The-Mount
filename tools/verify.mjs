@@ -1,4 +1,5 @@
 import {Scene} from 'three'
+import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
 import {trees,additionalPoles} from '../scenery.js'
@@ -11,18 +12,43 @@ const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
 const roads=read('roads'),town=read('town'),places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
 checkSites(index,town)
-// The tabby stays on its own collision-free patio loop.
+// The tabby stays on its own collision-free parking lot loop.
 for(let t=0;t<catLoopSeconds;t+=.04){
   const {x,z}=sissyCatPose(t)
-  assert(!index.hit(x,z,.30),'Tabby patio path intersects scenery at '+[x,z])
+  assert(!index.hit(x,z,.30),'Tabby parking lot path intersects scenery at '+[x,z])
 }
 {
   const scene=new Scene(),update=addSissyCat(scene),cat=scene.children[0]
   const before=cat.position.clone()
   update(.12,before)
-  assert(cat.visible&&cat.position.distanceTo(before)>.05,'Tabby should walk on the patio')
+  assert(cat.visible&&cat.position.distanceTo(before)>.05,'Tabby should walk through the lot')
   update(.12,{x:1e4,z:1e4})
   assert(!cat.visible,'Hide the tabby when far from the player')
+}
+// Verify default-on Web Audio never touches the device before a player gesture.
+{
+  let created=0,resumed=0
+  const wire=()=>({value:0,connect(next){return next},start(){},setTargetAtTime(){}})
+  class FakeAudioContext{
+    constructor(){created++;this.state='suspended';this.sampleRate=8;this.currentTime=0;this.destination=wire()}
+    createGain(){return {...wire(),gain:wire()}}
+    createDynamicsCompressor(){return {...wire(),threshold:wire(),knee:wire(),ratio:wire(),attack:wire(),release:wire()}}
+    createBiquadFilter(){return {...wire(),frequency:wire(),Q:wire()}}
+    createBufferSource(){return {...wire(),playbackRate:wire()}}
+    createBuffer(ch,size){return {duration:size/this.sampleRate,getChannelData:()=>new Float32Array(size)}}
+    resume(){resumed++;this.state='running';return Promise.resolve()}
+  }
+  const audio=createAudio(FakeAudioContext)
+  audio.update(.016,0,false,false,false)
+  audio.horn();audio.bump();audio.chime()
+  assert.equal(created,0,'No audio context before a gesture')
+  audio.unlock()
+  assert.equal(created,1,'First gesture creates an audio context')
+  assert.equal(resumed,1,'First gesture starts default-on sound')
+  assert.equal(audio.toggle(),false,'The mute control can turn sound off')
+  audio.unlock()
+  assert.equal(resumed,1,'A later gesture must not undo mute')
+  assert.equal(audio.toggle(),true,'Sound can be turned back on')
 }
 const home=[166.58,140.38]
 function safe(x,z,a){
