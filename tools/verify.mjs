@@ -1,3 +1,4 @@
+import './tire-visit-check.mjs'
 import './police-traffic-check.mjs'
 import './police-site-check.mjs'
 import './flock-camera-check.mjs'

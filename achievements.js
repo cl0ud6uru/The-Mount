@@ -4,6 +4,7 @@ export const encounters=[
   {id:'nice-old-dudes-bp',name:'The Nice Old Dudes at BP',radius:5},
   {id:'biscuit-shift',name:'The Biscuit Shift',radius:5,detail:'Before the first Blizzard, the bench is already full.'},
   {id:'donut-duty',name:'Donut Duty',radius:6,detail:'No time for red-light runners. It’s donut time.'},
+  {id:'tirelessly-waiting',name:'Tirelessly Waiting',radius:4,drive:true,detail:'Are you here for tires? Sorry, we forgot to order them.'},
 ]
 const key='ky.drive.achievements'
 
@@ -15,9 +16,8 @@ export function createEncounterAchievements(locations={},getStorage=()=>globalTh
   }catch{}
   return {
     check(player,canApproach=()=>true){
-      if(!player.onFoot)return
       for(const entry of encounters){
-        if(unlocked.has(entry.id))continue
+        if(unlocked.has(entry.id)||(!player.onFoot&&!entry.drive))continue
         const p=locations[entry.id]?.()
         if(!p||Math.hypot(p.x-player.x,p.z-player.z)>=entry.radius||!canApproach(player,p))continue
         unlocked.add(entry.id)

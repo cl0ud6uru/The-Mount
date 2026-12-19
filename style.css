@@ -44,6 +44,7 @@ kbd{font:14px Tall;line-height:18px;border:1px solid #ffffff90;border-bottom:2px
 kbd:last-child{margin-right:4px}
 #discovery{top:15%;flex-direction:column;gap:2px;filter:drop-shadow(0px 2px 5px #121820)}
 #discovery b{font:clamp(25px,4vw,58px) Race;text-transform:uppercase}
+#discoveryDetail{max-width:90vw;white-space:normal;text-align:center}
 #dest,#toast,#show{top:var(--pad);background:var(--glass);padding:12px 16px;border-radius:9px;font-size:15px;gap:12px}
 #dest strong{color:var(--gold)}
 #toast{top:21%;pointer-events:none;white-space:normal;text-align:center;z-index:10}

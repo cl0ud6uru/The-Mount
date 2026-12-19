@@ -25,6 +25,7 @@ import {addTraffic} from './traffic.js'
 import {makePoliceCruiser} from './policeCruiser.js'
 import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
+import {tireVisit} from './tireVisit.js'
 import {addBuildings} from './buildings.js'
 import {addFeatures} from './features.js'
 import {laneBias} from './bardstown.js'
@@ -201,7 +202,7 @@ async function init(){
     $('hints').hidden=true
   }
   const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
-    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter}})
+    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit}})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'

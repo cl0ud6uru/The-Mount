@@ -1,3 +1,4 @@
+import {tireDiscounters} from './tireDiscounters.js'
 import {campusChurches} from './campusChurches.js'
 import {oldMillChurches} from './oldMillChurches.js'
 import {financial} from './financial.js'
@@ -21,7 +22,7 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...eastbrookePointe,
   ...financial,
   ...oldMillChurches,
-  ...campusChurches]
+  ...campusChurches,tireDiscounters]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
 
