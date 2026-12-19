@@ -1,3 +1,4 @@
+import {washingtonCenter} from './washingtonCenter.js'
 import {banks} from './banking.js'
 import {generalStores} from './generalStores.js'
 import {oakbrooke} from './oakbrooke.js'
@@ -10,7 +11,7 @@ import {rectangle,shift} from './kit.js'
 
 // Entries refer to the centers of the surveyed footprints. Sites that share
 // an address or brand can have completely different geometry and approaches.
-export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oakbrooke,...generalStores,...banks]
+export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oakbrooke,...generalStores,...banks,washingtonCenter]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
 

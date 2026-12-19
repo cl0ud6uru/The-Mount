@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import {sites,siteFor,siteFrame} from '../business/index.js'
 import {localParking} from '../business/grounds.js'
+import {vacant} from '../business/occupancy.js'
 import {shift} from '../business/kit.js'
 import spaces from '../data/parking.json' with {type:'json'}
 
 // Local lane centerlines through the sites. Check the nose, middle and tail
 // of the same vehicle used for fast travel, including parked vehicles.
 const paths=[
+  [-335.15,[[35,101],[35,61],[35,39],[35,23]]],
+  [-335.15,[[35,60],[32,55],[18,55],[7,53],[-5,49],[-14,41],[-35,42]]],
   ...[-15.91,-11.66,-7.435].map(x=>[378.79,[[x,-18],[x,17]]]),
   ...[-4.18,-8.23,-12.18].map(z=>[459.85,[[-19,z],[15,z]]]),
   [-478.87,[[18,48],[18,30],[15,26],[-9,25],[-41,21]]],
@@ -40,7 +43,7 @@ export function checkSites(index,town){
     for(const near of [false,true])site.draw(probe,siteFrame(site,b),near)
     if(site.plan)assert.equal(b.angle,site.angle,'Rotated lot '+site.x)
   }
-  const stalls=[...localParking,...spaces]
+  const stalls=[...localParking,...spaces.filter(p=>!vacant(...p))]
   function clear(x,z,a,ignore=-1){
     for(const l of [0,-1.43,1.43]){
       const u=x+l*Math.sin(a),v=z+l*Math.cos(a)

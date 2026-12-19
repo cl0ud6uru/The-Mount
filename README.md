@@ -61,6 +61,10 @@ Search for **Taco Bell** on the map for a view of both white arches. The drive-t
 
 ![Taco Bell on Oakbrooke Drive](docs/taco-bell.png)
 
+## Mount Washington Center
+
+Across the road from Sissy’s, look beyond the Derby City Pizza terrace for Family Dollar and Club Fitness. Follow the Meadowview entrance to find Papa Johns, Bullitt County Outfitters and Oak & Willow at the south end of the row. All five shop names are searchable.
+
 ## Dollar General
 
 Search **Dollar General** for the three addresses. The wide store at 941 North Bardstown faces the main road by Apollo Drive. At 273 South Bardstown the gable faces a deep parking lot. On Old Mill Road look for the low brick store at 9092 Highway 44 East. The gold line and fast travel use the same public approach.
@@ -75,7 +79,7 @@ The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south o
 
 - 7,559 building models including a narrow edge buffer. 6,581 have height estimates and 7,294 use roof colors sampled from aerial imagery.
 - 348 street names across 268.2 km of road centerlines, including 97.6 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 96 named destinations plus street search, 29,284 tree and shrub placements, including 74 additional estimates, local traffic, pedestrians and signals.
+- 101 named destinations plus street search, 29,284 tree and shrub placements, including 74 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -89,7 +93,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 96 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 101 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. It also checks the pump islands, fuel lanes, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

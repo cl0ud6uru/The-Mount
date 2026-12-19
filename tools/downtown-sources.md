@@ -49,3 +49,7 @@ September and December 2024 street views show three distinct Dollar General exte
 ## Bank branches
 
 The September 2024 street views from Snapp Street show [First Harrison Bank](https://www.firstharrison.com/mount-washington-ky) with hipped roofs, arched windows, a flag, and a covered drive-through. The view at 375 Oakbrooke shows [German American Bank](https://germanamerican.com/about-us/locations/mt-washington). Its former Citizens Union name remains searchable. The [Peoples Bank directory](https://www.peoplesbankmtw.com/locations-hours/) identifies both local offices. The rear façades, equipment and teller islands are approximations based on the mapped outlines and road approaches.
+
+## Mount Washington Center
+
+The 2019 view from Meadowview and September 2024 views along North Bardstown show the rhythm of the pale stone piers and vertical metal bands. The [November 2026 property report](https://www.marcusmillichap.com/news-events/press/2026/11/11-18-mountwashingtoncenter) lists the five occupants. [Family Dollar](https://locations.familydollar.com/ky/mount-washington/609-n-bardstown-rd) and [Papa Johns](https://locations.papajohns.com/united-states/ky/40047/mt-washington/611-n-bardstown-road) confirm addresses. The storefront lettering, directory and individual parking choices are illustrative. The [Kentucky address locator](https://kygeocode.ky.gov/arcgis/rest/services/External/Ky_Geocode/GeocodeServer) helped check the center and other business locations. Suite coordinates are estimates.

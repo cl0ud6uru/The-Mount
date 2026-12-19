@@ -94,5 +94,10 @@
   {"x":447.85,"z":-344.28,"name":"New China Buffet","type":"shop","front":[555,-324,447.85,-344.28],"address":"205 Oakbrooke Dr","category":"food","unit":true},
   {"x":443.18,"z":-353.13,"name":"Beverly Hills Nails","type":"shop","front":[561,-335,443.18,-353.13],"address":"205 Oakbrooke Dr #C","category":"shops","unit":true},
   {"x":473.86,"z":-157.2,"name":"Spine & Joint Chiropractic","type":"shop","front":[512,-108,473.86,-157.2],"address":"10880 KY 44 E","category":"shops","unit":true},
-  {"x":459.85,"z":-505.17,"name":"German American Bank","type":"shop","front":[492,-530,459.85,-505.17],"address":"375 Oakbrooke Dr","category":"bank","aliases":"Citizen's Union Bank Citizens Union Bank CUB ATM","unit":true}
+  {"x":459.85,"z":-505.17,"name":"German American Bank","type":"shop","front":[492,-530,459.85,-505.17],"address":"375 Oakbrooke Dr","category":"bank","aliases":"Citizen's Union Bank Citizens Union Bank CUB ATM","unit":true},
+  {"x":-307.15,"z":-254.45,"name":"Papa Johns Pizza","type":"shop","front":[-252.8,-354,-307.15,-254.45],"address":"611 N Bardstown Rd","category":"food","aliases":"Papa John's Mount Washington Center","unit":true},
+  {"x":-310.32,"z":-263.86,"name":"Bullitt County Outfitters","type":"shop","front":[-252.8,-354,-310.32,-263.86],"address":"611 N Bardstown Rd","category":"shops","aliases":"Mount Washington Center","unit":true},
+  {"x":-312.56,"z":-270.51,"name":"Oak & Willow Hair Salon","type":"shop","front":[-252.8,-354,-312.56,-270.51],"address":"611 N Bardstown Rd","category":"shops","aliases":"Willow and Oak Salon Mount Washington Center","unit":true},
+  {"x":-319.14,"z":-290.02,"name":"Family Dollar","type":"shop","front":[-252.8,-354,-319.14,-290.02],"address":"609 N Bardstown Rd","category":"dollar","aliases":"Family Dollar Store Mount Washington Center","unit":true},
+  {"x":-327.21,"z":-313.94,"name":"Club Fitness","type":"shop","front":[-252.8,-354,-327.21,-313.94],"address":"611 N Bardstown Rd","category":"shops","aliases":"Gym Mount Washington Center","unit":true}
 ]
