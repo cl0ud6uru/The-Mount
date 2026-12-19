@@ -1,5 +1,5 @@
 import {Scene,Vector3} from 'three'
-import {addBPRegulars,bpRegulars} from '../bpRegulars.js'
+import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRegulars.js'
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
@@ -21,6 +21,17 @@ checkSites(index,town)
     const {x,z}=group.localToWorld(new Vector3(u,0,w))
     const road=index.nearest(x,z)
     assert(road.d>road.r.width/2+2,'BP regular outside forecourt')
+  }
+}
+{
+  const group=addDairyQueenRegulars(new Scene(),town)
+  assert.equal(group.children.filter(o=>o.name.startsWith('Dairy Queen regular ')).length,5)
+  assert.equal(dqRegulars.filter(p=>p[3]).length,2)
+  for(const [u,w] of dqRegulars){
+    const {x,z}=group.localToWorld(new Vector3(u,0,w))
+    const road=index.nearest(x,z)
+    assert(road.d>road.r.width/2+3,'Dairy Queen regular too close to a drive lane')
+    assert(!index.hit(x,z,.35),'Dairy Queen regular overlaps scenery')
   }
 }
 // The tabby stays on its own collision-free parking lot loop.
