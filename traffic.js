@@ -1,3 +1,4 @@
+import {ky44Approach,ky44LaneOffset} from './ky44Approach.js'
 import {localParking} from './business/grounds.js'
 import {hitsTrafficCar,escapesTraffic} from './vehicleContact.js'
 import {vacant} from './business/occupancy.js'
@@ -206,7 +207,7 @@ function makeNetwork(roads){
     const speed=major ? 14.45 : 9.32;
     // Keep to the outermost legal lane on divided and undivided roads.
     const offset=road.oneway && road.lanes<=1 ? 0 : Math.max(1.0,Math.min(5.5,(road.width||7)/2-1.86));
-    const edge={a,b,len,dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,offset,speed,road,major,bardstown:dividedBardstown(road)};
+    const edge={a,b,len,dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,offset,speed,road,major,bardstown:dividedBardstown(road),oakbrooke:ky44Approach(road)};
     a.exits.push(edge);
     edges.insert(edge,a.x,a.z,b.x,b.z);
   }
@@ -240,7 +241,8 @@ function locate(v){
   const merge=(e.bardstown||p?.bardstown||n?.bardstown)?7:look;
   const before=Math.max(0,Math.min(merge,merge-t));
   const after=Math.max(0,Math.min(merge,t+merge-e.len));
-  const offset=mainStreet(e.road,x0,z0)||approach(e.road,x0,z0)
+  const tX=(x0+x1)*.5,tZ=(z0+z1)*.5;
+  const offset=e.oakbrooke ? ky44LaneOffset(tX,tZ,e.dx) : mainStreet(e.road,x0,z0)||approach(e.road,x0,z0)
     ? laneBias(e.road,(x0+x1)*.5,(z0+z1)*.5,e.dx)
     : middle+(before*((p?laneOffset(p,v.leftLane):middle)-middle)
       +after*((n?laneOffset(n,v.leftLane):middle)-middle))/(merge*2);

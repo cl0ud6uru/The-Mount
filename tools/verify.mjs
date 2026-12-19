@@ -1,3 +1,4 @@
+import {ky44Approach,ky44Section,ky44LaneOffset,paintKy44Approach} from '../ky44Approach.js'
 import './tire-visit-check.mjs'
 import './police-traffic-check.mjs'
 import './police-site-check.mjs'
@@ -20,6 +21,23 @@ import {roads,buildings as town,buildingData} from '../town.js'
 const read=k=>JSON.parse(fs.readFileSync('data/'+k+'.json'))
 const places=read('places')
 const route=createRouter(roads),index=worldIndex(roads,town,trees)
+{
+  const approaches=roads.filter(ky44Approach)
+  assert.equal(approaches.length,2,'Only the west approach to the bypass uses surveyed markings')
+  assert.deepEqual(ky44Section(-30).pockets,[])
+  const cross=ky44Section(60);
+  assert(cross.yellow-cross.west>3 && cross.yellow-cross.west<4.2,'Only one westbound lane')
+  assert.equal(cross.pockets.length,2,'Two eastbound turn pockets, not two lanes each way')
+  assert(ky44LaneOffset(670,-205,1)>cross.pockets.at(-1),'Eastbound traffic stays to the right of turn pockets')
+  assert(-ky44LaneOffset(670,-205,-1)<cross.yellow,'Westbound traffic stays north of the divider')
+  let paint=0;
+  for(const r of approaches)for(let i=1;i<r.p.length;i++){
+    const a=r.p[i-1],b=r.p[i],len=Math.hypot(b[0]-a[0],b[1]-a[1])
+    paintKy44Approach((u,v)=>[u,v],(...args)=>{assert(args.slice(0,4).flat().every(Number.isFinite));if(args[6]===1)paint++},
+      a,b,len,{road:0,paint:1})
+  }
+  assert(paint>20,'The surveyed section emits pavement markings')
+}
 checkSites(index,town)
 checkEncounters()
 {

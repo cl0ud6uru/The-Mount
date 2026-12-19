@@ -1,3 +1,4 @@
+import {ky44Approach,paintKy44Approach} from './ky44Approach.js'
 import {sitePaving} from './business/grounds.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
@@ -60,6 +61,11 @@ export function addRoads(scene,roads,parking){
         quad(point(a,j),point(b,j),point(b,k),point(a,k),y,col,finish)
       }
       const [x1,z1]=p[i+1]
+      if(ky44Approach(r)){
+        paintKy44Approach(point,quad,p[i],p[i+1],l,surface)
+        distance+=l
+        continue
+      }
       const downtown=mainStreet(r,(x+x1)*.5,(z+z1)*.5)
       const mill=approach(r,x,z)||approach(r,x1,z1)
       if(service&&Math.max(Math.abs(x),Math.abs(z),Math.abs(x1),Math.abs(z1))<448)continue
