@@ -1,14 +1,15 @@
 // All sound is synthesized locally. The audio context is created by the
-// player's first interaction with the sound switch.
-export function createAudio() {
+// player's first gameplay interaction, so Safari can unlock playback.
+export function createAudio(Context = globalThis.AudioContext || globalThis.webkitAudioContext) {
   let ctx, master, noise, exhaust, induction, tires, wind, rubber, squeal, brake;
-  let enabled = false, paused = false, suspendTimer;
+  let enabled = true, paused = false, suspendTimer;
   let rpm = 830, gear = 0, shift = 0, previous = 0, wasWalking = false;
   let stride = 0, stepSide = 0, birdTimer = 1.8, hornTime = -1, bumpTime = -1;
   const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
   const drive = [433, 267, 183, 136, 103];
   const shiftSpeeds = [12.7, 20.7, 30.5, 40.4];
-  const active = () => enabled && !paused;
+  const wantsSound = () => enabled && !paused;
+  const active = () => wantsSound() && ctx?.state === 'running';
 
   function buffer(duration, sample) {
     const buf = ctx.createBuffer(1, Math.round(ctx.sampleRate * duration), ctx.sampleRate);
@@ -38,7 +39,6 @@ export function createAudio() {
   }
 
   function init() {
-    const Context = globalThis.AudioContext || globalThis.webkitAudioContext;
     ctx = new Context();
     master = ctx.createGain();
     master.gain.value = 0;
@@ -80,23 +80,29 @@ export function createAudio() {
   function sync() {
     if (!ctx) return;
     clearTimeout(suspendTimer);
-    if (active()) {
+    if (wantsSound()) {
       if (ctx.state !== 'running') ctx.resume().catch(()=>{});
       smooth(master.gain,.79,.04);
     } else {
       smooth(master.gain,0,.012);
       suspendTimer = setTimeout(() => {
-        if (!active() && ctx.state === 'running') ctx.suspend().catch(()=>{});
+        if (!wantsSound() && ctx.state === 'running') ctx.suspend().catch(()=>{});
       },1200);
     }
   }
 
-  function toggle() {
+  function unlock() {
+    if (!enabled || !Context) return;
     if (!ctx) {
       try { init(); }
-      catch { ctx = null; return false; }
+      catch { ctx = null; return; }
     }
+    if (ctx.state !== 'running') sync();
+  }
+
+  function toggle() {
     enabled = !enabled;
+    if (enabled) unlock();
     sync();
     return enabled;
   }
@@ -239,5 +245,5 @@ export function createAudio() {
     }
   }
 
-  return {toggle,pause,update,horn,chime,bump};
+  return {unlock,toggle,pause,update,horn,chime,bump};
 }
