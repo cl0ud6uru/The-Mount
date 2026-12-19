@@ -1,0 +1,24 @@
+# Mount Washington streets and navigation
+
+Street centerlines, street names, highway designations, one-way restrictions, path geometry and signal locations come from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright), via the [Geofabrik Kentucky extract](https://download.geofabrik.de/north-america/us/kentucky.html) dated December 18, 2026. The derived geographic datasets are distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Road aliases were checked against the [2025 Census TIGER/Line Bullitt County roads file](https://www2.census.gov/geo/tiger/TIGER2025/ROADS/tl_2025_21029_roads.zip).
+
+The game covers 6.0 by 6.3 kilometers around 38.0500° N, 85.5450° W. The northern boundary extends an extra 300 meters to include the Waterford Road junction. The map has 1,480 motor vehicle polylines totaling 268.2 km, including 97.6 km of driveways, parking lanes and other service roads. Another 71 paths total 5.3 km. Both directions of a divided highway count separately when mapped as separate carriageways.
+
+The placement script groups the signal heads by junction and direction of travel. It estimates missing lane counts, widths, traffic light timing, stop controls, visual speed limits, street lighting, utility lines and pole placement. Benches, mailboxes, bins, hydrants and rail fences are decorative. The game does not model turn restrictions or legal public access. Streets that join one another outside the playable map can appear disconnected. The route planner projects distant destinations onto the closest reachable section of the main street network. This game map is unsuitable for real navigation.
+
+## Regenerating the datasets
+
+Run from the project root with Python 3, osmium and Shapely 2.x. The current map download can differ from the bundled version.
+
+1. Download the [Kentucky PBF](https://download.geofabrik.de/north-america/us/kentucky-latest.osm.pbf) to `scratch/kentucky.osm.pbf`.
+2. Run `python3 tools/extract.py` to project ways and nodes into local meters.
+3. Run `python3 tools/roads.py` to clip the centerlines into `data/roads.json` and `data/paths.json`, preserving shared junction vertices.
+4. Follow [the building extraction steps](footprints-sources.md) to prepare `data/buildings.json`.
+5. Run `python3 tools/roads_features.py` to generate `data/features.json` with roadside objects clear of building footprints and mapped streets.
+6. After generating the playable town, parking and trees, run `python3 tools/roads_details.py` to place decorative roadside objects in `data/details.json`. This step also requires Pillow.
+
+## North Bardstown Road
+
+The game uses [Kentucky's Phase 3 three-inch aerial survey](https://kyraster.ky.gov/arcgis/rest/services/ImageServices/Ky_KYAPED_Phase3_3IN/ImageServer) to estimate the locations of the Evans Lane crossing, landscaped curb extensions, parallel parking spaces, driveway cuts, sidewalks, power lines, light poles and turn bays. The new road profile spans the straight part of North Bardstown and the approaches to the KY 44 intersection. The street and utility models are original geometry. Photographs from [First Baptist](https://www.fbcmw.org/) also show the nearby streets. Wire heights, small surface marks, lamps, sign details, traffic and exact lane widths remain estimates.
+
+Each optional `front` entry in `data/places.json` holds a suggested roadside viewpoint followed by the point to look toward, both in local X and Z coordinates. It helps the fast travel camera face a doorway or landmark instead of pointing at a rear wall. The pause menu constructs a [Google Maps panorama URL](https://developers.google.com/maps/documentation/urls/get-started#street-view-action) from the in-game camera position and compass bearing. No Google image content is included or fetched during play.

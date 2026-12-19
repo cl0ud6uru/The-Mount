@@ -1,0 +1,409 @@
+// Local traffic uses the same directed centerlines as the roads. Cars are batched by
+// shape, with per-instance paint so 32 vehicles still take only three draw calls.
+import * as THREE from 'three';
+import { vehicleBatch } from './car.js';
+import { mainStreet, approach, laneBias, curbParking } from './bardstown.js';
+import { signalStop } from './features.js';
+
+const PAINT = -1, TRIM = 0x202631, GLASS = 0x28394a, METAL = 0x9fa9af;
+const UP = [0,1,0], FRONT = [0,0,-1], BACK = [0,0,1], RED = 0xee211d;
+const palette = [0xd3d5d6,0x213962,0x3b4655,0x831e1a,0xe9ebea,0x272b2e,0xc4b49d,0x3c5553,0xdfe3df,0x8391a2];
+const CAP = 32, RANGE = 220;
+const lengths = [2.25,2.35,2.58];
+
+function vehicleShape(kind) {
+  const b = vehicleBatch();
+  const truck = kind===2, sedan = kind===0;
+  const width = sedan ? .895:truck ? .978:.94;
+  const radius = sedan ? .324:truck ? .383:.362;
+  const deck = sedan ? .875:truck?1.121:1.018;
+  const roof = sedan?1.416:truck?1.827:1.702;
+  const length = lengths[kind];
+  const axle = sedan?1.37:truck?1.592:1.435;
+  const nose = truck?-1.19:-1.31,back = truck ? .611:sedan?1.65:2.26;
+  const cab = sedan?[-.52,.85]:truck?[-.567,.475]:[-.604,1.962];
+  const belt = width-.064;
+  b.box(0,.27,0,width*1.77,.13,2*length-.12,TRIM);
+  const section = (y,w,l)=>[[-w+.121,y,-l],[w-.121,y,-l],[w,y,-l+.172],[w,y,l-.172],
+    [w-.121,y,l],[-w+.121,y,l],[-w,y,l-.172],[-w,y,-l+.172]];
+  const body = [section(.235,width*.91,length-.045),section(.331,width*.967,length),
+    section(deck-.115,width*.98,length),section(deck+.021,width*.926,length-.097)];
+  for (let i=0;i<8;i++){
+    const j=(i+1)%8,dx=body[1][j][0]-body[1][i][0],dz=body[1][j][2]-body[1][i][2];
+    for (let k=0;k<3;k++){
+      b.panel(body[k][i],body[k][j],body[k+1][j],body[k+1][i],PAINT,[dz,0,-dx]);
+    }
+    b.tri(body[3][i],body[3][j],[0,deck+.044,0],PAINT,UP);
+  }
+  b.box(0,roof-.032,(cab[0]+cab[1])/2,width*1.58,.064,cab[1]-cab[0],PAINT);
+  b.panel([-belt,deck,nose],[belt,deck,nose],[width*.79,roof-.051,cab[0]],[-width*.79,roof-.051,cab[0]],GLASS,FRONT);
+  b.panel([-belt,deck,back],[belt,deck,back],[width*.79,roof-.051,cab[1]],[-width*.79,roof-.051,cab[1]],GLASS,BACK);
+  if (truck) {
+    b.box(0,deck+.015,(back+length)*.5,1.72,.057,1.68,TRIM);
+    b.box(0,deck-.114,length+.021,.366,.082,.042,TRIM);
+  }
+  b.box(0,deck-.187,-length-.015,width*1.055,.216,.058,TRIM);
+  b.box(0,deck-.16,length-.033,width*1.639,.169,.078,TRIM);
+  b.box(0,deck-.146,length+.009,.118,.041,.022,METAL);
+  b.box(0,.418,-length,.94,.116,.068,TRIM);
+  for(let i=0;i<3;i++) b.box(0,deck-.245+.08*i,-length-.047,width,.022,.012,METAL);
+  b.box(0,.482,length+.02,.412,.20,.049,TRIM);
+  b.box(0,.482,length+.05,.34,.159,.021,0xcfdadf);
+  b.box(0,.312,length+.018,width*1.86,.13,.079,truck?METAL:TRIM);
+  b.box(0,.293,-length-.02,width*1.85,.104,.087,TRIM);
+  for (const s of [-1,1]) {
+    const side=[s,0,0];
+    const point = (z,t,offset=0) => [s*(belt+(width*.79-belt)*t+offset),deck+(roof-deck-.051)*t,z];
+    b.panel(point(nose,0),point(back,0),point(cab[1],1),point(cab[0],1),GLASS,side);
+    for (const [i,z] of [nose,0,back].entries()) {
+      const upper = i===1?-.065:cab[i/2], w=i===1 ? .074:i===0 ? .104:-.143;
+      b.panel(point(z,0,.009),point(z+w,0,.009),point(upper+w,1,.009),point(upper,1,.009),i===1?TRIM:PAINT,side);
+    }
+    b.box(s*width*.932,deck-.111,0,.099,.062,2*length-.355,PAINT);
+    b.box(s*width*.911,deck+.03,(nose+back)*.5,.042,.024,back-nose,TRIM);
+    b.box(s*width*.952,.315,0,.078,.154,1.824,TRIM);
+    b.box(s*width,deck+.071,nose+.246,.224,.112,.146,TRIM);
+    b.box(s*width*.985,deck-.184,-.134,.032,.039,.174,METAL);
+    b.box(s*width*.974,.57,0,.022,.46,.012,TRIM);
+    if(!truck) b.box(s*width*.985,deck-.184,.859,.032,.039,.174,METAL);
+    b.box(s*width*.706,deck-.166,-length+.003,width*.332,.123,.078,0xfff9d6);
+    b.box(s*width*.706,deck-.178,length+.008,width*.323,sedan ? .112:.155,.063,RED);
+    b.box(s*width*.642,deck-.196,length+.043,width*.148,.031,.014,METAL);
+    b.box(s*width*.72,.416,-length-.016,.198,.043,.021,0xffdf97);
+    if(!sedan && !truck) b.box(s*.579,roof+.034,.665,.067,.078,2.341,TRIM);
+    for (const z of [-axle,axle]) {
+      const rim = (r,x,i)=>[s*(width+x),radius+r*Math.cos(i*Math.PI/6),z+r*Math.sin(i*Math.PI/6)];
+      const center = rim(0,.042,0);
+      for(let i=0;i<12;i++) {
+        b.panel(rim(radius,.031,i),rim(radius,.031,i+1),rim(radius,-.212,i+1),rim(radius,-.212,i),0x111318,
+          [0,Math.cos(i*Math.PI/6),Math.sin(i*Math.PI/6)]);
+        b.panel(rim(radius,.031,i),rim(radius,.031,i+1),rim(radius*.68,.04,i+1),rim(radius*.68,.04,i),0x17181a,side);
+        b.tri(rim(radius*.68,.04,i),rim(radius*.68,.04,i+1),center,i%2?METAL:0x46474a,side);
+      }
+    }
+  }
+  const g=b.geometry();
+  const {color,position}=g.attributes;
+  const glassColor=new THREE.Color(GLASS);
+  for(let i=0;i<color.count;i++) if(color.getX(i)===Math.fround(glassColor.r)){
+    const tint=(position.getY(i)-deck)/(roof-deck);
+    color.setXYZ(i,.031+tint*.066,.051+tint*.095,.076+tint*.121);
+  }
+  return g;
+}
+
+function fleet(scene) {
+  const mat = new THREE.MeshPhongMaterial({vertexColors:true,specular:0x343638,shininess:32});
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec2 finish;\n'+shader.vertexShader.replace('#include <color_vertex>',
+      'vColor.rgb = color * mix(vec3(1.),instanceColor,finish.x);');
+  };
+  const meshes = lengths.map((_,kind)=>{
+    const mesh = new THREE.InstancedMesh(vehicleShape(kind),mat,CAP);
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled=false;
+    mesh.name=['Sedans','SUVs','Pickups'][kind];
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    // Keep the instanced paint attribute available in empty regions too.
+    mesh.setColorAt(0,new THREE.Color(0xffffff));
+    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.count=0;
+    scene.add(mesh);return mesh;
+  });
+  const shade = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(2.75,5.96).rotateX(-Math.PI*.5),
+    new THREE.ShaderMaterial({
+      transparent:true,depthWrite:false,
+      vertexShader:'varying vec2 coord; void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
+      fragmentShader:'varying vec2 coord;void main(){vec2 p=abs(coord*2.-1.);gl_FragColor=vec4(.017,.013,.021,.71*(1.-smoothstep(.42,1.,max(p.x,p.y))));}'
+    }), CAP);
+  shade.frustumCulled=false;
+  shade.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(shade);
+  const matrix = new THREE.Matrix4(),color = new THREE.Color();
+  return cars=>{
+    for (const m of meshes) m.count=0;
+    shade.count=0;
+    for (const car of cars) {
+      const m=meshes[car.kind];
+      matrix.makeRotationY(car.angle).setPosition(car.x,car.edge || car.curb ? .006:-.016,car.z);
+      m.setMatrixAt(m.count,matrix);
+      m.setColorAt(m.count++,color.setHex(car.paint));
+      matrix.setPosition(car.x,(car.edge || car.curb) ? .021 : .003,car.z);
+      shade.setMatrixAt(shade.count++,matrix);
+    }
+    shade.instanceMatrix.needsUpdate=true;
+    for (const m of meshes) {
+      m.instanceMatrix.needsUpdate = true;
+      if(m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+  };
+}
+
+const distance2 = (a,b)=>(a.x-b.x)**2+(a.z-b.z)**2;
+const key=(x,z)=>x+','+z;
+const tile=x=>Math.floor(x/130);
+function grid(){
+  const cells=new Map();
+  return {
+    insert(value,x,z,x2=x,z2=z) {
+      for(let i=tile(Math.min(x,x2));i<=tile(Math.max(x,x2));i++)
+        for(let j=tile(Math.min(z,z2));j<=tile(Math.max(z,z2));j++){
+          const k=key(i,j);
+          if(!cells.has(k)) cells.set(k,[]);
+          cells.get(k).push(value);
+        }
+    },
+    nearby({x,z}){
+      const values=new Set();
+      for(let i=tile(x-RANGE);i<=tile(x+RANGE);i++)for(let j=tile(z-RANGE);j<=tile(z+RANGE);j++){
+        const cell=cells.get(key(i,j));
+        if(cell) for(const val of cell) values.add(val);
+      }
+      return [...values];
+    }
+  };
+}
+
+function makeNetwork(roads){
+  const edges=grid(),vertices=new Map();
+  function vertex([x,z]){
+    const k=key(x,z);
+    if(!vertices.has(k))vertices.set(k,{x,z,exits:[]});
+    return vertices.get(k);
+  }
+  function add(a,b,road){
+    const len=Math.hypot(b.x-a.x,b.z-a.z);
+    if(len<.15) return;
+    const major=/^(motorway|trunk|primary|secondary|tertiary)/.test(road.type);
+    const speed=major ? 14.45 : 9.32;
+    // Keep to the outermost legal lane on divided and undivided roads.
+    const offset=road.oneway && road.lanes<=1 ? 0 : Math.max(1.0,Math.min(5.5,(road.width||7)/2-1.86));
+    const edge={a,b,len,dx:(b.x-a.x)/len,dz:(b.z-a.z)/len,offset,speed,road,major};
+    a.exits.push(edge);
+    edges.insert(edge,a.x,a.z,b.x,b.z);
+  }
+  for (const road of roads) {
+    if(road.type==='service' || road.width<3 || !road.p?.length) continue;
+    let last=vertex(road.p[0]);
+    for(let i=1;i<road.p.length;i++) {
+      const next=vertex(road.p[i]);
+      add(last,next,road);
+      if(!road.oneway) add(next,last,road);
+      last=next;
+    }
+  }
+  return edges;
+}
+
+// Smooth headings over node boundaries to keep cars aligned with curved streets.
+function locate(v){
+  const {edge:e,dist:t,prev:p,next:n}=v;
+  const look=2.8, fore=Math.max(0,t+look-e.len),aft=Math.max(0,look-t);
+  function coord(axis,dir) {
+    const mid=e.a[axis]+t*e[dir];
+    const before=mid-look*e[dir]+(p?aft*(e[dir]-p[dir]):0);
+    const after=mid+look*e[dir]+(n?fore*(n[dir]-e[dir]):0);
+    return [before,after];
+  }
+  const [x0,x1]=coord('x','dx'),[z0,z1]=coord('z','dz');
+  const scale=Math.hypot(x1-x0,z1-z0)||1;
+  v.dx=(x1-x0)/scale;v.dz=(z1-z0)/scale;
+  const offset = mainStreet(e.road,x0,z0)||approach(e.road,x0,z0) ? laneBias(e.road,(x0+x1)*.5,(z0+z1)*.5,e.dx) : e.offset+(aft*((p?.offset??e.offset)-e.offset)+fore*((n?.offset??e.offset)-e.offset))/(look*2);
+  v.x=(x0+x1)/2-v.dz*offset;
+  v.z=(z0+z1)/2+v.dx*offset;
+  v.angle=Math.atan2(-v.dx,-v.dz);
+}
+
+// Parking strips give a stall axis only. Prefer the nearer mapped access lane.
+// Without an aisle, face the gap between rows rather than the adjacent bumper.
+function parkCars(roads,parking,spaces,style) {
+  const aisles=grid(),stalls=grid();
+  for(const r of roads) if(r.type==='service'){
+    for(let i=1;i<r.p.length;i++){
+      const [x,z]=r.p[i-1],[a,b]=r.p[i],dx=a-x,dz=b-z;
+      aisles.insert({x,z,dx,dz,len2:dx*dx+dz*dz},x,z,a,b);
+    }
+  }
+  for(const [x,z] of parking) stalls.insert({x,z},x,z);
+  for(const [x,z,angle] of parking){
+    let dx=-Math.sin(angle),dz=-Math.cos(angle),score=-.1;
+    let distance=Infinity;
+    for(const e of aisles.nearby({x,z})) {
+      const t=Math.max(0,Math.min(1,((x-e.x)*e.dx+(z-e.z)*e.dz)/(e.len2||1)));
+      const u=e.x+t*e.dx-x,v=e.z+t*e.dz-z;
+      const along=u*dx+v*dz,across=Math.abs(u*dz-v*dx);
+      const d=u*u+v*v;
+      if(d<distance && d<11**2 && across<Math.abs(along)*.86){
+        score=Math.sign(along)*2;
+        distance=d;
+      }
+    }
+    for(const p of stalls.nearby({x,z})){
+      const u=p.x-x,v=p.z-z,along=u*dx+v*dz;
+      if(Math.abs(u*dz-v*dx)>3.75 || Math.abs(along)>15 || Math.abs(along)<3)continue;
+      score+=Math.sign(along)*(Math.abs(along)<7?-3:1);
+    }
+    if(score<0){dx=-dx;dz=-dz;}
+    spaces.insert({x,z,angle:Math.atan2(-dx,-dz),dx,dz,...style()},x,z);
+  }
+}
+
+export function addTraffic(scene,roads,parking=[]) {
+  const edges=makeNetwork(roads),spaces=grid(),draw=fleet(scene);
+  let seed=1331;
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  const style=()=>({kind:Math.floor(random()*3),paint:palette[Math.floor(random()*palette.length)]});
+  parkCars(roads,parking,spaces,style);
+  for(const [x,z,angle] of curbParking){
+    spaces.insert({x,z,angle,dx:-Math.sin(angle),dz:-Math.cos(angle),...style(),curb:true},x,z);
+  }
+
+  function follow(edge) {
+    let best=null,score=-Infinity;
+    for(const e of edge.b.exits){
+      const dot=e.dx*edge.dx+e.dz*edge.dz;
+      if(e.b===edge.a||dot<-.62)continue;
+      const sameName = edge.road.name && edge.road.name===e.road.name;
+      const rank=dot+(sameName ? .33 : 0)+random()*1.58;
+      if(rank>score) {best=e;score=rank;}
+    }
+    return best;
+  }
+  let moving=[],parked=[],visible=[],refreshTime=0;
+  let last={x:Infinity,z:Infinity};
+  function repopulate(player,initial){
+    moving=moving.filter(v=>distance2(player,v)<RANGE**2 && !(v.arrived && distance2(player,v)>75**2));
+    // Weight each candidate by the actual length of road inside the spawn area.
+    let weight=0,road=null,best=9**2;
+    const choices=[];
+    for(const e of edges.nearby(player)){
+      const x=player.x-e.a.x,z=player.z-e.a.z;
+      const t=x*e.dx+z*e.dz,perp=x*e.dz-z*e.dx;
+      if(Math.abs(perp)>205) continue;
+      const span=Math.sqrt(205**2-perp**2);
+      const lo=Math.max(0,t-span),hi=Math.min(e.len,t+span);
+      if(hi<=lo) continue;
+      // In right-hand traffic the player's side of a two-way road implies
+      // the forward direction even when the car has not moved yet.
+      if(e.major && e.road.name && (e.road.oneway || perp<=0)){
+        const d=perp*perp+(t-Math.min(hi,Math.max(lo,t)))**2;
+        if(d<best){road=e;best=d;}
+      }
+      weight+=(hi-lo)*(e.major?2.8:1);
+      choices.push({e,lo,hi,weight});
+    }
+
+    // Reserve a few places in the traffic pool for the current through road.
+    // A random sample across all side streets often left the main road empty.
+    if(road && !road.road.oneway) {
+      const same=v=>v.edge.road.name===road.road.name;
+      const ahead=v=>(v.x-player.x)*road.dx+(v.z-player.z)*road.dz;
+      function supply(metres,dir) {
+        const x=player.x+road.dx*metres,z=player.z+road.dz*metres;
+        let edge,dist,nearest=22**2;
+        for(const {e,lo,hi} of choices){
+          if(e.road.name!==road.road.name || dir*(e.dx*road.dx+e.dz*road.dz)<.72)continue;
+          const t=Math.min(hi,Math.max(lo,(x-e.a.x)*e.dx+(z-e.a.z)*e.dz));
+          const d=(x-e.a.x-t*e.dx)**2+(z-e.a.z-t*e.dz)**2;
+          if(d<nearest) {edge=e;dist=t;nearest=d;}
+        }
+        if(!edge) return;
+        const v={...style(),edge,dist,next:follow(edge),speed:12.1,pace:dir>0?1:.84};
+        if(dir>0) {v.kind=0;v.paint=0xe5dcc6;}
+        locate(v);
+        if(moving.some(o=>distance2(v,o)<26**2)||parked.some(o=>distance2(v,o)<6**2))return;
+        if(moving.length>=8) {
+          const i=moving.findIndex(o=>!same(o) && distance2(player,o)>133**2);
+          if(i<0)return;
+          moving.splice(i,1);
+        }
+        moving.push(v);
+      }
+      if(initial){
+        supply(31,-1);
+        supply(73,1);
+        supply(121,-1);
+      }else if(!moving.some(v=>same(v) && ahead(v)>58 && v.dx*road.dx+v.dz*road.dz<-.65)){
+        supply(161,-1);
+      }
+    }
+    for(let i=0;i<90 && choices.length && moving.length<8;i++){
+      const target=random()*weight;
+      const {e,lo,hi}=choices.find(c=>c.weight>=target);
+      if(road && !road.road.oneway && e.road.name===road.road.name
+          && moving.filter(v=>v.edge.road.name===road.road.name).length>=2) continue;
+      const v={...style(),edge:e,dist:lo+random()*(hi-lo),next:follow(e),speed:e.speed*.78,pace:.75+random()*.25};
+      locate(v);
+      if(distance2(player,v)<(initial?22:116)**2 || moving.some(o=>distance2(v,o)<21**2)
+          || parked.some(o=>distance2(v,o)<6**2)) continue;
+      moving.push(v);
+    }
+
+    const old=new Set(parked);
+    const distance = v=>Math.sqrt(distance2(v,player))-(old.has(v)?16:0)-(v.curb?24:0);
+    parked=[];
+    for (const car of spaces.nearby(player).filter(c=>distance2(c,player)<RANGE**2).sort((a,b)=>distance(a)-distance(b))){
+      if (parked.length>=CAP-moving.length) break;
+      if(!old.has(car) && (distance2(player,car)<5**2 || moving.some(o=>distance2(car,o)<5**2))) continue;
+      if (parked.some(o=>distance2(car,o)<2.44**2)) continue;
+      parked.push(car);
+    }
+    visible=[...moving,...parked];
+  }
+
+  function advance(v,player,dt){
+    if(v.arrived) return;
+    const {edge,next}=v;
+    let target=edge.speed*v.pace;
+    if(!next) target=Math.min(target,Math.max(0,edge.len-v.dist-2.4)*1.4);
+    else if(edge.len-v.dist<15 && edge.dx*next.dx+edge.dz*next.dz<.7) target=Math.min(target,5.2);
+    // Check the next junction even if this road has short survey segments.
+    // Cars already committed on amber finish crossing instead of reversing.
+    let distance=edge.len-v.dist, check=edge;
+    for(let i=0;i<7 && distance<35;i++) {
+      if(signalStop(check.b.x,check.b.z,check.dx,check.dz)) {
+        const gap=distance-9;
+        if(gap>0 || v.speed<2) target=Math.min(target,Math.max(0,gap*.83));
+        break;
+      }
+      const onward=check===edge?next:check.b.exits.find(e=>e.dx*check.dx+e.dz*check.dz>.88);
+      if(!onward) break;
+      check=onward;
+      distance+=check.len;
+    }
+    function avoid(o){
+      const x=o.x-v.x,z=o.z-v.z;
+      const ahead=x*v.dx+z*v.dz,lateral=Math.abs(x*v.dz-z*v.dx);
+      if(ahead>0 && ahead<28 && lateral<2.04) {
+        const closing=Math.max(0,(o.speed||0)*(v.dx*o.dx+v.dz*o.dz||0));
+        target=Math.min(target,Math.max(0,(ahead-6)*.76+closing));
+      }
+    }
+    avoid(player);
+    for (const other of visible) if(other!==v) avoid(other);
+    v.speed=Math.max(0,v.speed+Math.min(2.82*dt,Math.max(-9.1*dt,target-v.speed)));
+    v.dist+=dt*v.speed;
+    if(!next && v.dist>=edge.len-2.43) {v.arrived=true;v.speed=0;v.dist=Math.max(0,edge.len-2.4);}
+    while(v.dist>=v.edge.len && v.next) {
+      v.dist-=v.edge.len;v.prev=v.edge;v.edge=v.next;v.next=follow(v.edge);
+    }
+    locate(v);
+  }
+
+  const update=(x,z,dt=0)=>{
+    const player={x,z},jump=distance2(player,last)>100**2;
+    refreshTime-=dt;
+    if (jump || refreshTime<=0) {repopulate(player,jump);refreshTime=.48;}
+    last=player;
+    for (const car of moving) advance(car,player,Math.max(0,Math.min(.10,dt)));
+    draw(visible);
+  };
+  update.hit=(x,z,radius=.8)=>visible.some(v=>{
+    const dx=x-v.x,dz=z-v.z;
+    const end=Math.max(0,Math.abs(dx*v.dx+dz*v.dz)-lengths[v.kind]);
+    const side=Math.max(0,Math.abs(dx*v.dz-dz*v.dx)-.946);
+    return end*end+side*side <= radius*radius;
+  });
+  return update;
+}

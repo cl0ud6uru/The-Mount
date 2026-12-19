@@ -1,0 +1,17 @@
+import osmium,json
+ways=[]; nodes=[]
+def proj(loc):return [round((loc.lon+85.545)*87770,2),round((38.05-loc.lat)*111010,2)]
+class Extract(osmium.SimpleHandler):
+ def node(self,n):
+  if n.location.valid() and 38.018< n.location.lat <38.082 and -85.585 < n.location.lon <-85.505 and len(n.tags):
+   x,z=proj(n.location);nodes.append(dict(id=n.id,tags=dict(n.tags),x=x,z=z))
+ def way(self,w):
+  if not w.nodes or not len(w.tags):return
+  for node in w.nodes:
+   l=node.location
+   if l.valid() and 38.018<l.lat<38.082 and -85.585<l.lon<-85.505:
+    ways.append(dict(id=w.id,tags=dict(w.tags),p=[proj(a.location) for a in w.nodes if a.location.valid()]))
+    break
+Extract().apply_file('scratch/kentucky.osm.pbf',locations=True,idx='flex_mem')
+for name,v in [('ways',ways),('nodes',nodes)]:
+ print(name,len(v));json.dump(v,open('scratch/'+name+'.json','w'))

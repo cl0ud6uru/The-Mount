@@ -1,0 +1,74 @@
+# The Mount
+
+**Kentucky Drive · Mount Washington, Kentucky**
+
+Start on North Bardstown Road near the Farmers Market and explore Mount Washington, Kentucky. The challenge is to discover 35 landmarks. Two five-stop tours are available in the pause menu.
+
+![North Bardstown Road with Peoples Bank on the left and the Farmers Market on the right](docs/north-bardstown-road.png)
+
+## Play
+
+1. Open [Mount-Washington.html](dist/Mount-Washington.html) on GitHub and click **Download raw file**. If you cloned this project, the game is already in `dist/`.
+2. Open the downloaded HTML file in a browser with WebGL 2 and hardware acceleration enabled.
+3. Drive with **WASD** or the arrow keys. Press **M** for the map or **Escape** for the tours.
+
+The game runs offline. Graphics, map data, fonts and sounds are bundled in the HTML file. The optional Street View link opens Google Maps online.
+
+| Control | Action |
+| --- | --- |
+| W / S or up / down | Accelerate, slow down and reverse, or walk |
+| A / D or left / right | Steer or turn |
+| Space | Brake and skid |
+| F | Exit while stopped, or get back in near the car |
+| Shift | Run while walking |
+| Drag | Look around |
+| C | Cycle chase, wide and first-person views |
+| M | Search or browse the town map |
+| R | Recover vehicle on a nearby street |
+| V / B | Toggle sound / honk |
+| H | Hide or show the display |
+| Escape / P | Pause or resume |
+
+On touchscreens, use the arrows and the Exit / Enter button. Drag the scene to look around. Tap the minimap for navigation or pause to recover the vehicle. The pause menu also lets you choose a paint color and switch from High detail to Performance for slower hardware.
+
+The map points north. Gold dots are undiscovered landmarks. Blue dots are visited. Tap a dot, select a place, search street names or click an arbitrary position to set a destination. The gold line follows streets. A dashed end segment shows the direction from the last road to the destination. Drive, walk or use Fast travel to arrive nearby. Discovery progress saves in local browser storage where supported. The car restarts downtown after reloading.
+
+## Explore downtown
+
+Head northwest on North Bardstown Road from West Street. Pass Peoples Bank on the left and the fountain and Farmers Market on the right. Continue toward the church and the Evans Lane crossing. Turn around to see the storefronts, the brewery and the cable-suspended signals at KY 44. To reach the plaza, stop the car and press F to walk. The city gazebo stands beside the library near Snapp Street.
+
+Use the pause menu's **Compare this view in Google Street View** link to open a nearby panorama in Google Maps. The link sends the game camera's virtual coordinates and heading when clicked and requires an internet connection. Google selects the panorama, so its location, date and viewing angle may differ. No Street View imagery is stored in the game.
+
+## Geographic scope
+
+The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
+
+- 7,559 building models including a narrow edge buffer. 6,581 have height estimates and 7,294 use roof colors sampled from aerial imagery.
+- 348 street names across 268.2 km of road centerlines, including 97.6 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
+- 73 named destinations plus street search, 29,210 mapped tree and shrub placements, local traffic, pedestrians and signals.
+
+The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
+
+## Build
+
+Use Node.js 22.12 or newer. From the repository root, run the following.
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 73 destinations, and checks car clearance at each arrival, in the curbside parking spaces and along both downtown lanes. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+
+## Credits
+
+The derived map database in `data/` is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the following notes for input licenses, public sources and preparation details.
+
+- [Street sources](tools/roads-sources.md) cover © OpenStreetMap contributors via Geofabrik and U.S. Census TIGER/Line.
+- [Building and vegetation sources](tools/footprints-sources.md) cover Overture Maps Foundation, Microsoft ML Buildings, OpenStreetMap, FEMA / ORNL USA Structures, Kentucky KyFromAbove and USDA NAIP via USGS The National Map.
+- [Civic buildings, churches and banks](tools/architecture-sources.md) and [North Bardstown businesses](tools/downtown-sources.md) document the street photography and aerial sources used to model exteriors.
+- [Elevation and sky](tools/elevation-sources.md) credits USGS 3DEP, USDA NAIP and Poly Haven's CC0 cloud panorama.
+- [Place references](tools/places-sources.md) include Overture Places under CDLA-Permissive 2.0, municipal records and local architectural references.
+
+Three.js is used under the MIT License. Barlow and Barlow Condensed are used under the SIL Open Font License. Notices are embedded in the standalone game.

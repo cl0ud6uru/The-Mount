@@ -1,0 +1,5 @@
+* text=auto
+*.jpg binary
+*.png binary
+data/*.json linguist-generated=true
+dist/Mount-Washington.html linguist-generated=true -diff

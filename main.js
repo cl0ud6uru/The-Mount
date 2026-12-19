@@ -1,0 +1,337 @@
+import * as T from 'three'
+import roads from './data/roads.json' with {type:'json'}
+import buildings from './data/town.json' with {type:'json'}
+import trees from './data/trees.json' with {type:'json'}
+import parking from './data/parking.json' with {type:'json'}
+import places from './data/places.json' with {type:'json'}
+import {tireEffects} from './effects.js'
+import water from './data/water.json' with {type:'json'}
+import paths from './data/paths.json' with {type:'json'}
+import details from './data/details.json' with {type:'json'}
+import furniture from './data/features.json' with {type:'json'}
+import {createCar} from './car.js'
+import {createAudio} from './audio.js'
+import {navigatorUI} from './map.js'
+import {addDowntownSigns} from './downtown.js'
+import {addLocal,plazaShrubs} from './local.js'
+import {createWalker,addWalkers} from './pedestrian.js'
+import {atmosphere} from './atmosphere.js'
+import {addTrees} from './trees.js'
+import {addTraffic} from './traffic.js'
+import {addBuildings} from './buildings.js'
+import {addFeatures} from './features.js'
+import {laneBias} from './bardstown.js'
+import {addRoads} from './streets.js'
+import {worldIndex,clamp,delta} from './physics.js'
+
+const $=id=>document.getElementById(id)
+const step=async n=>{$('progress').value=n;await new Promise(resolve=>requestAnimationFrame(resolve))}
+let toastTimer
+function toast(text){
+  clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false
+  toastTimer=setTimeout(()=>$('toast').hidden=true,2200)
+}
+async function init(){
+  await step(1)
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.23,2400)
+  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
+  $('game').appendChild(renderer.domElement)
+  const mobile=matchMedia('(pointer:coarse)').matches
+  let scale=1,performanceMode=false
+  function size(){
+    renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt((mobile?1050000:2300000)/innerWidth/innerHeight))*scale*(performanceMode?.74:1))
+    renderer.setSize(innerWidth,innerHeight)
+    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+  }
+  size();addEventListener('resize',size)
+  const sky=atmosphere(scene,renderer)
+  const index=worldIndex(roads,buildings,trees)
+  await step(2)
+  const streets=addRoads(scene,roads,parking)
+  await step(3)
+  const town=addBuildings(scene,buildings)
+  addDowntownSigns(scene,buildings)
+  await step(4)
+  const forest=addTrees(scene,[...trees,...plazaShrubs])
+  await step(6)
+  const props=addFeatures(scene,roads,buildings)
+  const traffic=addTraffic(scene,roads,parking)
+  const skid=tireEffects(scene)
+  const car=createCar(),walker=createWalker(0)
+  const paint=car.getObjectByName('Coachwork').material.userData.paint
+  for(const [name,hex] of Object.entries({'Ember':'#f84216','Midnight':'#172239','Racing yellow':'#ffbd03','Glacier':'#dde5ef','Bluegrass':'#0874da','Mint':'#2cb693','Plum':'#8b449f'})){
+    const b=document.createElement('button')
+    b.title=name;b.style.background=hex;b.setAttribute('aria-label',name)
+    b.setAttribute('aria-pressed',String(name==='Ember'))
+    b.onclick=()=>{
+      for(const other of $('swatches').querySelectorAll('button'))other.setAttribute('aria-pressed',String(b===other))
+      paint.set(hex);render(0)
+    }
+    $('swatches').append(b)
+  }
+  scene.add(car,walker);walker.visible=false
+  const shadow=new T.Mesh(new T.PlaneGeometry(2.6,5.6).rotateX(-Math.PI/2),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,vertexShader:'varying vec2 coord;void main(){coord=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 coord;void main(){vec2 p=abs(coord*2.-1.);gl_FragColor=vec4(.018,.012,.02,.74*(1.-smoothstep(.52,1.,max(p.x,p.y))));}'
+  }))
+  shadow.position.y=.017;car.add(shadow)
+  const player={x:166.58,z:140.38,a:1.119,speed:0,onFoot:false}
+  let camAngle=player.a,view=0,drag=.083,pitch=0,elapsed=0
+  const locals=addLocal(scene),people=addWalkers(scene,roads,index),audio=createAudio()
+  let state='',viewHidden=false,steering=0,slip=0,total=0,bumpTimer=0
+  let orbit=null,lastDrag=0,brake=false,throttle=false
+  const keys=new Set()
+  await step(8)
+  function render(dt){
+    const {x,z,a,onFoot,speed}=player
+    elapsed+=dt
+    sky(x,z,elapsed);streets(x,z);town(x,z);forest(x,z);props(x,z,elapsed)
+    traffic(x,z,dt);locals(x,z,elapsed);people(x,z,dt)
+    const model=onFoot?walker:car
+    model.position.set(x,.03,z)
+    model.rotation.y=a
+    if(onFoot)walker.userData.walk(dt,Math.abs(speed))
+    else car.userData.wheels.forEach((w,i)=>{
+      w.rotation.order='YXZ';w.rotation.x-=dt*speed/.365
+      if(i<2)w.rotation.y=steering*.34/(1+.033*Math.abs(speed))
+    })
+    skid(player,Math.abs(slip)>.13||brake&&Math.abs(speed)>11,dt)
+    camAngle+=delta(a,camAngle)*(1-Math.exp(-dt*6.9))
+    const yaw=(view===2?a:camAngle)+drag
+    const sn=Math.sin(yaw),cs=Math.cos(yaw)
+    const portrait=innerWidth<innerHeight
+    let arm=onFoot?[4,6,0][view]:[7.8,11.8,-.86][view]
+    let high=onFoot?[2.1,3.6,1.65][view]:[3.15,5.35,1.48][view]
+    if(portrait&&view!==2){arm*=1.35;high*=1.17}
+    if(view!==2){
+      for(let d=.6;d<arm;d+=.42)if(index.hit(x+sn*d,z+cs*d,.23,true)){arm=d-.5;break}
+    }
+    camera.position.set(x+sn*arm,Math.max(.51,high+pitch*arm),z+cs*arm)
+    camera.rotation.order='YXZ'
+    camera.rotation.y=yaw;camera.rotation.x=-(view===2?.055:onFoot?.138:view===1?.265:.185)-pitch
+    camera.fov=(portrait?73:58)+Math.min(Math.abs(speed)*.2,9)
+    camera.updateProjectionMatrix()
+    walker.visible=onFoot&&view!==2
+    car.visible=onFoot||view!==2
+    renderer.render(scene,camera);nav.pointTo(camera)
+  }
+  function screen(next){
+    state=next;keys.clear();orbit=null;$('toast').hidden=true;$('discovery').hidden=true
+    for(const name of ['pause','map'])$(name).hidden=name!==next
+    if(next==='pause'){
+      $('stats').textContent=nav.progress()+'  ·  '+(total/1609.344).toFixed(2)+' mi traveled'
+      // Standard Google Maps URL. No external request until the player follows the link.
+      const lat=(38.05-camera.position.z/111010).toFixed(6),lon=(-85.545+camera.position.x/87770).toFixed(6)
+      const heading=(((-camera.rotation.y*180/Math.PI)%360+360)%360).toFixed(1)
+      $('streetView').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+lat+','+lon+'&heading='+heading+'&pitch=0&fov=85'
+    }
+    viewHidden=false;$('hud').hidden=!!next;$('show').hidden=true
+    audio.pause(!!next)
+    document.activeElement?.blur()
+    document.querySelectorAll('[data-key]').forEach(b=>b.classList.remove('active'))
+  }
+  function canPlace(x,z,a,foot=false){
+    if(foot){
+      const dx=x-car.position.x,dz=z-car.position.z,s=Math.sin(car.rotation.y),c=Math.cos(car.rotation.y)
+      if(Math.abs(dx*c-dz*s)<1.27&&Math.abs(dx*s+dz*c)<2.56)return false
+      return !index.hit(x,z,.31)&&!traffic.hit(x,z,.31)
+    }
+    for(const l of [0,-1.43,1.43]){
+      const u=x+Math.sin(a)*l,v=z+Math.cos(a)*l
+      if(index.hit(u,v,.92)||traffic.hit(u,v,.92))return false
+    }
+    return true
+  }
+  function travel(x,z,look=false,front=null){
+    const [nearX,nearZ,targetX,targetZ]=front||[x,z,x,z]
+    let spot
+    for(const main of [true,false]){
+      const h=index.nearest(nearX,nearZ,main)
+      if(main&&h.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
+      const dir=h.r.oneway||-h.dx*Math.sin(player.a)-h.dz*Math.cos(player.a)>=0?1:-1
+      const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
+      for(const t of [0,6,-6,12,-12,18,-18]){
+        const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
+        const u=clamp(h.x-h.dz*bias+h.dx*t,-2990,2990),v=clamp(h.z+h.dx*bias+h.dz*t,-3290,2990)
+        if(canPlace(u,v,angle)){spot={x:u,z:v,a:angle};break}
+      }
+      if(spot)break
+    }
+    Object.assign(player,spot||{x:166.58,z:140.38,a:1.119},{onFoot:false,speed:0})
+    car.position.set(player.x,.03,player.z);car.rotation.set(0,player.a,0)
+    drag=pitch=steering=slip=0;camAngle=player.a
+    if(look&&Math.hypot(player.x-x,player.z-z)>8){
+      const bearing=Math.atan2(player.x-targetX,player.z-targetZ)
+      drag=delta(bearing,player.a);lastDrag=elapsed-1
+      view=1
+    }
+    $('dash').hidden=false;$('mobileExit').textContent='Exit'
+  }
+  function foot(){
+    if(player.onFoot){
+      if(Math.hypot(player.x-car.position.x,player.z-car.position.z)>5)return toast('Move closer to the car or press R')
+      player.x=car.position.x;player.z=car.position.z;player.a=car.rotation.y;player.onFoot=false
+    }else{
+      if(Math.abs(player.speed)>2.5)return toast('Stop the car to get out')
+      let ok=false
+      for(const d of [-1.8,1.8,-2.8,2.8]){
+        const x=player.x+Math.cos(player.a)*d,z=player.z-Math.sin(player.a)*d
+        if(canPlace(x,z,player.a,true)){player.x=x;player.z=z;ok=true;break}
+      }
+      if(!ok)return toast('Find space to open the door')
+      player.onFoot=true
+    }
+    view=drag=pitch=player.speed=steering=slip=0
+    $('dash').hidden=player.onFoot;$('mobileExit').textContent=player.onFoot?'Enter':'Exit'
+    if(!mobile)toast(player.onFoot?'Walk with WASD · Shift to run · F to enter':'Back in the car')
+    $('hints').hidden=true
+  }
+  const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio})
+  $('quality').onclick=()=>{
+    performanceMode=!performanceMode
+    $('quality').textContent=performanceMode?'Performance':'High detail'
+    renderer.shadowMap.enabled=!performanceMode
+    scene.fog.far=performanceMode?420:730
+    size();render(0)
+  }
+  const reset=()=>{travel(player.x,player.z);screen('');toast('Back on the road')}
+  const toggleSound=()=>{
+    const active=audio.toggle()
+    $('volume').setAttribute('href',active?'#soundIcon':'#muteIcon')
+    toast(active?'Sound on':'Sound off')
+  }
+  const cycle=()=>{view=(view+1)%3;drag=pitch=0;camAngle=player.a;toast(['Chase camera','Wide camera','First person'][view])}
+  const hide=()=>{viewHidden=!viewHidden;$('hud').hidden=viewHidden;$('show').hidden=!viewHidden}
+  $('show').onclick=hide
+  $('return').onclick=reset;$('mobileExit').onclick=foot
+  $('pauseBtn').onclick=()=>screen('pause');$('play').onclick=()=>screen('')
+  $('camBtn').onclick=cycle;$('soundBtn').onclick=toggleSound
+  $('extract').onclick=()=>{
+    const a=document.createElement('a')
+    a.download='Mount-Washington-map.json'
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({license:'ODbL 1.0 © OpenStreetMap contributors, Overture Maps Foundation, Microsoft, FEMA / ORNL, KyFromAbove, USDA NAIP. Coordinates in meters x east from -85.545, z south from 38.05.',roads,buildings,places,trees,parking,water,paths,details,furniture})],{type:'application/json'}))
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+  }
+  addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||(e.target.tagName==="INPUT"&&e.code!=="Escape"))return
+    const code=e.code
+    if(code==='Space'||code.startsWith('Arrow'))e.preventDefault()
+    if(e.repeat)return
+    if(code==='Escape'||code==='KeyP')return screen(state?'':'pause')
+    if(code==='KeyM')return state==='map'?screen(''):nav.open()
+    if(state)return
+    keys.add(code)
+    switch(code){
+      case 'KeyF':foot();break
+      case 'KeyR':reset();break
+      case 'KeyV':toggleSound();break
+      case 'KeyB':if(!player.onFoot)audio.horn();break
+      case 'KeyC':cycle();break
+      case 'KeyH':hide();break
+    }
+  })
+  addEventListener('keyup',e=>keys.delete(e.code))
+  addEventListener('blur',()=>{keys.clear();orbit=null})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!state)screen('pause')})
+  for(const b of document.querySelectorAll('[data-key]')){
+    b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);b.classList.add('active')}
+    b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{keys.delete(b.dataset.key);b.classList.remove('active')}
+  }
+  const canvas=renderer.domElement
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);orbit={x:e.clientX,y:e.clientY}}
+  canvas.onpointermove=e=>{
+    if(!orbit)return
+    const dx=(orbit.x-e.clientX)*.006
+    if(player.onFoot){player.a+=dx;camAngle+=dx}
+    else drag+=dx
+    pitch=clamp(pitch+(e.clientY-orbit.y)*.0035,-.21,.54)
+    orbit={x:e.clientX,y:e.clientY};lastDrag=elapsed
+  }
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>{orbit=null}
+  const has=(a,b)=>Number(keys.has(a)||keys.has(b))
+  function physics(dt){
+    const turn=has('KeyA','ArrowLeft')-has('KeyD','ArrowRight')
+    const gas=has('KeyW','ArrowUp')-has('KeyS','ArrowDown')
+    const {x,z,a,speed:v,onFoot}=player
+    const hand=keys.has('Space'),ab=Math.abs(v)
+    let speed=v,heading=a
+    bumpTimer-=dt;throttle=gas!==0;brake=hand||gas*v<0
+    if(onFoot){
+      speed=gas*(mobile||has('ShiftLeft','ShiftRight')?5.6:2.2)
+      heading+=turn*2.39*dt
+    }else{
+      const h=index.nearest(x,z)
+      const paved=h.d<h.r.width*.5+1.4
+      const accel=(paved?8.5:5.7)/(1+ab*.019)
+      const force=brake?0:gas*(gas<0?5:accel)
+      const dragForce=(hand?16:brake?13:.68)+ab*ab*(paved?.00167:.021)
+      speed=Math.sign(v)*Math.max(0,ab-dragForce*dt)+force*dt
+      speed=clamp(speed,-12,52)
+      steering+=(turn-steering)*(1-Math.exp(-dt*(turn?7:10)))
+      const yaw=steering*Math.sign(speed)*Math.min(ab*.238,2.0/(1+ab*.033))*(hand?1.42:1)
+      heading+=yaw*dt
+      slip+=((hand&&ab>5?-.39:-.04)*yaw-slip)*(1-Math.exp(-dt*(hand?4:7)))
+      car.rotation.z+=(clamp(yaw*v*.0025,-.045,.045)-car.rotation.z)*dt*7
+      car.rotation.x+=((brake&&ab>2?-.018:gas*.008)-car.rotation.x)*dt*7
+      car.userData.brakeLights.emissiveIntensity=brake?4.2:.45
+    }
+    const dx=-Math.sin(heading+slip)*speed*dt,dz=-Math.cos(heading+slip)*speed*dt
+    if(canPlace(x+dx,z+dz,heading,onFoot)){
+      player.x+=dx;player.z+=dz;total+=Math.abs(speed)*dt
+      player.a=heading
+    }else if(onFoot){
+      player.a=heading
+      if(canPlace(x+dx,z,heading,true))player.x+=dx
+      else if(canPlace(x,z+dz,heading,true))player.z+=dz
+      else speed=0
+    }else{
+      if(ab>2&&bumpTimer<=0){
+        audio.bump();bumpTimer=.65
+        if(Math.abs(x)>2985||z>2985||z< -3285)toast('Edge of the map · Turn around or press R')
+      }
+      speed=-v*.18;slip=0
+    }
+    player.speed=speed
+    if(total>13)$('hints').hidden=true
+    if(!orbit&&elapsed-lastDrag>1.5&&ab>.5){
+      drag=delta(drag,0)*Math.exp(-dt*3);pitch*=Math.exp(-dt*3)
+    }
+  }
+  for(let i=0;i<=48;i++){
+    const t=Math.PI*(-.62+i*1.24/48),s=Math.sin(t),c=Math.cos(t),r=i%4?98:102
+    $('ticks').insertAdjacentHTML('beforeend','<line stroke="'+(i>=41?'#ffb92e':'#ffffffe0')+'" stroke-width="'+(i%4?1:2.3)+'" x1="'+(105+s*94)+'" y1="'+(114-c*94)+'" x2="'+(105+s*r)+'" y2="'+(114-c*r)+'"/>')
+  }
+  function dash(){
+    const v=Math.abs(player.speed)
+    $('speed').textContent=Math.round(v*2.23694)
+    $('gear').textContent=v<.1?'N':player.speed<0?'R':1+[12.7,20.7,30.5,40.4].filter(n=>v>n).length
+    $('arc').style.strokeDashoffset=100-Math.min(100,2+v*1.9)
+  }
+  await step(9)
+  render(0);nav.tick(0);dash()
+  await step(10)
+  $('loading').hidden=true
+  let last=performance.now(),frames=0,avg=.016
+  function animate(now){
+    requestAnimationFrame(animate)
+    const raw=(now-last)/1000;last=now
+    if(state)return
+    let dt=clamp(raw,0,.12)
+    if(++frames>12){
+      avg+=(dt-avg)*.05
+      if(frames%60===0){
+        const before=scale
+        if(avg>.041)scale=Math.max(.66,scale-.12)
+        else if(avg<.018)scale=Math.min(1,scale+.08)
+        if(scale!==before)size()
+      }
+    }
+    for(let rem=dt;rem>0;rem-=1/90)physics(Math.min(rem,1/90))
+    audio.update(dt,player.speed,throttle,Math.abs(slip)>.13,player.onFoot)
+    dash();nav.tick(dt);render(dt)
+  }
+  requestAnimationFrame(animate)
+}
+init().catch(e=>{
+ console.error(e);$('loading').querySelector('span').textContent='Unable to load. Enable WebGL 2 and hardware acceleration, then reload.'
+})
