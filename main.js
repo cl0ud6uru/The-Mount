@@ -14,7 +14,7 @@ import {navigatorUI} from './map.js'
 import {addSissyNeighborSigns} from './sissyNeighbors.js'
 import {addSissySigns} from './sissys.js'
 import {addSissyCat} from './sissyCat.js'
-import {addBPRegulars} from './bpRegulars.js'
+import {addBPRegulars,addDairyQueenRegulars} from './bpRegulars.js'
 import {addDowntownSigns} from './downtown.js'
 import {addLocal,plazaShrubs} from './local.js'
 import {createWalker,addWalkers} from './pedestrian.js'
@@ -57,8 +57,8 @@ async function init(){
   addSissySigns(scene)
   const updateTabby=addSissyCat(scene)
   addSissyNeighborSigns(scene,buildings)
-  const bpGroup=addBPRegulars(scene,buildings)
-  if(bpGroup)bpGroup.visible=false
+  const regularGroups=[addBPRegulars(scene,buildings),addDairyQueenRegulars(scene,buildings)].filter(Boolean)
+  for(const group of regularGroups)group.visible=false
   await step(4)
   const forest=addTrees(scene,[...trees,...plazaShrubs])
   await step(6)
@@ -344,7 +344,7 @@ async function init(){
     for(let rem=dt;rem>0;rem-=1/90)physics(Math.min(rem,1/90))
     audio.update(dt,player.speed,throttle,Math.abs(slip)>.13,player.onFoot)
     updateTabby(dt,player)
-    if(bpGroup)bpGroup.visible=Math.hypot(player.x-bpGroup.position.x,player.z-bpGroup.position.z)<90
+    for(const group of regularGroups)group.visible=Math.hypot(player.x-group.position.x,player.z-group.position.z)<90
     dash();nav.tick(dt);render(dt)
   }
   requestAnimationFrame(animate)
