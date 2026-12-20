@@ -4,6 +4,7 @@ import {black,iron,shift,turn,white} from '../kit.js'
 // same endpoints, including the angled returns at the two corners.
 const fences=[
   [-408.66,1.78,0x988676,'wood',[[-32.3,-7],[-13.1,-7]]],
+  [-310.08,1.72,0x948673,'wood',[[6.02,1.05],[10.76,1.05],[11.09,-7.26],[6.21,-12.15]]],
   [-375.93,1.76,0xe7e4dd,'vinyl',[[8.57,-12],[8.57,12.3]]],
   [-215.21,1.59,0x957d62,'wood',[[6.89,.9],[16.15,.4]]],
   [-303.68,1.78,0xefeee6,'vinyl',[[6.67,-2.68],[13.7,-2.68],[18.87,-18.09]]],

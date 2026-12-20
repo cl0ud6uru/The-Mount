@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {villageHomes,villageLots} from '../business/village/index.js'
 import {grounds} from '../business/village/paths.js'
+import {court} from '../business/village/court.js'
 import {villageStreets} from '../villageStreets.js'
 import {shift} from '../business/kit.js'
 import {localParking} from '../business/grounds.js'
@@ -78,6 +79,23 @@ export function checkVillage(index,roads){
     }
   }
   assert.equal(seen.size,56,'The Village house count')
+  // The office court connects three buildings. In particular the sidewalk
+  // wraps around both ends of the central office, outside the parked cars.
+  const office=villageLots.find(h=>h.x===-408.66)
+  assert.equal(office.doors.length,3,'Missing entrance to the central office')
+  for(const [x,z,,,,,side=0] of office.doors){
+    for(let i=1;i<=12;i++){
+      const p=shift(office,x+side*i*.2,z+(side?0:i*.2))
+      assert(!blocked(p.x,p.z,.18),'Obstructed office portico at '+[x,z])
+    }
+  }
+  court.plan({area(){},row(){},patch(){},walk(x,z,w,d,a=0){
+    const frame=shift(office,x,z,a),n=Math.ceil(Math.max(w,d)*5)
+    for(let i=0;i<=n;i++){
+      const t=i/n-.5,p=shift(frame,w>d?t*w:0,w>d?0:t*d)
+      assert(!blocked(p.x,p.z,.31),'Blocked office walk at '+[p.x,p.z])
+    }
+  }})
   // Trace the actual sidewalk mesh, including the bends around both
   // intersections. This catches posts or trees planted in a footpath.
   let sidewalk=0

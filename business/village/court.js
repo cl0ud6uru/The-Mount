@@ -9,6 +9,17 @@ const west=.034456,east=.03748
 const lights=[[-34.38,20.58,1],[23.12,16.32,-1],[-5.44,29.48,-1]]
 const markers=[-4.06,4.37]
 const globe=[1.24,32.32],directory=[.76,31.23]
+// Keep the west curb and the flared concrete apron on the same edge.
+// The final points follow the oblique gutter of Village Lane.
+const apron=[
+  [[-25.42,28.86],[-17.86,28.86]],
+  [[-25.18,29.66],[-18.14,29.66]],
+  [[-24.84,36.47],[-17.8,36.47]],
+  [[-24.91,37.45],[-17.66,37.45]],
+  [[-25.05,38.15],[-17.36,38.04]],
+  [[-25.37,39.02],[-16.81,38.64]],
+  [[-26.08,40.29],[-16.09,39.33]]
+]
 
 // The slatted directory faces both approaches to the court. Reproduce the
 // stepped white crown and inset dividers without identifying the occupants.
@@ -47,9 +58,11 @@ function draw(m,b,near){
       m.box(x,1.12,29.41,.245,.32,.041,white)
       m.box(x,1.14,29.382,.21,.028,.018,iron)
     }
-    // Low returns flank the east drive. The walk to the portico crosses
+    // Low returns flank both drives. The walk to the portico crosses
     // the end of the apron at grade, just beyond the last yellow bay.
     for(const edge of [
+      [[-32.43,27.96],[-26.88,27.8],[-26.16,27.97],[-25.71,28.3],...apron.map(pair=>pair[0])],
+      [[-5.36,29.08],[-16.31,29.08],[-17.12,29.13],[-17.63,29.34],...apron.slice(1).map(pair=>pair[1])],
       [[-5.36,29.08],[9.94,29.08],[10.5,29.23],[10.91,29.65],
         [11.09,30.22],[11.47,34.74],[11.34,35.49],[10.91,36.15],[9.97,37.04]],
       [[20.68,25.03],[19.73,25.26],[19.11,25.83],[18.79,26.79],
@@ -78,7 +91,7 @@ function draw(m,b,near){
   round(0,3.55,0,.063,.058,.063,white,7,3)
 }
 
-function plan({area,walk,row}){
+function plan({area,walk,row,patch}){
   // Pale old concrete in the west and in front of the center office meets
   // the dark resurfaced east apron. Preserve both arms of the service loop.
   const slab=(x,z,w,d,a,h)=>area(x,z,w,d,a,0xb4ab9e,surface.stone,h)
@@ -88,12 +101,17 @@ function plan({area,walk,row}){
   blacktop(14.81,31.22,7.31,12.3,.085,-.002)
   slab(-15.72,19.05,20.14,19.91,0,-.004)
   slab(-26.71,15.24,12.31,25.64,west,-.003)
-  slab(-21.63,32.26,7.09,15.87,.048,-.002)
+  for(let i=1;i<apron.length;i++){
+    const [a,b]=apron[i-1],[c,d]=apron[i]
+    patch([a,b,d,c],-.002,0xb4ab9e,surface.stone)
+  }
   slab(-.94,13.12,29.15,8.03,0,-.001)
 
   // Complete the short walks beyond the porticoes. The path at the east
   // corner turns again to follow the bend toward Shawnee Circle.
-  walk(-7.74,9.27,15.56,1.15)
+  walk(-7.4825,9.27,14.965,1.15)
+  walk(-15.54,4.635,1.15,10.42)
+  walk(-14.73,0,.47,1.15)
   walk(-33.61,8.98,1.16,13.23,west)
   walk(21.79,5.36,1.18,13.16,east)
 
