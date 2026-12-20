@@ -8,6 +8,13 @@ const {stone,grass,paint,old}=surface
 const strip=[]
 export const localParking=[...marketParking],streetTrees=[]
 function layout(b){
+  function patch(points,h,color,finish){
+    const corners=points.map(([x,z])=>{
+      const p=shift(b,x,z)
+      return [p.x,p.z]
+    })
+    strip.push({corners,h,color,finish})
+  }
   function area(x,z,w,d,a=0,color=0x777676,finish=old,h=-.012){
     const corners=rectangle(b,x,z,w,d,a)
     strip.push({corners,h,color,finish})
@@ -33,11 +40,13 @@ function layout(b){
     area(x,z,w+.34,d+.34,a,0xbab2a3,stone,.012)
     area(x,z,w,d,a,0x788849,grass,.021)
   }
-  const tree=(x,z,h=7.44,kind=0)=>{
+  const tree=(x,z,h=7.44,kind=0,spread=1)=>{
     const u=shift(b,x,z)
-    streetTrees.push([u.x,u.z,h,kind])
+    const point=[u.x,u.z,h,kind]
+    if(spread!==1)point.push(spread)
+    streetTrees.push(point)
   }
-  return {area,row,walk,lawn,tree}
+  return {area,row,walk,lawn,tree,patch}
 }
 for(const site of sites)if(site.plan)site.plan(layout(siteFrame(site)))
 

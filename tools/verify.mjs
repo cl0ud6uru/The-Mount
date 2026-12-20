@@ -12,6 +12,7 @@ import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRe
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
+import {checkVillage} from './village-checks.mjs'
 import {checkPublicLanes} from './road-clearance.mjs'
 import {checkServiceLanes} from './service-clearance.mjs'
 import {trees,additionalPoles} from '../scenery.js'
@@ -43,6 +44,7 @@ const route=createRouter(roads),index=worldIndex(roads,town,trees)
   assert(paint>20,'The surveyed section emits pavement markings')
 }
 checkSites(index,town)
+checkVillage(index,roads)
 checkPublicLanes(index,roads)
 checkServiceLanes(index,roads)
 checkEncounters()
@@ -121,7 +123,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,189)
+assert.equal(places.length,190)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {

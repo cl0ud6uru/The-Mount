@@ -240,7 +240,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   $('clear').onclick=()=>setDest(null)
   $('fast').onclick=()=>{
     const p=dest
-    travel(p.x,p.z,true,p.front)
+    travel(p.x,p.z,true,p.front,p.inbound)
     if(!trip&&arrived(p,player.x,player.z))setDest(null)
     screen('');timer=0
     if(!stops.includes(p)||visited.has(stops.indexOf(p)))toast('Near '+p.name)

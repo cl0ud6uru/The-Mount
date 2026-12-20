@@ -159,13 +159,16 @@ async function init(){
     }
     return carDiscsClear(x,z,a,(u,v,r)=>index.hit(u,v,r)||traffic.hit(u,v,r))
   }
-  function travel(x,z,look=false,front=null){
+  function travel(x,z,look=false,front=null,inbound=false){
     const [nearX,nearZ,targetX,targetZ]=front||[x,z,x,z]
+    // A neighborhood gateway has a preferred direction of travel. Arrive
+    // between its piers facing into the neighborhood, even after a U-turn.
+    const heading=inbound?Math.atan2(nearX-targetX,nearZ-targetZ):player.a
     let spot
     for(const main of [true,false]){
       const h=index.nearest(nearX,nearZ,main)
       if(main&&h.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
-      const dir=h.r.oneway||-h.dx*Math.sin(player.a)-h.dz*Math.cos(player.a)>=0?1:-1
+      const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
       const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
       for(const t of [0,6,-6,12,-12,18,-18]){
         const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir

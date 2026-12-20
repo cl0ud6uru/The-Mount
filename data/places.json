@@ -187,5 +187,6 @@
   {"x":32.95,"z":453.04,"name":"The Council Cigar Lounge","type":"shop","front":[107.62,476.13,43.22,457.25],"address":"10424 Highway 44 E","category":"food","aliases":"The Council Lounge Old Mill Road","unit":true},
   {"x":-109.01,"z":-114.96,"name":"Allure Aesthetic Associates","type":"shop","front":[-113.38,-92.51,-111.84,-104.7],"address":"113 Snapp St","category":"shops","unit":true},
   {"x":1814.67,"z":-890.52,"name":"Schoppenhorst Underwood & Brooks Funeral Home","type":"civic","front":[1886.44,-897.7,1842.56,-896.5],"address":"123 Winning Colors Dr","category":"shops","aliases":"Schoppenhorst Underwood and Brooks Chapel","unit":true},
-  {"x":-1068.44,"z":-1720.34,"name":"Live Oaks","type":"house","front":[-1070.31,-1730.17,-1072.21,-1719.73],"address":"475 Landis Ln","aliases":"Landis Lane trailer park mobile homes manufactured home community Black Oak Drive Live Oak Drive","unit":true}
+  {"x":-1068.44,"z":-1720.34,"name":"Live Oaks","type":"house","front":[-1070.31,-1730.17,-1072.21,-1719.73],"address":"475 Landis Ln","aliases":"Landis Lane trailer park mobile homes manufactured home community Black Oak Drive Live Oak Drive","unit":true},
+  {"x":-433.86,"z":-948.53,"name":"The Village","type":"house","front":[-445.6,-944.1,-401,-960.8],"inbound":true,"address":"Village Lane at North Bardstown Road","aliases":"Village subdivision Shawnee Circle Cherokee Circle","unit":true}
 ]

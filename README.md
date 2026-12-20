@@ -119,13 +119,21 @@ Farther along Landis Lane, search for **Live Oaks** or **trailer park**. The Bla
 
 Look for the white house with striped awnings and a screened porch on [Sunnyside Drive](docs/sunnyside.jpg), the low brick ranches on **Wilmington Drive** and three matching garage gables on [Woodpointe Court](docs/woodpointe.jpg). Walk closer to see storm doors, divided windows, shutters and porch lights.
 
+## The Village
+
+Press **M**, search for **The Village** and choose **Fast travel**. The car faces down Village Lane between the two entrance walls. Pass the office court on the left and the brick ranches on the right. At the first crossroads, turn left for Shawnee Circle or right for Cherokee Circle. Both loops return to Village Lane at the next crossroads.
+
+![The Village entrance and office court at North Bardstown Road](docs/village-entrance.jpg)
+
+The neighborhood has 56 individually modeled homes. There are three on the [Village Lane approach](docs/village-lane.jpg), 22 around [Shawnee Circle](docs/shawnee-circle.jpg) and 31 around [Cherokee Circle](docs/cherokee-circle.jpg). Some corner houses have driveways on Village Lane. Walk the sidewalks for a closer look at the dormers, porch railings, paired mailboxes and the [willow on the bend](docs/cherokee-willow.jpg).
+
 ## Geographic scope
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,562 building models including a narrow edge buffer. 6,590 have height estimates and 7,298 have roof colors based on aerial imagery or local references.
+- 7,563 building models including a narrow edge buffer. 6,591 have height estimates and 7,299 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 189 named destinations plus street search, 29,458 tree and shrub placements, including 248 additional estimates, local traffic, pedestrians and signals.
+- 190 named destinations plus street search, 29,555 tree and shrub placements, including 345 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -139,7 +147,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 189 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 190 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village the tests follow each driveway and front walk, check both corners of each driveway at the curb and sample the public sidewalks for obstacles. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

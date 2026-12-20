@@ -1,4 +1,5 @@
 import {shopFinish} from './business/finish.js';
+import {finish,houseFinish} from './business/village/finishes.js';
 import {peoplesEntry} from './local.js';
 import {sculpture} from './sissyPatio.js';
 // Each wall bay has one UV rectangle, including the trim, inset windows and
@@ -40,8 +41,8 @@ const SHOP = 56, ENTRY = 57, LOADING = 58, SCHOOL = 59, ARCH = 60, CHAPEL = 61, 
 const BANK_GLASS=64, BANK_DOOR=65, CONCRETE=66, SALMON=67, WHITE_DOOR=68, OCULUS=69,
   BELFRY=70, BLACK_GLASS=71, CEDAR=72, GRAVEL=73, MEDALLION=74, FLAG=75,
   ARCHED_PANE=76, BASEMENT=77, LEAVES=78, FLOWERS=79;
-const WHITE_BRICK=80, CLEAR_PANE=81, LEADED_PANE=86;
-const atlasHeight=2816;
+const WHITE_BRICK=80, CLEAR_PANE=81, LEADED_PANE=86, SASH=87;
+const atlasHeight=3072;
 const skins = [
   ['#a15f43', '#513c31', '#e7e1cf', '#203b35'],
   ['#e2dfd3', '#203f37', '#faf8ee', '#782f2d'],
@@ -182,7 +183,21 @@ function makeAtlas() {
 
   function landmarkTile(k) {
     const chalk='#f8f5ee', black='#131c2a';
-    if(k===LEADED_PANE){
+    if(k>=finish.brick){
+      houseFinish(c,k);
+    }else if(k===SASH){
+      // Dark interior behind the reflected sky. The glass shader adds the
+      // changing reflection as the player moves past each sash.
+      gradient(0,0,256,256,'#334047','#54636a');
+      for(let i=0;i<12;i++){
+        const x=i*24-6,y=158+Math.sin(i*.85)*30;
+        c.fillStyle='#26363392';
+        c.beginPath();c.arc(x,y,26+10*Math.sin(i),0,Math.PI*2);c.fill();
+        rect(x-12,y,24,256-y,'#2c3739');
+      }
+      gradient(0,175,256,81,'#19222100','#15202299');
+      rect(7,0,3,256,'#c1dcd721');
+    }else if(k===LEADED_PANE){
       leadedPane(false);
     }else if(k>=82){
       shopFinish(c,k);
@@ -371,7 +386,7 @@ function makeAtlas() {
       c.putImageData(image,0,0);
     }
   }
-  for(let k=0;k<=LEADED_PANE;k++) {
+  for(let k=0;k<=finish.gable;k++) {
     paintTile(k);
     const x=(k%8)*256, y=(k>>3)*256;
     atlas.drawImage(c.canvas,x+8,y+8,240,240);
@@ -406,19 +421,19 @@ class Batch {
     this.x=b.x; this.z=b.z;
     this.c=Math.cos(b.angle); this.s=Math.sin(b.angle);
   }
-  vertex(p,tint) {
+  vertex(p,tint,light=1) {
     this.pos.push(this.x+p[0]*this.c+p[2]*this.s,p[1],this.z-p[0]*this.s+p[2]*this.c);
-    this.color.push(tint[0],tint[1],tint[2]);
+    this.color.push(tint[0]*light,tint[1]*light,tint[2]*light);
   }
-  face(a,b,c,d,skin=0,col=white) {
+  face(a,b,c,d,skin=0,col=white,light) {
     const n=this.pos.length/3;
     const tint=linearRGB(col);
     const x=((skin%8)*256+8)/2048, y=1-((skin>>3)*256+248)/atlasHeight, step=240/2048, v=240/atlasHeight;
-    this.vertex(a,tint);this.vertex(b,tint);this.vertex(c,tint);
+    this.vertex(a,tint,light?.[0]);this.vertex(b,tint,light?.[1]);this.vertex(c,tint,light?.[2]);
     this.uv.push(x,y,x+step,y);
     this.index.push(n,n+1,n+2);
     if (d) {
-      this.vertex(d,tint);
+      this.vertex(d,tint,light?.[3]);
       this.uv.push(x+step,y+v,x,y+v);
       this.index.push(n,n+2,n+3);
     } else this.uv.push(x+step*.5,y+v);
@@ -1550,7 +1565,7 @@ function details(m,o,index) {
 }
 
 export function addBuildings(scene,buildings,index) {
-  const material=buildingMaterial(makeAtlas(),BANK_GLASS,BANK_DOOR,BLACK_GLASS,CLEAR_PANE);
+  const material=buildingMaterial(makeAtlas(),BANK_GLASS,BANK_DOOR,BLACK_GLASS,CLEAR_PANE,SASH);
   const signs=makeSigns(buildings),attachSigns=signShop();
   const size=176;
   const groups=new Map();

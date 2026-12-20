@@ -7,6 +7,8 @@ export function washApproach(x,z,angle){
 // Aerial spaces are line markings. Some sites have many more stripes
 // than cars. Keep these open in both the visual scene and the lane tests.
 export function vacant(x,z,angle){
+  // Keep the central aisle and walk open in the Village Lane office court.
+  if(angle===.2654&&x>=-419.7&&x<=-405.5&&z>=-990&&z<=-986.1)return true
   if(washApproach(x,z,angle))return true
   // Keep the bend in Mount Washington Center's north service loop clear.
   if(x===-300.59&&z===-344.55&&angle===-1.32728)return true

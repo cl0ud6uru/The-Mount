@@ -11,6 +11,14 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1123.2,-520.6','1101.8,-535.1','1120.7,-515.3'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // The Village. Trunks are set back from the drives and the narrow walks.
+  ['-325.5,-969.6',[-336.38,-972.54,10.8,0]],
+  ['-226.6,-1041.9',[-229.34,-1043.12,9,0]],
+  ['-257.4,-976.3',[-257.62,-980.23,6.2,0]],
+  ['-220.1,-901',[-218.93,-897.13,6.7,0]],
+  ['-125.4,-915.6',[-130.21,-913.93,11.4,0]],
+  ['-309.9,-1160.2',[-312.37,-1163.13,8.1,0]],
+  ['-280.6,-1102.5',[-288.9,-1102.91,9.2,0]],
   // Keep the trunks inside the lawn behind the PNC rail fence.
   ['647.5,-208.5',[644.74,-208.82,13.2,0]],
   ['663.6,-216.7',[662.53,-218.63,13,0]],
@@ -54,9 +62,15 @@ export const additionalPoles=poles.slice(base.poles.length)
 export const furniture={
   ...base,poles,
   // The low 10 mph sign faces the inbound lane at the edge of the lawn.
-  limits:base.limits.map(p=>p[0]===-1136.39&&p[1]===-1673.09?[-1151.5,-1671.3,2.39,10]:p),
+  limits:base.limits.map(p=>{
+    if(p[0]===-1136.39&&p[1]===-1673.09)return [-1151.5,-1671.3,2.39,10]
+    if(p[0]===-170.46&&p[1]===-887.73)return [-174.04,-885.95,5.2124,25]
+    return p
+  }),
   stops:base.stops.map(stop=>{
     const [x,z]=stop
+    // The two white street blades are modeled with the entrance walls.
+    if(x===-448.47&&z===-947.84)return [x,z,stop[2],'','']
     // West stops at both through roads. Keep the north approach behind
     // the crossing and clear of the wooden distribution pole.
     if(x===187.62&&z===145.99)return [189.98,140.93,2.55,'','']
@@ -67,7 +81,8 @@ export const furniture={
   }),
   lamps:[
     ...base.lamps.filter(([x,z])=>!(x===260.6&&z===56.6) &&
-      ![-644.28,-606.45,-565.62].includes(x) && !(x===31.43&&z===186.91)),
+      ![-644.28,-606.45,-565.62].includes(x) && !(x===31.43&&z===186.91))
+      .map(p=>p[0]===-356.35&&p[1]===-1141.05?[-371.76,-1112.99,2.5007,0]:p),
     [189.03,143.48,2.55,1]
   ]
 }

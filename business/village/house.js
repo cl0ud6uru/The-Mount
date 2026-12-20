@@ -1,0 +1,123 @@
+import {concrete,hip,iron,shift,turn} from '../kit.js'
+import {finish} from './finishes.js'
+import {structure,gable,tint} from './roofs.js'
+import {details} from './openings.js'
+import {plantBeds} from './landscape.js'
+
+export function entrancePosts([,,w,,,,,,count]){
+  if(count===1)return [0]
+  return Array.from({length:count},(_,i)=>(w-.32)*(i/(count-1)-.5))
+}
+
+function steps(h,[x,z,w,,,,,,,,side=0]){
+  let u=0,best=Infinity
+  for(const [a,b,,,,,face=0] of h.doors)if(face===side){
+    const d=Math.hypot(x-a,z-b)
+    if(d<best){
+      best=d
+      u=side===0?a-x:side*(z-b)
+    }
+  }
+  const width=Math.min(w-.19,1.57)
+  return [Math.max((width-w)/2,Math.min((w-width)/2,u)),width]
+}
+
+function railing(m,x,y,z,w,color){
+  if(w<.2)return
+  m.box(x,y+.83,z,w,.071,.073,color)
+  m.box(x,y+.088,z,w,.055,.058,color)
+  const n=Math.ceil(w/.176)
+  for(let i=0;i<=n;i++){
+    const p=x+w*(i/n-.5),t=i===0||i===n?.067:.03
+    m.box(p,y,z,t,.875,t,color)
+  }
+}
+
+function stairRail(m,x,y,z,run,color){
+  for(const t of [0,1/3,2/3,1])m.box(x,y*(1-t)-.14,z+t*run,.064,1.03,.064,color)
+  const l=x-.04,r=x+.04,a=y+.9,c=.94,b=z+run
+  m.face([l,c,b],[r,c,b],[r,a,z],[l,a,z],0,color)
+  m.face([l,a-.076,z],[l,c-.076,b],[l,c,b],[l,a,z],0,color)
+  m.face([r,c-.076,b],[r,a-.076,z],[r,a,z],[r,c,b],0,color)
+}
+
+function porch(m,b,h,data,near){
+  const [x,z,w,d,y,eave,rise,shape,,style,face=0]=data
+  const f=shift(b,x,z,face*turn),posts=entrancePosts(data)
+  const [u,width]=steps(h,data),trim=h.edge,base=tint(h.wall)
+  const metal=style.includes('iron'),pier=style.includes('brick')
+  const sideways=h.x===-387.48
+  const rails=metal?iron:h.x===-352.03?0x895a40:trim
+  m.place(f)
+  if(near){
+    const n=Math.ceil(y/.182)
+    if(sideways)m.place(shift(f,-w/2,d/2,-turn))
+    for(let i=1;i<n;i++){
+      const length=.297*(n-i)
+      m.box(sideways?0:u,.001,(sideways?0:d)+length/2,sideways?1.18:width,
+        i*y/n,length,0xc4bbac,concrete,concrete)
+    }
+    if(sideways){
+      stairRail(m,.59,y,0,.297*(n-1),rails)
+      m.place(f)
+    }
+    for(const x of posts){
+      const size=pier?.41:metal?.113:.223
+      if(pier)m.box(x,y,d-.15,size,.8,size,base,finish.brick)
+      m.box(x,y+(pier?.8:0),d-.15,size+.036,.088,size+.036,trim)
+      m.box(x,eave-.315,d-.15,size+.035,.114,size+.035,trim)
+    }
+    if(style.includes('rail')){
+      if(h.x===-378.64)stairRail(m,u-width/2,y,d-.044,.297*(n-1),rails)
+      if(sideways)railing(m,0,y,d-.15,w-.254,rails)
+      for(const s of [-1,1]){
+        if(sideways&&s<0)continue
+        const p=u+s*width/2,q=(w/2-.127)*s
+        if(!sideways)railing(m,(p+q)/2,y,d-.15,Math.abs(p-q),rails)
+        m.place(shift(f,q,d/2,turn))
+        railing(m,0,y,0,d-.175,rails)
+        m.place(f)
+      }
+    }
+    return
+  }
+  m.box(0,-.05,d/2,w,y+.05,d,y>.4?base:0xbeb6ac,y>.4?finish.brick:concrete,concrete)
+  if(shape==='none')return
+  for(const x of posts){
+    const size=metal?.073:pier?.23:.154
+    m.box(x,y,d-.15,size,eave-y,size,metal?iron:trim)
+  }
+  m.box(0,eave-.213,d-.145,w,.221,.24,trim,0,0,true)
+  if(shape==='gable'){
+    m.place(shift(f,0,d*.397))
+    gable(m,w,d*1.206,eave,rise,h.cover,'siding',trim,trim,.185)
+  }else if(shape==='hip'){
+    hip(m,0,0,w+.39,d*2+.31,eave+.117,rise,h.cover,finish.shingle,trim)
+  }else{
+    const l=-w/2-.14,r=-l,v=d+.215,Y=eave+rise,t=.118
+    const a=[l,eave,v],c=[r,eave,v],p=[r,Y,-.063],q=[l,Y,-.063]
+    const n=Math.max(1,Math.round(w/3.8))
+    for(let i=0;i<n;i++){
+      const x=l+(r-l)*i/n,u=l+(r-l)*(i+1)/n
+      m.face([x,eave,v],[u,eave,v],[u,Y,-.063],[x,Y,-.063],finish.shingle,h.cover)
+    }
+    // A narrow sloping fascia leaves the ends of an open porch clear.
+    const low=([x,y,z])=>[x,y-t,z]
+    m.face(low(c),low(a),low(q),low(p),0,trim)
+    m.face(low(a),low(c),c,a,0,trim)
+    m.face(low(c),low(p),p,c,0,trim)
+    m.face(low(q),low(a),a,q,0,trim)
+  }
+}
+
+export function houseModel(data){
+  const h={...data,edge:tint(data.trim),cover:tint(data.roof)}
+  return (m,b,near)=>{
+    if(near){
+      details(m,b,h)
+      plantBeds(m,b,h)
+    }else structure(m,b,h)
+    for(const data of h.porches??[])porch(m,b,h,data,near)
+    m.place(b)
+  }
+}

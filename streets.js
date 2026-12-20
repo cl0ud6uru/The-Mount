@@ -1,5 +1,7 @@
 import {ky44Approach,paintKy44Approach} from './ky44Approach.js'
 import {sitePaving} from './business/grounds.js'
+import {villageLots} from './business/village/index.js'
+import {villageStreets} from './villageStreets.js'
 import {washApproach} from './business/occupancy.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
@@ -162,6 +164,7 @@ export function addRoads(scene,roads,parking){
     quad(point(left,0),point(right,0),point(right,depth+slope*right),point(left,depth+slope*left),-.019,0xa29786,surface.old)
   }
   sitePaving(tile,quad)
+  villageStreets(roads,tile,quad,villageLots)
   northPaving(tile,quad)
   sissyPaving(tile,quad)
   sissyNeighborPaving(tile,quad)

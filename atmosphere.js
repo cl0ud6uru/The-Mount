@@ -275,6 +275,16 @@ function makeGround() {
       vec2 coord = vMapUv - vec2(80.);
       vec2 meters=coord*12.;
       float outerPaving = smoothstep(.28,.73,texture2D(lots, (coord+250.)/vec2(500.,525.)).r);
+      // The aerial mask includes dark tree shadows and obsolete driveway
+      // rectangles. Use the modeled paving inside the two Village loops
+      // and at the office court. Ground UVs run north, game Z runs south.
+      if(meters.x< -42. && meters.x> -460. && meters.y>810. && meters.y<1240.){
+        vec2 v=mat2(.71,.70,-.70,.71)*(meters-vec2(-269.,1035.));
+        bool loops=v.x> -164. && v.x<206. && abs(v.y)<83.;
+        bool entry=v.x> -94. && v.x<17. && v.y> -177. && v.y<=-83.;
+        bool gateway=v.x> -76. && v.x< -47. && v.y> -194. && v.y<=-177.;
+        if(loops||entry||gateway)outerPaving=0.;
+      }
       // The downtown survey records surface classes and edge wear at
       // 24.4 cm per texel. Interpolate into the district-wide mask.
       float blend = 1.-smoothstep(480.,500.,max(abs(meters.x),abs(meters.y)));

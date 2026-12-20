@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {furniture} from './scenery.js'
 import detail from './data/details.json' with {type:'json'}
+import {oldVillageMail,villageMail} from './business/village/mail.js'
 
 // The older bin estimates fall on the garage aprons, Allure's gravel
 // bed and the cleared lot at Snapp. Leave the mapped extract intact.
@@ -9,6 +10,14 @@ const bins=detail.bins.filter(([x,z])=>!removedBins.has(x+','+z))
 // These lots use the shared cabinets on Black Oak and the three-box
 // stand on Woodpointe in place of single roadside mailboxes.
 const singleMailboxes=detail.boxes.filter(([x,z])=>!(x===-1149.27&&z===-1659.11||x===-630.81&&z===822.96))
+
+// Existing poles on Shawnee, Cherokee and the residential stretch of Village
+// Lane. The masonry entrance has its own pair of globes beside Bardstown.
+const villageLamps = new Set([
+  '-338.36,-1036.78','-371.76,-1112.99','-264.86,-1106.99',
+  '-280.36,-992.63','-207.95,-909.59','-133.95,-938.03','-193.87,-1017.18',
+  '-318.41,-1000.06','-416.49,-949.09'
+]);
 
 // The lamps and AI share one clock. Opposing approaches share a phase,
 // followed by an amber interval and one second of all-red clearance.
@@ -175,8 +184,14 @@ export function addFeatures(scene, roads, buildings) {
   }
   const boxes = instances('Signal arms, street signs and pole hardware',new THREE.BoxGeometry(),4096);
   const poles = instances('Poles, lamps and masts',new THREE.CylinderGeometry(.43,.55,1,8),2600);
+  // The opal glass swells above a narrow socket and ends in a small knob.
+  const glass = [[.113,0],[.157,.037],[.194,.112],[.206,.194],[.198,.264],
+    [.162,.315],[.083,.356],[.067,.382],[.083,.398],[.076,.423],
+    [.032,.445],[.041,.465],[.029,.486],[0,.494]];
+  const globes = instances('Village lamp globes',
+    new THREE.LatheGeometry(glass.map(([r,y])=>new THREE.Vector2(r,y)),12),villageLamps.size+villageMail.length);
   const lenses = instances('Signal lenses',new THREE.CircleGeometry(.5,12),192,unlit);
-  const batches = [boxes,poles,lenses];
+  const batches = [boxes,poles,lenses,globes];
   const matrix = new THREE.Matrix4(), spin = new THREE.Matrix4(), size = new THREE.Vector3();
   const color = new THREE.Color();
   const wire = new THREE.BufferGeometry(), panels = new THREE.BufferGeometry();
@@ -286,7 +301,15 @@ export function addFeatures(scene, roads, buildings) {
   }
   function lamp([x,z,angle,center]) {
     frame(x,z,angle);
-    if(x===189.03&&z===143.48){
+    if(villageLamps.has(x+','+z)){
+      post(0,1.89,0,.128,3.78,0x202427);
+      post(0,.051,0,.156,.106,iron);
+      post(0,3.771,0,.155,.044,dark);
+      put(poles,0,3.901,0,.196,.234,.196,iron,Math.PI);
+      post(0,4.023,0,.266,.056,dark);
+      post(0,4.059,0,.295,.032,iron);
+      put(globes,0,4.069,0,1,1,1,0xfff1cf);
+    } else if(x===189.03&&z===143.48){
       post(0,.36,0,.21,.71,dark);
       post(0,2.08,0,.105,3.66,dark);
       for(const [y,d,h,tint] of [[3.76,.23,.14,dark],[3.89,.26,.16,0xdce0df],
@@ -332,6 +355,7 @@ export function addFeatures(scene, roads, buildings) {
 
   const mailColors=[0x262829,0x333331,0xd8d5cd,0x252829,0x232728,0x414039];
   function mailbox([x,z,angle],index) {
+    if(oldVillageMail.has(x+','+z))return
     frame(x,z,angle);
     const painted=index%5===0 ? 0xe5ded0 : index%3===0 ? 0x785840 : iron;
     const shell=mailColors[index%mailColors.length];
@@ -346,10 +370,38 @@ export function addFeatures(scene, roads, buildings) {
     } else box(.136,1.216,.013,.023,.04,.23,0xad3b2f);
   }
 
+  function villageStand([x,z,angle,style,count]){
+    frame(x,z,angle)
+    const paint=style==='white'?0xece7db:style==='wood'?0x927153:0x222324
+    const shell=style==='wood'&&x===-372.19?iron:paint
+    box(0,.719,-.196,.122,1.454,.122,paint)
+    box(0,1.439,-.196,.158,.042,.158,paint)
+    if(style==='black'){
+      post(0,1.491,-.196,.096,.074,paint)
+      put(globes,0,1.489,-.196,.371,.31,.371,paint)
+    }
+    if(count===2)box(0,1.044,-.142,.877,.089,.093,paint)
+    for(let i=0;i<count;i++){
+      const a=(i+.5-count/2)*.607
+      box(a,1.043,.016,.169,.081,.642,paint)
+      box(a,1.188,.066,.26,.205,.498,shell)
+      put(poles,a,1.285,.066,.257,.497,.257,shell,0,Math.PI/2)
+      box(a,1.29,.326,.072,.029,.036,metal)
+      box(a+.135,1.228,.072,.018,.032,.227,0xba3d2b)
+      box(a+.136,1.203,.167,.021,.072,.048,0xba3d2b)
+    }
+  }
+
   function bin([x,z,angle,commercial]) {
     frame(x,z,angle);
     const green=0x214e47;
-    if (commercial) {
+    if(commercial===2){
+      box(0,.562,0,.585,.936,.665,0x393838)
+      box(0,1.047,0,.678,.099,.724,0x242428)
+      box(0,1.112,-.285,.587,.047,.076,iron)
+      for(const s of [-1,1])
+        put(poles,.29*s,.142,-.235,.261,.087,.261,dark,Math.PI/2)
+    }else if (commercial) {
       box(0,.485,0,.654,.889,.64,green);
       box(0,.064,0,.681,.144,.663,dark);
       box(0,1.004,0,.702,.179,.699,iron);
@@ -580,6 +632,8 @@ export function addFeatures(scene, roads, buildings) {
       near(furniture.lights,420,signal);
       near(detail.hydrants,159,hydrant);
       near(singleMailboxes,142,mailbox);
+      near(villageMail,142,villageStand);
+      near([[-423.36,-959.19,1.82,2],[-423.62,-960.04,1.82,2]],150,bin);
       near(bins,150,bin);
       near([[189.14,140.52,2.55,0],[178.18,155.02,1.4,0]],150,bin);
       near(detail.benches,182,bench);

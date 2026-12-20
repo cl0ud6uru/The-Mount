@@ -98,6 +98,38 @@ function leafAtlas() {
   return texture;
 }
 
+// Keep a crown tile and bark at their usual UVs on the right. Two long
+// sprays on the left have different gaps and uneven tips at ground level.
+function willowAtlas(source) {
+  const ctx = canvas(512), random = seed(8162);
+  ctx.drawImage(source.image,512,0,512,1024,256,0,256,512);
+  for (let i = 0; i < 2; ++i) {
+    for (let j = -5; j <= 5; ++j) {
+      const spread = j*9.3 + random()*5 - 2.5, phase = random()*TAU;
+      const length = j === i ? 494 : 280 + random()*203;
+      const x = t => 64 + i*128 + spread*(1-(1-t)**6) + 3*Math.sin(phase+t*11);
+      ctx.strokeStyle = '#4c512c';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x(0),3);
+      for (let n=1; n<=24; ++n) ctx.lineTo(x(n/24),3+length*n/24);
+      ctx.stroke();
+      const light = random()*.36;
+      for (let y=4; y<length; y+=3+random()*4) {
+        const u = x(y/length), dx = (random()<.5?-1:1)*(2+random()*6);
+        const dy = 9+random()*9, t = light + random()*.59;
+        ctx.fillStyle = 'rgb('+Math.floor(36+110*t)+','+Math.floor(61+109*t)+','+Math.floor(31+39*t)+')';
+        ctx.beginPath(); ctx.moveTo(u,y);
+        ctx.lineTo(u+dx*.55-1.9,y+dy*.39); ctx.lineTo(u+dx,y+dy);
+        ctx.lineTo(u+dx*.55+1.9,y+dy*.39); ctx.fill();
+      }
+    }
+  }
+  const texture = new THREE.CanvasTexture(ctx.canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 // Each broadleaf crown is assembled in three dimensions, with forked limbs
 // supporting clusters of leaves tilted away from the main trunk.
 function treeGeometry(kind, detail) {
@@ -179,6 +211,51 @@ function treeGeometry(kind, detail) {
     for (let i=0; i < (detail?4:3); ++i) {
       spray(0,.493,0,.60+i*.03,1,i*1.047,.011,2,1.15);
     }
+  } else if (kind === 3) {
+    // A low fork, rising elbows and arching shoots. Each leafy ribbon
+    // starts on the wood, bends over its shoulder, then falls almost plumb.
+    const fork = [.014,.225,-.012], leader = [-.032,.72,.028];
+    branch([0,-.01,0],fork,.039,.025,detail?9:5);
+    branch(fork,leader,.026,.009,detail?7:4);
+    function fringe([x,y,z],a,drop,w,lit,variant) {
+      const dx = Math.cos(a), dz = Math.sin(a);
+      const u = variant*.25+.005;
+      const steps = detail ? [0,.09,.23,.55,1] : [0,.2,1];
+      let prev;
+      for (const t of steps) {
+        const reach = .125*(1-(1-t)**12);
+        const h = y + .076*(1-(1-t)**9) - t**1.35*drop;
+        const width = w*(.68+.32*Math.sin(t*3.4));
+        const drift = .023*Math.sin(t*7+a)*t;
+        const n = pos.length/3, light = lit*(1-.30*t);
+        for (const s of [-1,1]) {
+          const side = drift + s*width*.5;
+          pos.push(x+dx*reach-dz*side,h,z+dz*reach+dx*side);
+          colors.push(light,light,light);
+          uv.push(u+(s>0?.24:0),.994-.988*t);
+        }
+        if (prev !== undefined) indices.push(prev,prev+1,n+1,prev,n+1,n);
+        prev = n;
+      }
+    }
+    for (let j=0; j<10; ++j) {
+      const t = j/9, a = 2.4*j, r = .335-.125*t+.055*random();
+      const y = .505+.31*t+.065*random();
+      const start = fork.map((p,k)=>p+(leader[k]-p)*.62*t);
+      const elbow = [r*.57*Math.cos(a-.22),y-.13,r*.57*Math.sin(a-.22)];
+      branch(start,elbow,.017-.006*t,.009,detail?5:3);
+      for (let k=-1; k<=1; ++k) {
+        const theta = a+k*.31, radius = r-.045*Math.abs(k);
+        const tip = [radius*Math.cos(theta),y-.044*Math.abs(k),radius*Math.sin(theta)];
+        const lit = .79+.27*t+random()*.25;
+        const end = .027+.16*random()**2+.166*t*t;
+        if (detail || k===0) branch(elbow,tip,.009,.002,detail?4:3);
+        fringe(tip,theta+k*.29,tip[1]+.076-end,detail?.225:.255,lit,(j+k+1)%2);
+        if (detail) fringe(tip,theta-k*.63+.68,tip[1]*.81,.161,lit*.91,(j+k+2)%2);
+      }
+      spray(elbow[0],y-.085,elbow[2],.31,.31,a+.98,.052,1,.83+.28*t);
+    }
+    for (const a of [1.17,2.74]) spray(.004,.872,-.011,.38,.255,a,.064,1,1.14);
   } else {
     for (let j = 0; j < 5; ++j) {
       const a = j*2.4;
@@ -210,15 +287,16 @@ function undergrowth() {
 }
 
 export function addTrees(scene, points) {
-  const random = seed(333);
-  const counts = [0,0,0];
-  const trees = points.map(([x,z,h,kind=0]) => {
-    const width = h*((kind===0?.93:.82) + random()*.44);
-    const tint = random();
+  const random = seed(333), willowRandom = seed(193);
+  const counts = [0,0,0,0];
+  const trees = points.map(([x,z,h,kind=0,spread=1]) => {
+    const rand = kind===3 ? willowRandom : random;
+    const width = h*spread*(kind===3 ? 1.29 : (kind===0?.93:.82) + rand()*.44);
+    const tint = rand();
     const color = new THREE.Color().setRGB(
-      .82 + tint*.46, .81 + random()*.33, .86 + (1-tint)*.42
+      .82 + tint*.46, .81 + rand()*.33, .86 + (1-tint)*.42
     );
-    const transform = new THREE.Matrix4().makeRotationY(random()*TAU);
+    const transform = new THREE.Matrix4().makeRotationY(rand()*TAU);
     transform.scale(new THREE.Vector3(width,h,width)).setPosition(x,0,z);
     counts[kind]++;
     return {x,z,h,kind,width,color,transform};
@@ -242,10 +320,16 @@ export function addTrees(scene, points) {
       diffuseColor.rgb /= (.25 + .75 * sampledDiffuseColor.a);
     `);
   };
-  const groups = [];
+  const groups = [], materials = [leaves,leaves,leaves];
+  if (counts[3]) {
+    const willow = leaves.clone();
+    willow.map = willowAtlas(leaves.map);
+    willow.onBeforeCompile = leaves.onBeforeCompile;
+    materials.push(willow);
+  }
   for (const detail of [true,false]) {
-    for (let kind=0; kind<3; ++kind) {
-      const mesh = batch(treeGeometry(kind,detail), leaves, counts[kind], 'Tree canopy', detail);
+    for (let kind=0; kind<materials.length; ++kind) {
+      const mesh = batch(treeGeometry(kind,detail), materials[kind], counts[kind], 'Tree canopy', detail);
       if (counts[kind]) {
         mesh.setColorAt(0,new THREE.Color());
         mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -265,11 +349,11 @@ export function addTrees(scene, points) {
     for (const tree of trees) {
       const dx = x-tree.x, dz = z-tree.z, dist2 = dx*dx + dz*dz;
       if (dist2 > (tree.kind === 2 ? 335*335 : 660*660)) continue;
-      const group = groups[tree.kind + (dist2 < 146*146 ? 0 : 3)];
+      const group = groups[tree.kind + (dist2 < 146*146 ? 0 : materials.length)];
       group.setMatrixAt(group.count,tree.transform);
       group.setColorAt(group.count++,tree.color);
       if (dist2 < 250*250) {
-        const w = tree.width * [1.06,.89,1.84][tree.kind];
+        const w = tree.width * [1.06,.89,1.84,1.16][tree.kind];
         plane.makeScale(w,1,w).setPosition(tree.x,-.021,tree.z);
         shade.setMatrixAt(shade.count++,plane);
       }
