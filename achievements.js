@@ -8,6 +8,7 @@ export const encounters=[
   {id:'best-pizza-in-town',name:'Best Pizza in Town',radius:5,detail:'Ask three locals where to get pizza. Get one answer.'},
   {id:'tires-tomorrow',name:'Tires Should Be Here Tomorrow',radius:4.5,drive:true,minCarSpeed:2,detail:'Tomorrow is a state of mind, not a delivery date.'},
   {disabled:true,id:'back-room-special',name:'Back Room Special',radius:5,detail:'The manager wants to see you in the back room.'},
+  {id:'ice-cream-machine-down',name:'Out of Soft Serve',radius:5,detail:'Sorry, the ice cream machine is down.'},
 ]
 const key='ky.drive.achievements'
 

@@ -205,7 +205,7 @@ async function init(){
     $('hints').hidden=true
   }
   const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
-    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,'tires-tomorrow':()=>tireDriveBy,'back-room-special':()=>mcdonaldsManagerEncounter}})
+    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,'tires-tomorrow':()=>tireDriveBy,'ice-cream-machine-down':()=>mcdonaldsManagerEncounter}})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'
