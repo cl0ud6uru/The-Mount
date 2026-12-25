@@ -2,6 +2,8 @@
 
 **Kentucky Drive · Mount Washington, Kentucky**
 
+🎮 **[Play The Mount live](https://mtwashingtonky.app/)** — free in your browser, no download or account required.
+
 Start on North Bardstown Road near the Farmers Market and explore Mount Washington, Kentucky. The challenge is to discover 35 landmarks. Two five-stop tours are available in the pause menu.
 
 Until **Sunday, December 27, 2026 at 8 a.m. Eastern**, look for Santa driving his sleigh through downtown and the surrounding neighborhoods. He starts somewhere different each game and stays off the map. Get close by car or on foot to unlock **Santa Spotter**. You keep the achievement when the snow clears.
