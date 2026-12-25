@@ -26,6 +26,7 @@ import {wawa} from './wawa.js'
 import {jimmyJohns} from './jimmyJohns.js'
 import {villageLane} from './villageLane.js'
 import {village} from './village/index.js'
+import {twelveOaks} from './oaks/index.js'
 import {eastMill} from './eastMill.js'
 import {northCivic} from './northCivic.js'
 import {lakeview} from './lakeview.js'
@@ -101,7 +102,7 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...policeStation,
   ...liveOaks,
   ...liveOaksEntry,
-  sunnysideRanch,woodpointeRow]
+  sunnysideRanch,woodpointeRow,...twelveOaks]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
 

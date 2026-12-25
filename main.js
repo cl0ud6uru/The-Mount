@@ -4,7 +4,7 @@ import {trees,furniture} from './scenery.js'
 import parking from './data/parking.json' with {type:'json'}
 import places from './data/places.json' with {type:'json'}
 import {tireEffects} from './effects.js'
-import water from './data/water.json' with {type:'json'}
+import {water} from './water.js'
 import paths from './data/paths.json' with {type:'json'}
 import details from './data/details.json' with {type:'json'}
 import {createCar} from './car.js'
@@ -27,6 +27,8 @@ import {makePoliceCruiser} from './policeCruiser.js'
 import {makeSantaSleigh} from './santaSleigh.js'
 import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
+import {addFountains} from './business/oaks/fountains.js'
+import {recoveryLanes} from './business/oaks/turnarounds.js'
 import {tireVisit,tireDriveBy} from './tireVisit.js'
 import {hometownPizzaEncounter} from './business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from './business/mcdonalds.js'
@@ -79,6 +81,7 @@ async function init(){
   await step(6)
   const props=addFeatures(scene,roads,buildings)
   const updateFlockCameras=addFlockCameras(scene)
+  const fountains=addFountains(scene,trees)
   const sleigh=winter.value?makeSantaSleigh():null
   const traffic=addTraffic(scene,roads,parking,{makePoliceCruiser,policeParking:dunkinPoliceParking,sleigh})
   const skid=tireEffects(scene)
@@ -112,7 +115,8 @@ async function init(){
     const {x,z,a,onFoot,speed}=player
     elapsed+=dt
     sky(x,z,elapsed);streets(x,z);town(x,z);forest(x,z);props(x,z,elapsed)
-    traffic(x,z,dt);locals(x,z,elapsed);people(x,z,dt)
+    fountains(x,z,elapsed)
+    traffic(x,z,dt,onFoot?undefined:a);locals(x,z,elapsed);people(x,z,dt)
     const model=onFoot?walker:car
     model.position.set(x,.03,z)
     model.rotation.y=a
@@ -170,21 +174,26 @@ async function init(){
     // A neighborhood gateway has a preferred direction of travel. Arrive
     // between its piers facing into the neighborhood, even after a U-turn.
     const heading=inbound?Math.atan2(nearX-targetX,nearZ-targetZ):player.a
-    let spot
+    let spot,guard=look
     for(const main of [true,false]){
-      const h=index.nearest(nearX,nearZ,main)
-      if(main&&h.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
-      const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
-      const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
-      for(const t of [0,6,-6,12,-12,18,-18]){
+      const near=index.nearest(nearX,nearZ,main)
+      if(main&&near.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
+      for(const h of recoveryLanes(near)){
+        const {t}=h
+        const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
+        const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
         const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
         const u=clamp(h.x-h.dz*bias+h.dx*t,-2990,2990),v=clamp(h.z+h.dx*bias+h.dz*t,-3290,2990)
-        if(canPlace(u,v,angle)){spot={x:u,z:v,a:angle};break}
+        if(canPlace(u,v,angle)){
+          spot={x:u,z:v,a:angle}
+          guard ||= h.turnaround
+          break
+        }
       }
       if(spot)break
     }
     Object.assign(player,spot||startingPose,{onFoot:false,speed:0})
-    if(look)traffic.arrive(player)
+    if(guard)traffic.arrive(player)
     car.position.set(player.x,.03,player.z);car.rotation.set(0,player.a,0)
     drag=pitch=steering=slip=0;camAngle=player.a
     if(look&&Math.hypot(player.x-x,player.z-z)>8){

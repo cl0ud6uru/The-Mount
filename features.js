@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import {furniture} from './scenery.js'
 import detail from './data/details.json' with {type:'json'}
 import {oldVillageMail,villageMail} from './business/village/mail.js'
+import {oldOaksMail,oaksMail} from './business/oaks/mail.js'
+import {islands,cedarFork} from './business/oaks/islands.js'
 
 // The older bin estimates fall on the garage aprons, Allure's gravel
 // bed and the cleared lot at Snapp. Leave the mapped extract intact.
-const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41'])
+const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41','1817.08,-0.1'])
 const bins=detail.bins.filter(([x,z])=>!removedBins.has(x+','+z))
 // These lots use the shared cabinets on Black Oak and the three-box
 // stand on Woodpointe in place of single roadside mailboxes.
@@ -18,6 +20,13 @@ const villageLamps = new Set([
   '-280.36,-992.63','-207.95,-909.59','-133.95,-938.03','-193.87,-1017.18',
   '-318.41,-1000.06','-416.49,-949.09'
 ]);
+const oaksPosts=new Set(islands.filter(i=>i.postOnly).map(i=>i.lamp.join()))
+const islandShrubs=[...islands,cedarFork].flatMap(i=>i.shrubs)
+// The residential lights change to the town fixtures along the bypass
+// and beyond the bend on Walter Road.
+for(const [x,z] of furniture.lamps){
+  if(x>920&&x<2100&&z<750&&z> -245&&(x>1500||z> -130))villageLamps.add(x+','+z)
+}
 
 // The lamps and AI share one clock. Opposing approaches share a phase,
 // followed by an amber interval and one second of all-red clearance.
@@ -188,10 +197,11 @@ export function addFeatures(scene, roads, buildings) {
   const glass = [[.113,0],[.157,.037],[.194,.112],[.206,.194],[.198,.264],
     [.162,.315],[.083,.356],[.067,.382],[.083,.398],[.076,.423],
     [.032,.445],[.041,.465],[.029,.486],[0,.494]];
-  const globes = instances('Village lamp globes',
-    new THREE.LatheGeometry(glass.map(([r,y])=>new THREE.Vector2(r,y)),12),villageLamps.size+villageMail.length);
+  const globes = instances('Residential lamp globes',
+    new THREE.LatheGeometry(glass.map(([r,y])=>new THREE.Vector2(r,y)),12),villageLamps.size+villageMail.length+oaksMail.length);
+  const bushes = instances('Turnaround shrubs',new THREE.IcosahedronGeometry(1,1),islandShrubs.length);
   const lenses = instances('Signal lenses',new THREE.CircleGeometry(.5,12),192,unlit);
-  const batches = [boxes,poles,lenses,globes];
+  const batches = [boxes,poles,lenses,globes,bushes];
   const matrix = new THREE.Matrix4(), spin = new THREE.Matrix4(), size = new THREE.Vector3();
   const color = new THREE.Color();
   const wire = new THREE.BufferGeometry(), panels = new THREE.BufferGeometry();
@@ -302,13 +312,15 @@ export function addFeatures(scene, roads, buildings) {
   function lamp([x,z,angle,center]) {
     frame(x,z,angle);
     if(villageLamps.has(x+','+z)){
-      post(0,1.89,0,.128,3.78,0x202427);
+      const lift=x===cedarFork.lamp[0]&&z===cedarFork.lamp[1] ? .72 : 0
+      post(0,1.89+lift/2,0,.128,3.78+lift,0x202427);
       post(0,.051,0,.156,.106,iron);
-      post(0,3.771,0,.155,.044,dark);
-      put(poles,0,3.901,0,.196,.234,.196,iron,Math.PI);
-      post(0,4.023,0,.266,.056,dark);
-      post(0,4.059,0,.295,.032,iron);
-      put(globes,0,4.069,0,1,1,1,0xfff1cf);
+      post(0,3.771+lift,0,.155,.044,dark);
+      if(oaksPosts.has(x+','+z))return
+      put(poles,0,3.901+lift,0,.196,.234,.196,iron,Math.PI);
+      post(0,4.023+lift,0,.266,.056,dark);
+      post(0,4.059+lift,0,.295,.032,iron);
+      put(globes,0,4.069+lift,0,1,1,1,0xfff1cf);
     } else if(x===189.03&&z===143.48){
       post(0,.36,0,.21,.71,dark);
       post(0,2.08,0,.105,3.66,dark);
@@ -355,7 +367,7 @@ export function addFeatures(scene, roads, buildings) {
 
   const mailColors=[0x262829,0x333331,0xd8d5cd,0x252829,0x232728,0x414039];
   function mailbox([x,z,angle],index) {
-    if(oldVillageMail.has(x+','+z))return
+    if(oldVillageMail.has(x+','+z)||oldOaksMail.has(x+','+z))return
     frame(x,z,angle);
     const painted=index%5===0 ? 0xe5ded0 : index%3===0 ? 0x785840 : iron;
     const shell=mailColors[index%mailColors.length];
@@ -372,11 +384,18 @@ export function addFeatures(scene, roads, buildings) {
 
   function villageStand([x,z,angle,style,count]){
     frame(x,z,angle)
-    const paint=style==='white'?0xece7db:style==='wood'?0x927153:0x222324
+    const green=style==='green'
+    const paint=green?0x18382f:style==='white'?0xece7db:style==='wood'?0x927153:0x222324
     const shell=style==='wood'&&x===-372.19?iron:paint
     box(0,.719,-.196,.122,1.454,.122,paint)
     box(0,1.439,-.196,.158,.042,.158,paint)
-    if(style==='black'){
+    if(green){
+      post(0,.76,-.196,.157,1.535,paint)
+      for(const y of [.12,.25,1.03,1.47])post(0,y,-.196,.201,.044,paint)
+      put(globes,0,1.511,-.196,.43,.32,.43,paint)
+      box(0,1.42,.065,.052,.055,.495,paint)
+      box(0,1.325,.266,.042,.184,.042,paint)
+    }else if(style==='black'){
       post(0,1.491,-.196,.096,.074,paint)
       put(globes,0,1.489,-.196,.371,.31,.371,paint)
     }
@@ -519,7 +538,7 @@ export function addFeatures(scene, roads, buildings) {
     post(0,10.03,0,.129,.19,0x37352f);
     box(0,7.57,0,.49,.125,.154,0x413a2f);
     post(0,2.13,0,.282,.16,0xc09e5c);
-    if (index%4===0) {
+    if ((furniture.poles[index].original??index)%4===0) {
       for (const y of [7.96,8.59]) box(.25,y,0,.62,.07,.42,0x667077);
       post(.48,8.28,0,.56,.83,0x9ba5a0);
       post(.48,8.71,0,.617,.105,metal);
@@ -633,6 +652,11 @@ export function addFeatures(scene, roads, buildings) {
       near(detail.hydrants,159,hydrant);
       near(singleMailboxes,142,mailbox);
       near(villageMail,142,villageStand);
+      near(oaksMail,142,villageStand);
+      near(islandShrubs,166,([x,z,r,h,color,base=.086])=>{
+        frame(x,z,x+z)
+        put(bushes,0,h*.47+base,0,r,h*.57,r*.96,color)
+      });
       near([[-423.36,-959.19,1.82,2],[-423.62,-960.04,1.82,2]],150,bin);
       near(bins,150,bin);
       near([[189.14,140.52,2.55,0],[178.18,155.02,1.4,0]],150,bin);

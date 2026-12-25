@@ -14,6 +14,9 @@ import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {checkSites} from './site-checks.mjs'
 import {checkVillage} from './village-checks.mjs'
+import {checkOaks} from './oaks-checks.mjs'
+import {checkOaksStreets} from './oaks-street-checks.mjs'
+import {checkOaksTraffic} from './oaks-traffic-checks.mjs'
 import {checkPublicLanes} from './road-clearance.mjs'
 import {checkServiceLanes} from './service-clearance.mjs'
 import {trees,additionalPoles} from '../scenery.js'
@@ -46,6 +49,9 @@ const route=createRouter(roads),index=worldIndex(roads,town,trees)
 }
 checkSites(index,town)
 checkVillage(index,roads)
+checkOaks(index)
+checkOaksStreets(index,roads)
+checkOaksTraffic(index,roads)
 checkPublicLanes(index,roads)
 checkServiceLanes(index,roads)
 checkEncounters()
@@ -125,7 +131,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,190)
+assert.equal(places.length,191)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {

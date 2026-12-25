@@ -4,6 +4,7 @@ import paving from './data/ground.png';
 import downtown from './data/downtown.png';
 import {addLotDetails} from './lotDetails.js';
 import {winter,winterShader} from './christmas.js';
+import {oaksGround} from './business/oaks/groundTexture.js';
 import * as THREE from 'three';
 
 // Preprocessed imagery is bundled with the game.
@@ -135,8 +136,13 @@ function distantTerrain(mobile) {
 function makeSky(direction) {
   const skyTexture = new THREE.TextureLoader().load(cloudSource);
   skyTexture.wrapS = THREE.RepeatWrapping;
-  const sky = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, toneMapped: false,
+  // One screen triangle keeps every vertex at a finite depth. At exactly
+  // 45 degrees a sky cube can put four corners on the camera plane,
+  // producing foreground wedges on some WebGL implementations.
+  const screen = new THREE.BufferGeometry();
+  screen.setAttribute('position',new THREE.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+  const sky = new THREE.Mesh(screen, new THREE.ShaderMaterial({
+    depthWrite: false, toneMapped: false,
     uniforms: {
       sunDir: { value: direction },
       winter,
@@ -146,9 +152,9 @@ function makeSky(direction) {
     vertexShader: `
       varying vec3 ray;
       void main() {
-        ray = position;
-        vec4 clip = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.);
-        gl_Position = clip.xyww;
+        vec2 zoom = vec2(projectionMatrix[0][0],projectionMatrix[1][1]);
+        ray = vec3(position.xy/zoom,-1.) * mat3(viewMatrix);
+        gl_Position = vec4(position.xy,1.,1.);
       }
     `,
     fragmentShader: `
@@ -179,7 +185,12 @@ function makeSky(direction) {
         elevation += solarOffset * shift * pow(mu,2.);
         vec2 cloudUV = vec2(.59488+angle,elevation);
         cloudUV.x += .018*sin(.012*time)*(1.-scatter);
-        vec3 photo = texture2D(panorama,cloudUV).rgb;
+        // The two longitudes at north are neighbors. Keep the mip level
+        // continuous where atan jumps from one side of the sky to the other.
+        vec2 dx = dFdx(cloudUV), dy = dFdy(cloudUV);
+        dx.x -= floor(dx.x+.5);
+        dy.x -= floor(dy.x+.5);
+        vec3 photo = textureGrad(panorama,cloudUV,dx,dy).rgb;
         float luminosity = dot(photo,vec3(.38,.38,.24));
         float white = smoothstep(.50,.88,luminosity);
         vec3 tint = photo * mix(vec3(.93,1.08,1.12),vec3(1.005,1.,.985),white);
@@ -267,6 +278,7 @@ function makeGround() {
   const loader = new THREE.TextureLoader();
   const lots=loader.load(paving), local=loader.load(downtown);
   const aggregate=pavementDetail();
+  const yards=oaksGround();
   lots.anisotropy=4;
   local.anisotropy=8;
   material.onBeforeCompile = shader => {
@@ -274,12 +286,17 @@ function makeGround() {
     shader.uniforms.lots={value:lots};
     shader.uniforms.pavement={value:aggregate};
     shader.uniforms.downtown={value:local};
-    shader.fragmentShader = 'uniform sampler2D lots, pavement, downtown;\n'+shader.fragmentShader;
+    Object.assign(shader.uniforms,yards);
+    shader.fragmentShader = 'uniform sampler2D lots, pavement, downtown, oaksYards;\nuniform vec4 oaksBounds;\n'+shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
       vec2 coord = vMapUv - vec2(80.);
       vec2 meters=coord*12.;
       float outerPaving = smoothstep(.28,.73,texture2D(lots, (coord+250.)/vec2(500.,525.)).r);
+      // Clear old paving only under the modeled Twelve Oaks yards. World
+      // Z runs south, while the moving ground plane's texture runs north.
+      vec2 yardUv=(vec2(meters.x,-meters.y)-oaksBounds.xy)/oaksBounds.zw;
+      outerPaving*=1.-texture2D(oaksYards,yardUv).r;
       // The aerial mask includes dark tree shadows and obsolete driveway
       // rectangles. Use the modeled paving inside the two Village loops
       // and at the office court. Ground UVs run north, game Z runs south.

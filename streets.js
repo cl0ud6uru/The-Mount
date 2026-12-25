@@ -2,7 +2,10 @@ import {ky44Approach,paintKy44Approach} from './ky44Approach.js'
 import {sitePaving} from './business/grounds.js'
 import {villageLots} from './business/village/index.js'
 import {villageStreets} from './villageStreets.js'
-import {washApproach} from './business/occupancy.js'
+import {paintTurnarounds} from './business/oaks/islands.js'
+import {oaksStreets} from './business/oaks/streets.js'
+import {oaksLots} from './business/oaks/index.js'
+import {washApproach,clubhouseApproach} from './business/occupancy.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
 import paths from './data/paths.json' with {type:'json'}
@@ -165,13 +168,15 @@ export function addRoads(scene,roads,parking){
   }
   sitePaving(tile,quad)
   villageStreets(roads,tile,quad,villageLots)
+  paintTurnarounds(tile,quad,surface)
+  oaksStreets(roads,tile,quad,oaksLots)
   northPaving(tile,quad)
   sissyPaving(tile,quad)
   sissyNeighborPaving(tile,quad)
   downtownRoad(tile,quad)
   for(const [x,z,theta,width=2.97,gold=0] of parking){
     if(isCourtStall(x,z,theta))continue // Yellow stripes in sissyPaving
-    if(washApproach(x,z,theta))continue
+    if(washApproach(x,z,theta)||clubhouseApproach(x,z))continue
     tile(x,z)
     const s=Math.sin(theta),c=Math.cos(theta),p=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
     for(const sign of [-1,1]){

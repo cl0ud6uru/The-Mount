@@ -1,4 +1,5 @@
 import {ky44Approach,ky44LaneOffset} from './ky44Approach.js'
+import {connectTurnarounds} from './business/oaks/turnarounds.js'
 import {createRouter} from './routing.js'
 import {localParking} from './business/grounds.js'
 import {carDiscsClear,hitsTrafficCar,escapesTraffic} from './vehicleContact.js'
@@ -226,6 +227,7 @@ function makeNetwork(roads){
       last=next;
     }
   }
+  connectTurnarounds(vertices);
   return {edges,vertices};
 }
 
@@ -284,6 +286,7 @@ function locate(v){
   }
   v.x=(x0+x1)/2-v.dz*offset;
   v.z=(z0+z1)/2+v.dx*offset;
+  if(e.turn)e.turn(v);
   v.angle=Math.atan2(-v.dx,-v.dz);
 }
 
@@ -485,6 +488,10 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     // Cars already committed on amber finish crossing instead of reversing.
     let distance=edge.len-v.dist, check=edge;
     for(let i=0;i<(quick?14:7) && distance<(quick?62:35);i++) {
+      if(check.turnIn){
+        target=Math.min(target,coastTo(check.via.speed,distance-check.turnIn-1));
+        break;
+      }
       if(signalStop(check.b.x,check.b.z,check.dx,check.dz)) {
         const gap=distance-9;
         if(gap>0 || v.speed<2) target=Math.min(target,Math.max(0,gap*.83),quick?coastTo(0,gap):Infinity);
@@ -496,6 +503,12 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       distance+=check.len;
     }
     function avoid(o){
+      // On a tight arc the leader can leave the forward braking cone.
+      // Keep following it across the connector's edge boundaries.
+      if(edge.turn && o.edge?.turn && (o.edge===edge || o.edge===next)){
+        const gap=o.dist-v.dist+(o.edge===edge?0:edge.len);
+        if(gap>0)target=Math.min(target,Math.max(0,(gap-7)*.76+o.speed));
+      }
       const x=o.x-v.x,z=o.z-v.z;
       const ahead=x*v.dx+z*v.dz,lateral=Math.abs(x*v.dz-z*v.dx);
       if(ahead>0 && ahead<(quick?62:28) && lateral<2.04) {
@@ -518,7 +531,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   }
 
   let arrival=null;
-  const update=(x,z,dt=0,arriving=false)=>{
+  const update=(x,z,dt=0,heading,arriving=false)=>{
     const player={x,z},jump=arriving||distance2(player,last)>100**2;
     if(arrival && (x!==arrival.x || z!==arrival.z))arrival=null;
     refreshTime-=dt;
@@ -526,12 +539,13 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     last=player;
     const step=Math.max(0,Math.min(.10,dt));
     for(const car of moving){
-      // A turning car may enter from outside the forward braking cone.
-      // While the player remains at the arrival spot, check its next pose.
-      if(arrival && distance2(player,car)<10**2){
+      // A car sweeping around an island can reach a bumper from outside
+      // its braking cone, even after the player leaves the arrival spot.
+      const angle=arrival?.a ?? (car.edge.turn?heading:undefined);
+      if(Number.isFinite(angle) && distance2(player,car)<10**2){
         const next={...car};
         advance(next,player,step,arriving);
-        if(carDiscsClear(x,z,arrival.a,(u,v,r)=>hitsTrafficCar(next,u,v,r,lengths[next.kind])))Object.assign(car,next);
+        if(carDiscsClear(x,z,angle,(u,v,r)=>hitsTrafficCar(next,u,v,r,lengths[next.kind])))Object.assign(car,next);
         else car.speed=0;
       }else advance(car,player,step,arriving);
     }
@@ -547,7 +561,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   };
   update.arrive=({x,z,a})=>{
     arrival={x,z,a};
-    update(x,z,0,true);
+    update(x,z,0,a,true);
   };
   update.hit=(x,z,radius=.8)=>visible.some(v=>hitsTrafficCar(v,x,z,radius,lengths[v.kind]));
   update.escapes=(from,to)=>escapesTraffic(visible,lengths,from,to);

@@ -134,12 +134,12 @@ export function pylon(m,b,x,z,a,w,h,base,style,color=iron,post=.39,spread=0){
 }
 
 // Hipped metal or shingle cap. Ridge is parallel to the X axis.
-export function hip(m,x,z,w,d,y,rise,tint,cover=metal,trim=white){
+export function hip(m,x,z,w,d,y,rise,tint,cover=metal,trim=white,end=cover){
   const l=x-w/2,r=x+w/2,a=z-d/2,b=z+d/2
   const t=Math.min(w*.499,d*.5),p=[l+t,y+rise,z],q=[r-t,y+rise,z]
   const A=[l,y,b],B=[r,y,b],C=[r,y,a],D=[l,y,a]
-  m.face(A,B,q,p,cover,tint);m.face(B,C,q,null,cover,tint)
-  m.face(C,D,p,q,cover,tint);m.face(D,A,p,null,cover,tint)
+  m.face(A,B,q,p,cover,tint);m.face(B,C,q,null,end,tint)
+  m.face(C,D,p,q,cover,tint);m.face(D,A,p,null,end,tint)
   m.box(x,y-.178,z,w,.178,d,trim,0,0,true)
 }
 export function lantern(m,x,z,height=6.8,both=false){

@@ -1,4 +1,8 @@
 import {streetTrees} from './business/grounds.js'
+import {oaksLamp,oaksTreeMoves} from './business/oaks/landscape.js'
+import {oaksWoodland} from './business/oaks/woodland.js'
+import {islands,cedarFork} from './business/oaks/islands.js'
+import {oaksPoles} from './business/oaks/poles.js'
 // Keep the source extracts intact. Use the same corrected placements for
 // rendering, collision tests, the map, and in-game data export.
 import base from './data/features.json' with {type:'json'}
@@ -8,9 +12,13 @@ import {residentialTrees} from './residential.js'
 // The former residential lots now contain Eastbrooke Station's shop row,
 // drive-through, back access lane and front parking.
 const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,-535.8',
-  '1123.2,-520.6','1101.8,-535.1','1120.7,-515.3'])
+  '1123.2,-520.6','1101.8,-535.1','1120.7,-515.3',
+  // Duplicate canopy points over the rebuilt front yards on Twelve
+  // Oaks Drive and Cedar Point Court.
+  '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  ...oaksTreeMoves,
   // The Village. Trunks are set back from the drives and the narrow walks.
   ['-325.5,-969.6',[-336.38,-972.54,10.8,0]],
   ['-226.6,-1041.9',[-229.34,-1043.12,9,0]],
@@ -40,12 +48,15 @@ export const trees=[
   [193.34,163.33,2.14,0], // West Street, beside the brewery mailbox
   [260.2,102.6,10.3,0],
   // Tree line behind The Jungle food court.
-  [-183.9,-310.6,10.6,0],[-187.2,-317.7,8.5,0],[-190.1,-325.5,9.2,0]
+  [-183.9,-310.6,10.6,0],[-187.2,-317.7,8.5,0],[-190.1,-325.5,9.2,0],
+  ...islands.filter(i=>i.tree).map(i=>i.tree),
+  cedarFork.tree,
+  ...oaksWoodland
 ]
 
 // Additional utility runs on the far side of Water and Snapp. Cable spans
 // refer to their previous support by index, as in the original street data.
-const poles=base.poles.slice()
+const poles=oaksPoles(base.poles),initialCount=poles.length
 for(const span of [
   [[18.9,180.72],[55.27,198.06],[89.93,214.55],[124.52,231.03]],
   [[154.93,31.055],[202.28,54.3],[236.65,70.13]],
@@ -58,7 +69,7 @@ for(const span of [
   }
 }
 
-export const additionalPoles=poles.slice(base.poles.length)
+export const additionalPoles=poles.slice(initialCount)
 export const furniture={
   ...base,poles,
   // The low 10 mph sign faces the inbound lane at the edge of the lawn.
@@ -82,7 +93,12 @@ export const furniture={
   lamps:[
     ...base.lamps.filter(([x,z])=>!(x===260.6&&z===56.6) &&
       ![-644.28,-606.45,-565.62].includes(x) && !(x===31.43&&z===186.91))
-      .map(p=>p[0]===-356.35&&p[1]===-1141.05?[-371.76,-1112.99,2.5007,0]:p),
-    [189.03,143.48,2.55,1]
+      .map(p=>p[0]===-356.35&&p[1]===-1141.05?[-371.76,-1112.99,2.5007,0]:oaksLamp(p))
+      .filter(Boolean),
+    [189.03,143.48,2.55,1],
+    // The existing light at the southern end of Twelve Oaks Drive was
+    // relocated onto its island by oaksLamp above.
+    ...islands.filter(i=>i.lamp&&i.name!=='Twelve Oaks Drive').map(i=>[...i.lamp,0,0]),
+    [...cedarFork.lamp,0,0]
   ]
 }

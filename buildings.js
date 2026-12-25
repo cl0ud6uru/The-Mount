@@ -8,6 +8,7 @@ import {siteFor,siteFrame} from './business/index.js';
 import {signShop} from './business/lettering.js';
 import * as THREE from 'three';
 import { buildingMaterial } from './glazing.js';
+import {winter} from './christmas.js';
 import { buildFlatlick } from './flatlick.js';
 import { buildEastBrooke } from './eastBrooke.js';
 import { buildWestStreet } from './westStreet.js';
@@ -42,7 +43,8 @@ const BANK_GLASS=64, BANK_DOOR=65, CONCRETE=66, SALMON=67, WHITE_DOOR=68, OCULUS
   BELFRY=70, BLACK_GLASS=71, CEDAR=72, GRAVEL=73, MEDALLION=74, FLAG=75,
   ARCHED_PANE=76, BASEMENT=77, LEAVES=78, FLOWERS=79;
 const WHITE_BRICK=80, CLEAR_PANE=81, LEADED_PANE=86, SASH=87;
-const atlasHeight=3072;
+const lastTile=Math.max(...Object.values(finish));
+const atlasHeight=256*(1+(lastTile>>3));
 const skins = [
   ['#a15f43', '#513c31', '#e7e1cf', '#203b35'],
   ['#e2dfd3', '#203f37', '#faf8ee', '#782f2d'],
@@ -386,7 +388,7 @@ function makeAtlas() {
       c.putImageData(image,0,0);
     }
   }
-  for(let k=0;k<=finish.gable;k++) {
+  for(let k=0;k<=lastTile;k++) {
     paintTile(k);
     const x=(k%8)*256, y=(k>>3)*256;
     atlas.drawImage(c.canvas,x+8,y+8,240,240);
@@ -438,6 +440,15 @@ class Batch {
       this.index.push(n,n+2,n+3);
     } else this.uv.push(x+step*.5,y+v);
   }
+  // Keep temporary faces at the end of the same draw, so a cached
+  // building can shed its winter details without rebuilding the street.
+  winterFace(...args) {
+    if(!winter.value)return;
+    const start=this.index.length;
+    this.face(...args);
+    this.seasonal??=[];
+    this.seasonal.push(...this.index.splice(start));
+  }
   // Box with its base at y. Most architectural details never expose the bottom.
   box(cx,y,cz,w,h,d,col=white,skin=0,top=0,bottom=false) {
     const x=cx-w*.5,X=cx+w*.5,z=cz-d*.5,Z=cz+d*.5,Y=y+h;
@@ -454,10 +465,16 @@ class Batch {
     g.setAttribute('position',new THREE.Float32BufferAttribute(this.pos,3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));
     g.setAttribute('color',new THREE.Uint8BufferAttribute(this.color,3,true));
-    g.setIndex(this.index);
+    g.setIndex(this.seasonal?this.index.concat(this.seasonal):this.index);
     g.computeVertexNormals();
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g,material);
+    if(this.seasonal){
+      const permanent=this.index.length;
+      m.onBeforeRender=m.onBeforeShadow=()=>{
+        g.drawRange.count=winter.value?g.index.count:permanent;
+      };
+    }
     m.name=label;
     m.receiveShadow=true; m.castShadow=true;
     return m;

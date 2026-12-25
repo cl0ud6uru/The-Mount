@@ -6,7 +6,12 @@ export function washApproach(x,z,angle){
 
 // Aerial spaces are line markings. Some sites have many more stripes
 // than cars. Keep these open in both the visual scene and the lane tests.
+export function clubhouseApproach(x,z){
+  return x===1823.4&&z===10||x===1822.9&&z===7.1
+}
+
 export function vacant(x,z,angle){
+  if(clubhouseApproach(x,z))return true
   // Keep the central aisle and walk open in the Village Lane office court.
   if(angle===.2654&&x>=-419.7&&x<=-405.5&&z>=-990&&z<=-986.1)return true
   if(washApproach(x,z,angle))return true

@@ -2,11 +2,11 @@ import {surface} from '../../pavement.js'
 
 // A different width at each station lets a double drive narrow on the
 // approach to a curb. Adjacent pieces share their cut across each bend.
-function pave(patch,path,y,material,walk=false){
+function pave(patch,path,y,material,walk=false,paint){
   if(!path)return
   const concrete=material==='concrete'
-  const finish=concrete?surface.stone:material==='gravel'?surface.old:surface.road
-  const color=concrete?(walk?0xc6bdae:0xbdb6ab):material==='gravel'?0xa19789:0x666361
+  const finish=paint?surface.brick:concrete?surface.stone:material==='gravel'?surface.old:surface.road
+  const color=paint?parseInt(paint.slice(1),16):concrete?(walk?0xc6bdae:0xbdb6ab):material==='gravel'?0xa19789:0x666361
   const normals=path.slice(1).map(([u,v],i)=>{
     const [x,z]=path[i],len=Math.hypot(u-x,v-z)
     return [(v-z)/len,(x-u)/len]
@@ -41,5 +41,5 @@ export function grounds({tree,patch},h){
   for(const data of h.trees??[])tree(...data)
   pave(patch,h.drive,.011,h.paving??'concrete')
   pave(patch,h.drive2,.013,h.paving??'concrete')
-  pave(patch,h.walk,.016,'concrete',true)
+  pave(patch,h.walk,.016,'concrete',true,h.walkColor)
 }

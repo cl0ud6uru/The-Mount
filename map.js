@@ -3,7 +3,7 @@ import {createEncounterAchievements} from './achievements.js'
 import {Vector3} from 'three'
 import {createRouter} from './routing.js'
 import {clamp} from './physics.js'
-import water from './data/water.json' with {type:'json'}
+import {water} from './water.js'
 import paths from './data/paths.json' with {type:'json'}
 const $=id=>document.getElementById(id)
 const gold='#ffbe31',cyan='#58e5ff',bg='#172b30',ink='#09171e'

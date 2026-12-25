@@ -290,13 +290,14 @@ function undergrowth() {
 export function addTrees(scene, points) {
   const random = seed(333), willowRandom = seed(193);
   const counts = [0,0,0,0];
-  const trees = points.map(([x,z,h,kind=0,spread=1]) => {
+  const trees = points.map(([x,z,h,kind=0,spread=1,foliage]) => {
     const rand = kind===3 ? willowRandom : random;
     const width = h*spread*(kind===3 ? 1.29 : (kind===0?.93:.82) + rand()*.44);
     const tint = rand();
     const color = new THREE.Color().setRGB(
       .82 + tint*.46, .81 + rand()*.33, .86 + (1-tint)*.42
     );
+    if(foliage)color.multiply(new THREE.Color(foliage));
     const transform = new THREE.Matrix4().makeRotationY(rand()*TAU);
     transform.scale(new THREE.Vector3(width,h,width)).setPosition(x,0,z);
     counts[kind]++;

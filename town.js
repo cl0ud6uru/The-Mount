@@ -7,6 +7,7 @@ import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
 
 const corrections=new Map([
+  [1808.6,['Club at Twelve Oaks','civic']],
   [373.68,[undefined,'house']],
   [351.61,[undefined,'house']],
   [1814.67,['Schoppenhorst Underwood & Brooks Funeral Home','civic']],
@@ -104,7 +105,10 @@ for(const p of [[west,westAisle],[east,eastAisle],[[1009.89,-534.32],westAisle,e
 
 // The 156 Eastbrooke Pointe center replaced three houses in the older
 // survey. The strip and service aisles are visible in December 2024.
-const replaced=new Set(['1092.42,-521.73','1077.92,-544.63','1075,-517.6'])
+const replaced=new Set(['1092.42,-521.73','1077.92,-544.63','1075,-517.6',
+  // Twelve Oaks. An open driveway on Springview, the cleared Woodside
+  // site, two attached projections and a second outline across a drive.
+  '994.62,142.58','1051,382.59','1381.38,440.41','1377.52,-57.23','1253.78,129.36'])
 // Three roof polygons overlapped a vehicle lane. Shift each model and its
 // collision boundary together, preserving the roof outline and orientation.
 const setbacks=new Map([

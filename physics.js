@@ -6,7 +6,7 @@ import {addPumpColliders} from './northBlock.js'
 import {addDowntownColliders} from './downtown.js'
 import {furniture as props} from './scenery.js'
 import details from './data/details.json' with {type:'json'}
-import water from './data/water.json' with {type:'json'}
+import {water} from './water.js'
 export const clamp=(n,a,b)=>Math.min(b,Math.max(a,n))
 export const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b))
 const cell=x=>Math.floor(x/44),key=(x,z)=>x*1000+z

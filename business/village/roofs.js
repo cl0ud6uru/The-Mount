@@ -1,8 +1,9 @@
 import {hip,shift,turn} from '../kit.js'
 import {finish} from './finishes.js'
+import {bow} from './bow.js'
 
 const {brick,siding,shingle}=finish
-const walls={brick,siding,board:63,stucco:62,stone:4}
+const walls={brick,siding,board:63,stucco:62,stone:finish.ashlar}
 export const tint=hex=>Number.parseInt(hex.slice(1),16)
 
 // Allow for pale mortar and weathering on the colored brick, particularly
@@ -32,14 +33,15 @@ function elevation(m,h,face,x,z,w,y,wall,skin,paint,eave){
   for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
     const l=w*(i/n-.5),r=w*((i+1)/n-.5),bottom=(y+.07)*j/rows-.07
     const top=j===rows-1?y:(y+.07)*(j+1)/rows-.07
-    m.face([l,bottom,wall],[r,bottom,wall],[r,top,wall],[l,top,wall],walls[skin],color,
+    const tile=skin==='brick'&&h.blend?finish.blend:walls[skin]
+    m.face([l,bottom,wall],[r,bottom,wall],[r,top,wall],[l,top,wall],tile,color,
       [light(l,bottom),light(r,bottom),light(r,top),light(l,top)])
   }
 }
 
 // Each gable end lands on the actual wall plane, behind the rake. The
 // projecting soffits have their own underside so they read from the sidewalk.
-export function gable(m,w,d,y,rise,roof,skin,paint,trim,overhang=.235){
+export function gable(m,w,d,y,rise,roof,skin,paint,trim,overhang=.235,open=false){
   const r=w/2+overhang,end=d/2+overhang,top=y+rise,t=.137
   const n=Math.max(1,Math.round(end*2/3.8)),rows=Math.max(1,Math.round(Math.hypot(r,rise)/3.6))
   for(const side of [-1,1]){
@@ -53,11 +55,33 @@ export function gable(m,w,d,y,rise,roof,skin,paint,trim,overhang=.235){
     m.face([0,top,a],[x,y,a],[x,y+t,a],[0,top+t,a],0,trim)
     // Keep a small overlap at the joint between siding and wall.
     const id=skin==='brick'&&w>5?finish.gable:walls[skin]
-    m.face([-side*w/2,y-.025,z],[side*w/2,y-.025,z],[0,top+.015,z],null,id,paint,[.96,.96,.64])
+    if(!open)m.face([-side*w/2,y-.025,z],[side*w/2,y-.025,z],[0,top+.015,z],null,id,paint,[.96,.96,.64])
   }
 }
 
-function block(m,b,h,[x,z,w,d,y,rise,shape,skin=h.skin,color=h.wall,gSkin,gColor],index){
+function roundBay(m,b,h,block){
+  const {x,r,y,rise,base,back,arc}=bow(block)
+  const skin=block[7]??h.skin,edge=.24,Y=y+.133,color=wallColor(skin,block[8]??h.wall)
+  const ridge=[x,Y+rise,base],rear=[x,Y+rise,Math.min(base-.085,back+r)]
+  const at=([a,v],height)=>[a,height,v]
+  m.place(b)
+  const section=(a,c,A,C,p,q)=>{
+    const u=at(A,Y),v=at(C,Y)
+    m.face(at(a,-.056),at(c,-.056),at(c,y),at(a,y),walls[skin],color,[.84,.84,.77,.77])
+    m.face(at(A,y-.046),at(C,y-.046),v,u,0,h.edge)
+    m.face(at(a,y-.046),at(c,y-.046),at(C,y-.046),at(A,y-.046),0,h.edge)
+    m.face(u,v,p,q,shingle,h.cover)
+  }
+  for(let i=0;i<7;i++)section(arc(i),arc(i+1),arc(i,edge),arc(i+1,edge),ridge,null)
+  const l=[x-r,back],u=[x+r,back],L=[x-r-edge,back-edge],U=[x+r+edge,back-edge]
+  section(l,arc(0),L,arc(0,edge),ridge,rear)
+  section(arc(7),u,arc(7,edge),U,rear,ridge)
+  section(u,l,U,L,rear,null)
+}
+
+function block(m,b,h,data,index){
+  const [x,z,w,d,y,rise,shape,skin=h.skin,color=h.wall,gSkin,gColor]=data
+  if(shape==='bow')return roundBay(m,b,h,data)
   const base=shift(b,x,z),sides=h.sides??[skin,color]
   for(const face of [0,1,2,-1]){
     const side=Math.abs(face)===1,span=side?d:w
@@ -69,13 +93,21 @@ function block(m,b,h,[x,z,w,d,y,rise,shape,skin=h.skin,color=h.wall,gSkin,gColor
     if(material!=='brick')m.face([-span/2,-.06,wall+.008],[span/2,-.06,wall+.008],
       [span/2,.19,wall+.008],[-span/2,.19,wall+.008],66,0xaea79b)
   }
+  roof(m,base,h,w,d,y,rise,shape,skin,color,sides,gSkin,gColor)
+}
+
+// A covered breezeway or a pool shelter has the same fascia and ridge as
+// its adjoining house. Leave the span between the supports unobstructed.
+function roof(m,base,h,w,d,y,rise,shape,skin,color,sides,gSkin,gColor){
   m.place(base)
   if(shape==='flat'){
     m.box(0,y-.092,0,w+.18,.127,d+.18,h.edge,0,3,true)
   }else if(shape==='hip'){
     const swap=d>w
     if(swap)m.place(shift(base,0,0,turn))
-    hip(m,0,0,(swap?d:w)+.56,(swap?w:d)+.56,y+.13,rise,h.cover,shingle,h.edge)
+    const span=Math.max(d,w),end=Math.min(d,w)
+    hip(m,0,0,span+.56,end+.56,y+.13,rise,h.cover,
+      span>8?finish.hip:shingle,h.edge,end>7?finish.hipEnd:shingle)
   }else{
     const side=shape==='side'
     if(side)m.place(shift(base,0,0,turn))
@@ -87,6 +119,14 @@ function block(m,b,h,[x,z,w,d,y,rise,shape,skin=h.skin,color=h.wall,gSkin,gColor
 
 export function structure(m,b,h){
   h.blocks.forEach((data,i)=>block(m,b,h,data,i))
+  for(const [x,z,w,d,y,rise,shape,posts] of h.covers??[]){
+    roof(m,shift(b,x,z),h,w,d,y,rise,shape,'siding',h.trim,['siding',h.trim])
+    m.place(b)
+    for(const [u,v,size=.2] of posts){
+      m.box(u,0,v,size,y,size,h.edge)
+      m.box(u,.015,v,size+.081,.19,size+.081,0xbcb2a0)
+    }
+  }
   for(const [x,z,w,d,y,rise,skin,color,face=0] of h.gables??[]){
     const f=shift(b,x,z,face*turn)
     m.place(shift(f,0,-d/2))
