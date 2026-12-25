@@ -2,6 +2,7 @@
 // moves with the eye, including across the faceted sweep of the bank entrance.
 // No live reflection camera, readback, or separate glass draw calls.
 import * as THREE from 'three'
+import {winterShader} from './christmas.js'
 
 function streetscape(){
   const canvas=document.createElement('canvas')
@@ -44,7 +45,14 @@ export function buildingMaterial(atlas,glass,door,smoked,plain,sash){
   const material=new THREE.MeshLambertMaterial({map:atlas,vertexColors:true})
   const environment=streetscape()
   material.onBeforeCompile=shader=>{
+    winterShader(shader,'vertexShader')
     shader.uniforms.streetReflection={value:environment}
+    // Snow clings to upper, upward-facing surfaces. Retain the roof texture.
+    shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>',`
+      #include <color_vertex>
+      float cover=smoothstep(.54,.97,normal.y)*smoothstep(2.1,2.8,position.y);
+      if(winter)vColor.rgb=mix(vColor.rgb,vec3(.84,.91,1.),cover*.82);
+    `)
     shader.fragmentShader='uniform sampler2D streetReflection;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
       vec2 cell=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,${atlas.image.height/256}.));
       float tileId=cell.x+8.*cell.y;

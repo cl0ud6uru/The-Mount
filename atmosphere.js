@@ -3,9 +3,10 @@ import cloudSource from './data/clouds.jpg';
 import paving from './data/ground.png';
 import downtown from './data/downtown.png';
 import {addLotDetails} from './lotDetails.js';
+import {winter,winterShader} from './christmas.js';
 import * as THREE from 'three';
 
-// Kentucky summer light. Preprocessed imagery is bundled with the game.
+// Preprocessed imagery is bundled with the game.
 // See tools/elevation-sources.md for the datasets and projection.
 function randomStream(seed) {
   return () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
@@ -138,6 +139,7 @@ function makeSky(direction) {
     side: THREE.BackSide, depthWrite: false, toneMapped: false,
     uniforms: {
       sunDir: { value: direction },
+      winter,
       time: { value: 0 },
       panorama: { value:skyTexture }
     },
@@ -153,6 +155,7 @@ function makeSky(direction) {
       uniform vec3 sunDir;
       uniform float time;
       uniform sampler2D panorama;
+      uniform bool winter;
       varying vec3 ray;
 
       void main() {
@@ -181,7 +184,8 @@ function makeSky(direction) {
         float white = smoothstep(.50,.88,luminosity);
         vec3 tint = photo * mix(vec3(.93,1.08,1.12),vec3(1.005,1.,.985),white);
         sky = mix(sky,tint,mix(.43,.92,white) * smoothstep(.0,.052,y));
-        sky = mix(sky,vec3(.92,.927,.94),.17 + .12*air);
+        sky = winter ? mix(sky,vec3(.82,.86,.92),.49 + .10*air)
+                     : mix(sky,vec3(.92,.927,.94),.17 + .12*air);
         sky += vec3(.20,.139,.072)*exp(-length(d-sunDir)*11.);
         sky = mix(vec3(.67,.76,.78),sky,smoothstep(-.014,.025,d.y));
         gl_FragColor = vec4(pow(max(sky,vec3(0.)),vec3(2.2)),1.);
@@ -266,6 +270,7 @@ function makeGround() {
   lots.anisotropy=4;
   local.anisotropy=8;
   material.onBeforeCompile = shader => {
+    winterShader(shader);
     shader.uniforms.lots={value:lots};
     shader.uniforms.pavement={value:aggregate};
     shader.uniforms.downtown={value:local};
@@ -318,6 +323,11 @@ function makeGround() {
       float dry=smoothstep(.49,.73,big.g+.45*(small.g-.5));
       lawn=mix(lawn,vec3(.244,.176,.073)*wear,.47*dry);
       lawn=mix(lawn,vec3(.19,.154,.072)*wear,.35*edge);
+      // The first snow settles in patches on grass. Keep pavement exposed.
+      if(winter){
+        float cover=smoothstep(.24,.61,big.g+.46*(small.g-.5)+.25*grit);
+        lawn=mix(lawn,vec3(.73,.81,.91)*(1.+.22*grit),.36+.6*cover);
+      }
       diffuseColor.rgb=lawn*grass+asphalt*tar+concrete*cement+brick*clay;
     `);
   };
@@ -341,6 +351,7 @@ export function atmosphere(scene, renderer) {
   const sky = makeSky(sunDir);
   const sun = new THREE.DirectionalLight(0xfff2df, 2.55);
   const hemisphere = new THREE.HemisphereLight(0xdce8fa, 0xf4e7d4, 1.93);
+  let winterLight=false;
   sun.castShadow = true;
   const mobile = typeof matchMedia === 'function' && matchMedia('(pointer:coarse)').matches;
   const resolution = mobile ? 1024 : 2048;
@@ -362,6 +373,13 @@ export function atmosphere(scene, renderer) {
   const up = new THREE.Vector3().crossVectors(sunDir,right);
   const origin = new THREE.Vector3();
   const update = (x, z, time) => {
+    if(winterLight!==winter.value){
+      winterLight=winter.value;
+      sun.color.setHex(winterLight?0xfff6ee:0xfff2df);
+      sun.intensity=winterLight?2.05:2.55;
+      hemisphere.groundColor.setHex(winterLight?0xe7ebf4:0xf4e7d4);
+      hemisphere.intensity=winterLight?2.04:1.93;
+    }
     sky.material.uniforms.time.value = time;
     origin.set(x,0,z);
     ground.position.set(Math.round(x / 60)*60, -.04, Math.round(z / 60)*60);

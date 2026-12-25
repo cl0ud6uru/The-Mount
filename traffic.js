@@ -1,4 +1,5 @@
 import {ky44Approach,ky44LaneOffset} from './ky44Approach.js'
+import {createRouter} from './routing.js'
 import {localParking} from './business/grounds.js'
 import {carDiscsClear,hitsTrafficCar,escapesTraffic} from './vehicleContact.js'
 import {vacant} from './business/occupancy.js'
@@ -14,7 +15,7 @@ const PAINT = -1, TRIM = 0x202631, GLASS = 0x28394a, METAL = 0x9fa9af;
 const UP = [0,1,0], FRONT = [0,0,-1], BACK = [0,0,1], RED = 0xee211d;
 const palette = [0xd3d5d6,0x213962,0x3b4655,0x831e1a,0xe9ebea,0x272b2e,0xc4b49d,0x3c5553,0xdfe3df,0x8391a2];
 const CAP = 32, RANGE = 220;
-const lengths = {0:2.25,1:2.35,2:2.58,police:2.35};
+const lengths = {0:2.25,1:2.35,2:2.58,police:2.35,santa:2.35};
 const MOVING_POLICE_CAP=2, PARKED_POLICE_CAP=2;
 
 // Apply the slow-left behavior on divided Bardstown and bypass carriageways.
@@ -109,7 +110,7 @@ function vehicleShape(kind) {
   return g;
 }
 
-function fleet(scene,makePoliceCruiser) {
+function fleet(scene,makePoliceCruiser,sleigh) {
   const mat = new THREE.MeshPhongMaterial({vertexColors:true,specular:0x343638,shininess:32});
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='attribute vec2 finish;\n'+shader.vertexShader.replace('#include <color_vertex>',
@@ -140,17 +141,21 @@ function fleet(scene,makePoliceCruiser) {
   const cruisers=makePoliceCruiser?Array.from({length:MOVING_POLICE_CAP+PARKED_POLICE_CAP},()=>{
     const model=makePoliceCruiser();model.visible=false;scene.add(model);return model;
   }):[];
+  if(sleigh)scene.add(sleigh);
   const matrix = new THREE.Matrix4(),color = new THREE.Color();
-  return cars=>{
+  return (cars,player,dt)=>{
     for (const m of meshes) m.count=0;
     shade.count=0;
     let cruiserCount=0;
     for (const car of cars) {
       const y=(car.edge||car.curb) ? .006 : -.016;
       matrix.makeRotationY(car.angle).setPosition(car.x,y,car.z);
-      if(car.kind==='police'){
-        const model=cruisers[cruiserCount++];
-        model.position.set(car.x,y,car.z);model.rotation.y=car.angle;model.visible=true;
+      if(car.kind==='police'||car.kind==='santa'){
+        const model=car.kind==='santa'?sleigh:cruisers[cruiserCount++];
+        model.position.set(car.x,y,car.z);model.rotation.y=car.angle;
+        model.visible=model!==sleigh||distance2(car,player)<RANGE**2;
+        if(!model.visible)continue;
+        if(model===sleigh)model.userData.drive(car.speed*dt);
       }else{
         const m=meshes[car.kind];
         m.setMatrixAt(m.count,matrix);
@@ -221,13 +226,39 @@ function makeNetwork(roads){
       last=next;
     }
   }
-  return edges;
+  return {edges,vertices};
+}
+
+// Route between three public junctions on East Street, Fairway Drive and
+// Meadowview Drive. Private copies keep Santa's turns out of ordinary traffic.
+function santaDriver(roads,vertices,random){
+  const route=createRouter(roads.filter(r=>r.type!=='service'&&r.width>=3));
+  const stops=[[450.52,410.4],[-737.62,279.3],[72.59,-529.96]];
+  const points=stops.flatMap((p,i)=>route(...p,...stops[(i+1)%stops.length]).slice(0,-1));
+  const nodes=points.map(p=>vertices.get(key(...p)));
+  const loop=nodes.map((a,i)=>{
+    const b=nodes[(i+1)%nodes.length];
+    return {...a.exits.find(e=>e.b===b)};
+  });
+  for(const [i,edge] of loop.entries())edge.via=loop[(i+1)%loop.length];
+
+  // Skip the downtown end of the loop at launch, well out of sight of spawn.
+  let dist=600+random()*2900,i=0;
+  while(dist>=loop[i].len){
+    dist-=loop[i].len;
+    i++;
+  }
+  const edge=loop[i];
+  const santa={kind:'santa',edge,prev:loop.at(i-1),next:edge.via,dist,speed:8,pace:.92};
+  locate(santa);
+  return santa;
 }
 
 // Smooth headings over node boundaries to keep cars aligned with curved streets.
 function locate(v){
   const {edge:e,dist:t,prev:p,next:n}=v;
-  const look=2.8, fore=Math.max(0,t+look-e.len),aft=Math.max(0,look-t);
+  // Use a wider arc for the sleigh's sharp left at the Flatlick fork.
+  const look=v.kind==='santa'?4.6:2.8, fore=Math.max(0,t+look-e.len),aft=Math.max(0,look-t);
   function coord(axis,dir) {
     const mid=e.a[axis]+t*e[dir];
     const before=mid-look*e[dir]+(p?aft*(e[dir]-p[dir]):0);
@@ -242,10 +273,15 @@ function locate(v){
   const before=Math.max(0,Math.min(merge,merge-t));
   const after=Math.max(0,Math.min(merge,t+merge-e.len));
   const tX=(x0+x1)*.5,tZ=(z0+z1)*.5;
-  const offset=e.oakbrooke ? ky44LaneOffset(tX,tZ,e.dx) : mainStreet(e.road,x0,z0)||approach(e.road,x0,z0)
+  let offset=e.oakbrooke ? ky44LaneOffset(tX,tZ,e.dx) : mainStreet(e.road,x0,z0)||approach(e.road,x0,z0)
     ? laneBias(e.road,(x0+x1)*.5,(z0+z1)*.5,e.dx)
     : middle+(before*((p?laneOffset(p,v.leftLane):middle)-middle)
       +after*((n?laneOffset(n,v.leftLane):middle)-middle))/(merge*2);
+  // Blend into the surveyed lane at West Street instead of snapping sideways
+  // when the leading end of the sleigh enters Bardstown.
+  if(v.kind==='santa' && before>0 && p.road.name!==e.road.name){
+    offset+=before/merge*((laneOffset(p)+middle)*.5-offset);
+  }
   v.x=(x0+x1)/2-v.dz*offset;
   v.z=(z0+z1)/2+v.dx*offset;
   v.angle=Math.atan2(-v.dx,-v.dz);
@@ -295,8 +331,9 @@ function parkCars(roads,parking,spaces,style) {
   }
 }
 
-export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParking=[],policeRandom=Math.random}={}) {
-  const edges=makeNetwork(roads),spaces=grid(),draw=fleet(scene,makePoliceCruiser);
+export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParking=[],policeRandom=Math.random,sleigh,santaRandom=Math.random}={}) {
+  const {edges,vertices}=makeNetwork(roads),spaces=grid(),draw=fleet(scene,makePoliceCruiser,sleigh);
+  const santa=sleigh&&santaDriver(roads,vertices,santaRandom);
   const policeStalls=makePoliceCruiser?policeParking.slice(0,PARKED_POLICE_CAP):[];
   const markedStall=(x,z)=>policeStalls.some(([px,pz,angle])=>{
     const dx=x-px,dz=z-pz,s=Math.sin(angle),c=Math.cos(angle);
@@ -316,6 +353,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   }
 
   function follow(edge) {
+    if(edge.via)return edge.via;
     let best=null,score=-Infinity;
     for(const e of edge.b.exits){
       const dot=e.dx*edge.dx+e.dz*edge.dz;
@@ -326,7 +364,9 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     }
     return best;
   }
-  let moving=[],parked=[],visible=[],refreshTime=0;
+  // Santa drives continuously, even when the local traffic pool is rebuilt.
+  let moving=santa?[santa]:[],parked=[],visible=[],refreshTime=0;
+  let movingLimit=8+moving.length;
   let corridorSpawns=0,otherSpawns=0;
   // Keep a stable lane preference along a route, including lane-count changes.
   const prefersLeft=slot=>slot%4!==2;
@@ -343,7 +383,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     moving.push(v);
   }
   function repopulate(player,initial){
-    moving=moving.filter(v=>distance2(player,v)<RANGE**2 && !(v.arrived && distance2(player,v)>75**2));
+    moving=moving.filter(v=>v===santa || (distance2(player,v)<RANGE**2 && !(v.arrived && distance2(player,v)>75**2)));
     // Weight each candidate by the actual length of road inside the spawn area.
     let weight=0,road=null,best=9**2;
     const choices=[];
@@ -367,7 +407,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     // Reserve a few places in the traffic pool for the current through road.
     // A random sample across all side streets often left the main road empty.
     if(road && !road.road.oneway) {
-      const same=v=>v.edge.road.name===road.road.name;
+      const same=v=>v.edge.road.name===road.road.name && distance2(player,v)<RANGE**2;
       const ahead=v=>(v.x-player.x)*road.dx+(v.z-player.z)*road.dz;
       function supply(metres,dir) {
         const x=player.x+road.dx*metres,z=player.z+road.dz*metres;
@@ -383,8 +423,8 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
         if(dir>0) {v.kind=0;v.paint=0xe5dcc6;}
         locate(v);
         if(moving.some(o=>distance2(v,o)<26**2)||parked.some(o=>distance2(v,o)<6**2))return;
-        if(moving.length>=8) {
-          const i=moving.findIndex(o=>!same(o) && distance2(player,o)>133**2);
+        if(moving.length>=movingLimit) {
+          const i=moving.findIndex(o=>o!==santa && !same(o) && distance2(player,o)>133**2);
           if(i<0)return;
           moving.splice(i,1);
         }
@@ -398,7 +438,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
         supply(161,-1);
       }
     }
-    for(let i=0;i<90 && choices.length && moving.length<8;i++){
+    for(let i=0;i<90 && choices.length && moving.length<movingLimit;i++){
       const target=random()*weight;
       const {e,lo,hi}=choices.find(c=>c.weight>=target);
       if(road && !road.road.oneway && e.road.name===road.road.name
@@ -495,7 +535,15 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
         else car.speed=0;
       }else advance(car,player,step,arriving);
     }
-    draw(visible);
+    draw(visible,player,step);
+  };
+  update.retireSanta=()=>{
+    if(!santa || !sleigh.parent)return;
+    moving=moving.filter(v=>v!==santa);
+    visible=visible.filter(v=>v!==santa);
+    movingLimit=8;
+    sleigh.visible=false;
+    sleigh.removeFromParent();
   };
   update.arrive=({x,z,a})=>{
     arrival={x,z,a};

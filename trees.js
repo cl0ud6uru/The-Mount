@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {winterShader} from './christmas.js';
 
 const TAU = Math.PI * 2;
 
@@ -315,9 +316,15 @@ export function addTrees(scene, points) {
     map:leafAtlas(), alphaTest:.38, side:THREE.DoubleSide, vertexColors:true, toneMapped:false
   });
   leaves.onBeforeCompile = shader => {
+    winterShader(shader);
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
       diffuseColor.rgb /= (.25 + .75 * sampledDiffuseColor.a);
+      // Catch snow on lit leaf clusters and leave the bark tile untouched.
+      if(winter && (vMapUv.y > .5 || vMapUv.x < .5)){
+        float dust=smoothstep(.126,.265,sampledDiffuseColor.g);
+        diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.69,.89,1.14),vec3(.72,.81,.92)*vColor.g,dust*.89);
+      }
     `);
   };
   const groups = [], materials = [leaves,leaves,leaves];

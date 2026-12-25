@@ -19,9 +19,12 @@ import {addDowntownSigns} from './downtown.js'
 import {addLocal,plazaShrubs} from './local.js'
 import {createWalker,addWalkers} from './pedestrian.js'
 import {atmosphere} from './atmosphere.js'
+import {addSnow} from './snow.js'
+import {christmasEndsAt,winter} from './christmas.js'
 import {addTrees} from './trees.js'
 import {addTraffic} from './traffic.js'
 import {makePoliceCruiser} from './policeCruiser.js'
+import {makeSantaSleigh} from './santaSleigh.js'
 import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
 import {tireVisit,tireDriveBy} from './tireVisit.js'
@@ -55,6 +58,7 @@ async function init(){
   }
   size();addEventListener('resize',size)
   const sky=atmosphere(scene,renderer)
+  const snow=winter.value?addSnow(scene):null
   const index=worldIndex(roads,buildings,trees)
   await step(2)
   const streets=addRoads(scene,roads,parking)
@@ -75,7 +79,8 @@ async function init(){
   await step(6)
   const props=addFeatures(scene,roads,buildings)
   const updateFlockCameras=addFlockCameras(scene)
-  const traffic=addTraffic(scene,roads,parking,{makePoliceCruiser,policeParking:dunkinPoliceParking})
+  const sleigh=winter.value?makeSantaSleigh():null
+  const traffic=addTraffic(scene,roads,parking,{makePoliceCruiser,policeParking:dunkinPoliceParking,sleigh})
   const skid=tireEffects(scene)
   const car=createCar(),walker=createWalker(0)
   const paint=car.getObjectByName('Coachwork').material.userData.paint
@@ -134,6 +139,7 @@ async function init(){
     camera.updateProjectionMatrix()
     walker.visible=onFoot&&view!==2
     car.visible=onFoot||view!==2
+    snow?.(camera,elapsed,performanceMode)
     renderer.render(scene,camera);nav.pointTo(camera)
   }
   function screen(next){
@@ -208,7 +214,12 @@ async function init(){
     $('hints').hidden=true
   }
   const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
-    encounterLocations:{'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,'tires-tomorrow':()=>tireDriveBy,'ice-cream-machine-down':()=>mcdonaldsManagerEncounter}})
+    encounterLocations:{
+      'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,
+      'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,
+      'tires-tomorrow':()=>tireDriveBy,'ice-cream-machine-down':()=>mcdonaldsManagerEncounter,
+      'santa-spotter':()=>sleigh?.visible?sleigh.position:null,
+    }})
   $('quality').onclick=()=>{
     performanceMode=!performanceMode
     $('quality').textContent=performanceMode?'Performance':'High detail'
@@ -352,6 +363,12 @@ async function init(){
   function animate(now){
     requestAnimationFrame(animate)
     const raw=(now-last)/1000;last=now
+    if(winter.value&&Date.now()>=christmasEndsAt){
+      winter.value=false
+      traffic.retireSanta()
+      if(state==='pause')nav.showAchievements()
+      if(state)render(0)
+    }
     if(state)return
     let dt=clamp(raw,0,.12)
     if(++frames>12){

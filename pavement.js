@@ -1,6 +1,7 @@
 // Tileable aggregate, dust and meandering repair seams. Pack the three scales
 // in one map so the whole street network can still use a single material.
 import * as T from 'three'
+import {winterShader} from './christmas.js'
 
 export const surface={stone:0,road:1,old:2,paint:3,brick:4,grass:5}
 
@@ -59,11 +60,13 @@ function pavementMap(){
 export function streetMaterial(){
   const material=new T.MeshLambertMaterial({map:pavementMap(),vertexColors:true,side:T.DoubleSide})
   material.onBeforeCompile=shader=>{
+    winterShader(shader)
     shader.vertexShader='attribute float surface; varying float finish;\n'+shader.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
       finish=surface;
     `)
-    shader.fragmentShader='varying float finish;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    shader.fragmentShader='varying float finish;\n'+shader.fragmentShader.replace('#include <map_fragment>','').replace('#include <color_fragment>',`
+      #include <color_fragment>
       vec2 p=vMapUv;
       vec3 detail=texture2D(map,p*.086).rgb;
       vec3 broad=texture2D(map,p.yx*.034+vec2(.11,.43)).rgb;
@@ -89,6 +92,11 @@ export function streetMaterial(){
         float mortar=smoothstep(.44,.49,max(gap.x,gap.y));
         float tone=fract(sin(dot(floor(blocks),vec2(1.52,7.31)))*119.73);
         fade*=1.+(.27*(tone-.5)-.42*mortar)*(1.-smoothstep(.24,1.5,pixel));
+      }else if(winter){
+        // Match the dusting on the surrounding lawns along raised grass verges.
+        float cover=smoothstep(-.26,.11,stain+.25*grit);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.73,.81,.91),.36+.6*cover);
+        fade=1.+grit*.22+stain*.24;
       }else{
         fade=1.+grit*1.06+stain*1.45;
       }

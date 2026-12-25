@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {winterShader} from './christmas.js';
 import {addEastColliders} from './eastBrooke.js';
 import {siteFor} from './business/index.js';
 import {shift,rectangle as siteRectangle} from './business/kit.js';
@@ -232,6 +233,14 @@ function lawnMaterial(){
       c.fillRect(random()*512,random()*512,1+random()*3,1+random()*4);
     }
   });
+  // Snow on the raised plaza and City Hall lawns.
+  material.onBeforeCompile=shader=>{
+    winterShader(shader);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      if(winter)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.70,.81,.92),.80);
+    `);
+  };
   material.map.wrapS=material.map.wrapT=T.RepeatWrapping;
   return material;
 }

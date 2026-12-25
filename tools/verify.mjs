@@ -8,6 +8,7 @@ import './flock-camera-check.mjs'
 import "./touch-controls-check.mjs"
 import {Scene,Vector3} from 'three'
 import {checkEncounters} from './achievement-checks.mjs'
+import {checkChristmas} from './christmas-checks.mjs'
 import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRegulars.js'
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
@@ -48,6 +49,7 @@ checkVillage(index,roads)
 checkPublicLanes(index,roads)
 checkServiceLanes(index,roads)
 checkEncounters()
+checkChristmas(index,roads)
 {
   const group=addBPRegulars(new Scene(),town)
   assert.equal(group.children.filter(o=>o.name.startsWith('BP regular ')).length,5)
