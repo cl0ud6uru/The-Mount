@@ -58,10 +58,12 @@ function site(scene, x, z, yaw=0) {
   return {root,box,part,cyl,beam,ring,finish};
 }
 
-function texture(w,h,draw){
+function texture(w,h,draw,scale=1){
   const canvas=document.createElement('canvas');
-  canvas.width=w;canvas.height=h;
-  draw(canvas.getContext('2d'));
+  canvas.width=w*scale;canvas.height=h*scale;
+  const ctx=canvas.getContext('2d');
+  if(scale!==1)ctx.scale(scale,scale);
+  draw(ctx);
   const map=new T.CanvasTexture(canvas);
   map.colorSpace=T.SRGBColorSpace;
   map.anisotropy=4;
@@ -467,7 +469,7 @@ function floodlight(s,x,z,angle,h=19) {
   }
 }
 
-function stadium(scene) {
+function stadium(scene,compact) {
   // Aligned to the two long sidelines mapped at Bullitt East.
   const s=site(scene,987.6,-631.2,.262), {box,cyl,beam}=s;
   const turf=texture(2048,1024,ctx=>{
@@ -498,7 +500,7 @@ function stadium(scene) {
     }
     ctx.fillStyle=red;ctx.strokeStyle=white;ctx.lineWidth=8;
     ctx.font='italic 900 176px serif';ctx.strokeText('BE',1024,516);ctx.fillText('BE',1024,516);
-  });
+  },compact ? .75 : 1);
   const pitch=new T.Mesh(new T.PlaneGeometry(117.05,55.04),turf);
   turf.polygonOffset=true;
   turf.polygonOffsetFactor=-1;
@@ -541,7 +543,7 @@ function stadium(scene) {
   return s.finish();
 }
 
-export function addLocal(scene) {
+export function addLocal(scene,compact=false) {
   const band=texture(2048,184,c=>{
     c.fillStyle='#e8eeec';c.fillRect(0,0,2048,184);
     for(let off=0;off<2048;off+=1024) {
@@ -554,7 +556,7 @@ export function addLocal(scene) {
   });
   const grass=lawnMaterial(),fountain=plaza(scene,grass),hall=cityHallGrounds(scene,grass);
   const sites=[fountain.root,hall.root,waterTower(scene,2589.62,-513.8,true,band),
-    waterTower(scene,-2243.05,1760.75,false,band),stadium(scene),sportsComplex(scene),cityPark(scene),
+    waterTower(scene,-2243.05,1760.75,false,band),stadium(scene,compact),sportsComplex(scene),cityPark(scene),
     pool(scene),flyingField(scene),memorials(scene),cemetery(scene)];
   return function update(x,z,seconds=0){
     for(const item of sites)item.visible=(item.position.x-x)**2+(item.position.z-z)**2<845**2;

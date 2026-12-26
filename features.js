@@ -54,10 +54,11 @@ export function signalStop(x,z,dx,dz) {
 
 function signs() {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = 2048;
+  canvas.width = 2048;
+  canvas.height = 512;
   const ctx = canvas.getContext('2d'), atlas = new Map();
   const label = (key,x,y,w,h) => atlas.set(key,
-    [(x+1)/2048,1-(y+h-1)/2048,(x+w-1)/2048,1-(y+1)/2048]);
+    [(x+1)/canvas.width,1-(y+h-1)/canvas.height,(x+w-1)/canvas.width,1-(y+1)/canvas.height]);
   const plate = (x,y,w,h,r,fill) => {
     ctx.fillStyle = fill;
     ctx.beginPath();
@@ -159,31 +160,49 @@ function signs() {
   plate(1510,16,234,76,5,'#f3efdf');
   text('West St',1627,56,53,210,'#25241f');
   label('west',1510,16,234,76);
-  const names = new Set(furniture.lights.map(r=>r[8]));
-  for (const r of furniture.stops) { names.add(r[3]); names.add(r[4]); }
-  names.delete('');
+  // Keep the fixed signs and 56 full-resolution street names in 4 MiB.
+  // The nearby signs use fewer than 56 different names even at the busiest
+  // junction. Touch both faces of a blade before reusing an older slot.
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  const slots = new Map();
   const abbreviations = {Road:'Rd',Street:'St',Drive:'Dr',Parkway:'Pkwy',Lane:'Ln',Avenue:'Ave',
     Circle:'Cir',Court:'Ct',Way:'Way',Bypass:'Byp',Place:'Pl',North:'N',South:'S',East:'E',West:'W'};
-  let i = 0;
-  for (const name of names) {
+  function lookup(name) {
+    if (atlas.has(name)) {
+      const i = slots.get(name);
+      if (i!==undefined) {
+        slots.delete(name);
+        slots.set(name,i);
+      }
+      return atlas.get(name);
+    }
+    let i = slots.size;
+    if (i===56) {
+      const first = slots.keys().next().value;
+      i = slots.get(first);
+      slots.delete(first);
+      atlas.delete(first);
+    }
+    slots.set(name,i);
     const x = (i%8)*256, y = 168+Math.floor(i/8)*46;
-    i++;
+    ctx.clearRect(x,y,256,46);
     plate(x+2,y+2,252,42,5,'#f4f6e5');
     plate(x+4,y+4,248,38,4,'#006848');
     const short = name.split(' ').map(w=>abbreviations[w] || w).join(' ');
     text(short,x+128,y+25,31,232,'#ffffff');
     label(name,x,y,256,46);
+    texture.needsUpdate = true;
+    return atlas.get(name);
   }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return {texture, atlas};
+  return {texture, lookup};
 }
 
 export function addFeatures(scene, roads, buildings) {
   // Placement tests against road polygons and building footprints are
   // precomputed by tools/roads_features.py. Only nearby geometry is uploaded.
-  const {texture,atlas} = signs();
+  const {texture,lookup} = signs();
   const solid = new THREE.MeshLambertMaterial();
   const unlit = new THREE.MeshBasicMaterial({toneMapped:false});
   function instances(name, geometry, capacity, material=solid) {
@@ -196,16 +215,19 @@ export function addFeatures(scene, roads, buildings) {
     scene.add(m);
     return m;
   }
-  const boxes = instances('Signal arms, street signs and pole hardware',new THREE.BoxGeometry(),4096);
-  const poles = instances('Poles, lamps and masts',new THREE.CylinderGeometry(.43,.55,1,8),2600);
+  // Maximum simultaneous counts in the current map are 1,185 hardware
+  // pieces, 1,355 posts, 43 globes, 48 lenses, 12,360 wire vertices
+  // and 858 sign vertices. Reserve room above each high-water mark.
+  const boxes = instances('Signal arms, street signs and pole hardware',new THREE.BoxGeometry(),1536);
+  const poles = instances('Poles, lamps and masts',new THREE.CylinderGeometry(.43,.55,1,8),1792);
   // The opal glass swells above a narrow socket and ends in a small knob.
   const glass = [[.113,0],[.157,.037],[.194,.112],[.206,.194],[.198,.264],
     [.162,.315],[.083,.356],[.067,.382],[.083,.398],[.076,.423],
     [.032,.445],[.041,.465],[.029,.486],[0,.494]];
   const globes = instances('Residential lamp globes',
-    new THREE.LatheGeometry(glass.map(([r,y])=>new THREE.Vector2(r,y)),12),villageLamps.size+villageMail.length+oaksMail.length);
+    new THREE.LatheGeometry(glass.map(([r,y])=>new THREE.Vector2(r,y)),12),72);
   const bushes = instances('Turnaround shrubs',new THREE.IcosahedronGeometry(1,1),islandShrubs.length);
-  const lenses = instances('Signal lenses',new THREE.CircleGeometry(.5,12),192,unlit);
+  const lenses = instances('Signal lenses',new THREE.CircleGeometry(.5,12),72,unlit);
   const batches = [boxes,poles,lenses,globes,bushes];
   const matrix = new THREE.Matrix4(), spin = new THREE.Matrix4(), size = new THREE.Vector3();
   const color = new THREE.Color();
@@ -230,9 +252,9 @@ export function addFeatures(scene, roads, buildings) {
     geometry.setAttribute(name,attr);
     return attr;
   };
-  const wires = vertex(wire,'position',22000,3);
-  const faces = vertex(panels,'position',3000,3);
-  const uvs = vertex(panels,'uv',3000,2);
+  const wires = vertex(wire,'position',15360,3);
+  const faces = vertex(panels,'position',1152,3);
+  const uvs = vertex(panels,'uv',1152,2);
   let lineCount = 0, labelCount = 0;
   let x0,z0,a,c,s;
   function frame(x,z,angle) {
@@ -255,7 +277,7 @@ export function addFeatures(scene, roads, buildings) {
     put(poles,x,y,z,d,h,d,tint);
   }
   function sign(key,x,y,z,w,h,reverse=false) {
-    const [u0,v0,u1,v1] = atlas.get(key);
+    const [u0,v0,u1,v1] = lookup(key);
     const half = (reverse ? -1 : 1)*w/2;
     for (const i of [0,1,2,0,2,3]) {
       const right = i===1 || i===2, top = i>=2;
@@ -638,6 +660,14 @@ export function addFeatures(scene, roads, buildings) {
   }
 
   const on = [0xff240c,0xffb300,0x08ff94], off = [0x391713,0x342510,0x093329];
+  // Each refresh overwrites a prefix. Discard older pending ranges even
+  // if no frame was submitted between two consecutive moves.
+  function upload(attr,count) {
+    if (!count) return;
+    attr.clearUpdateRanges();
+    attr.addUpdateRange(0,count*attr.itemSize);
+    attr.needsUpdate=true;
+  }
   let lastX=Infinity,lastZ=Infinity,second=-1;
   function update(x,z,seconds=0) {
     time = seconds;
@@ -671,10 +701,15 @@ export function addFeatures(scene, roads, buildings) {
       near(detail.benches,182,bench);
       near(detail.fences,298,rails);
       for (const m of batches) {
-        m.instanceMatrix.needsUpdate=true;
-        if(m.instanceColor) m.instanceColor.needsUpdate=true;
+        m.visible=m.count>0;
+        upload(m.instanceMatrix,m.count);
+        if(m!==lenses) upload(m.instanceColor,m.count);
       }
-      wires.needsUpdate=faces.needsUpdate=uvs.needsUpdate=true;
+      cables.visible=!!lineCount;
+      labels.visible=!!labelCount;
+      upload(wires,lineCount);
+      upload(faces,labelCount);
+      upload(uvs,labelCount);
       wire.setDrawRange(0,lineCount);
       panels.setDrawRange(0,labelCount);
       second=-1;
@@ -684,7 +719,7 @@ export function addFeatures(scene, roads, buildings) {
       for(let i=0;i<lenses.count;i++) {
         lenses.setColorAt(i,color.setHex((lit(lensPhases[i])===i%3 ? on : off)[i%3]));
       }
-      lenses.instanceColor.needsUpdate=true;
+      upload(lenses.instanceColor,lenses.count);
     }
   }
   update(0,0,0);

@@ -15,8 +15,7 @@ function canvas(size) {
 
 // Paint a crown as groups of individual twig and leaf strokes. Both the
 // strokes and the groups darken towards their undersides.
-function crown(random) {
-  const ctx = canvas(512);
+function crown(ctx,random,rgb) {
   const clusters = [];
   for (let i = 0; i < 420; ++i) {
     const angle = random()*TAU, radius = Math.sqrt(random());
@@ -32,23 +31,22 @@ function crown(random) {
     ctx.beginPath(); ctx.arc(x,y,16*scale,0,TAU); ctx.fill();
     for (let i = 0; i < 108; ++i) {
       const theta = random() * TAU, r = Math.sqrt(random());
-      const px = x + 37 * scale * r * Math.sin(theta);
-      const py = y + 30 * scale * r * Math.cos(theta);
+      const sin = Math.sin(theta), cos = Math.cos(theta);
+      const px = x + 37 * scale * r * sin;
+      const py = y + 30 * scale * r * cos;
       const t = THREE.MathUtils.clamp(light + (y - py)*.005 + .22 * i/108 + random()*.28 - .32, 0,1);
       const red = 33 + 116*t*t, green = 47 + t*101, blue = 26 + t*41;
-      ctx.fillStyle = 'rgb('+Math.floor(red)+','+Math.floor(green)+','+Math.floor(blue)+')';
-      const ax = 6 * scale * Math.sin(theta), ay = 6 * scale * Math.cos(theta);
+      ctx.fillStyle = rgb(red,green,blue);
+      const ax = 6 * scale * sin, ay = 6 * scale * cos;
       ctx.beginPath();
       ctx.moveTo(px-ax, py-ay); ctx.lineTo(px+ay*.58,py-ax*.58);
       ctx.lineTo(px+ax,py+ay); ctx.lineTo(px-ay*.58,py+ax*.58);
       ctx.fill();
     }
   }
-  return ctx.canvas;
 }
 
-function cedar(random) {
-  const ctx = canvas(512);
+function cedar(ctx,random,rgb) {
   ctx.fillStyle = '#433726';
   ctx.fillRect(249,27,14,480);
   ctx.lineCap = 'round';
@@ -68,30 +66,46 @@ function cedar(random) {
         const l = Math.min(len,12 + (1-t)*25);
         const dx = l*(random() - .5), dy = l*(random() - .66);
         const lit = .18 + t*.27 + random()*.27 - dy*.011 - tier*.006;
-        const color = (r,g,b) => 'rgb('+Math.floor(r*lit)+','+Math.floor(g*lit)+','+Math.floor(b*lit)+')';
-        ctx.strokeStyle = color(84,140,89);
+        ctx.strokeStyle = rgb(84*lit,140*lit,89*lit);
         ctx.lineWidth = 3.5 + 3*random();
         ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(sx+dx,sy+dy); ctx.stroke();
-        ctx.strokeStyle = color(125,160,89);
+        ctx.strokeStyle = rgb(125*lit,160*lit,89*lit);
         ctx.lineWidth = 1.9;
         ctx.beginPath(); ctx.moveTo(sx+dx*.65,sy+dy*.65); ctx.lineTo(sx+dx*1.2,sy+dy-5); ctx.stroke();
       }
     }
   }
-  return ctx.canvas;
 }
 
 function leafAtlas() {
   const random = seed(1729);
   const ctx = canvas(1024);
-  ctx.drawImage(crown(random),0,0);
-  ctx.drawImage(crown(random),512,0);
-  ctx.drawImage(cedar(random),0,512);
+  // Reuse exact ink strings while painting. Deep cedar shadows can yield
+  // negative components, so keep the signed values when forming the key.
+  const palette = new Map();
+  function rgb(r,g,b) {
+    r = Math.floor(r); g = Math.floor(g); b = Math.floor(b);
+    const key = (r*256 + g)*256 + b;
+    let color = palette.get(key);
+    if (!color) {
+      color = 'rgb('+r+','+g+','+b+')';
+      palette.set(key,color);
+    }
+    return color;
+  }
+  // Keep the original cell clipping, without three temporary canvases.
+  const tile = canvas(512);
+  for (const [paint,x,y] of [[crown,0,0],[crown,512,0],[cedar,0,512]]) {
+    tile.clearRect(0,0,512,512);
+    paint(tile,random,rgb);
+    ctx.drawImage(tile.canvas,x,y);
+  }
+  tile.canvas.width = 0;
   ctx.fillStyle = '#59483b';
   ctx.fillRect(512,512,512,512);
   for (let i = 0; i < 2300; ++i) {
     const v = 44 + Math.floor(random()*58);
-    ctx.fillStyle = 'rgb('+(v+15)+','+v+','+(v-12)+')';
+    ctx.fillStyle = rgb(v+15,v,v-12);
     ctx.fillRect(512 + random()*510,512 + random()*512,2+random()*4,6 + random()*144);
   }
   const texture = new THREE.CanvasTexture(ctx.canvas);
@@ -287,22 +301,77 @@ function undergrowth() {
   });
 }
 
-export function addTrees(scene, points) {
+const nearRadius = 146, shadeRadius = 250;
+const ranges = [660,660,335,660];
+const shadeScale = [1.06,.89,1.84,1.16];
+
+// Size each GPU buffer for the densest possible neighborhood. Prefix sums
+// give an upper bound for every player cell, including adjacent edges and
+// corners. A circle reaches at most ceil(radius / cell) cells either way.
+function capacities(points) {
+  let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+  for (const p of points) {
+    left = Math.min(left,p[0]); top = Math.min(top,p[1]);
+    right = Math.max(right,p[0]); bottom = Math.max(bottom,p[1]);
+  }
+  const cell = Math.max(84,(right-left)/128,(bottom-top)/128);
+  const cols = points.length ? Math.floor((right-left)/cell)+2 : 1;
+  const rows = points.length ? Math.floor((bottom-top)/cell)+2 : 1;
+  const grids = ranges.map(()=>new Uint32Array(cols*rows));
+  for (const p of points) {
+    const i = 1+Math.floor((p[0]-left)/cell), j = 1+Math.floor((p[1]-top)/cell);
+    grids[p[3]??0][j*cols+i]++;
+  }
+  const all = new Uint32Array(cols*rows);
+  for (const grid of grids) {
+    for (let j=1; j<rows; ++j) {
+      let row = 0;
+      for (let k=j*cols+1; k<(j+1)*cols; ++k) {
+        row += grid[k];
+        grid[k] = row+grid[k-cols];
+        all[k] += grid[k];
+      }
+    }
+  }
+  function maximum(grid,radius) {
+    const span = 2*Math.ceil(radius/cell)+1;
+    let count = 0;
+    for (let j=1; j<rows; ++j) {
+      const a = j*cols, b = Math.max(0,j-span)*cols;
+      for (let i=1; i<cols; ++i) {
+        const x = Math.max(0,i-span);
+        count = Math.max(count,grid[a+i]-grid[a+x]-grid[b+i]+grid[b+x]);
+      }
+    }
+    return count;
+  }
+  return {
+    near:grids.map(g=>maximum(g,nearRadius)),
+    far:grids.map((g,i)=>maximum(g,ranges[i])),
+    shade:maximum(all,shadeRadius)
+  };
+}
+
+export function addTrees(scene, points, mobile=false) {
   const random = seed(333), willowRandom = seed(193);
-  const counts = [0,0,0,0];
-  const trees = points.map(([x,z,h,kind=0,spread=1,foliage]) => {
+  const capacity = capacities(points);
+  // Only two coefficients of a scaled Y rotation vary independently.
+  // Keep them, the shade width and RGB. The survey already holds X, Z and H.
+  const shape = new Float32Array(points.length*6);
+  const color = new THREE.Color(), paint = new THREE.Color();
+  for (let i=0; i<points.length; ++i) {
+    const [,,h,kind=0,spread=1,foliage] = points[i];
     const rand = kind===3 ? willowRandom : random;
     const width = h*spread*(kind===3 ? 1.29 : (kind===0?.93:.82) + rand()*.44);
     const tint = rand();
-    const color = new THREE.Color().setRGB(
-      .82 + tint*.46, .81 + rand()*.33, .86 + (1-tint)*.42
-    );
-    if(foliage)color.multiply(new THREE.Color(foliage));
-    const transform = new THREE.Matrix4().makeRotationY(rand()*TAU);
-    transform.scale(new THREE.Vector3(width,h,width)).setPosition(x,0,z);
-    counts[kind]++;
-    return {x,z,h,kind,width,color,transform};
-  });
+    color.setRGB(.82+tint*.46,.81+rand()*.33,.86+(1-tint)*.42);
+    if (foliage) color.multiply(paint.set(foliage));
+    const angle = rand()*TAU, k = i*6;
+    shape[k] = Math.cos(angle)*width;
+    shape[k+1] = Math.sin(angle)*width;
+    shape[k+2] = width*shadeScale[kind];
+    color.toArray(shape,k+3);
+  }
   function batch(geometry,material,capacity,name,shadows) {
     const mesh = new THREE.InstancedMesh(geometry,material,capacity);
     mesh.count = 0;
@@ -329,7 +398,7 @@ export function addTrees(scene, points) {
     `);
   };
   const groups = [], materials = [leaves,leaves,leaves];
-  if (counts[3]) {
+  if (capacity.far[3]) {
     const willow = leaves.clone();
     willow.map = willowAtlas(leaves.map);
     willow.onBeforeCompile = leaves.onBeforeCompile;
@@ -337,8 +406,9 @@ export function addTrees(scene, points) {
   }
   for (const detail of [true,false]) {
     for (let kind=0; kind<materials.length; ++kind) {
-      const mesh = batch(treeGeometry(kind,detail), materials[kind], counts[kind], 'Tree canopy', detail);
-      if (counts[kind]) {
+      const limit = detail ? capacity.near[kind] : capacity.far[kind];
+      const mesh = batch(treeGeometry(kind,detail), materials[kind], limit, 'Tree canopy', detail);
+      if (capacity.far[kind]) {
         mesh.setColorAt(0,new THREE.Color());
         mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
       }
@@ -346,27 +416,72 @@ export function addTrees(scene, points) {
     }
   }
   const shade = batch(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),
-    undergrowth(), points.length, 'Canopy shade', false);
-  const plane = new THREE.Matrix4();
-  let px = Infinity, pz = Infinity;
-  return function update(x,z) {
-    if ((x-px)**2 + (z-pz)**2 < 12**2) return;
-    px = x; pz = z;
-    shade.count = 0;
-    for (const group of groups) group.count = 0;
-    for (const tree of trees) {
-      const dx = x-tree.x, dz = z-tree.z, dist2 = dx*dx + dz*dz;
-      if (dist2 > (tree.kind === 2 ? 335*335 : 660*660)) continue;
-      const group = groups[tree.kind + (dist2 < 146*146 ? 0 : materials.length)];
-      group.setMatrixAt(group.count,tree.transform);
-      group.setColorAt(group.count++,tree.color);
-      if (dist2 < 250*250) {
-        const w = tree.width * [1.06,.89,1.84,1.16][tree.kind];
-        plane.makeScale(w,1,w).setPosition(tree.x,-.021,tree.z);
-        shade.setMatrixAt(shade.count++,plane);
+    undergrowth(), capacity.shade, 'Canopy shade', false);
+  // Keep nearby indices in survey order. A turn only revisits this short
+  // list and never changes the player's 12 m distance refresh or LOD rings.
+  const active = new Uint32Array(capacity.far.reduce((sum,n)=>sum+n,0));
+  const meshes = [...groups,shade];
+  const travel = 12, turn = .13, zoom = .05;
+  let px = Infinity, pz = Infinity, count = 0;
+  let eyeX = Infinity, eyeZ = Infinity, yaw = 0, half = 0, hadCamera = false, shadowsOff = false;
+  return function update(x,z,camera,skipShadows=false) {
+    const moved = (x-px)**2+(z-pz)**2 >= travel*travel;
+    const useCamera = !!(mobile && camera?.rotation.order==='YXZ' && !camera.rotation.z);
+    let cull = false, sn = 0, cs = 0, side = 0, ahead = 0;
+    if (useCamera) {
+      const {x:cx,z:cz} = camera.position;
+      const {x:pitch,y:heading} = camera.rotation;
+      const p = camera.projectionMatrix.elements;
+      // Project the widest pair of tilted frustum corners onto the ground.
+      const angle = Math.atan2(1/p[0],Math.cos(pitch)-Math.abs(Math.sin(pitch))/p[5]);
+      if (!moved && hadCamera && shadowsOff===skipShadows && (cx-eyeX)**2+(cz-eyeZ)**2<travel*travel &&
+          Math.abs(heading-yaw)<turn && Math.abs(angle-half)<zoom) return;
+      eyeX = cx; eyeZ = cz; yaw = heading; half = angle;
+      const extent = half+turn+zoom+.001;
+      cull = extent < Math.PI/2;
+      sn = Math.sin(yaw); cs = Math.cos(yaw);
+      side = Math.cos(extent); ahead = Math.sin(extent);
+    } else if (!moved && !hadCamera) return;
+    hadCamera = useCamera;
+    shadowsOff = skipShadows;
+    if (moved) {
+      px = x; pz = z;
+      count = 0;
+      for (let i=0; i<points.length; ++i) {
+        const p = points[i], r = ranges[p[3]??0];
+        if ((px-p[0])**2+(pz-p[1])**2<=r*r) active[count++] = i;
       }
     }
-    for (const mesh of [...groups,shade]) {
+    for (const mesh of meshes) mesh.count = 0;
+    for (let j=0; j<count; ++j) {
+      const i = active[j], p = points[i], k = i*6;
+      const tx = p[0], tz = p[1], kind = p[3]??0;
+      const dist2 = (px-tx)**2+(pz-tz)**2;
+      const near = dist2 < nearRadius*nearRadius;
+      // In high detail even an offscreen tree can cast a visible shadow.
+      if (cull && (!near || shadowsOff)) {
+        const dx = eyeX-tx, dz = eyeZ-tz;
+        // Cover the entire crown, the shade quad and any camera travel
+        // before the next refresh. The extra angle covers small turns.
+        if (Math.abs(dx*cs-dz*sn)*side > (dx*sn+dz*cs)*ahead+travel+.01+shape[k+2]) continue;
+      }
+      const group = groups[kind + (near ? 0 : materials.length)];
+      const m = group.instanceMatrix.array, c = group.instanceColor.array;
+      const a = group.count*16, b = group.count*3;
+      // InstancedMesh initializes each slot to identity. The remaining
+      // coefficients never change, even when a different tree reuses it.
+      m[a] = m[a+10] = shape[k];
+      m[a+8] = shape[k+1]; m[a+2] = -shape[k+1];
+      m[a+5] = p[2]; m[a+12] = tx; m[a+14] = tz;
+      c[b] = shape[k+3]; c[b+1] = shape[k+4]; c[b+2] = shape[k+5];
+      group.count++;
+      if (dist2 < shadeRadius*shadeRadius) {
+        const plane = shade.instanceMatrix.array, n = shade.count++*16;
+        plane[n] = plane[n+10] = shape[k+2];
+        plane[n+12] = tx; plane[n+13] = -.021; plane[n+14] = tz;
+      }
+    }
+    for (const mesh of meshes) {
       mesh.visible = mesh.count > 0;
       if (!mesh.visible) continue;
       for (const attr of [mesh.instanceMatrix,mesh.instanceColor]) {

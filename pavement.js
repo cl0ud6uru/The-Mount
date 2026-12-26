@@ -59,10 +59,12 @@ function pavementMap(){
 
 export function streetMaterial(){
   const material=new T.MeshLambertMaterial({map:pavementMap(),vertexColors:true,side:T.DoubleSide})
+  material.userData.worldUV=true
   material.onBeforeCompile=shader=>{
     winterShader(shader)
     shader.vertexShader='attribute float surface; varying float finish;\n'+shader.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
+      vMapUv=position.xz;
       finish=surface;
     `)
     shader.fragmentShader='varying float finish;\n'+shader.fragmentShader.replace('#include <map_fragment>','').replace('#include <color_fragment>',`

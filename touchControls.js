@@ -1,56 +1,91 @@
-// Keep touch and physical keyboard inputs separate. Each pointer owns its
-// button until it ends, loses capture, or the game leaves the foreground.
+// Keep keyboard and screen controls separate. Capture stays on the original
+// button while a thumb can move between the two controls on its own pad.
 export function bindTouchControls({doc,win,buttons,onInterrupt=()=>{}}){
-  const active=new Map()
+  const active=new Map(),controls=new Map()
+  const mate={KeyA:'KeyD',KeyD:'KeyA',KeyS:'KeyW',KeyW:'KeyS'}
+  for(const b of buttons)controls.set(b.dataset.key,b)
   const any=matches=>{
     for(const p of active.values())if(matches(p))return true
     return false
   }
-  const refresh=button=>button.classList.toggle('active',any(p=>p.button===button))
+  const refresh=button=>button?.classList.toggle('active',any(p=>p.button===button))
+  function select(p,button){
+    const prev=p.button
+    if(prev===button)return
+    p.button=button;p.key=button?.dataset.key
+    refresh(prev);refresh(button)
+  }
   function release(id){
     const p=active.get(id)
     if(!p)return
     active.delete(id)
     refresh(p.button)
     // Capture may already have been released by Safari.
-    try{if(p.button.hasPointerCapture(id))p.button.releasePointerCapture(id)}catch{}
+    try{if(p.owner.hasPointerCapture(id))p.owner.releasePointerCapture(id)}catch{}
   }
   function clear(){for(const id of active.keys())release(id)}
   function interrupt(){clear();onInterrupt()}
   function end(e){release(e.pointerId)}
-  for(const button of buttons){
+  for(const button of controls.values()){
+    const other=controls.get(mate[button.dataset.key])
     button.addEventListener('pointerdown',e=>{
       if(e.button!==0)return
       e.preventDefault()
       release(e.pointerId)
-      active.set(e.pointerId,{button,key:button.dataset.key,type:e.pointerType})
-      refresh(button)
+      const p={owner:button,other,type:e.pointerType}
+      active.set(e.pointerId,p)
+      select(p,button)
       try{button.setPointerCapture(e.pointerId)}catch{}
     })
     button.addEventListener('lostpointercapture',e=>{
-      if(active.get(e.pointerId)?.button===button)end(e)
+      if(active.get(e.pointerId)?.owner===button)end(e)
     })
   }
-  // Window capture is a fallback for release outside the button when capture
-  // could not be established. Duplicate end events are harmless.
+  // Read layout once per drag, never on each frame or move.
+  win.addEventListener('resize',()=>{for(const p of active.values())p.pad=null})
+  win.addEventListener('pointermove',e=>{
+    const p=active.get(e.pointerId)
+    if(!p)return
+    if(p.type!=='touch'&&e.buttons===0)return end(e)
+    if(!p.other)return
+    p.pad||=[p.owner,p.other].map(b=>({button:b,rect:b.getBoundingClientRect()}))
+    const {clientX:x,clientY:y}=e
+    const inside=({left,right,top,bottom},margin)=>
+      x>=left-margin&&x<=right+margin&&y>=top-14&&y<=bottom+14
+    // Keep the previous direction in the narrow divider to avoid jitter.
+    // Further off the pad, coast or straighten up without needing to lift.
+    const current=p.pad.find(b=>b.button===p.button)
+    if(current&&inside(current.rect,3))return
+    for(const {button,rect} of p.pad)if(inside(rect,0))return select(p,button)
+    if(current&&!inside(current.rect,14))select(p,null)
+  },{capture:true,passive:true})
+  // Window capture also works if setPointerCapture failed.
   for(const event of ['pointerup','pointercancel'])win.addEventListener(event,end,true)
-  // A browser gesture can consume the pointer end. When the final finger
-  // lifts, no touch input is valid even if Safari omitted its pointer event.
-  win.addEventListener('touchend',e=>{
-    if(e.touches.length===0)for(const [id,p] of active)if(p.type==='touch')release(id)
-  },{capture:true,passive:true})
-  win.addEventListener('touchcancel',()=>{
-    for(const [id,p] of active)if(p.type==='touch')release(id)
-  },{capture:true,passive:true})
+  // iOS can omit a pointer end. A native touch keeps its original target,
+  // but its identifier need not match the pointer ID. Preserve other fingers.
+  function onButton(list,b){
+    for(let i=0;i<list?.length;i++){
+      const target=list[i].target
+      if(target===b||b.contains?.(target))return true
+    }
+    return false
+  }
+  function reconcile(e){
+    for(const [id,p] of active)if(p.type==='touch'&&(!e.touches?.length||
+      onButton(e.changedTouches,p.owner)&&!onButton(e.touches,p.owner)))release(id)
+  }
+  for(const event of ['touchend','touchcancel'])win.addEventListener(event,reconcile,{capture:true,passive:true})
   win.addEventListener('blur',interrupt)
   win.addEventListener('pagehide',interrupt)
   doc.addEventListener('visibilitychange',()=>{if(doc.hidden)interrupt()})
-  // Block WebKit selection/callouts only on the game. Map/pause text, search
-  // and external links keep their normal behavior.
+  // A suppressed long-press callout on a pad must not drop a held pedal.
   const gameSurface=e=>e.target.closest?.('#game, #hud, #show')
   doc.addEventListener('selectstart',e=>{if(gameSurface(e))e.preventDefault()},true)
   doc.addEventListener('contextmenu',e=>{
-    if(gameSurface(e)){e.preventDefault();interrupt()}
+    if(gameSurface(e)){
+      e.preventDefault()
+      if(!e.target.closest('#touch'))interrupt()
+    }
   },true)
   return {has:key=>any(p=>p.key===key),clear}
 }

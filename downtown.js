@@ -596,7 +596,7 @@ export function buildDowntown(m,{b},layer) {
 
 // The marquee sits on a thin canopy, with the siding visible between the
 // letters. Draw the dark returns, warm enamel and rows of inset bulbs.
-function marquee(c) {
+function marquee(c,scale) {
   c.save();
   c.textAlign='center';c.textBaseline='alphabetic';
   c.font='900 168px Arial, sans-serif';
@@ -608,9 +608,10 @@ function marquee(c) {
     c.fillStyle='#f4e6cc';
     c.fillText(letters[i],x,963,78);
   }
-  const ink=c.getImageData(0,804,1024,192);
+  // getImageData addresses backing pixels independently of the transform.
+  const stride=1024*scale,ink=c.getImageData(0,804*scale,stride,192*scale);
   for(let y=12;y<184;y+=12)for(let x=6;x<1018;x+=12) {
-    if(ink.data[(y*1024+x)*4]<210)continue;
+    if(ink.data[(y*scale*stride+Math.floor(x*scale))*4]<210)continue;
     c.fillStyle='#bf9355';c.beginPath();c.arc(x,804+y,3.7,0,2*Math.PI);c.fill();
     c.fillStyle='#fffcd8';c.beginPath();c.arc(x,803+y,2.85,0,2*Math.PI);c.fill();
   }
@@ -645,19 +646,21 @@ function foxBadge(c) {
 }
 
 // All the storefronts and roadside signs share one draw call.
-export function addDowntownSigns(scene,buildings) {
+export function addDowntownSigns(scene,buildings,compact=false) {
   const signs=[
     [funeral,-8.04,1.214,14.516,3.61,.897,'McFarland • Troutman • Proffitt','FUNERAL HOME','#f9f6ef','#1a2431'],
     [dairy,0,4.139,9.049,5.832,1.392,'Dairy Queen','GRILL  &  CHILL','#fbfaf3','#bc2131']
   ];
   const canvas=document.createElement('canvas');
-  canvas.width=1024;canvas.height=2048;
+  const scale=compact ? .75 : 1;
+  canvas.width=1024*scale;canvas.height=2048*scale;
   const c=canvas.getContext('2d'),positions=[],uv=[],indices=[];
+  if(compact)c.scale(scale,scale);
   function label(f,y,w,h,left,top,width,height){
     const first=positions.length/3;
     for(const [u,v] of [[0,0],[1,0],[1,1],[0,1]]){
       positions.push(f.x+(u-.5)*w*Math.cos(f.angle),y+(v-.5)*h,f.z-(u-.5)*w*Math.sin(f.angle));
-      uv.push((left+u*width)/canvas.width,1-(top+(1-v)*height)/canvas.height);
+      uv.push((left+u*width)/1024,1-(top+(1-v)*height)/2048);
     }
     indices.push(first,first+1,first+2,first,first+2,first+3);
   }
@@ -675,7 +678,7 @@ export function addDowntownSigns(scene,buildings) {
   const fox=buildings.find(b=>match(b)===brewery);
   if(fox) {
     const front=frame(fox,brewery),side=patio(front);
-    marquee(c);
+    marquee(c,scale);
     label(shift(front,2.09,12.12),3.55,8.55,1.56,0,804,1024,192);
     foxBadge(c);
     label(shift(front,-.45,11.966),1.51,.4,.4,16,1052,416,416);

@@ -17,23 +17,81 @@ import {northPaving} from './northBlock.js'
 import {westStreetPaving} from './westStreet.js'
 import {streetMaterial,surface} from './pavement.js'
 
-export function addRoads(scene,roads,parking){
+// Collect coordinates once, in short runs of 64 quads. Expanding each
+// corner into five growing JS arrays used to keep the entire town's
+// temporary positions, indices, UVs, finishes and colors alive together.
+function append(batch,a,b,c,d,y,color,finish){
+  let page=batch.pages.at(-1)
+  if(!page||page.length===64){
+    page={p:new Float32Array(64*12),style:new Uint32Array(64),length:0}
+    batch.pages.push(page)
+  }
+  const p=page.p,start=page.length*12,sloped=Array.isArray(y)
+  let k=start
+  for(let j=0;j<4;j++){
+    const pt=j===0?a:j===1?b:j===2?c:d
+    const x=Math.fround(pt[0]),z=Math.fround(pt[1]),h=Math.fround(sloped?y[j]:y)
+    // Water and curb fillets arrive as triangles with a repeated point.
+    // Compare all three coordinates to keep the upright guardrail faces.
+    if(k>start&&p[k-3]===x&&p[k-2]===h&&p[k-1]===z)continue
+    if(j===3&&p[start]===x&&p[start+1]===h&&p[start+2]===z)continue
+    p[k++]=x;p[k++]=h;p[k++]=z
+  }
+  if(k-start<9)return
+  const triangle=k-start===9
+  page.style[page.length++]=color|(finish<<24)|(triangle?0x80000000:0)
+  batch.vertices+=triangle?3:4
+  batch.indices+=triangle?3:6
+}
+
+function geometry(batch,palette,worldUV){
+  const g=new T.BufferGeometry(),n=batch.vertices
+  const p=new Float32Array(3*n),uv=worldUV?null:new Float32Array(2*n)
+  const rgb=new Uint16Array(3*n),detail=new Int8Array(4*n)
+  const index=n<65536?new Uint16Array(batch.indices):new Uint32Array(batch.indices)
+  let i=0,j=0
+  for(const page of batch.pages)for(let q=0;q<page.length;q++){
+    const style=page.style[q],color=style&0xffffff,finish=(style>>>24)&127
+    const col=palette[color]??=new T.Color(color)
+    const red=Math.round(col.r*65535),green=Math.round(col.g*65535),blue=Math.round(col.b*65535)
+    const count=style>>>31?3:4
+    index[j++]=i;index[j++]=i+1;index[j++]=i+2
+    if(count===4){index[j++]=i;index[j++]=i+2;index[j++]=i+3}
+    for(let k=0;k<count;k++,i++){
+      const u=q*12+k*3
+      p[i*3]=page.p[u];p[i*3+1]=page.p[u+1];p[i*3+2]=page.p[u+2]
+      if(uv){uv[i*2]=page.p[u];uv[i*2+1]=page.p[u+2]}
+      rgb[i*3]=red;rgb[i*3+1]=green;rgb[i*3+2]=blue
+      detail[i*4+3]=finish
+    }
+  }
+  batch.pages.length=0
+  g.setIndex(new T.BufferAttribute(index,1))
+  g.setAttribute('position',new T.BufferAttribute(p,3))
+  if(uv)g.setAttribute('uv',new T.BufferAttribute(uv,2))
+  g.setAttribute('color',new T.BufferAttribute(rgb,3,true))
+  // Compute the same area-weighted normals as before, one tile at a time.
+  // Store a signed normalized XYZ and an unscaled finish in four bytes.
+  g.computeVertexNormals()
+  const normals=g.attributes.normal.array
+  for(let k=0;k<n;k++)for(let c=0;c<3;c++)detail[4*k+c]=Math.round(normals[3*k+c]*127)
+  const packed=new T.InterleavedBuffer(detail,4)
+  g.setAttribute('normal',new T.InterleavedBufferAttribute(packed,3,0,true))
+  g.setAttribute('surface',new T.InterleavedBufferAttribute(packed,1,3))
+  return g
+}
+
+export function addRoads(scene,roads,parking,camera){
   const material=streetMaterial()
   const tiles=new Map(),palette={}
   let batch
   function tile(x,z){
     const i=Math.floor(x/245),j=Math.floor(z/245),id=i*100+j
-    if(!tiles.has(id))tiles.set(id,{x:(i+.5)*245,z:(j+.5)*245,p:[],uv:[],surface:[],color:[],idx:[]})
+    if(!tiles.has(id))tiles.set(id,{x:(i+.5)*245,z:(j+.5)*245,pages:[],vertices:0,indices:0})
     batch=tiles.get(id)
   }
   function quad(a,b,c,d,y,color,finish=surface.stone){
-    const i=batch.p.length/3
-    const col=palette[color]??=new T.Color(color)
-    let j=0
-    for(let [x,z] of [a,b,c,d]){
-      batch.p.push(x,Array.isArray(y)?y[j++]:y,z);batch.uv.push(x,z);batch.surface.push(finish);batch.color.push(col.r,col.g,col.b)
-    }
-    batch.idx.push(i,i+1,i+2,i,i+2,i+3)
+    append(batch,a,b,c,d,y,color,finish)
   }
   const junctions=new Map()
   for(const r of roads)if(r.type!=='service')for(let i=0;i<r.p.length;i++){
@@ -205,12 +263,28 @@ export function addRoads(scene,roads,parking){
       quad(ring[a],ring[b],ring[c],ring[c],-.033,0x478d9e)
   }
   for(const b of tiles.values()){
-    let g=new T.BufferGeometry()
-    for(const [key,arr,n] of [['position',b.p,3],['color',b.color,3],['uv',b.uv,2],['surface',b.surface,1]])g.setAttribute(key,new T.Float32BufferAttribute(arr,n))
-    g.setIndex(b.idx);g.computeVertexNormals()
+    const g=geometry(b,palette,material.userData.worldUV)
     b.mesh=new T.Mesh(g,material);b.mesh.receiveShadow=true
     scene.add(b.mesh)
-    delete b.p;delete b.idx;delete b.uv;delete b.surface;delete b.color
+    if(camera)g.computeBoundingBox()
   }
-  return (x,z)=>{for(const b of tiles.values())b.mesh.visible=(x-b.x)**2+(z-b.z)**2<930**2}
+  return (x,z)=>{
+    // Fog is measured along the view axis. Include the furthest screen
+    // corner at maximum zoom-out and the full chase arm before culling.
+    let limit=Infinity
+    if(camera&&scene.fog?.isFog){
+      const fov=Math.max(camera.fov,camera.aspect<1?82:67)
+      const tangent=Math.tan(fov*Math.PI/360)/camera.zoom
+      limit=(18+scene.fog.far*Math.hypot(1,tangent,tangent*camera.aspect))**2
+    }
+    for(const b of tiles.values()){
+      let visible=(x-b.x)**2+(z-b.z)**2<930**2
+      if(visible&&limit<Infinity){
+        const {min,max}=b.mesh.geometry.boundingBox
+        const dx=Math.max(min.x-x,0,x-max.x),dz=Math.max(min.z-z,0,z-max.z)
+        visible=dx*dx+dz*dz<=limit
+      }
+      b.mesh.visible=visible
+    }
+  }
 }

@@ -5,16 +5,20 @@ import {bindTouchControls} from '../touchControls.js'
 export function checkTouchControls(){
   const win=new EventTarget(),doc=new EventTarget()
   let interruptions=0
-  function button(key){
+  let reads=0
+  function button(key,x){
     const b=new EventTarget(),captures=new Set(),classes=new Set()
-    return Object.assign(b,{dataset:{key},classes,
+    return Object.assign(b,{dataset:{key},classes,x,
+      getBoundingClientRect(){reads++;return {left:b.x,right:b.x+64,top:700,bottom:760}},
+      contains:target=>target?.parent===b,
       classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},
       setPointerCapture:id=>captures.add(id),hasPointerCapture:id=>captures.has(id),
       releasePointerCapture:id=>captures.delete(id)
     })
   }
-  const gas=button('KeyW'),left=button('KeyA')
-  const touch=bindTouchControls({doc,win,buttons:[gas,left],onInterrupt:()=>interruptions++})
+  const gas=button('KeyW',310),left=button('KeyA',12),right=button('KeyD',82),brake=button('KeyS',240)
+  const buttons=[gas,left,right,brake]
+  const touch=bindTouchControls({doc,win,buttons,onInterrupt:()=>interruptions++})
   const dispatch=(target,type,props={})=>{
     const e=Object.assign(new Event(type,{cancelable:true}),props)
     target.dispatchEvent(e)
@@ -59,6 +63,68 @@ export function checkTouchControls(){
   assert(!hasGas());assert.equal(interruptions,3)
   hold(gas,10);touch.clear()
   assert(!hasGas());assert(!gas.classes.has('active'))
+  const move=(pointerId,clientX,clientY=730,buttons=1)=>
+    dispatch(win,'pointermove',{pointerId,clientX,clientY,buttons})
+  function held(...pressed){
+    for(const b of buttons){
+      assert.equal(touch.has(b.dataset.key),pressed.includes(b),b.dataset.key+' state')
+      assert.equal(b.classes.has('active'),pressed.includes(b),b.dataset.key+' highlight')
+    }
+  }
+  // Each finger slides across its own pad, even if capture was refused.
+  hold(gas,11);hold(left,12)
+  move(12,79);held(gas,left)
+  move(12,90);held(gas,right)
+  assert(left.hasPointerCapture(12),'capture stays on the initial button')
+  move(11,266);held(brake,right)
+  for(let i=0;i<80;i++)move(12,i%2?45:120)
+  assert.equal(reads,4,'layout is cached while dragging')
+  move(12,340);held(brake)
+  move(12,90);held(brake,right)
+  move(12,90,692);held(brake,right)
+  move(12,90,640);held(brake)
+  move(12,90);held(brake,right)
+  dispatch(right,'lostpointercapture',{pointerId:12});held(brake,right)
+  dispatch(left,'lostpointercapture',{pointerId:12});held(brake)
+  dispatch(win,'pointerup',{pointerId:11});held()
+  // A missed pointer release in WebKit may arrive as a native touch event
+  // with a different identifier and the original button's child icon.
+  for(const event of ['touchcancel','touchend']){
+    hold(gas,13);hold(right,14)
+    move(14,40);held(gas,left)
+    dispatch(win,event,{touches:[{target:gas}],changedTouches:[{target:{parent:right},identifier:36}]})
+    held(gas)
+    dispatch(win,'touchend',{touches:[]});held()
+  }
+  // The two controls may temporarily share a button.
+  hold(left,15);hold(right,16)
+  move(15,120);held(right)
+  dispatch(win,'pointercancel',{pointerId:16});held(right)
+  right.x=168
+  dispatch(win,'resize');move(15,110);held()
+  move(15,188);held(right)
+  touch.clear();held()
+  assert(!left.hasPointerCapture(15))
+  move(15,40);held()
+  hold(gas,17,'mouse');move(17,340,720,0);held()
+  hold(gas,18);doc.closest=()=>gas
+  assert(dispatch(doc,'contextmenu').defaultPrevented)
+  held(gas)
+  doc.closest=()=>null
+  assert(!dispatch(doc,'contextmenu').defaultPrevented,'map callouts still work')
+  assert.equal(interruptions,3)
+  touch.clear()
+  right.x=76
+  hold(left,19)
+  for(const x of [75,77,74,78]){move(19,x);held(left)}
+  move(19,100,692);held(right)
+  for(const x of [77,75,78,74]){move(19,x);held(right)}
+  move(19,50);held(left)
+  dispatch(win,'pointerup',{pointerId:19});held()
+  // If a pointer id is reused, late capture loss on its old owner is harmless.
+  hold(left,20);hold(gas,20)
+  dispatch(left,'lostpointercapture',{pointerId:20});held(gas)
+  dispatch(win,'pointercancel',{pointerId:20});held()
   assert.match(fs.readFileSync(new URL('../style.css',import.meta.url),'utf8'),
     /#hud,\s*#hud \*[^{}]*\{[^{}]*-webkit-user-select:none;[^{}]*-webkit-touch-callout:none/,
     'WebKit selection suppression covers the speedometer and all other HUD text')

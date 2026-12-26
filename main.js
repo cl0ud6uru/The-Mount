@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {watchContext} from './contextRecovery.js'
 import {roads,buildings,buildingData} from './town.js'
 import {trees,furniture} from './scenery.js'
 import parking from './data/parking.json' with {type:'json'}
@@ -11,6 +12,7 @@ import {createCar} from './car.js'
 import {createAudio} from './audio.js'
 import {navigatorUI} from './map.js'
 import {bindTouchControls} from './touchControls.js'
+import {bindCameraOrbit} from './cameraOrbit.js'
 import {addSissyNeighborSigns} from './sissyNeighbors.js'
 import {addSissySigns} from './sissys.js'
 import {addSissyCat} from './sissyCat.js'
@@ -38,38 +40,84 @@ import {laneBias} from './bardstown.js'
 import {addRoads} from './streets.js'
 import {worldIndex,clamp,delta} from './physics.js'
 import {carDiscsClear,resolveCarMotion} from './vehicleContact.js'
+import {touchSteer,touchSpeed,touchWalk} from './touchMotion.js'
 
 const $=id=>document.getElementById(id)
-const step=async n=>{$('progress').value=n;await new Promise(resolve=>requestAnimationFrame(resolve))}
+$('retryGame').onclick=()=>location.reload()
 let toastTimer
 function toast(text){
   clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false
   toastTimer=setTimeout(()=>$('toast').hidden=true,2200)
 }
 async function init(){
-  await step(1)
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.23,2400)
-  const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
-  $('game').appendChild(renderer.domElement)
-  const mobile=matchMedia('(pointer:coarse)').matches
-  let scale=1,performanceMode=false
-  function size(){
-    renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt((mobile?1050000:2300000)/innerWidth/innerHeight))*scale*(performanceMode?.74:1))
-    renderer.setSize(innerWidth,innerHeight)
-    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+  let graphics,started=false,last
+  async function step(n){
+    $('progress').value=n
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+    if(graphics?.lost)await graphics.wait()
   }
-  size();addEventListener('resize',size)
+  await step(1)
+  const mobile=matchMedia('(pointer:coarse)').matches
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.23,2400)
+  const renderer=new T.WebGLRenderer({antialias:!mobile,powerPreference:mobile?'default':'high-performance'})
+  $('game').appendChild(renderer.domElement)
+  let scale=1,performanceMode=mobile,pendingResize=false,forceResize=false
+  graphics=watchContext(renderer.domElement,$('loading'),{
+    onLost(){
+      if(started){
+        if(!state)screen('pause')
+        if(mobile)setQuality(true)
+      }
+    },
+    onRestore(){
+      forceResize=true
+      size()
+      if(started){render(0);last=performance.now()}
+    }
+  })
+  function size(){
+    if(graphics.lost||document.hidden){pendingResize=true;return}
+    // The CSS viewport can briefly be empty during a mobile rotation.
+    const w=$('game').clientWidth||innerWidth,h=$('game').clientHeight||innerHeight
+    if(!w||!h){pendingResize=true;return}
+    pendingResize=false
+    const ratio=Math.min(devicePixelRatio,1.6,Math.sqrt((mobile?900000:2300000)/w/h))*scale*(performanceMode?.74:1)
+    const canvas=renderer.domElement
+    if(!forceResize&&Math.floor(w*ratio)===canvas.width&&Math.floor(h*ratio)===canvas.height&&
+      camera.aspect===w/h&&renderer.getPixelRatio()===ratio)return
+    forceResize=false
+    renderer.setDrawingBufferSize(w,h,ratio)
+    camera.aspect=w/h;camera.updateProjectionMatrix()
+  }
+  // Resizing clears the drawing buffer. Apply it before the next frame
+  // so an orientation change cannot erase a freshly rendered scene.
+  function resize(){pendingResize=true}
+  size();addEventListener('resize',resize)
+  addEventListener('pageshow',event=>{if(event.persisted)resize()})
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){
+      last=performance.now()
+      resize()
+    }
+  })
   const sky=atmosphere(scene,renderer)
+  function setQuality(low){
+    performanceMode=low
+    $('quality').textContent=low?'Performance':'High detail'
+    renderer.shadowMap.enabled=!low
+    scene.fog.far=low?420:mobile?515:730
+  }
+  if(mobile)setQuality(true)
   const snow=winter.value?addSnow(scene):null
   const index=worldIndex(roads,buildings,trees)
   await step(2)
-  const streets=addRoads(scene,roads,parking)
+  const streets=addRoads(scene,roads,parking,mobile?camera:null)
   await step(3)
-  const town=addBuildings(scene,buildings,index)
-  addDowntownSigns(scene,buildings)
-  addSissySigns(scene)
+  const town=addBuildings(scene,buildings,index,{mobile})
+  addDowntownSigns(scene,buildings,mobile)
+  addSissySigns(scene,mobile)
   const updateTabby=addSissyCat(scene)
-  addSissyNeighborSigns(scene,buildings)
+  addSissyNeighborSigns(scene,buildings,mobile)
   const bpRegularGroup=addBPRegulars(scene,buildings)
   const bpEncounter=bpRegularGroup?.localToWorld(new T.Vector3(-5.69,0,9))
   const dqRegularGroup=addDairyQueenRegulars(scene,buildings)
@@ -77,7 +125,7 @@ async function init(){
   const regularGroups=[bpRegularGroup,dqRegularGroup].filter(Boolean)
   for(const group of regularGroups)group.visible=false
   await step(4)
-  const forest=addTrees(scene,[...trees,...plazaShrubs])
+  const forest=addTrees(scene,[...trees,...plazaShrubs],mobile)
   await step(6)
   const props=addFeatures(scene,roads,buildings)
   const updateFlockCameras=addFlockCameras(scene)
@@ -106,15 +154,17 @@ async function init(){
   const startingPose={x:166.58,z:140.38,a:1.119-Math.PI}
   const player={...startingPose,speed:0,onFoot:false}
   let camAngle=player.a,view=0,drag=.083,pitch=0,elapsed=0
-  const locals=addLocal(scene),people=addWalkers(scene,roads,index),audio=createAudio()
+  const locals=addLocal(scene,mobile),people=addWalkers(scene,roads,index),audio=createAudio()
   let state='',viewHidden=false,steering=0,slip=0,total=0,bumpTimer=0
-  let orbit=null,lastDrag=0,brake=false,throttle=false
+  let lastDrag=0,brake=false,throttle=false
   const keys=new Set()
   await step(8)
   function render(dt){
+    if(graphics.lost||document.hidden)return
+    if(pendingResize)size()
     const {x,z,a,onFoot,speed}=player
     elapsed+=dt
-    sky(x,z,elapsed);streets(x,z);town(x,z);forest(x,z);props(x,z,elapsed)
+    sky(x,z,elapsed);streets(x,z);town(x,z);props(x,z,elapsed)
     fountains(x,z,elapsed)
     traffic(x,z,dt,onFoot?undefined:a);locals(x,z,elapsed);people(x,z,dt)
     const model=onFoot?walker:car
@@ -129,7 +179,7 @@ async function init(){
     camAngle+=delta(a,camAngle)*(1-Math.exp(-dt*6.9))
     const yaw=(view===2?a:camAngle)+drag
     const sn=Math.sin(yaw),cs=Math.cos(yaw)
-    const portrait=innerWidth<innerHeight
+    const portrait=camera.aspect<1
     let arm=onFoot?[4,6,0][view]:[7.8,11.8,-.86][view]
     let high=onFoot?[2.1,3.6,1.65][view]:[3.15,5.35,1.48][view]
     if(portrait&&view!==2){arm*=1.35;high*=1.17}
@@ -141,13 +191,14 @@ async function init(){
     camera.rotation.y=yaw;camera.rotation.x=-(view===2?.055:onFoot?.138:view===1?.265:.185)-pitch
     camera.fov=(portrait?73:58)+Math.min(Math.abs(speed)*.2,9)
     camera.updateProjectionMatrix()
+    forest(x,z,camera,performanceMode)
     walker.visible=onFoot&&view!==2
     car.visible=onFoot||view!==2
     snow?.(camera,elapsed,performanceMode)
     renderer.render(scene,camera);nav.pointTo(camera)
   }
   function screen(next){
-    state=next;keys.clear();touch.clear();orbit=null;$('toast').hidden=true;$('discovery').hidden=true
+    state=next;keys.clear();touch.clear();orbit.clear();$('toast').hidden=true;$('discovery').hidden=true
     for(const name of ['pause','map'])$(name).hidden=name!==next
     if(next==='pause'){
       $('stats').textContent=nav.progress()+'  ·  '+(total/1609.344).toFixed(2)+' mi traveled'
@@ -222,7 +273,7 @@ async function init(){
     if(!mobile)toast(player.onFoot?'Walk with WASD · Shift to run · F to enter':'Back in the car')
     $('hints').hidden=true
   }
-  const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,
+  const nav=navigatorUI({roads,buildings,places,trees,player,index,car,travel,screen,toast,audio,mobile,
     encounterLocations:{
       'mr-whiskers':()=>updateTabby.position,'nice-old-dudes-bp':()=>bpEncounter,'biscuit-shift':()=>dqEncounter,
       'donut-duty':()=>dunkinPoliceEncounter,'tirelessly-waiting':()=>tireVisit,'best-pizza-in-town':()=>hometownPizzaEncounter,
@@ -230,10 +281,7 @@ async function init(){
       'santa-spotter':()=>sleigh?.visible?sleigh.position:null,
     }})
   $('quality').onclick=()=>{
-    performanceMode=!performanceMode
-    $('quality').textContent=performanceMode?'Performance':'High detail'
-    renderer.shadowMap.enabled=!performanceMode
-    scene.fog.far=performanceMode?420:730
+    setQuality(!performanceMode)
     size();render(0)
   }
   const reset=()=>{travel(player.x,player.z);screen('');toast('Back on the road')}
@@ -261,7 +309,7 @@ async function init(){
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
   }
   addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.metaKey||e.altKey||(e.target.tagName==="INPUT"&&e.code!=="Escape"))return
+    if(graphics.lost||e.ctrlKey||e.metaKey||e.altKey||(e.target.tagName==="INPUT"&&e.code!=="Escape"))return
     const code=e.code
     if(code==='Space'||code.startsWith('Arrow'))e.preventDefault()
     if(e.repeat)return
@@ -282,31 +330,31 @@ async function init(){
   addEventListener('keyup',e=>keys.delete(e.code))
   const touch=bindTouchControls({
     doc:document,win:window,buttons:document.querySelectorAll('#touch [data-key]'),
-    onInterrupt:()=>{keys.clear();orbit=null}
+    onInterrupt:()=>{keys.clear();orbit.clear()}
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!state)screen('pause')})
-  const canvas=renderer.domElement
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);orbit={x:e.clientX,y:e.clientY}}
-  canvas.onpointermove=e=>{
-    if(!orbit)return
-    const dx=(orbit.x-e.clientX)*.006
+  const orbit=bindCameraOrbit(renderer.domElement,window,(x,y)=>{
+    const dx=x*.006
     if(player.onFoot){player.a+=dx;camAngle+=dx}
     else drag+=dx
-    pitch=clamp(pitch+(e.clientY-orbit.y)*.0035,-.21,.54)
-    orbit={x:e.clientX,y:e.clientY};lastDrag=elapsed
-  }
-  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=()=>{orbit=null}
+    pitch=clamp(pitch+y*.0035,-.21,.54)
+    lastDrag=elapsed
+  })
   const has=(a,b)=>Number(keys.has(a)||keys.has(b)||touch.has(a)||touch.has(b))
+  let touchDriving=false
   function physics(dt){
     const turn=has('KeyA','ArrowLeft')-has('KeyD','ArrowRight')
     const gas=has('KeyW','ArrowUp')-has('KeyS','ArrowDown')
     const {x,z,a,speed:v,onFoot}=player
     const hand=keys.has('Space'),ab=Math.abs(v)
+    // Remember touch through the coast after the last finger lifts.
+    if(gas||turn||hand)touchDriving=!hand&&
+      (touch.has('KeyW')||touch.has('KeyS')||touch.has('KeyA')||touch.has('KeyD'))
     let speed=v,heading=a
     bumpTimer-=dt;throttle=gas!==0;brake=hand||gas*v<0
     if(onFoot){
-      speed=gas*(mobile||has('ShiftLeft','ShiftRight')?5.6:2.2)
-      heading+=turn*2.39*dt
+      speed=touchDriving?touchWalk(v,gas,dt):gas*(mobile||has('ShiftLeft','ShiftRight')?5.6:2.2)
+      heading+=turn*(touchDriving?(gas?1.75:2.1):2.39)*dt
     }else{
       const h=index.nearest(x,z)
       const paved=h.d<h.r.width*.5+1.4
@@ -315,7 +363,10 @@ async function init(){
       const dragForce=(hand?16:brake?13:.68)+ab*ab*(paved?.00167:.021)
       speed=Math.sign(v)*Math.max(0,ab-dragForce*dt)+force*dt
       speed=clamp(speed,-12,52)
-      steering+=(turn-steering)*(1-Math.exp(-dt*(turn?7:10)))
+      if(touchDriving){
+        steering=touchSteer(steering,turn,dt)
+        speed=touchSpeed(v,speed,gas,steering,dt)
+      }else steering+=(turn-steering)*(1-Math.exp(-dt*(turn?7:10)))
       const yaw=steering*Math.sign(speed)*Math.min(ab*.238,2.0/(1+ab*.033))*(hand?1.42:1)
       heading+=yaw*dt
       slip+=((hand&&ab>5?-.39:-.04)*yaw-slip)*(1-Math.exp(-dt*(hand?4:7)))
@@ -350,7 +401,7 @@ async function init(){
     }
     player.speed=speed
     if(total>13)$('hints').hidden=true
-    if(!orbit&&elapsed-lastDrag>1.5&&ab>.5){
+    if(!orbit.active&&elapsed-lastDrag>1.5&&ab>.5){
       drag=delta(drag,0)*Math.exp(-dt*3);pitch*=Math.exp(-dt*3)
     }
   }
@@ -365,20 +416,26 @@ async function init(){
     $('arc').style.strokeDashoffset=100-Math.min(100,2+v*1.9)
   }
   await step(9)
+  started=true
   render(0);nav.tick(0);dash()
   await step(10)
   $('loading').hidden=true
-  let last=performance.now(),frames=0,avg=.016
+  last=performance.now()
+  let frames=0,avg=.016
   function animate(now){
     requestAnimationFrame(animate)
     const raw=(now-last)/1000;last=now
+    if(graphics.lost||document.hidden)return
     if(winter.value&&Date.now()>=christmasEndsAt){
       winter.value=false
       traffic.retireSanta()
       if(state==='pause')nav.showAchievements()
       if(state)render(0)
     }
-    if(state)return
+    if(state){
+      if(pendingResize)render(0)
+      return
+    }
     let dt=clamp(raw,0,.12)
     if(++frames>12){
       avg+=(dt-avg)*.05
@@ -399,5 +456,10 @@ async function init(){
   requestAnimationFrame(animate)
 }
 init().catch(e=>{
- console.error(e);$('loading').querySelector('span').textContent='Unable to load. Enable WebGL 2 and hardware acceleration, then reload.'
+  console.error(e)
+  $('progress').hidden=true
+  $('loading').querySelector('span').textContent=/WebGL/i.test(e.message)
+    ?'Graphics unavailable. This game needs WebGL 2. Close other tabs and try again.'
+    :'The game could not finish loading. Close other tabs and try again.'
+  $('retryGame').hidden=false
 })

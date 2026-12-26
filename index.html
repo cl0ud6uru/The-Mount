@@ -17,12 +17,14 @@
 <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
 <symbol id="muteIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
 <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+<symbol id="moveIcon" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
 <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
 <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0"/><circle cx="12" cy="10" r="2.7"/></symbol>
 </svg>
 <main id="game"></main>
 <div id="loading">
 <svg><use href="#badge"/></svg><b>MT. WASHINGTON</b><span>LOADING BULLITT COUNTY</span><progress id="progress" max="10"></progress>
+<button id="retryGame" class="primary" hidden>Reload game</button>
 </div>
 <div id="hud">
 <div id="brand"><svg><use href="#badge"/></svg><div>MT. WASHINGTON<small>KENTUCKY</small></div></div>
@@ -40,12 +42,23 @@
 <div id="dial"><div id="gear">N</div><div id="speed">0</div><label>MPH</label></div>
 </div>
 <div id="hints"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span><span><kbd>Space</kbd> Brake</span><span><kbd>F</kbd> Exit car</span><span><kbd>M</kbd> Map</span></div>
-<div id="touch"><div><button data-key="KeyA">❮</button><button data-key="KeyD">❯</button></div><button id="mobileExit">Exit Car</button><div><button data-key="KeyS">▼</button><button data-key="KeyW">▲</button></div></div>
+<div id="touch">
+<div>
+<button data-key="KeyA" aria-label="Turn left"><svg aria-hidden="true"><use href="#moveIcon"/></svg></button>
+<button data-key="KeyD" aria-label="Turn right"><svg aria-hidden="true"><use href="#moveIcon"/></svg></button>
+</div>
+<button id="mobileExit">Exit Car</button>
+<div>
+<button data-key="KeyS"><svg aria-hidden="true"><use href="#moveIcon"/></svg><span class="drive">Brake</span><span class="walk">Back</span></button>
+<button data-key="KeyW"><svg aria-hidden="true"><use href="#moveIcon"/></svg><span class="drive">Gas</span><span class="walk">Walk</span></button>
+</div>
+</div>
 </div>
 <button id="show" hidden>Show display</button>
 <div class="screen" id="pause" hidden>
 <section><small>KENTUCKY DRIVE &nbsp; / &nbsp; FREE ROAM</small><h1>Paused</h1>
 <div id="stats"></div>
+<p id="touchHelp">Hold Gas and steer with your left thumb. Hold Brake to stop, then keep holding to reverse. On foot, hold Walk or Back. Drag the scene to look around.</p>
 <div class="controls"><div>Drive or walk <b>W A S D / Arrows</b></div><div>Brake / Sprint <b>Space / Shift</b></div><div>Enter or exit car <b>F</b></div><div>Look around <b>Drag</b></div><div>Switch view <b>C</b></div><div>Return to road <b>R</b></div><div>Map <b>M</b></div><div>Hide display <b>H</b></div><div>Sound / Horn <b>V / B</b></div><div>Graphics <button id="quality" title="Toggle graphics quality">High detail</button></div></div>
 <div id="swatches" aria-label="Car paint"><span>Car color</span></div>
 <div class="row"><button class="primary" id="play">Resume</button><button id="return">Return to road</button><button id="nav">Town map</button></div>

@@ -54,7 +54,7 @@ export function buildingMaterial(atlas,glass,door,smoked,plain,sash){
       if(winter)vColor.rgb=mix(vColor.rgb,vec3(.84,.91,1.),cover*.82);
     `)
     shader.fragmentShader='uniform sampler2D streetReflection;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-      vec2 cell=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,${atlas.image.height/256}.));
+      vec2 cell=floor(vec2(vMapUv.x,1.-vMapUv.y)*vec2(8.,${8*atlas.image.height/atlas.image.width}.));
       float tileId=cell.x+8.*cell.y;
       if(tileId==${glass}. || tileId==${door}. || tileId==${smoked}. || tileId==${sash}. || (tileId>=${plain}.&&tileId<=85.)){
         vec3 eye=normalize(vViewPosition);

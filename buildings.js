@@ -54,8 +54,10 @@ const skins = [
   ['#a2ac98', '#494135', '#eeebdf', '#483a31']
 ];
 
-function makeAtlas() {
-  const atlas = canvas(2048, atlasHeight), c = canvas(256, 256);
+function makeAtlas(compact) {
+  const resolution=compact?.5:1;
+  const atlas = canvas(2048*resolution, atlasHeight*resolution), c = canvas(256, 256);
+  if(compact)atlas.scale(resolution,resolution);
   const rand = randomSource(7453);
   const rect = (x,y,w,h,color) => {
     c.fillStyle = color;
@@ -459,14 +461,25 @@ class Batch {
     this.face(A,B,C,E,top,col);
     if(bottom)this.face(e,c,b,a,0,col);
   }
-  mesh(material,label) {
+  mesh(material,label,mobile=false) {
     if (!this.index.length) return;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(this.pos,3));
-    g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));
+    // The atlas coordinates stay in [0,1]. Keep them unquantized until
+    // the last custom shop has finished adjusting its window UVs.
+    if(mobile){
+      const uv=new Uint16Array(this.uv.length);
+      for(let i=0;i<uv.length;i++)uv[i]=Math.round(this.uv[i]*65535);
+      g.setAttribute('uv',new THREE.BufferAttribute(uv,2,true));
+    }else g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));
     g.setAttribute('color',new THREE.Uint8BufferAttribute(this.color,3,true));
     g.setIndex(this.seasonal?this.index.concat(this.seasonal):this.index);
     g.computeVertexNormals();
+    if(mobile){
+      const src=g.attributes.normal.array,normal=new Int8Array(src.length);
+      for(let i=0;i<src.length;i++)normal[i]=Math.round(src[i]*127);
+      g.setAttribute('normal',new THREE.BufferAttribute(normal,3,true));
+    }
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g,material);
     if(this.seasonal){
@@ -627,7 +640,10 @@ const pick=(arr,rand)=>arr[Math.floor(rand()*arr.length)];
 const clamp=THREE.MathUtils.clamp;
 
 function makeSigns(buildings) {
-  const named=buildings.filter(b=>b.name);
+  // Custom sites and downtown models already paint their own lettering.
+  // Retain each legacy panel's color while packing only the labels in use.
+  const named=buildings.filter(b=>b.name).map((b,i)=>({b,i}))
+    .filter(({b})=>b.w>.2&&b.d>.2&&!siteFor(b)&&!buildDowntown(null,{b},'signs'));
   if(!named.length)return null;
   const cols=Math.max(1,Math.ceil(Math.sqrt(named.length/4)));
   const rows=Math.ceil(named.length/cols);
@@ -635,8 +651,8 @@ function makeSigns(buildings) {
   const ctx=canvas(tw*cols,th*rows);
   const batch=new Batch();
   const index=new Map();
-  named.forEach((b,i)=>{
-    const x=tw*(i%cols),y=th*Math.floor(i/cols);
+  named.forEach(({b,i},slot)=>{
+    const x=tw*(slot%cols),y=th*Math.floor(slot/cols);
     index.set(b,[x,y]);
     if(/peoples bank/i.test(b.name)&&b.x<200){
       ctx.save();
@@ -707,6 +723,7 @@ function makeSigns(buildings) {
   });
   return {
     batch,
+    has:b=>index.has(b),
     material:new THREE.MeshLambertMaterial({map:texture(ctx)}),
     put(b,frame,x,y,z,w,h) {
       if(!index.has(b))return;
@@ -1581,10 +1598,10 @@ function details(m,o,index) {
   }
 }
 
-export function addBuildings(scene,buildings,index) {
-  const material=buildingMaterial(makeAtlas(),BANK_GLASS,BANK_DOOR,BLACK_GLASS,CLEAR_PANE,SASH);
-  const signs=makeSigns(buildings),attachSigns=signShop();
-  const size=176;
+export function addBuildings(scene,buildings,index,{mobile=false,compactTextures=mobile}={}) {
+  const material=buildingMaterial(makeAtlas(compactTextures),BANK_GLASS,BANK_DOOR,BLACK_GLASS,CLEAR_PANE,SASH);
+  const signs=makeSigns(buildings),attachSigns=signShop(compactTextures,mobile);
+  const size=mobile?112:176;
   const groups=new Map();
   for(const b of buildings) {
     if(!(b.w>.2 && b.d>.2))continue;
@@ -1592,7 +1609,7 @@ export function addBuildings(scene,buildings,index) {
     if(!groups.has(key))groups.set(key,{x:(u+.5)*size,z:(v+.5)*size,items:[]});
     const group=groups.get(key);
     group.items.push(b);
-    if(b.name&&!siteFor(b)&&!buildDowntown(null,{b},'signs')){
+    if(b.name&&signs?.has(b)){
       if(buildEastBrooke(null,{b},'signs')){
         for(const side of [-1,1])signs.put(b,offsetFrame(b,-6.7,19.8,side*Math.PI/2),0,3.42,.205,3.4,1.35);
         continue;
@@ -1623,32 +1640,43 @@ export function addBuildings(scene,buildings,index) {
         buildWestStreet(batch,o,layer)||buildEastBrooke(batch,o,layer)||buildFlatlick(batch,o,layer))continue;
       draw(batch,o,index);
     }
-    const mesh=batch.mesh(material,layer);
+    const mesh=batch.mesh(material,layer,mobile);
     if(mesh){finishSigns(mesh);scene.add(mesh);}
     group[layer]=mesh||null;
   }
 
   // Generate nearby neighborhoods on demand. Keep a wider ring in memory
   // so reversing or circling a block doesn't rebuild geometry every frame.
+  const shellRange=(mobile?500:895)**2,detailRange=(mobile?224:365)**2;
+  const shellKeep=(mobile?584:1500)**2,detailKeep=(mobile?296:1500)**2;
+  function release(group,key) {
+    const mesh=group[key];
+    if(mesh){
+      scene.remove(mesh);
+      mesh.traverse(child=>child.geometry.dispose());
+    }
+    group[key]=undefined;
+  }
   let lastX=Infinity,lastZ=Infinity;
   function update(x,z) {
     if((lastX-x)**2+(lastZ-z)**2<18**2)return;
     lastX=x;lastZ=z;
     for(const group of groups.values()){
-      const dist=(group.x-x)**2+(group.z-z)**2;
-      if(dist<895**2 && group.shell===undefined)build(group,'shell',shell);
-      if(dist<365**2 && group.details===undefined)build(group,'details',details);
-      if(group.shell)group.shell.visible=dist<895**2;
-      if(group.details)group.details.visible=dist<365**2;
-      if(dist>1500**2 && group.shell) {
-        for(const key of ['shell','details']) {
-          const mesh=group[key];
-          if(mesh) {scene.remove(mesh);mesh.traverse(child=>child.geometry.dispose());}
-          group[key]=undefined;
-        }
-      }
+      const d=group.dist=(group.x-x)**2+(group.z-z)**2;
+      if(d>detailKeep&&group.details!==undefined)release(group,'details');
+      if(d>shellKeep&&group.shell!==undefined)release(group,'shell');
+    }
+    // Free departed neighborhoods before allocating a fast-travel destination.
+    for(const group of groups.values()){
+      const d=group.dist;
+      if(d<shellRange && group.shell===undefined)build(group,'shell',shell);
+      if(d<detailRange && group.details===undefined)build(group,'details',details);
+      if(group.shell)group.shell.visible=d<shellRange;
+      if(group.details)group.details.visible=d<detailRange;
     }
   }
-  update(0,0);
+  // The first main render supplies the real spawn. Avoid building two
+  // overlapping neighborhoods in succession on phones.
+  if(!mobile)update(0,0);
   return update;
 }

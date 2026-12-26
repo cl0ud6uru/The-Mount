@@ -7,9 +7,11 @@ import {water} from './water.js'
 import paths from './data/paths.json' with {type:'json'}
 const $=id=>document.getElementById(id)
 const gold='#ffbe31',cyan='#58e5ff',bg='#172b30',ink='#09171e'
-function tile(roads,buildings,trees){
+function tile(roads,buildings,trees,mobile){
   const c=document.createElement('canvas')
-  c.width=3600;c.height=3780
+  // Only the static background is sampled at half resolution on phones.
+  // Street labels, routes, pins and the arrow use the display canvas.
+  c.width=mobile?1800:3600;c.height=mobile?1890:3780
   const ctx=c.getContext('2d',{alpha:false})
   ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height)
   ctx.scale(c.width/6000,c.width/6000);ctx.translate(3000,3300)
@@ -29,7 +31,8 @@ function tile(roads,buildings,trees){
     ctx.fill()
   }
   ctx.lineCap=ctx.lineJoin='round'
-  for(let i=0;i<=3;i++)for(const r of [...paths,...roads]){
+  const lines=[...paths,...roads]
+  for(let i=0;i<=3;i++)for(const r of lines){
     const kind=!r.lanes?0:r.type==='service'?1:/residential|living|unclassified/.test(r.type)?2:3
     if(i!==kind)continue
     ctx.lineWidth=Math.max(2.5,r.width)
@@ -61,8 +64,8 @@ export function searchPlaces(items,query,defaults=[]){
   return [...exact,...prefix,...other]
 }
 
-export function navigatorUI({roads,buildings,trees,places,player,index,car,travel,screen,toast,audio,encounterLocations}){
-  const layer=tile(roads,buildings,trees),route=createRouter(roads)
+export function navigatorUI({roads,buildings,trees,places,player,index,car,travel,screen,toast,audio,encounterLocations,mobile=false}){
+  const layer=tile(roads,buildings,trees,mobile),route=createRouter(roads)
   const radar=$('radar').getContext('2d'),atlas=$('atlas'),full=atlas.getContext('2d')
   const stops=places.slice(0,35)
   const repeated=new Set(places.filter((p,i)=>places.some((q,j)=>i!==j&&p.name===q.name)).map(p=>p.name))
@@ -216,10 +219,16 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     arrow(ctx,px(player.x),pz(player.z),player.a,k*10)
   }
   function drawMap(){
-    const w=atlas.clientWidth,h=atlas.clientHeight
     ratio=Math.min(2,devicePixelRatio)
-    atlas.width=w*ratio;atlas.height=h*ratio
+    const w=Math.floor(atlas.clientWidth*ratio),h=Math.floor(atlas.clientHeight*ratio)
+    if(!w||!h)return
+    // Canvas dimension assignments reset the drawing state and can allocate
+    // a new backing store even if the size did not change.
+    if(atlas.width!==w)atlas.width=w
+    if(atlas.height!==h)atlas.height=h
+    full.save()
     draw(full,mx,mz,zoom*ratio,true)
+    full.restore()
   }
   function open(){
     screen('map');search.value='';results();updateList()
@@ -271,7 +280,17 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     }
     setDest(near||{x,z,name:'Waypoint'})
   }
-  addEventListener('resize',()=>{if(!$('map').hidden)drawMap()})
+  let radarView=null
+  const invalidateRadar=()=>{radarView=null}
+  radar.canvas.addEventListener('contextrestored',invalidateRadar)
+  function refreshMaps(){
+    invalidateRadar()
+    if(!document.hidden&&!$('map').hidden)drawMap()
+  }
+  atlas.addEventListener('contextrestored',refreshMaps)
+  document.addEventListener('visibilitychange',refreshMaps)
+  addEventListener('pageshow',refreshMaps)
+  addEventListener('resize',refreshMaps)
   function advance(){
     if(!trip)return
     if(!trip.remaining.length){
@@ -356,10 +375,19 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
         break
       }
     }
+    // A route edit always replaces line. Keep processing discoveries and
+    // encounters above even when the player is waiting in one place.
+    const prev=radarView,parked=player.onFoot?car.position:null
+    if(prev&&prev.x===x&&prev.z===z&&prev.a===a&&prev.speed===speed&&
+      prev.carX===parked?.x&&prev.carZ===parked?.z&&prev.line===line&&prev.count===visited.size)return
     draw(radar,x,z,1.29/(1+Math.abs(speed)*.018))
-    $('direction').textContent=['N','NW','W','SW','S','SE','E','NE'][(Math.round(a*4/Math.PI)%8+8)%8]
-    const nearby=index.nearest(x,z,true)
-    $('streetname').textContent=nearby.d>80?'Bullitt County':(nearby.r.name||'Mt. Washington').replace('North ','N. ').replace('South ','S. ').replace(' Road',' Rd').replace(' Street',' St')
+    if(!prev||prev.a!==a)
+      $('direction').textContent=['N','NW','W','SW','S','SE','E','NE'][(Math.round(a*4/Math.PI)%8+8)%8]
+    if(!prev||prev.x!==x||prev.z!==z){
+      const nearby=index.nearest(x,z,true)
+      $('streetname').textContent=nearby.d>80?'Bullitt County':(nearby.r.name||'Mt. Washington').replace('North ','N. ').replace('South ','S. ').replace(' Road',' Rd').replace(' Street',' St')
+    }
+    radarView={x,z,a,speed,carX:parked?.x,carZ:parked?.z,line,count:visited.size}
   }
   return {open,tick,pointTo,showAchievements,clear:()=>setDest(null),progress:()=>visited.size+' of '+stops.length+' landmarks discovered',stops}
 }

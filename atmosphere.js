@@ -1,6 +1,7 @@
 import reliefSource from './data/relief.png';
 import cloudSource from './data/clouds.jpg';
 import paving from './data/ground.png';
+import {groundMask} from './groundMask.js';
 import downtown from './data/downtown.png';
 import {addLotDetails} from './lotDetails.js';
 import {winter,winterShader} from './christmas.js';
@@ -242,7 +243,7 @@ function pavementDetail(){
   return detail;
 }
 
-function makeGround() {
+function makeGround(mobile) {
   const size = 512;
   const random = randomStream(749);
   const grass = new Float32Array(size * size);
@@ -275,17 +276,14 @@ function makeGround() {
   map.repeat.set(160,160);
   map.anisotropy = 4;
   const material = new THREE.MeshLambertMaterial({map});
-  const loader = new THREE.TextureLoader();
-  const lots=loader.load(paving), local=loader.load(downtown);
+  const lots=groundMask(paving,mobile), local=groundMask(downtown,mobile,true);
   const aggregate=pavementDetail();
   const yards=oaksGround();
-  lots.anisotropy=4;
-  local.anisotropy=8;
   material.onBeforeCompile = shader => {
     winterShader(shader);
-    shader.uniforms.lots={value:lots};
+    shader.uniforms.lots=lots;
     shader.uniforms.pavement={value:aggregate};
-    shader.uniforms.downtown={value:local};
+    shader.uniforms.downtown=local;
     Object.assign(shader.uniforms,yards);
     shader.fragmentShader = 'uniform sampler2D lots, pavement, downtown, oaksYards;\nuniform vec4 oaksBounds;\n'+shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
@@ -378,7 +376,7 @@ export function atmosphere(scene, renderer) {
   sun.shadow.bias = -.00018;
   sun.shadow.normalBias = .054;
   sun.shadow.intensity = .82;
-  const ground = makeGround();
+  const ground = makeGround(mobile);
   addLotDetails(scene);
   const terrain = distantTerrain(mobile);
   scene.add(sky, terrain, ground, sun, sun.target, hemisphere);
@@ -397,6 +395,9 @@ export function atmosphere(scene, renderer) {
       hemisphere.groundColor.setHex(winterLight?0xe7ebf4:0xf4e7d4);
       hemisphere.intensity=winterLight?2.04:1.93;
     }
+    // Change the light's shadow slot too, so materials switch variants
+    // when quality changes or a phone restores in Performance mode.
+    sun.castShadow=renderer.shadowMap.enabled;
     sky.material.uniforms.time.value = time;
     origin.set(x,0,z);
     ground.position.set(Math.round(x / 60)*60, -.04, Math.round(z / 60)*60);

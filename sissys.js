@@ -355,11 +355,11 @@ export function buildSissys(m,{b},layer){
   return true
 }
 
-export function addSissySigns(scene){
+export function addSissySigns(scene,compact=false){
   groundShade(scene)
   addPatioArt(scene,frame)
   addDiningArt(scene,frame)
-  addCourtArt(scene,frame,marquee,pylon)
+  addCourtArt(scene,frame,marquee,pylon,compact)
 }
 
 export function addSissyColliders(b,polygon){

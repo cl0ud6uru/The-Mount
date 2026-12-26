@@ -26,9 +26,31 @@ export function paint(c,w,h,{text,sub,ink='#fff',paper,font='900 1em Arial',bord
 
 // Pack the generated art onto shared pages. Each visible block uses at most
 // one draw per page. Texture memory depends on artwork, not the number of faces.
-export function signShop(){
+export function signShop(compact=false,stream=false){
   const size=2048,cache=new Map()
+  // Keep the same layout, line wrapping and sign UVs on a smaller canvas.
+  // A full-width shop sign still gets 320 pixels and a small plaque 140.
+  const resolution=compact?5/8:1
+  // A page may serve signs in several independently streamed blocks. Drop
+  // its artwork and WebGL texture only when the last sign mesh is gone.
+  const pagesInUse=new Map()
   let page
+  function retain(geometry,material){
+    const entry=pagesInUse.get(material)
+    entry.users++
+    function release(){
+      geometry.removeEventListener('dispose',release)
+      if(--entry.users)return
+      if(page?.material===material)page=undefined
+      for(const key of entry.keys)cache.delete(key)
+      pagesInUse.delete(material)
+      material.map.dispose()
+      material.dispose()
+      // Release backing pixels promptly on browsers with a canvas quota.
+      material.map.image.width=material.map.image.height=1
+    }
+    geometry.addEventListener('dispose',release)
+  }
   function tile(key,w,h,style){
     if(cache.has(key))return cache.get(key)
     const scale=Math.min(512/w,256/h,Math.max(90,224/w,64/h))
@@ -38,11 +60,13 @@ export function signShop(){
     }
     if(!page||page.y+H+2*g>size){
       const canvas=document.createElement('canvas')
-      canvas.width=canvas.height=size
+      canvas.width=canvas.height=size*resolution
       const map=new T.CanvasTexture(canvas)
       map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
       const material=new T.MeshBasicMaterial({map,alphaTest:.28})
       page={x:0,y:0,line:0,c:canvas.getContext('2d'),material}
+      if(compact)page.c.scale(resolution,resolution)
+      if(stream)pagesInUse.set(material,{users:0,keys:[]})
     }
     const x=page.x+g,y=page.y+g,{c,material}=page
     c.save()
@@ -54,6 +78,7 @@ export function signShop(){
     const rect={material,x:x/size,y:1-(y+H)/size,u:W/size,v:H/size}
     page.x+=W+2*g;page.line=Math.max(page.line,H+2*g)
     cache.set(key,rect)
+    if(stream)pagesInUse.get(material).keys.push(key)
     return rect
   }
   return function batchSigns(m){
@@ -76,6 +101,7 @@ export function signShop(){
         geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
         geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
         geo.setIndex(i)
+        if(stream)retain(geo,mat)
         const signs=new T.Mesh(geo,mat)
         signs.name='Storefront lettering'
         parent.add(signs)

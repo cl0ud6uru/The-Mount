@@ -3,10 +3,12 @@ import {paintJungle} from './sissyDining.js'
 import {paintSissyLogo} from './sissyPatio.js'
 
 // Printed wraps and menus share one texture. No photographs are embedded.
-export function addCourtArt(scene,frame,marquee,pylon){
+export function addCourtArt(scene,frame,marquee,pylon,compact=false){
   const sheet=document.createElement('canvas')
-  sheet.width=sheet.height=2048
+  // Keep the menu art and UV layout in their original 2048-unit frame.
+  sheet.width=sheet.height=compact?1536:2048
   const c=sheet.getContext('2d'),pos=[],uv=[],indices=[]
+  if(compact)c.scale(.75,.75)
   c.textAlign='center';c.textBaseline='middle'
   function panel([sx,sy,sw,sh],x,y,z,w,h,a=0){
     const n=pos.length/3

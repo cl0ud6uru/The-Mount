@@ -33,7 +33,11 @@ The game runs offline. Graphics, map data, fonts and sounds are bundled in the H
 | H | Hide or show the display |
 | Escape / P | Pause or resume |
 
-On touchscreens, use the arrows and the Exit / Enter button. Drag the scene to look around. Tap the minimap for navigation or pause to recover the vehicle. The pause menu also lets you choose a paint color and switch from High detail to Performance for slower hardware.
+On a phone, hold **Gas** with your right thumb and steer with your left. Slide between the arrows to change direction. A short tap makes a small correction. Lift off the gas to slow down, or press **Brake** and keep holding to reverse. When stopped, tap **Exit Car**. Use **Walk** or **Back** and the same steering arrows. Hold to build up to a run.
+
+Drag the scenery to look around. Tap the minimap for navigation. If you get stuck, pause and choose **Return to road**. Touch devices start in **Performance** mode. The graphics button in the pause menu switches to **High detail** for sharper rendering and shadows.
+
+If the browser interrupts graphics, the game waits for them to come back. Tap **Resume** when the pause menu appears. If restoration stalls, **Reload game** restarts downtown. Saved discoveries and achievements depend on browser storage.
 
 The map points north. Gold dots are undiscovered landmarks. Blue dots are visited. Tap a dot, select a place, search street names or click an arbitrary position to set a destination. The gold line follows streets. A dashed end segment shows the direction from the last road to the destination. Drive, walk or use Fast travel to arrive nearby. Discovery progress saves in local browser storage where supported. The car restarts downtown after reloading.
 
@@ -170,6 +174,8 @@ npm test
 ```
 
 The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 193 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+
+For optional touch and graphics recovery checks, run `node tools/mobile-smoke.cjs` with Playwright and Chromium installed. It exercises two-finger controls, walking, rotation and WebGL loss during a drive and with the map open.
 
 ## Credits
 

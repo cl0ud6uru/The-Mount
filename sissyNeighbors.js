@@ -537,13 +537,15 @@ export function addSissyNeighborColliders(add){
   for(let i=0;i<6;i++)post(pickup,0,-2.06+i*.823,.926);
 }
 
-export function addSissyNeighborSigns(scene,buildings){
+export function addSissyNeighborSigns(scene,buildings,compact=false){
   const active=new Set(buildings.map(identify).filter(Boolean));
   if(!active.size)return;
   // A single cutout atlas for all the roadside, window and fascia signs.
   const canvas=document.createElement('canvas');
-  canvas.width=1536;canvas.height=1024;
+  const scale=compact ? .75 : 1;
+  canvas.width=1536*scale;canvas.height=1024*scale;
   const c=canvas.getContext('2d'),p=[],uv=[],idx=[];
+  if(compact)c.scale(scale,scale);
   const navy='#172948',dark='#22212a',red='#ac2427',paper='#fffcf3';
   c.textAlign='center';c.textBaseline='middle';
   function art(u,v,w,h,bg,draw){
@@ -559,7 +561,7 @@ export function addSissyNeighborSigns(scene,buildings){
       for(const [a,r] of [[0,0],[1,0],[1,1],[0,1]]){
         const q=shift(b,(a-.5)*width,0);
         p.push(q.x,y+(r-.5)*height,q.z);
-        uv.push((u+a*w)/canvas.width,1-(v+(1-r)*h)/canvas.height);
+        uv.push((u+a*w)/1536,1-(v+(1-r)*h)/1024);
       }
       idx.push(start,start+1,start+2,start,start+2,start+3);
     };
