@@ -4,7 +4,8 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--gold:#ffbd32;--blue:#66e7fb;--pad:clamp(18px,2.45vw,48px);--glass:rgba(14,23,32,.79)}
 body{background:#13222f;color:white;margin:0;overflow:hidden;font:16px Barlow,sans-serif;touch-action:none}
-#game, #game canvas, #hud,.screen,#loading{position:absolute;inset:0;width:100%;height:100%;height:100dvh;display:block}
+#game,#hud,.screen,#loading{position:absolute;inset:0;width:100%;height:100%;height:100dvh;display:block}
+#game canvas{display:block;width:100%;height:100%}
 #hud{pointer-events:none;background:linear-gradient(180deg,#09203750,transparent 18%,transparent 70%,#03091369);text-shadow:0 2px 6px #02101f90}
 button,summary{cursor:pointer;pointer-events:auto}
 button{color:white;border:1px solid #ffffff35;background:var(--glass);font:inherit;padding:0;border-radius:9px;transition:background .15s,color .15s}
@@ -148,6 +149,11 @@ section{padding:20px}.row button{font-size:14px;padding:10px}
 #brand{font-size:clamp(15px,4.4vw,18px)}#brand svg{width:36px}#toast{width:max-content;max-width:88%}
 }
 @media(max-width:355px){#brand div{display:none}#touch #mobileExit{width:65px;font-size:14px}#mini{width:124px}#dash{width:106px}}
+/* Leave the car visible between the instruments on short phone screens. */
+@media(pointer:coarse) and (orientation:portrait) and (max-height:740px){
+#mini,#dash{max-width:calc(34vw - var(--edge))}
+#street i{font-size:12px;min-width:16px}
+}
 @media(max-height:510px){
 :root{--pad:10px;--key-height:clamp(52px,16vh,70px)}#dash{width:98px}#mini{width:115px}#mini span{top:4px;right:4px;width:17px;height:17px;font-size:11px}#street i{font-size:12px;min-width:16px}
 #sidebar{padding:12px 15px}#sidebar h1{font-size:28px}#list button{padding:8px}

@@ -183,6 +183,8 @@ The build bundles all runtime resources into one HTML file. The checked-in map e
 
 For optional touch and graphics recovery checks, run `node tools/mobile-smoke.cjs` with Playwright and Chromium installed. It exercises two-finger controls, walking, rotation and WebGL loss during a drive and with the map open. Run `node tools/mobile-wake.cjs` to check returning from the background, a failed redraw and manual reload. It simulates browser visibility and history events and uses the WebGL context loss extension.
 
+Run `node tools/camera-smoke.cjs chromium` and `node tools/camera-smoke.cjs webkit` with the corresponding Playwright browsers to check phone framing. Each run starts in both orientations, rotates repeatedly, simulates a missed window resize and changes the game height while paused. It compares the displayed car proportions, WebGL buffer and projection with the canvas size. Screenshots and measurements stay under `scratch/mobile26/rotate`.
+
 ## Credits
 
 The derived map database in `data/` is available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the following notes for input licenses, public sources and preparation details.

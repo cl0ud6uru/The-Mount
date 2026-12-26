@@ -13,6 +13,7 @@ import {createAudio} from './audio.js'
 import {navigatorUI} from './map.js'
 import {bindTouchControls} from './touchControls.js'
 import {bindCameraOrbit} from './cameraOrbit.js'
+import {observeViewport,cameraFraming} from './cameraViewport.js'
 import {addSissyNeighborSigns} from './sissyNeighbors.js'
 import {addSissySigns} from './sissys.js'
 import {addSissyCat} from './sissyCat.js'
@@ -62,6 +63,7 @@ async function init(){
   const renderer=new T.WebGLRenderer({antialias:!mobile,powerPreference:mobile?'default':'high-performance'})
   $('game').appendChild(renderer.domElement)
   let scale=1,performanceMode=mobile,pendingResize=false,forceResize=false
+  let framing
   graphics=watchContext(renderer.domElement,$('loading'),{
     onLost(){
       if(started){
@@ -77,22 +79,24 @@ async function init(){
   })
   function size(){
     if(graphics.lost||document.hidden){pendingResize=true;return}
-    // The CSS viewport can briefly be empty during a mobile rotation.
-    const w=$('game').clientWidth||innerWidth,h=$('game').clientHeight||innerHeight
+    // Read both axes from one layout. A zero-size transition is temporary.
+    const canvas=renderer.domElement
+    const {width:w,height:h}=canvas.getBoundingClientRect()
     if(!w||!h){pendingResize=true;return}
     pendingResize=false
     const ratio=Math.min(devicePixelRatio,1.6,Math.sqrt((mobile?900000:2300000)/w/h))*scale*(performanceMode?.74:1)
-    const canvas=renderer.domElement
-    if(!forceResize&&Math.floor(w*ratio)===canvas.width&&Math.floor(h*ratio)===canvas.height&&
+    if(framing&&!forceResize&&Math.floor(w*ratio)===canvas.width&&Math.floor(h*ratio)===canvas.height&&
       camera.aspect===w/h&&renderer.getPixelRatio()===ratio)return
     forceResize=false
     renderer.setDrawingBufferSize(w,h,ratio)
-    camera.aspect=w/h;camera.updateProjectionMatrix()
+    camera.aspect=w/h
+    framing=cameraFraming(camera.aspect,mobile,h)
   }
   // Resizing clears the drawing buffer. Apply it before the next frame
   // so an orientation change cannot erase a freshly rendered scene.
   function resize(){pendingResize=true}
-  size();addEventListener('resize',resize)
+  observeViewport(renderer.domElement,window,resize)
+  size()
   function onVisible(){
     if(document.hidden)return
     last=performance.now()
@@ -163,7 +167,10 @@ async function init(){
   function render(dt){
     if(graphics.lost||document.hidden)return
     if(pendingResize)size()
+    if(pendingResize)return
     const {x,z,a,onFoot,speed}=player
+    camera.fov=framing.fov+Math.min(Math.abs(speed)*.2,9)
+    camera.updateProjectionMatrix()
     elapsed+=dt
     sky(x,z,elapsed);streets(x,z);town(x,z);props(x,z,elapsed)
     fountains(x,z,elapsed)
@@ -180,18 +187,16 @@ async function init(){
     camAngle+=delta(a,camAngle)*(1-Math.exp(-dt*6.9))
     const yaw=(view===2?a:camAngle)+drag
     const sn=Math.sin(yaw),cs=Math.cos(yaw)
-    const portrait=camera.aspect<1
     let arm=onFoot?[4,6,0][view]:[7.8,11.8,-.86][view]
     let high=onFoot?[2.1,3.6,1.65][view]:[3.15,5.35,1.48][view]
-    if(portrait&&view!==2){arm*=1.35;high*=1.17}
     if(view!==2){
+      arm*=framing.distance;high*=framing.height
       for(let d=.6;d<arm;d+=.42)if(index.hit(x+sn*d,z+cs*d,.23,true)){arm=d-.5;break}
     }
     camera.position.set(x+sn*arm,Math.max(.51,high+pitch*arm),z+cs*arm)
     camera.rotation.order='YXZ'
     camera.rotation.y=yaw;camera.rotation.x=-(view===2?.055:onFoot?.138:view===1?.265:.185)-pitch
-    camera.fov=(portrait?73:58)+Math.min(Math.abs(speed)*.2,9)
-    camera.updateProjectionMatrix()
+    if(view!==2)camera.rotation.x-=framing.tilt
     forest(x,z,camera,performanceMode)
     walker.visible=onFoot&&view!==2
     car.visible=onFoot||view!==2
