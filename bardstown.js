@@ -23,6 +23,8 @@ export function laneBias(road,x,z,dx){
   return Math.min(2,road.width*.25)
 }
 export function sidewalkOffset(road,x,z,dx,sign){
+  // Keep to the curb side of the Old Mill walk beside the angled parking row.
+  if(road.name==='Old Mill Road'&&x===215.26&&z===320.84&&sign===1)return road.width/2+.48
   if(mainStreet(road,x,z)){
     const side=sign*Math.sign(dx),u=along(x,z)
     const depth=u<317?(side<0?9.1:8.63):6.6

@@ -231,11 +231,10 @@ async function init(){
       const near=index.nearest(nearX,nearZ,main)
       if(main&&near.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
       for(const h of recoveryLanes(near)){
-        const {t}=h
         const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
         const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
         const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
-        const u=clamp(h.x-h.dz*bias+h.dx*t,-2990,2990),v=clamp(h.z+h.dx*bias+h.dz*t,-3290,2990)
+        const u=clamp(h.x-h.dz*bias,-2990,2990),v=clamp(h.z+h.dx*bias,-3290,2990)
         if(canPlace(u,v,angle)){
           spot={x:u,z:v,a:angle}
           break

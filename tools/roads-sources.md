@@ -8,6 +8,10 @@ The raw survey remains unchanged. `town.js` routes the Valvoline return lane aro
 
 The bend on West Street follows the edge of the coffee patio. Three houses have small estimated setbacks to keep the walls and collision boundaries out of the travel lanes. Two High Point aisles run between the parking rows at 209 and 211. The paths through ValuMarket, Crossroads Station, KFC, Park Community Credit Union and First Harrison Bank follow the shops, teller islands and marked spaces. These adjustments keep the road connections in place. The driving checks follow the car’s body along the public lanes and between parked vehicles on the adjusted service roads.
 
+The service lanes behind the Farmers Market and library pass between the painted rows. The six bays beside the plaza follow its island edge. The two-way approach by Community Ministries turns into the existing one-way exit to Snapp Street. Shorter parked cars leave room to steer past City Hall. The drive behind the middle school rounds the corner of the parking row, with a tree set back from the Water Street entrance.
+
+Additional adjustments follow the market aisle from Flatlick, the north loop and residential drive on Snapp, the forecourt at Stout’s and the rear lane at Wendy’s. These use the original road connections, the game’s surface classifications and clearance around buildings and parked vehicles. Sidewalk routes for pedestrians check the gaps between samples, including the angled spaces on Old Mill.
+
 The placement script groups the signal heads by junction and direction of travel. It estimates missing lane counts, widths, traffic light timing, stop controls, visual speed limits, street lighting, utility lines and pole placement. Benches, mailboxes, bins, hydrants and rail fences are decorative. The game does not model turn restrictions or legal public access. Streets that join one another outside the playable map can appear disconnected. The route planner projects distant destinations onto the closest reachable section of the main street network. This game map is unsuitable for real navigation.
 
 ## Regenerating the datasets

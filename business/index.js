@@ -33,6 +33,14 @@ import {snappMinistries} from './snappMinistries.js'
 import {collegeYard} from './collegeYard.js'
 import {millBend} from './millBend.js'
 import {dooleyBend} from './dooleyBend.js'
+import {evansHomes} from './evansHomes.js'
+import {porterNorth} from './porterNorth.js'
+import {westBank} from './westBank.js'
+import {branhamEast} from './branhamEast.js'
+import {snappEast} from './snappEast.js'
+import {bardstownCourt} from './bardstownCourt.js'
+import {oldMillLane} from './oldMillLane.js'
+import {collegeNorth} from './collegeNorth.js'
 import {waterStreet} from './waterStreet.js'
 import {flatlick} from './flatlick.js'
 import {eastbrookeStation} from './eastbrookeStation.js'
@@ -117,6 +125,14 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...collegeYard,
   ...millBend,
   ...dooleyBend,
+  ...evansHomes,
+  ...porterNorth,
+  ...westBank,
+  ...branhamEast,
+  ...snappEast,
+  ...bardstownCourt,
+  ...oldMillLane,
+  ...collegeNorth,
   ...waterStreet,
   ...crossroadsChurch,
   ...insurance,

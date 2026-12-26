@@ -36,3 +36,12 @@ The Commonwealth of Kentucky’s [KyFromAbove](https://kyfromabove.ky.gov/) Phas
 - Along Old Mill Road, Branham Way, South Bardstown, Dooley and Porter, roof planes, setbacks and paved connections distinguish the homes, sheds and service entrances. At the yard near College Street, the three footprints follow the survey around the service loop.
 
 An overhead view can establish roof edges and many surface transitions. The exterior elevations, window and doorway layout, trim, signs, loading bays, landscaping, screened areas and uses of unnamed structures are estimates for the game.
+
+## Homes, drives and outbuildings
+
+The next 23 models use the same five Commonwealth of Kentucky KyFromAbove Phase 3 survey areas and the project's Overture, Microsoft and OpenStreetMap footprints. Roof outlines, changes in paving and the open spaces between buildings guided the layouts. Elevations, roof pitches, siding, doors, windows and the uses of unnamed structures are estimates.
+
+- At Snapp Street and Evans Lane the two main ridges run parallel. Farther along Snapp near Dooley Drive, a narrow building and a longer one with a return have separate entrances and parking approaches. North of Porter, four roof plans share the block. A fifth outline falls over a vehicle on pavement in the aerial, so that part of the apron stays open.
+- On West Street a common gravel approach leads to the metal roof and the house with three dormers. The corner building has a hipped roof. The shop on North Bardstown Road has a rear gravel court and a small shed with a crosswise ridge.
+- The west side of Old Mill Road has three revised outlines. The pale roof sits about 1.6 m southeast of the old footprint center. The southern house has a 4.51 m ridge in place of the 3.26 m estimate to accommodate one storey and the intersecting roofs. Across the bend on Branham Way, the two garage bays are an interpretation of the paved approach.
+- Near College Street, three loading pads face the gravel yard and a fourth meets the end wall. A side drive branches around the house on the spur. The small detached building faces the lawn.

@@ -7,6 +7,17 @@ import parking from '../data/parking.json' with {type:'json'}
 // Follow the actual road graph, including the connecting pieces before
 // and after the bank canopy. The hand-authored site paths test other bays.
 const drives=[
+  ['Snapp Street north driveway',[-132.44,-101.8],[-89.56,-192.37]],
+  ['Market plaza aisle',[-211.82,-41.84],[-138.9,-76.77]],
+  ['Snapp Street north loop',[-22.18,-48.19],[20.83,-28.37]],
+  ["Wendy's rear lane",[722,-146.72],[684.89,-115.53]],
+  ['Stout’s Ace Hardware forecourt',[-63.61,30.13],[-29.72,47.39]],
+  ['Middle school parking loop',[-102.14,306.72],[-87.93,315.93]],
+  ['Middle school center aisle',[-70.77,327.09],[-39.02,280.33]],
+  ['Farmers Market and Library',[205.07,60.88],[160.11,140.01]],
+  ['Library shortcut',[167.93,120.76],[178.89,103.62]],
+  ['Community Ministries to Snapp Street',[164.63,-6.62],[157.2,37.73],2],
+  ['Middle school Water Street drive',[-43.24,165.23],[16.15,173.48]],
   ['Water Street parking',[72.51,152.57],[102.78,202.13]],
   ['McFarland side drive',[235.88,224.23],[254.45,186.46]],
   ['McFarland approach',[210.1,263.82],[216.69,251.77]],

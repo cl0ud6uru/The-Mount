@@ -49,6 +49,18 @@ export function awning(m,x,y,z,w,d,rise,color,lip=.17){
   m.face([l,y,z],[l,y,z+d],[l,y+rise,z],null,0,color)
   m.box(x,y-lip,z+d,w,lip+.025,.078,color,0,0,true)
 }
+// The long edges of a single-pitch roof run along X. Give the eaves
+// a closed underside so the roof also reads correctly from the yard.
+export function shedRoof(m,l,r,front,back,frontY,backY,skin,color,trim){
+  const top=[[l,frontY,front],[r,frontY,front],[r,backY,back],[l,backY,back]]
+  const base=top.map(([x,y,z])=>[x,y-.08,z])
+  m.face(...top,skin,color)
+  m.face(base[3],base[2],base[1],base[0],0,trim)
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    m.face(base[i],base[j],top[j],top[i],0,trim)
+  }
+}
 // Gable with painted rakes and closed ends. Rotate the frame for a side ridge.
 export function gable(m,x,z,w,d,y,rise,roof=slate,face=white,trim=white,skin=0,cover=shingle){
   const l=x-w/2,r=x+w/2,a=z-d/2,b=z+d/2,Y=y+rise,t=.132

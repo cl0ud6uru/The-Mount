@@ -2,32 +2,37 @@ import {islands} from './islands.js'
 
 const approachLength=12
 
-// The surveyed centerline ends in a flower bed. For a reset near that
-// end, try the open approach and follow its bends if a car blocks it.
+// Try the nearest lane first. If it is occupied, measure retries along
+// the road so a bend or dead end cannot send the car onto a lawn.
 export function* recoveryLanes(h){
-  const offsets=[0,6,-6,12,-12,18,-18],{p,name}=h.r
+  const {p,name}=h.r
   const island=islands.find(i=>i.name===name&&Math.hypot(i.center[0]-h.x,i.center[1]-h.z)<approachLength+18)
   const key=island?.center.join()
-  const dir=!key?0:p[0].join()===key?1:p.at(-1).join()===key?-1:0
-  if(!dir){
-    for(const t of offsets)yield {...h,t}
-    return
-  }
+  // At a planted turnaround the centerline ends inside the flower bed.
+  // Count from the island and stay on its open approach.
+  const planted=key&&(p[0].join()===key||p.at(-1).join()===key)
+  if(!planted)yield h
+  const dir=planted&&p.at(-1).join()===key?-1:1
+  const minimum=planted?approachLength:0
+  const loop=!planted&&p[0].join()===p.at(-1).join()
   const points=dir>0?p:p.slice().reverse(),segments=[]
   let station=0,length=0
   for(let i=1;i<points.length;i++){
     const [x,z]=points[i-1],[a,b]=points[i],len=Math.hypot(a-x,b-z)
     if(!len)continue
     const d=Math.hypot(h.x-x,h.z-z)
-    if(Math.abs(d+Math.hypot(h.x-a,h.z-b)-len)<1e-5)station=length+d
+    if(Math.abs(d+Math.hypot(h.x-a,h.z-b)-len)<1e-5&&
+       (h.dx*(a-x)+h.dz*(b-z))*dir>len-1e-5)station=length+d
     segments.push({x,z,dx:(a-x)/len,dz:(b-z)/len,start:length,end:length+len})
     length+=len
   }
-  for(const t of offsets){
-    const at=Math.max(station,approachLength)+dir*t
-    if(at<approachLength)continue
+  for(const t of [0,6,-6,12,-12,18,-18]){
+    if(!planted&&!t)continue
+    let at=Math.max(station,minimum)+dir*t
+    if(loop)at=(at%length+length)%length
+    if(at<minimum)continue
     const s=segments.find(s=>at<=s.end)
-    if(s)yield {r:h.r,x:s.x+s.dx*(at-s.start),z:s.z+s.dz*(at-s.start),dx:dir*s.dx,dz:dir*s.dz,t:0,turnaround:true}
+    if(s)yield {r:h.r,x:s.x+s.dx*(at-s.start),z:s.z+s.dz*(at-s.start),dx:dir*s.dx,dz:dir*s.dz}
   }
 }
 

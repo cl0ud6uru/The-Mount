@@ -232,10 +232,16 @@ export function createWalker(style=serial++ % outfits.length) {
   return group;
 }
 
-// Use unobstructed sidewalk sections between intersections. A small persistent
-// pool keeps rigs and skeleton textures out of the frame allocation path.
-export function addWalkers(scene,roads,index) {
+// Check the entire 35 cm half-width of the walk between samples. The
+// farthest corner of each half-step is the worst case for a narrow post.
+export function sidewalkSpans(roads,index) {
   const spans=[];
+  const step=1.5,clearance=Math.hypot(step/2,.35);
+  function open(x,z,road){
+    if(Math.hypot(x,z)>=525 || index.hit(x,z,clearance)) return false;
+    const nearest=index.nearest(x,z,true);
+    return !nearest || nearest.r===road || nearest.d>nearest.r.width/2+.88;
+  }
   for(const road of roads){
     if(road.type==='service' || /motorway|trunk/.test(road.type)) continue;
     for(let i=1;i<road.p.length;i++){
@@ -248,14 +254,12 @@ export function addWalkers(scene,roads,index) {
         const offset=sidewalkOffset(road,a,c,dx,side);
         const startX=a-dz*offset,startZ=c+dx*offset;
         let start=null;
-        for(let t=4;t<=len-2;t+=1.5){
+        for(let t=4;t<=len-2;t+=step){
           const x=startX+dx*t,z=startZ+dz*t;
-          const nearest=index.nearest(x,z,true);
-          const clear=t<len-4 && Math.hypot(x,z)<525 && !index.hit(x,z,.35)
-            && (!nearest || nearest.r===road || nearest.d>nearest.r.width/2+.88);
+          const clear=t<len-4 && open(x,z,road);
           if(clear && start===null) start=t;
           if(!clear && start!==null){
-            const distance=t-1.5-start;
+            const distance=t-step-start;
             if(distance>=10) spans.push({x:startX+dx*start,z:startZ+dz*start,dx,dz,distance,y:mainStreet(road,a,c)?.095:-.02});
             start=null;
           }
@@ -263,6 +267,12 @@ export function addWalkers(scene,roads,index) {
       }
     }
   }
+  return spans;
+}
+
+// A small persistent pool keeps rigs and skeleton textures out of the frame allocation path.
+export function addWalkers(scene,roads,index) {
+  const spans=sidewalkSpans(roads,index);
   const pool=[];
   for(let i=1;i<=5;i++){
     const model=createWalker(i);

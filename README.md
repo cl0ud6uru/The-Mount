@@ -57,6 +57,8 @@ The block across from Gallant Fox includes the florist and coffee patio, Grace o
 
 Follow West Street to Water Street to see the apartment courtyard and playground through the open breezeways. Head up North Bardstown to **Stout’s** for the mower display, stepped shopfront and lumber shed. The service drive loops around the store and comes back out near Precision Auto Body.
 
+Look for the three dormers beside the shared drive on West Street. On Snapp Street at Evans Lane, a pair of dormers tops the brick house with a side porch. Follow Old Mill Road to Branham Way for the houses and garages around the bend.
+
 ![Stout’s Building Center from North Bardstown Road](docs/stouts.png)
 
 Search for **Shelter Insurance** to visit the porch on Snapp Street. During the Christmas event, look for a wreath above the doormat and garlands between the white posts. Follow Snapp toward **East Bullitt Animal Clinic** and look across the intersection for the [two-story brick frontage with an arched timber canopy](docs/snapp-street.jpg).
@@ -161,7 +163,7 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,562 building models including a narrow edge buffer. 6,594 have height estimates and 7,301 have roof colors based on aerial imagery or local references.
+- 7,561 building models including a narrow edge buffer. 6,594 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
 - 194 named destinations plus street search, 30,495 tree and shrub placements, including 1,285 additional estimates, local traffic, pedestrians and signals.
 

@@ -16,6 +16,11 @@ import {checkChristmas} from './christmas-checks.mjs'
 import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRegulars.js'
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
+import {sidewalkSpans} from '../pedestrian.js'
+import {hitsTrafficCar} from '../vehicleContact.js'
+import {localParking} from '../business/grounds.js'
+import {vacant} from '../business/occupancy.js'
+import {dunkinPoliceParking} from '../policeSites.js'
 import {checkSites} from './site-checks.mjs'
 import {checkVillage} from './village-checks.mjs'
 import {checkOaks} from './oaks-checks.mjs'
@@ -80,6 +85,26 @@ checkChristmas(index,roads)
     assert(road.d>road.r.width/2+3,'Dairy Queen regular too close to a drive lane')
     assert(!index.hit(x,z,.35),'Dairy Queen regular overlaps scenery')
   }
+}
+// Check the full walk between startup probes for posts and overhanging bumpers.
+{
+  const spans=sidewalkSpans(roads,index)
+  assert(spans.length>=250,'Too few usable sidewalk sections')
+  const stalls=[...read('parking').filter(p=>!vacant(...p)),...localParking,...curbParking,...dunkinPoliceParking]
+    .map(([x,z,a])=>({x,z,dx:Math.sin(a),dz:Math.cos(a)}))
+  for(const {x,z,dx,dz,distance} of spans){
+    const cars=stalls.filter(c=>{
+      const t=Math.min(distance,Math.max(0,(c.x-x)*dx+(c.z-z)*dz))
+      return (c.x-x-t*dx)**2+(c.z-z-t*dz)**2<16
+    })
+    const n=Math.ceil(distance/.08)
+    for(let i=0;i<=n;i++){
+      const t=i*distance/n,u=x+t*dx,v=z+t*dz
+      if(index.hit(u,v,.35)||cars.some(c=>hitsTrafficCar(c,u,v,.35,2.58)))
+        assert.fail('Walker path blocked at '+[u,v])
+    }
+  }
+  console.log('Checked',spans.length,'sidewalk sections for scenery and parked cars.')
 }
 // The tabby stays on its own collision-free parking lot loop.
 for(let t=0;t<catLoopSeconds;t+=.04){

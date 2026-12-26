@@ -322,6 +322,9 @@ function parkCars(roads,parking,spaces,style) {
     if(score<0){dx=-dx;dz=-dz;}
     const vehicle=style();
     if(vacant(x,z,angle))continue;
+    // Facing stalls on the narrow Snapp Street exit need shorter cars.
+    // Keep the seeded paint and both random draws for every space.
+    if(x>=160&&x<=181&&z>=-1&&z<=23&&(angle===1.1012||angle===1.07859))vehicle.kind=0;
     // One dark sedan at the Jungle fence, leaving both ends of the lot open.
     if(isCourtStall(x,z,angle)){
       if(x!==-210.01)continue;
