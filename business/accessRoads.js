@@ -7,6 +7,11 @@ export function alignServiceRoads(road){
   const p=road.p,first=p[0].join(),last=p.at(-1).join()
   let path
   switch(first+' '+last){
+    // Water Street. Keep the bank junction, then center the dead end
+    // between both rows of perpendicular parking.
+    case '72.51,152.57 100.29,200.69':
+      path=[p[0],p[1],[113.31,181.59],[102.78,202.13]]
+      break
     // ValuMarket. Thread the two diagonal aisles between the painted rows.
     case '535.19,-413.17 477.71,-312.46':
       path=[p[0],[510.17,-374.23],[480.89,-324.73],p[1]]

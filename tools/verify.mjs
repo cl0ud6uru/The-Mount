@@ -135,7 +135,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,193)
+assert.equal(places.length,194)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {

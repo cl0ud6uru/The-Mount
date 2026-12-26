@@ -67,6 +67,10 @@ From Lloyd House, follow East Street past the red doors and arched windows to Co
 
 ![The red doors and arched windows at the East Street bend](docs/east-street-winter.jpg)
 
+Search for **Community Ministries** or **275 Snapp** to stop on Snapp Street. Walk around the brick wing to the covered entrance beside the parking lot. The drive through to Evans Lane passes a small building with a green metal roof.
+
+Follow Old Mill Road toward Branham Way to see the front galleries, detached garages and driveways on both sides of the bend. The service yard near College Street has an open garage bay you can park in. On Water Street, the lane behind the bank runs between two rows of parked cars.
+
 ## Sissy’s Tacos
 
 Press **M**, search for **Sissys Tacos** and choose **Fast travel**. Press **F** to walk up to the red trailer at 580 North Bardstown Road. The umbrella tables and giraffe are to the left. Follow the driveway on the right to reach the covered picnic area, flamingo and pineapple.
@@ -157,9 +161,9 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,562 building models including a narrow edge buffer. 6,593 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
+- 7,562 building models including a narrow edge buffer. 6,594 have height estimates and 7,301 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 193 named destinations plus street search, 30,494 tree and shrub placements, including 1,284 additional estimates, local traffic, pedestrians and signals.
+- 194 named destinations plus street search, 30,495 tree and shrub placements, including 1,285 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -173,9 +177,9 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 193 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 194 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
-For optional touch and graphics recovery checks, run `node tools/mobile-smoke.cjs` with Playwright and Chromium installed. It exercises two-finger controls, walking, rotation and WebGL loss during a drive and with the map open.
+For optional touch and graphics recovery checks, run `node tools/mobile-smoke.cjs` with Playwright and Chromium installed. It exercises two-finger controls, walking, rotation and WebGL loss during a drive and with the map open. Run `node tools/mobile-wake.cjs` to check returning from the background, a failed redraw and manual reload. It simulates browser visibility and history events and uses the WebGL context loss extension.
 
 ## Credits
 

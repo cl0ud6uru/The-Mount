@@ -8,6 +8,7 @@ import {rectangle,shift} from './business/kit.js'
 import {snappShop,snappWing} from './westStreet.js'
 
 const corrections=new Map([
+  [133.79,['Mount Washington Community Ministries','civic']],
   [340.55,['East Bullitt Animal Clinic','civic']],
   [428.83,['Shelter Insurance','shop']],
   [246.65,[undefined,'shop']],

@@ -22,7 +22,7 @@ const uprights=[[-3.39,-2.89],[-3.39,0],[-3.39,2.89],[3.39,-2.89],[3.39,0],[3.39
 const supports=[[11.59,-4.25],[11.59,1.265],[11.59,6.851]]
 // The timber screens are visible behind the parking court and the shelter.
 // Model the visible runs and leave the rest of the lot boundary open.
-const screens=[[-15.82,-12.38,13.85,.129,0],[22.34,15.25,28.52,.129,-turn]]
+const screens=[[-15.82,-12.38,13.85,.129,0],[22.34,20.33,18.36,.129,-turn]]
 
 function shutter(m,x,h,near){
   // Three narrow, open-backed black boards with two horizontal braces.

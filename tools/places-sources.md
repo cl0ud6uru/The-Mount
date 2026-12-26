@@ -11,6 +11,7 @@ The places index combines a selection of known public destinations, street-level
 - Architectural references for Lloyd House and Zack Stansbury House, https://commons.wikimedia.org/wiki/File:Lloyd_house.jpg and https://commons.wikimedia.org/wiki/File:Zack_Stansbury_House.jpg
 - [Shelter Insurance at 490 Snapp Street](https://www.shelterinsurance.com/CA/agent/EWALES) and the [September 2024 porch view](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.0484529,-85.5400114&heading=202.6&pitch=0&fov=90).
 - East Bullitt Animal Clinic uses the [December 2024 name on the building](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=38.0490979,-85.5408366&heading=304.3&pitch=0&fov=77) at Old Mill Road and Snapp Street. The game depicts the location at that time.
+- Mount Washington Community Ministries at 275 Snapp Street appears in the [United Way 211 directory](https://uwbg211.org/search/3fef1840-8494-5086-87c5-b943485482e7) and [Southeast Christian Church volunteer listing](https://southeast.servicereef.com/events/southeast/clean-and-prep-mt-washington-community-ministries). The map uses the public driveway on Snapp Street.
 
 The original photographs and aerial imagery are not included in the game.
 

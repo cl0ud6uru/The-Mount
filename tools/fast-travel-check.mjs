@@ -11,6 +11,27 @@ import places from '../data/places.json' with {type:'json'}
 import parking from '../data/parking.json' with {type:'json'}
 
 const index=worldIndex(roads,buildings,trees)
+// The nearest point is at the end of Newman Way. A six-metre fallback
+// beyond it can land on grass if traffic occupies the first slot.
+{
+  const park=places[10]
+  assert.equal(park.name,'PLG Skatepark')
+  const [x,z,tx,tz]=park.front
+  assert.deepEqual([tx,tz],[park.x,park.z])
+  const h=index.nearest(x,z,true)
+  assert.equal(h.r.name,'Newman Way')
+  for(const dir of [-1,1]){
+    const bias=dir*laneBias(h.r,h.x,h.z,h.dx*dir)
+    for(const t of [0,-6,6]){
+      const u=h.x+h.dx*t-h.dz*bias,v=h.z+h.dz*t+h.dx*bias
+      for(const offset of [-1.43,1.43]){
+        const lane=index.nearest(u+h.dx*offset,v+h.dz*offset,true)
+        assert(lane.r===h.r&&lane.d+.92<h.r.width/2,'Skatepark arrival crosses the verge')
+      }
+      assert(carDiscsClear(u,v,Math.atan2(h.dx,h.dz),index.hit))
+    }
+  }
+}
 const critter='Critter Connection',bullitt='Bullitt Automotive Care',spalding='Spalding Mattress Plus'
 // These curbside stops are close enough that a moving vehicle remains in
 // the simulation across both jumps. It can be clear at arrival yet too

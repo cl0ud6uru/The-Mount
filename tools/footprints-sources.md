@@ -25,3 +25,14 @@ Run from the project root with Python 3, numpy, scipy, Pillow, shapely 2.x and p
 ## Downtown refinements
 
 For the central square kilometer run `python tools/footprints-downtown-fetch.py` and then `python tools/footprints-downtown.py` after the other steps. The second script requires opencv-python-headless. It aggregates KyFromAbove's three-inch imagery, records manually surveyed parking rows and street-tree locations, and produces an indexed surface mask. The 4096-square mask represents approximately 24 cm per texel. It contains material classes for grass, asphalt, concrete, and brick, plus a measure of distance to their edges. Asphalt grain, cracks, expansion joints, mortar, and grass details are synthesized in the ground shader. Individual species, tree heights, and lot occupancy are approximations.
+
+## Downtown approaches and the Old Mill bend
+
+The Commonwealth of Kentucky’s [KyFromAbove](https://kyfromabove.ky.gov/) Phase 3 three-inch orthophotography informed the 28 exterior models and one cleared lot in this pass. The [open data registry](https://registry.opendata.aws/kyfromabove/) lists the data as public domain with attribution. The project used the Kentucky Raster Image Server on December 25, 2026. The five north-up 275 m squares start at local coordinates (0, −125), (0, 150), (0, 425), (275, 0) and (275, 275). The geographic database and its Overture, Microsoft and OpenStreetMap attribution are described above. The game contains original geometry and materials. The aerials remain outside the game.
+
+- On Evans Lane the newer aerial shows open ground and a concrete strip in place of an older FEMA outline. A stepped roof and its apron northeast of the green gable are missing from the footprint records. The new model leaves room for the neighboring drive and shortens a fence that would cross the roof.
+- At Community Ministries the L-shaped footprint includes a covered side bay. The model keeps a passage under it with a walk to both doors. The stencil, stripes and side approach are gameplay estimates. The neighboring parking rows retain their existing markings and parked cars.
+- On Water Street and West Street the roof axes, gravel margins, drive entrances and separate pads follow the state survey. The dead end behind the bank now passes between the parking rows. Two more Jasper Court lots have individual roof and entry layouts.
+- Along Old Mill Road, Branham Way, South Bardstown, Dooley and Porter, roof planes, setbacks and paved connections distinguish the homes, sheds and service entrances. At the yard near College Street, the three footprints follow the survey around the service loop.
+
+An overhead view can establish roof edges and many surface transitions. The exterior elevations, window and doorway layout, trim, signs, loading bays, landscaping, screened areas and uses of unnamed structures are estimates for the game.

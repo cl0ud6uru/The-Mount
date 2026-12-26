@@ -7,6 +7,7 @@ import parking from '../data/parking.json' with {type:'json'}
 // Follow the actual road graph, including the connecting pieces before
 // and after the bank canopy. The hand-authored site paths test other bays.
 const drives=[
+  ['Water Street parking',[72.51,152.57],[102.78,202.13]],
   ['McFarland side drive',[235.88,224.23],[254.45,186.46]],
   ['McFarland approach',[210.1,263.82],[216.69,251.77]],
   ['Old Mill annex',[210.88,326.98],[229.67,388.41]],

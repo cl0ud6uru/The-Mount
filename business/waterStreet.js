@@ -3,6 +3,7 @@
 import {shift,turn,iron,steel,black,slate,panel,courses,rail,shrub} from './kit.js'
 import {sculpture} from '../sissyPatio.js'
 import {surface} from '../pavement.js'
+import {waterHouse} from './waterHouse.js'
 
 const trim=0xeeeae0,clapboard=0xc4b89c,brick=67,clay=0xe3e0dc
 const cement=0xb8ad98,wood=0x855c40,roof=0x535463
@@ -415,4 +416,4 @@ const corner={
     walk(7.327,-6.349,1.321,1.733)
   }
 }
-export const waterStreet=[waterWing,gardenWing,westWing,corner]
+export const waterStreet=[waterWing,gardenWing,westWing,corner,waterHouse]

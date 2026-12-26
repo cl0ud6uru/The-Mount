@@ -20,6 +20,19 @@ import {stouts} from './stouts.js'
 import {healthcare} from './healthcare.js'
 import {insurance} from './insurance.js'
 import {crossroadsChurch} from './crossroadsChurch.js'
+import {jasperHomes} from './jasperHomes.js'
+import {westDormer} from './westDormer.js'
+import {westSouth} from './westSouth.js'
+import {millWest} from './millWest.js'
+import {millEast} from './millEast.js'
+import {southLots} from './southLots.js'
+import {evansClearing} from './evansClearing.js'
+import {evansStore} from './evansStore.js'
+import {evansGreen} from './evansGreen.js'
+import {snappMinistries} from './snappMinistries.js'
+import {collegeYard} from './collegeYard.js'
+import {millBend} from './millBend.js'
+import {dooleyBend} from './dooleyBend.js'
 import {waterStreet} from './waterStreet.js'
 import {flatlick} from './flatlick.js'
 import {eastbrookeStation} from './eastbrookeStation.js'
@@ -91,6 +104,19 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...tractorSupply,
   ...eastbrookeStation,
   ...flatlick,
+  ...jasperHomes,
+  ...westDormer,
+  ...westSouth,
+  ...millWest,
+  ...millEast,
+  ...southLots,
+  ...evansClearing,
+  ...evansStore,
+  ...evansGreen,
+  ...snappMinistries,
+  ...collegeYard,
+  ...millBend,
+  ...dooleyBend,
   ...waterStreet,
   ...crossroadsChurch,
   ...insurance,

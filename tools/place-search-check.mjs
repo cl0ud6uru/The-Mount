@@ -19,6 +19,7 @@ assert.equal(searchPlaces(places,'police station')[0],landmarks[30])
 assert.equal(searchPlaces(places,'Landis Lane trailer park')[0].name,'Live Oaks')
 assert.equal(searchPlaces(places,'trailer park').length,1)
 for(const [query,name] of [
+  ...['Mt. Washington Community Ministries','Food pantry','275 Snapp'].map(q=>[q,'Mount Washington Community Ministries']),
   ['12 Oaks','Twelve Oaks'],
   ['Shelter Insurance','Shelter Insurance'],
   ['East Bullitt Animal Clinic','East Bullitt Animal Clinic']

@@ -44,13 +44,13 @@ import {touchSteer,touchSpeed,touchWalk} from './touchMotion.js'
 
 const $=id=>document.getElementById(id)
 $('retryGame').onclick=()=>location.reload()
-let toastTimer
+let toastTimer,graphics
 function toast(text){
   clearTimeout(toastTimer);$('toast').textContent=text;$('toast').hidden=false
   toastTimer=setTimeout(()=>$('toast').hidden=true,2200)
 }
 async function init(){
-  let graphics,started=false,last
+  let started=false,last
   async function step(n){
     $('progress').value=n
     await new Promise(resolve=>requestAnimationFrame(resolve))
@@ -93,13 +93,14 @@ async function init(){
   // so an orientation change cannot erase a freshly rendered scene.
   function resize(){pendingResize=true}
   size();addEventListener('resize',resize)
-  addEventListener('pageshow',event=>{if(event.persisted)resize()})
-  document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden){
-      last=performance.now()
-      resize()
-    }
-  })
+  function onVisible(){
+    if(document.hidden)return
+    last=performance.now()
+    resize()
+    graphics.onVisible()
+  }
+  addEventListener('pageshow',event=>{if(event.persisted)onVisible()})
+  document.addEventListener('visibilitychange',onVisible)
   const sky=atmosphere(scene,renderer)
   function setQuality(low){
     performanceMode=low
@@ -225,7 +226,7 @@ async function init(){
     // A neighborhood gateway has a preferred direction of travel. Arrive
     // between its piers facing into the neighborhood, even after a U-turn.
     const heading=inbound?Math.atan2(nearX-targetX,nearZ-targetZ):player.a
-    let spot,guard=look
+    let spot
     for(const main of [true,false]){
       const near=index.nearest(nearX,nearZ,main)
       if(main&&near.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
@@ -237,14 +238,15 @@ async function init(){
         const u=clamp(h.x-h.dz*bias+h.dx*t,-2990,2990),v=clamp(h.z+h.dx*bias+h.dz*t,-3290,2990)
         if(canPlace(u,v,angle)){
           spot={x:u,z:v,a:angle}
-          guard ||= h.turnaround
           break
         }
       }
       if(spot)break
     }
     Object.assign(player,spot||startingPose,{onFoot:false,speed:0})
-    if(guard)traffic.arrive(player)
+    // Return to road can also put the car directly in front of traffic
+    // with too little room to brake, even a few metres from the old pose.
+    traffic.arrive(player)
     car.position.set(player.x,.03,player.z);car.rotation.set(0,player.a,0)
     drag=pitch=steering=slip=0;camAngle=player.a
     if(look&&Math.hypot(player.x-x,player.z-z)>8){
@@ -333,6 +335,7 @@ async function init(){
     onInterrupt:()=>{keys.clear();orbit.clear()}
   })
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!state)screen('pause')})
+  addEventListener('pagehide',event=>{if(event.persisted&&!state)screen('pause')})
   const orbit=bindCameraOrbit(renderer.domElement,window,(x,y)=>{
     const dx=x*.006
     if(player.onFoot){player.a+=dx;camAngle+=dx}
@@ -457,6 +460,9 @@ async function init(){
 }
 init().catch(e=>{
   console.error(e)
+  // A late context restore cannot resume a rejected startup.
+  graphics?.dispose()
+  $('loading').hidden=false
   $('progress').hidden=true
   $('loading').querySelector('span').textContent=/WebGL/i.test(e.message)
     ?'Graphics unavailable. This game needs WebGL 2. Close other tabs and try again.'

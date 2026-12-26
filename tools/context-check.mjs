@@ -91,7 +91,32 @@ try{
   fail=false
   restore()
   assert(loading.hidden&&!graphics.lost)
-  console.log('WebGL recovery passed startup, repeated loss, pause, map, delayed and failed restore')
+
+  // Unlock must exercise the guarded upload, even across repeated losses.
+  canvas.ownerDocument={hidden:true}
+  const before=drawn
+  lose();restore()
+  assert(graphics.lost&&!loading.hidden&&drawn===before)
+  canvas.ownerDocument.hidden=false
+  graphics.onVisible();graphics.onVisible()
+  assert(!graphics.lost&&loading.hidden&&drawn===before+1)
+  canvas.ownerDocument.hidden=true
+  lose();restore()
+  lose()
+  canvas.ownerDocument.hidden=false
+  graphics.onVisible()
+  assert(graphics.lost&&drawn===before+1&&timers.size===1)
+  restore()
+  assert(!graphics.lost&&drawn===before+2)
+
+  // A startup exception has already shown its final retry button.
+  lose()
+  graphics.dispose()
+  button.hidden=false;label.textContent='Startup failed'
+  restore();graphics.onVisible()
+  assert(!button.hidden&&!loading.hidden&&label.textContent==='Startup failed')
+  assert.equal(timers.size,0)
+  console.log('WebGL recovery passed startup, repeated loss, pause, map, unlock and failed restore')
 }finally{
   Object.assign(globalThis,original)
 }
