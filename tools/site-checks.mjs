@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {sites,siteFrame} from '../business/index.js'
-import {localParking} from '../business/grounds.js'
+import {localParking,sitePaving} from '../business/grounds.js'
 import {vacant} from '../business/occupancy.js'
 import {shift} from '../business/kit.js'
 import {hitsTrafficCar,carDiscsClear} from '../vehicleContact.js'
@@ -243,6 +243,16 @@ const paths=[
   [632.14,[[17,-25],[1,-25],[-5,-17],[-8.6,-10],[-8.6,10],[-5,17],[-2,21],[16,22]]]
 ]
 export function checkSites(index,town){
+  // sitePaving spreads the corners into the renderer. An extra point would
+  // displace the heights and put non-finite vertices in a whole street tile.
+  sitePaving(()=>{},(...args)=>{
+    const points=args.slice(0,-3),[h,color,finish]=args.slice(-3)
+    const where='paving at '+points[0]
+    assert.equal(points.length,4,where)
+    for(const p of points)assert(p.length===2&&p.every(Number.isFinite),where)
+    assert(Number.isFinite(h)||(Array.isArray(h)&&h.length===4&&h.every(Number.isFinite)),where)
+    assert(Number.isFinite(color)&&(finish===undefined||Number.isFinite(finish)),where)
+  })
   const mapped=site=>town.find(b=>b.x===site.x&&b.z===site.z)
   const seen=new Set()
   for(const site of sites){

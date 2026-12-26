@@ -57,7 +57,11 @@ The block across from Gallant Fox includes the florist and coffee patio, Grace o
 
 Follow West Street to Water Street to see the apartment courtyard and playground through the open breezeways. Head up North Bardstown to **Stout’s** for the mower display, stepped shopfront and lumber shed. The service drive loops around the store and comes back out near Precision Auto Body.
 
-Look for the three dormers beside the shared drive on West Street. On Snapp Street at Evans Lane, a pair of dormers tops the brick house with a side porch. Follow Old Mill Road to Branham Way for the houses and garages around the bend.
+Look for the three dormers beside the shared drive on West Street. On Snapp Street at Evans Lane, a pair of dormers tops the brick house with a side porch. Follow Old Mill Road toward Justin Trace to see the side drives and garages. On Branham Way, look for a brick house with two dormers beside a fenced patio. The bend leads to the stepped houses on Sunnyside Drive.
+
+From Evans Lane, turn onto **Lloyd Court**. Follow the light blue roof and green shutters to the red-roofed workshop at the end. Back on Evans Lane, look for the wide service yard across from the two brick ranch houses. On the West Street bend, a gravel drive leads to two pale metal roofs.
+
+Continue north on **Evans Lane** to the loop drive at the brick house with three dormers. Across the lane, try the open garage behind the brick house or turn onto **Meadowview Drive**. Look for the basketball hoop, curved front walk and blue-roofed workshop. Beyond them, a carport opens beside the house with the low gray roof.
 
 ![Stout’s Building Center from North Bardstown Road](docs/stouts.png)
 
@@ -163,9 +167,9 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,561 building models including a narrow edge buffer. 6,594 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
+- 7,559 building models including a narrow edge buffer. 6,596 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 194 named destinations plus street search, 30,495 tree and shrub placements, including 1,285 additional estimates, local traffic, pedestrians and signals.
+- 194 named destinations plus street search, 30,500 tree and shrub placements, including 1,290 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 

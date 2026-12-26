@@ -41,7 +41,37 @@ import {snappEast} from './snappEast.js'
 import {bardstownCourt} from './bardstownCourt.js'
 import {oldMillLane} from './oldMillLane.js'
 import {collegeNorth} from './collegeNorth.js'
+import {evansNorth} from './evansNorth.js'
+import {evansLoop} from './evansLoop.js'
+import {branhamBend} from './branhamBend.js'
+import {millRise} from './millRise.js'
+import {oldMillGreen} from './oldMillGreen.js'
+import {sunnysideWest} from './sunnysideWest.js'
+import {millTerrace} from './millTerrace.js'
+import {branhamWest} from './branhamWest.js'
+import {sunnysideCourt} from './sunnysideCourt.js'
+import {westLane} from './westLane.js'
+import {millSpur} from './millSpur.js'
+import {hilltopSide} from './hilltopSide.js'
+import {porterCourt} from './porterCourt.js'
 import {waterStreet} from './waterStreet.js'
+import {evansFront} from './evansFront.js'
+import {evansRear} from './evansRear.js'
+import {evansRow} from './evansRow.js'
+import {lloydCourt} from './lloydCourt.js'
+import {lloydSouth} from './lloydSouth.js'
+import {lloydBend} from './lloydBend.js'
+import {millYard} from './millYard.js'
+import {westLot} from './westLot.js'
+import {evansUpper} from './evansUpper.js'
+import {evansGables} from './evansGables.js'
+import {evansDrive} from './evansDrive.js'
+import {evansArc} from './evansArc.js'
+import {meadowEntry} from './meadowEntry.js'
+import {meadowTerrace} from './meadowTerrace.js'
+import {meadowWest} from './meadowWest.js'
+import {meadowGarage} from './meadowGarage.js'
+import {evansShed} from './evansShed.js'
 import {flatlick} from './flatlick.js'
 import {eastbrookeStation} from './eastbrookeStation.js'
 import {tractorSupply} from './tractorSupply.js'
@@ -133,7 +163,37 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...bardstownCourt,
   ...oldMillLane,
   ...collegeNorth,
+  ...evansNorth,
+  ...evansLoop,
+  ...branhamBend,
+  ...millRise,
+  ...oldMillGreen,
+  ...sunnysideWest,
+  ...millTerrace,
+  ...branhamWest,
+  ...sunnysideCourt,
+  ...westLane,
+  ...millSpur,
+  ...hilltopSide,
+  ...porterCourt,
   ...waterStreet,
+  ...evansFront,
+  ...evansRear,
+  ...evansRow,
+  ...lloydCourt,
+  ...lloydSouth,
+  ...lloydBend,
+  ...millYard,
+  ...westLot,
+  ...evansUpper,
+  ...evansGables,
+  ...evansDrive,
+  ...evansArc,
+  ...meadowEntry,
+  ...meadowTerrace,
+  ...meadowWest,
+  ...meadowGarage,
+  ...evansShed,
   ...crossroadsChurch,
   ...insurance,
   ...healthcare,

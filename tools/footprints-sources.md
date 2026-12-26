@@ -45,3 +45,43 @@ The next 23 models use the same five Commonwealth of Kentucky KyFromAbove Phase 
 - On West Street a common gravel approach leads to the metal roof and the house with three dormers. The corner building has a hipped roof. The shop on North Bardstown Road has a rear gravel court and a small shed with a crosswise ridge.
 - The west side of Old Mill Road has three revised outlines. The pale roof sits about 1.6 m southeast of the old footprint center. The southern house has a 4.51 m ridge in place of the 3.26 m estimate to accommodate one storey and the intersecting roofs. Across the bend on Branham Way, the two garage bays are an interpretation of the paved approach.
 - Near College Street, three loading pads face the gravel yard and a fourth meets the end wall. A side drive branches around the house on the spur. The small detached building faces the lawn.
+
+## Evans Lane, Old Mill and nearby courts
+
+These 13 groups cover 35 buildings and one open patio. The town survey records 32 Microsoft building outlines, three OpenStreetMap outlines and one FEMA outline. All five Commonwealth of Kentucky KyFromAbove Phase 3 tiles described above informed the work. The models use original geometry. The survey images remain outside the build.
+
+- On Evans Lane, the long brick front has a lower roof at one end. A second footprint follows the stepped eaves in the newer survey. A pair of smaller roofs face the shared drive.
+- Along Old Mill Road and opposite Justin Trace, the drive between the roofs, covered side entry, recessed front wing, decks and separate garages break up the three groups of buildings.
+- On Branham Way, the roof over the two wings encloses an open court. Farther west, the FEMA outline at (118.62, 527.31) coincides with a paved yard beside the house. The model keeps the gate open and removes the old collision block. Two trees stand along the southern lot.
+- At the west end of Sunnyside Drive, three houses have different setbacks and aprons. The center house has a recessed wing, a pair of gables and a tree beside the approach.
+- Farther along Sunnyside Drive, a concrete drive wraps around the L-shaped house to an outbuilding with a pale roof. The approach across the front lawn remains unpaved. The narrow house on the bend leaves the neighboring garage drive open.
+- On West Street a walk crosses the lawn to a covered entrance. The two parking areas leave a verge around the utility pole. On the Old Mill spur, a gravel bend connects the long building to the existing drive. Its walls sit 0.83 m off the footprint center to follow the eaves.
+- In the court east of Hilltop Drive, a lower roof section extends over the rear corner. Behind the Evans Lane houses, the folded roof faces the shared gravel drive. Its 4.27 m ridge height is an estimate. The adjoining survey below covers the brown roof at (115.38, −118.30).
+- The pale roof ridge runs nearly perpendicular to Porter Street. The adjoining court stays open to both Porter Street and North Bardstown Road. The model interprets a white object along the west wall as a parked trailer.
+
+Roof outlines, colors and paving follow the available overhead evidence. Roof pitches, wall heights, windows, doors, building uses, parking markings, porch and fence details, landscaping and the round feature in the yard are estimates. The approach tests add 56 driving paths and 67 walks.
+
+## Evans Lane, Lloyd Court and the West Street bend
+
+The additional nine groups use 25 Microsoft, two OpenStreetMap and one FEMA outline. Twenty-five sites have custom exterior models. The remaining three represent open ground. The geographic source records keep their original identifiers.
+
+The [Commonwealth of Kentucky, KyFromAbove](https://kyfromabove.ky.gov/) supplied Phase 3 three-inch orthophotography and [March 2024 oblique views](https://kygeonet.ky.gov/catalogexplorer/?lat=38.051171&lon=-85.542607) from four directions. The frames are Bwd_7044_41574, Fwd_7044_41561, Left_7042_42055 and Left_7045_41194. The estimates of roof height above local ground use 2023 Phase 2 lidar returns and the bare-earth elevation model for tile N091E241. The [public data registry](https://registry.opendata.aws/kyfromabove/) lists the attribution terms. Only the original game geometry and existing materials go into the game.
+
+- On Evans Lane, three small houses share approaches with the garages behind them. The red carport is open between its supports. The next houses have a wide veranda, a cross gable and a common drive. North of Lloyd Court, the two brick houses have side-facing garage doors. The longer concrete drive serves a detached garage as well.
+- At the service yard, the low west end steps up to the long metal roof. The older outline at (136.92, −214.83) falls on open paving. The map and collision model leave this part of the court open.
+- On Lloyd Court, the road bends past a light metal roof and a detached garage to a small hipped house and a red-roofed workshop. Across the street a deck and a covered pool sit behind a dormered house. The stop sign at Evans Lane stands clear of both walks.
+- On West Street, the two bright roofs face a shared gravel apron. The older outlines at (300.94, −140.46) and (326.04, −130.58) fall on grass. Both areas remain passable.
+
+The game uses level ground. Heights, wall and trim colors, entrances, window patterns, rear wings, fences, planting, pool details and building uses are interpretations, especially beneath tree cover. The approach tests for these groups cover 36 driving paths and 59 walks.
+
+## North Evans Lane and Meadowview Drive
+
+Eight additional groups cover 27 modeled sites and a cleared lot. They use 23 Microsoft outlines, one OpenStreetMap outline and one FEMA outline. Three more roofs are visible in the state survey. The workshop, the small red roof nearby and the gambrel shed behind Evans Lane have their own game footprints. The obsolete outline at (246.49, −329.17) is open ground.
+
+The sources are the same four March 2024 obliques listed above, 2024 Phase 3 three-inch orthophotography and the 2023 Phase 2 lidar and ground model for N091E241 from the [Commonwealth of Kentucky, KyFromAbove](https://kyfromabove.ky.gov/). The [data registry](https://registry.opendata.aws/kyfromabove/) describes the source and attribution. The game contains original geometry and uses its existing textures.
+
+- On Evans Lane, follow the carport on white posts and the glazed rear room to the loop drive. Three dormers face the loop. The much shallower roof behind them slopes down to a two-story rear wall. The detached garage faces the drive.
+- Opposite, a short covered passage connects the gray roofs near Meadowview. A curved walk reaches the white rails at the side entrance. The longer driveway up Evans leads into a single open garage bay with a separate side entrance.
+- On Meadowview, the garage court leads to a blue metal roof. Farther along the street a low brick wall separates the terrace from a double garage. Across the street a drive runs between the porch and the outer row of carport posts. The service shed behind First Christian faces the parking lot.
+
+The lidar estimates describe roof height above local ground. Glazing, siding, shutters, doors, planting, garden structures, exact pavement edges and details screened by foliage are estimates. The new tests include 31 driving paths and 54 walks. The pavement check verifies each group of four corners and its heights before rendering.

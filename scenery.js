@@ -19,6 +19,24 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // The Evans and Meadowview service yards and entrances.
+  ['245.85,-396.24',[239.015,-398.551,5.7,0]],
+  // Keep the Evans Lane and Lloyd Court driveways and paths open.
+  ['129.88,-111.08',[131.35,-113.03,5.62,1]],
+  ['148.19,-133.54',[151.37,-138.39,14.8,1]],
+  ['105.96,-137.94',[105.52,-146.37,14.8,0]],
+  ['161.13,-166.26',[160.31,-158.52,12.8,0]],
+  ['133.06,-162.35',[131.67,-155.13,12.1,0]],
+  ['167.48,-157.23',[158.17,-149.65,15.3,0]],
+  ['170.17,-183.59',[175.04,-180.99,9.8,0]],
+  ['277.34,-138.92',[280.7,-137.98,8.7,0]],
+  ['214.36,-186.04',[213.45,-190.41,10,0]],
+  ['212.4,-178.22',[208.84,-175.79,9.4,0]],
+  ['198.97,-226.56',[196.48,-224.48,9.9,0]],
+  // Give the Old Mill and Evans Lane approaches room beside the trees.
+  ['229.98,460.45',[228.09,459.52,9.4,0,0.8]],
+  ['248.54,458.74',[248.54,458.74,7,0,0.65]],
+  ['245.85,472.41',[245.85,472.41,9.2,0,0.6]],
   // Keep trunks clear of the surveyed homes, porches and driveways.
   ['239.75,400.63',[236.87,399.31,7.7,0]],
   // Keep trunks clear of the surveyed homes, porches and driveways.
@@ -147,6 +165,8 @@ export const furniture={
     if(x===337.45&&z===128.82)return [337.89,129.9,...stop.slice(2)]
     if(x===352.28&&z===125.98)return [353.17,125.65,...stop.slice(2)]
     if(x===296.67&&z===-16.38)return [294.35,-16.04,...stop.slice(2)]
+    // Put the sign on the grass beyond both walks at the Lloyd Court corner.
+    if(x===178.5&&z===-152.49)return [181.16,-153.28,...stop.slice(2)]
     return stop
   }),
   lamps:[
