@@ -7,11 +7,16 @@ import {islands,cedarFork} from './business/oaks/islands.js'
 
 // The older bin estimates fall on the garage aprons, Allure's gravel
 // bed and the cleared lot at Snapp. Leave the mapped extract intact.
-const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41','1817.08,-0.1'])
+const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41','1817.08,-0.1',
+  // Keep the East walk, office windows and Dooley aprons clear.
+  '353.55,336.16','385.2,46.55','428.47,176.39','414.06,192.23'])
 const bins=detail.bins.filter(([x,z])=>!removedBins.has(x+','+z))
+  // The chapel bin belongs in the service lane, clear of the porch bench.
+  .map(p=>p[0]===254.96&&p[1]===194.65?[235.61,210.9,1.1672,1]:p)
 // These lots use the shared cabinets on Black Oak and the three-box
 // stand on Woodpointe in place of single roadside mailboxes.
 const singleMailboxes=detail.boxes.filter(([x,z])=>!(x===-1149.27&&z===-1659.11||x===-630.81&&z===822.96))
+  .map(p=>p[0]===294.72&&p[1]===96.88?[279.66,89.93,-.44]:p)
 
 // Existing poles on Shawnee, Cherokee and the residential stretch of Village
 // Lane. The masonry entrance has its own pair of globes beside Bardstown.
@@ -369,8 +374,10 @@ export function addFeatures(scene, roads, buildings) {
   function mailbox([x,z,angle],index) {
     if(oldVillageMail.has(x+','+z)||oldOaksMail.has(x+','+z))return
     frame(x,z,angle);
-    const painted=index%5===0 ? 0xe5ded0 : index%3===0 ? 0x785840 : iron;
-    const shell=mailColors[index%mailColors.length];
+    const snapp=x===279.66&&z===89.93
+    const painted=snapp ? 0xb9ac94 : x===277.43&&z===10.19 ? 0x332e29 :
+      index%5===0 ? 0xe5ded0 : index%3===0 ? 0x785840 : iron;
+    const shell=snapp ? 0x282928 : mailColors[index%mailColors.length];
     box(0,.549,-.212,.092,1.12,.092,painted);
     box(0,1.021,0,.161,.094,.648,painted);
     box(0,1.169,.033,.251,.209,.523,shell);
@@ -480,11 +487,11 @@ export function addFeatures(scene, roads, buildings) {
     box(side*3.21,9.046,0,.607,.063,.264,aluminum);
     post(side*3.016,9.109,0,.088,.089,iron);
   }
-  function catenary(x,z,u,v,y,sag) {
+  function catenary(x,z,u,v,y,sag,end=y) {
     for(let j=0;j<10;j++) {
       for(let k=j;k<=j+1;k++) {
         const t=k/10;
-        wires.setXYZ(lineCount++,x+t*(u-x),y-4*t*(1-t)*sag,z+t*(v-z));
+        wires.setXYZ(lineCount++,x+t*(u-x),y+t*(end-y)-4*t*(1-t)*sag,z+t*(v-z));
       }
     }
   }
@@ -645,6 +652,7 @@ export function addFeatures(scene, roads, buildings) {
         }
       }
       near(furniture.poles,450,pole);
+      near(furniture.spans,375,span=>catenary(...span));
       near(furniture.lamps,355,lamp);
       near(furniture.stops,280,stop);
       near(furniture.limits,280,speed);

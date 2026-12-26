@@ -5,9 +5,35 @@ import {winter} from '../christmas.js'
 import {addTraffic} from '../traffic.js'
 import {makeSantaSleigh} from '../santaSleigh.js'
 import {carDiscsClear} from '../vehicleContact.js'
+import {sites,siteFrame} from '../business/index.js'
+
+function checkGreenery(){
+  // Check both states even if the machine running the build is outside
+  // the holiday window. Permanent geometry must survive the change.
+  for(const x of [428.83,424.26,414.13,230.36,266.19]){
+    const site=sites.find(s=>s.x===x)
+    function sample(active){
+      winter.value=active
+      let trim=0,base=0
+      const m={
+        place(){},face(){base++},box(){base++},sign(){},
+        winterFace(a,b,c,d){
+          for(const p of [a,b,c,d])if(p)assert(p.every(Number.isFinite),'Bad trim at '+x)
+          trim++
+        }
+      }
+      site.draw(m,siteFrame(site),true)
+      return {trim,base}
+    }
+    const snow=sample(true),clear=sample(false)
+    assert(snow.trim>0&&snow.base>0,'Missing decorated entrance at '+x)
+    assert.deepEqual(clear,{trim:0,base:snow.base})
+  }
+}
 
 export function checkChristmas(index,roads){
   const current=winter.value
+  checkGreenery()
   winter.value=true
   const scene=new Scene(),camera=new PerspectiveCamera(),snow=addSnow(scene)
   const flakes=scene.getObjectByName('Snowfall')

@@ -12,6 +12,10 @@ export function clubhouseApproach(x,z){
 
 export function vacant(x,z,angle){
   if(clubhouseApproach(x,z))return true
+  // A long pickup in the end bay overhangs the turn beside the chapel.
+  if(x===236&&z===228.1)return true
+  // Preserve the Old Mill approach and the access lane behind Jasper Court.
+  if(x===228.3&&z===314.52||x===177.91&&z===4.47)return true
   // Keep the central aisle and walk open in the Village Lane office court.
   if(angle===.2654&&x>=-419.7&&x<=-405.5&&z>=-990&&z<=-986.1)return true
   if(washApproach(x,z,angle))return true

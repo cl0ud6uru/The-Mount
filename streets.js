@@ -14,6 +14,7 @@ import water from './data/water.json' with {type:'json'}
 import {sissyPaving,isCourtStall} from './sissys.js'
 import {sissyNeighborPaving} from './sissyNeighbors.js'
 import {northPaving} from './northBlock.js'
+import {westStreetPaving} from './westStreet.js'
 import {streetMaterial,surface} from './pavement.js'
 
 export function addRoads(scene,roads,parking){
@@ -74,6 +75,12 @@ export function addRoads(scene,roads,parking){
       }
       const downtown=mainStreet(r,(x+x1)*.5,(z+z1)*.5)
       const mill=approach(r,x,z)||approach(r,x1,z1)
+      // The downtown mask breaks up under the trees on the annex approach.
+      // Follow the mapped five-metre lane only as far as the fork.
+      if(service&&x===210.88&&z===326.98){
+        strip(-h,h,-.008,0x837e75,0,l,surface.old)
+        continue
+      }
       if(service&&Math.max(Math.abs(x),Math.abs(z),Math.abs(x1),Math.abs(z1))<448)continue
       if(downtown||mill){
         if(mill){
@@ -84,20 +91,27 @@ export function addRoads(scene,roads,parking){
       }
       const snapp=r.name==='Snapp Street', west=r.name==='West Street'
       const old=west||r.name==='Water Street'
-      const side=!path&&!service&&Math.hypot(x,z)<525
+      const side=!path&&!service&&r.name!=='Jasper Court'&&Math.hypot(x,z)<525
       if(!service&&!path)strip(-h-.22,h+.22,-.018,side?cement:edge)
       if(side)for(const s of [-1,1]){
         // On this block the shop drives and pump apron extend to the road.
         if(r.name==='North Bardstown Road'&&z > -206&&z < -119&&s*(z-z1)>0)continue
         if(snapp){
-          // A narrow verge separates Snapp's brick path from its pale curb.
-          // Break the raised lip at street mouths and driveway crossings.
+          // Snapp's flat gutter continues across the animal clinic ramp.
+          // The raised lip and the brick walk break at the Dooley apron.
           const start=junctions.get(p[i].join()),end=junctions.get(p[i+1].join())
-          const a=start?.n>2?start.w*.5+1:0,b=end?.n>2?l-end.w*.5-1:l
+          const a=s>0&&x===440.43?2.94:start?.n>2?start.w*.5+1:0
+          const b=s>0&&x===408.85?17.4:end?.n>2?l-end.w*.5-1:l
           strip((h-.04)*s,(h+.25)*s,.004,cement,a,b)
-          strip((h+.24)*s,(h+.29)*s,[.004,.004,.083,.083],0x918b81,a,b)
-          strip((h+.29)*s,(h+.44)*s,.083,0xc9bfb1,a,b)
-          strip((h+.44)*s,(h+.46)*s,[.083,.083,-.04,-.04],0xa19786,a,b)
+          const curb=(from,to)=>{
+            strip((h+.24)*s,(h+.29)*s,[.004,.004,.083,.083],0x918b81,from,to)
+            strip((h+.29)*s,(h+.44)*s,.083,0xc9bfb1,from,to)
+            strip((h+.44)*s,(h+.46)*s,[.083,.083,-.04,-.04],0xa19786,from,to)
+          }
+          if(s<0&&x===301.14&&z===105.68){
+            curb(a,6.95)
+            curb(13.18,b)
+          }else curb(a,b)
           if(s>0)strip(h+.92,h+2.48,-.02,0xad7560,a,b,surface.brick)
         }else if(!old){
           strip(h*s,(h+1.92)*s,-.022,cement)
@@ -167,6 +181,7 @@ export function addRoads(scene,roads,parking){
     quad(point(left,0),point(right,0),point(right,depth+slope*right),point(left,depth+slope*left),-.019,0xa29786,surface.old)
   }
   sitePaving(tile,quad)
+  westStreetPaving(tile,quad)
   villageStreets(roads,tile,quad,villageLots)
   paintTurnarounds(tile,quad,surface)
   oaksStreets(roads,tile,quad,oaksLots)

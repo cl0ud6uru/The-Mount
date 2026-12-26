@@ -4,6 +4,11 @@ import {liveOaksEntry} from './liveOaksEntry.js'
 import {liveOaks} from './liveOaks.js'
 import {policeStation} from './policeStation.js'
 import {eastStreet} from './eastStreet.js'
+import {oldMillSouth} from './oldMillSouth.js'
+import {oldMillCorner} from './oldMillCorner.js'
+import {dooley} from './dooley.js'
+import {eastBend} from './eastBend.js'
+import {jasper} from './jasper.js'
 import {lloydHouse} from './lloydHouse.js'
 import {wesbanco} from './wesbanco.js'
 import {winningColors} from './winningColors.js'
@@ -99,6 +104,11 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...wesbanco,
   ...lloydHouse,
   ...eastStreet,
+  ...oldMillSouth,
+  ...oldMillCorner,
+  ...dooley,
+  ...eastBend,
+  ...jasper,
   ...policeStation,
   ...liveOaks,
   ...liveOaksEntry,

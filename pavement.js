@@ -3,7 +3,7 @@
 import * as T from 'three'
 import {winterShader} from './christmas.js'
 
-export const surface={stone:0,road:1,old:2,paint:3,brick:4,grass:5}
+export const surface={stone:0,road:1,old:2,paint:3,brick:4,grass:5,gravel:6}
 
 function pavementMap(){
   const n=1024
@@ -92,6 +92,14 @@ export function streetMaterial(){
         float mortar=smoothstep(.44,.49,max(gap.x,gap.y));
         float tone=fract(sin(dot(floor(blocks),vec2(1.52,7.31)))*119.73);
         fade*=1.+(.27*(tone-.5)-.42*mortar)*(1.-smoothstep(.24,1.5,pixel));
+      }else if(finish>5.5){
+        // Loose stone. Magnify the existing aggregate without the tar seams.
+        vec2 pebbles=texture2D(map,p*.028).rg-.5;
+        fade=1.+grit*.86+pebbles.r*.87+pebbles.g*.68+stain*.78;
+        if(winter){
+          float dust=smoothstep(-.11,.19,stain+pebbles.g*.6);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.73,.81,.91),.07+.48*dust);
+        }
       }else if(winter){
         // Match the dusting on the surrounding lawns along raised grass verges.
         float cover=smoothstep(-.26,.11,stain+.25*grit);

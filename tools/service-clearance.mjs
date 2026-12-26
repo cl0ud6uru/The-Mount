@@ -7,6 +7,11 @@ import parking from '../data/parking.json' with {type:'json'}
 // Follow the actual road graph, including the connecting pieces before
 // and after the bank canopy. The hand-authored site paths test other bays.
 const drives=[
+  ['McFarland side drive',[235.88,224.23],[254.45,186.46]],
+  ['McFarland approach',[210.1,263.82],[216.69,251.77]],
+  ['Old Mill annex',[210.88,326.98],[229.67,388.41]],
+  ['Old Mill annex fork',[234.87,355.05],[253.87,396.45]],
+  ['Dooley Drive',[518.37,80.48],[397.69,256.1]],
   ["Dollar General North",[-444.61,-821.54],[-437.31,-897.35]],
   ["Dollar General South",[539.4,356.69],[553.45,329.79]],
   ["Dollar General Old Mill",[-1823.61,1377.45],[-1780.61,1337.96]],
@@ -45,6 +50,13 @@ export function checkServiceLanes(index,roads){
         cars.push({x:a,z:b,dx:Math.sin(angle),dz:Math.cos(angle)})
       }
       const blocked=(a,b,r)=>index.hit(a,b,r)||cars.some(car=>hitsTrafficCar(car,a,b,r,2.58))
+      if(i>1){
+        const [a,b]=points[i-2],previous=Math.atan2(x-a,z-b)
+        const turn=Math.atan2(Math.sin(heading-previous),Math.cos(heading-previous))
+        const slices=Math.ceil(Math.abs(turn)/.05)
+        for(let j=1;j<slices;j++)assert(carDiscsClear(x,z,previous+turn*j/slices,blocked),
+          name+' blocked while turning at '+[x,z])
+      }
       for(let j=0;j<=steps;j++){
         const a=x+(u-x)*j/steps,b=z+(v-z)*j/steps
         if(!carDiscsClear(a,b,heading,blocked))

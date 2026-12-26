@@ -16,12 +16,12 @@ const roadside = new Set([
   '1255.74,622.88','1303.43,662.94','1350.06,700.29'
 ])
 
-export function oaksPoles(source){
+export function oaksPoles(source,omitted){
   const poles=[],remap=[]
   let crossing=false
   for(let i=0;i<source.length;i++){
     const [x,z,,prev,flags]=source[i]
-    if(!flags&&roadside.has(x+','+z)){
+    if(!flags&&(roadside.has(x+','+z)||omitted?.has(x+','+z))){
       if(x===912.55&&z===-70.54)crossing=true
       continue
     }

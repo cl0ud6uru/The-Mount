@@ -18,6 +18,11 @@ assert.deepEqual(searchPlaces(places,'  ',landmarks),landmarks)
 assert.equal(searchPlaces(places,'police station')[0],landmarks[30])
 assert.equal(searchPlaces(places,'Landis Lane trailer park')[0].name,'Live Oaks')
 assert.equal(searchPlaces(places,'trailer park').length,1)
+for(const [query,name] of [
+  ['12 Oaks','Twelve Oaks'],
+  ['Shelter Insurance','Shelter Insurance'],
+  ['East Bullitt Animal Clinic','East Bullitt Animal Clinic']
+])assert.equal(searchPlaces(places,query)[0].name,name)
 for(const query of ['The Village','Village subdivision']){
   assert.equal(searchPlaces(places,query)[0].name,'The Village')
 }

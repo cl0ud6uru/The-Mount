@@ -195,10 +195,95 @@ function grace(m,b,near){
   for(let i=0;i<5;i++)m.box(0,.051+i*.021,10.14-i*.275,1.73,.034,.277,0xb9977b)
 }
 
+// The wall separates the raised brick walk from the delivery yard. Only
+// the wall and its two piers are solid. The three steps stay traversable.
+const mingusWall=[[-20.04,12.275,3.82,.318],[-21.95,12.225,.586,.552],[-18.2,12.225,.36,.426]]
+function mingusSteps(m){
+  const back=12.42,cx=-20.69,left=-22.29,end=-6.34,stone=0xb3a391
+  // Follow the slight angle of the Bardstown curb. The outer strip stays
+  // below the first tread and stops short of the service drive to the left.
+  const edge=x=>14.44+.04*(x+22)
+  for(let i=0;i<8;i++){
+    const l=left+(end-left)*i/8,r=left+(end-left)*(i+1)/8
+    const a=[l,.118,edge(l)],b=[r,.118,edge(r)]
+    m.face(a,b,[r,.118,back],[l,.118,back],brick,0xbf9079)
+    m.face([l,.007,edge(l)],[r,.007,edge(r)],b,a,0,stone)
+  }
+  m.face([left,.007,back],[left,.007,edge(left)],[left,.118,edge(left)],[left,.118,back],0,stone)
+  m.face([end,.007,edge(end)],[end,.007,back],[end,.118,back],[end,.118,edge(end)],0,stone)
+  m.face([end,.007,back],[left,.007,back],[left,.118,back],[end,.118,back],0,stone)
+  // Concentric quarter circles keep the nosing and riser of each tread
+  // together. The top landing has brick paving inside a narrow stone border.
+  const arc=(i,r,y)=>[cx-r*Math.sin(i*Math.PI/16),y,back+r*Math.cos(i*Math.PI/16)]
+  for(let j=0;j<3;j++){
+    const y=.19+j*.073,low=j?y-.073:.118,r=1.577-.263*j,inner=r-(j===2?.087:.263)
+    for(let i=0;i<8;i++){
+      const a=arc(i+1,r,y),b=arc(i,r,y),c=arc(i,inner,y),d=arc(i+1,inner,y)
+      m.face(arc(i+1,r,low),arc(i,r,low),b,a,0,0x897864)
+      m.face(a,b,c,d,0,stone)
+      if(j===2)m.face(d,c,[cx,y,back],null,brick,0xb88e74)
+    }
+    m.face([cx,low,back],[cx-r,low,back],[cx-r,y,back],[cx,y,back],0,stone)
+    m.face([end,low,back+r],[end,low,back],[end,y,back],[end,y,back+r],0,stone)
+    for(let i=0;i<7;i++){
+      const l=cx+(end-cx)*i/7,u=cx+(end-cx)*(i+1)/7
+      const a=[l,y,back+r],b=[u,y,back+r],c=[u,y,back+inner],d=[l,y,back+inner]
+      m.face([l,low,back+r],[u,low,back+r],b,a,0,i%2?0x92816e:0x8d7c69)
+      m.face(a,b,c,d,0,i%2?stone:0xb6a695)
+      if(j===2)m.face(d,c,[u,y,back],[l,y,back],brick,0xb88e74)
+    }
+  }
+}
+
+function mingusTerrace(m,near){
+  const [wall,pier]=mingusWall,[x,z]=pier
+  if(!near){
+    mingusSteps(m)
+    for(const [i,[u,v,w,d]] of mingusWall.entries()){
+      const top=i?1.388:.472
+      m.box(u,-.015,v,w,top+.015,d,0x989798,brick)
+      m.box(u,top,v,w+.085,.081,d+.074,0xece5d7,0,66)
+    }
+    // Two iron panels and a heavier center post between the masonry piers.
+    m.box(-19.99,.553,z,.066,.865,.066,black)
+    for(const y of [.593,1.344])m.box(wall[0],y,z,3.47,.036,.052,black)
+    return
+  }
+  for(const side of [-1,1]){
+    for(let i=1;i<14;i++)m.box(-19.99+side*i*.116,.629,z,.019,.715,.019,black)
+    m.box(-19.99+side*1.598,.553,z,.052,.833,.052,black)
+    // Small open diamonds in the ironwork, visible from both approaches.
+    for(const offset of [.58,1.16]){
+      const point=(j,r)=>[-19.99+side*offset+r*Math.cos(j*turn),.974+1.72*r*Math.sin(j*turn),z+.013]
+      for(let j=0;j<4;j++){
+        const a=point(j,.1),b=point(j+1,.1),c=point(j+1,.08),d=point(j,.08)
+        m.face(a,b,c,d,0,black)
+        m.face(d,c,b,a,0,black)
+      }
+    }
+  }
+  m.box(-19.99,1.409,z,.096,.038,.096,black)
+  // Tapered lantern with four glazed sides, a peaked cap and a small finial.
+  m.box(x,1.469,z,.166,.05,.166,black)
+  m.box(x,1.519,z,.087,.084,.087,black)
+  m.box(x,1.603,z,.26,.036,.26,black)
+  const corner=(i,r,y)=>[x+(i===1||i===2?r:-r),y,z+(i<2?r:-r)]
+  const {rod}=sculpture(m,0,0)
+  for(let i=0;i<4;i++){
+    const k=(i+1)%4,a=corner(i,.111,1.639),b=corner(i,.173,1.947)
+    m.face(a,corner(k,.111,1.639),corner(k,.173,1.947),b,0,0xe4dbc1)
+    rod(a,b,.018,.018,black,4)
+    m.face(corner(i,.209,1.978),corner(k,.209,1.978),[x,2.083,z],null,0,black)
+  }
+  m.box(x,1.947,z,.418,.031,.418,black,0,0,true)
+  m.box(x,2.054,z,.047,.093,.047,black)
+}
+
 // Three different roof lines share one cadastral footprint. Preserve the rear
 // notch and the alley to the pub, including the white wings on the dark wall.
 function row(m,b,near){
   m.place(b)
+  mingusTerrace(m,near)
   if(!near){
     // Mingus Electric and the adjoining realty office.
     m.box(-15.22,-.03,0,5.6,6.53,24.91,0xc8c6c1,16)
@@ -220,7 +305,6 @@ function row(m,b,near){
     m.sign(-7.038,2.94,12.593,.94,.287,{text:'135',paper:'#252326'})
     awning(m,-12.088,3.476,12.464,11.92,.437,.16,pewter,.112)
     m.box(-12.08,3.318,12.91,11.93,.16,.193,white)
-    for(let i=0;i<3;i++)m.box(-12.16,.093+i*.085,13.61-.166*i,11.64,.09,2.446-.32*i,0xac9780,0,66)
     // Entourage, deep gray board and batten above an exposed timber header.
     m.box(.035,-.02,1.34,11.11,6.14,22.12,0x5c6268,63)
     m.box(-5.822,-.02,5.46,.78,6.14,13.86,pewter,63)
@@ -268,7 +352,6 @@ function row(m,b,near){
     m.box(x,-.045,(12.408+edge)/2,2.571,.136,edge-12.408,0xe4dacf,0,66)
     m.box(x+1.227,.092,(12.408+edge)/2,.022,.009,edge-12.408,0x887768)
   }
-  m.box(-12.1,.001,14.751,11.78,.117,.43,0xcdc1ad)
   const {rod}=sculpture(m,0,0)
   m.box(-11.39,3.837,13.396,.063,.064,1.847,iron)
   for(const z of [13.093,14.091])m.box(-11.39,3.71,z,.042,.138,.042,iron)
@@ -377,7 +460,9 @@ export const mainStreet=[
     post(24.91,.94,.082)
   }},
   {x:222.85,z:146.88,draw:grace,collide(solid){solid(-5.67,4.61,1.21,8.1)}},
-  {x:222.1,z:194.13,draw:row},
+  {x:222.1,z:194.13,draw:row,collide(solid){
+    for(const wall of mingusWall)solid(...wall)
+  }},
   {x:184.37,z:123.72,draw:blueHouse},
   {x:274.57,z:166.36,cleared:true,draw:lot,open:true,collide:lotFence},
 ]

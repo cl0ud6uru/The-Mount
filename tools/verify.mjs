@@ -19,7 +19,7 @@ import {checkOaksStreets} from './oaks-street-checks.mjs'
 import {checkOaksTraffic} from './oaks-traffic-checks.mjs'
 import {checkPublicLanes} from './road-clearance.mjs'
 import {checkServiceLanes} from './service-clearance.mjs'
-import {trees,additionalPoles} from '../scenery.js'
+import {trees,additionalPoles,furniture} from '../scenery.js'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import './vehicle-contact-test.mjs'
@@ -131,7 +131,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,191)
+assert.equal(places.length,193)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -193,6 +193,12 @@ for(const [x,z,rows] of [[-147.67,-134.32,[0]],[853.74,-260.33,[-10.4,-1.05,10.3
 for(const [x,z] of additionalPoles){
   const near=index.nearest(x,z)
   assert(near.d>near.r.width/2+.25,'Utility pole on pavement '+[x,z])
+}
+// A support can live in a building model or in the street network. Both
+// ends must be solid. The low point must clear vehicles on Jasper Court.
+for(const [x,z,u,v,start,sag,end] of furniture.spans){
+  assert(index.hit(x,z,.05)&&index.hit(u,v,.05),'Missing overhead line support '+[x,z,u,v])
+  assert(Math.min(start,end)-sag>5,'Low wire over Jasper Court '+[x,z,u,v])
 }
 let meters=0
 for(const r of roads){

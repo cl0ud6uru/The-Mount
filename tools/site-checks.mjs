@@ -7,10 +7,13 @@ import {hitsTrafficCar,carDiscsClear} from '../vehicleContact.js'
 import {hometownPizzaEncounter} from '../business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from '../business/mcdonalds.js'
 import spaces from '../data/parking.json' with {type:'json'}
+import {centerDrives,centerWalks,storefrontWalks} from './center-routes.mjs'
+import {snappShop} from '../westStreet.js'
 
 // Local lane centerlines through the sites. Check the nose, middle and tail
 // of the same vehicle used for fast travel, including parked vehicles.
 const paths=[
+  ...centerDrives,
   [-1155.6,[[16.5,7.79],[.56,7.79]]],
   [-1167.91,[[18.4,8.38],[14.45,8.38]]],
   [-147.88,[[9.52,17.83],[9.52,-7.64]]],
@@ -329,6 +332,7 @@ export function checkSites(index,town){
   assert(!index.hit(hometownPizzaEncounter.x,hometownPizzaEncounter.z,.31),'Blocked Hometown Pizza award')
   assert(!index.hit(mcdonaldsManagerEncounter.x,mcdonaldsManagerEncounter.z,.31),'Blocked McDonald’s achievement')
   const walks=[
+    ...centerWalks,
     [-1155.6,[[13.6,7.79],[-2.4,7.79],[-2.4,5.21]]],
     [-1167.91,[[15,5.25],[-3.59,5.25]]],
     [-147.88,[[-1.53,17.99],[-1.53,5.23]]],
@@ -561,6 +565,7 @@ export function checkSites(index,town){
   const fox=town.find(b=>b.x===194.85&&b.z===182.78)
   const patio=shift(fox,0,9.4),front=shift(fox,0,0,-Math.PI/2)
   const extra=[
+    ...storefrontWalks(town),
     [town.find(b=>b.x===24.6),[[-32.824,49.55],[-32.824,44],[-32.824,39.28]]],
     [pizza,[[9,9.8],[3.11,9.8]]],
     [pizza,[[3.11,13.8],[3.11,5.65]]],
@@ -572,6 +577,7 @@ export function checkSites(index,town){
     [{x:0,z:0,angle:0},[[137.63,137.59],[136.85,139.15]]]
   ]
   for(const [b,points] of [
+    [snappShop,[[-2.25,6.3],[2.25,6.3],[-11.25,-7.45],[11.25,-7.45],[-11.25,-31],[11.25,-31]]],
     [pizza,[[3.11,5],[1.6,7],[4.75,5.49],[4.75,8.62],[4.75,12.14],[-3.11,13.89],[-.41,13.89]]],
     [patio,[[5.66,1.35],[-2.81,1.99],[-2.81,4.42]]],
     [front,[[11.25,13.56]]]

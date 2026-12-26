@@ -55,6 +55,14 @@ Follow West Street to Water Street to see the apartment courtyard and playground
 
 ![Stout’s Building Center from North Bardstown Road](docs/stouts.png)
 
+Search for **Shelter Insurance** to visit the porch on Snapp Street. During the Christmas event, look for a wreath above the doormat and garlands between the white posts. Follow Snapp toward **East Bullitt Animal Clinic** and look across the intersection for the [two-story brick frontage with an arched timber canopy](docs/snapp-street.jpg).
+
+![Snow and porch garlands at the office on Snapp Street](docs/snapp-porch.jpg)
+
+From Lloyd House, follow East Street past the red doors and arched windows to College Street. Along West Avenue and Jasper Court, look for the green metal roof, six mailboxes and a basketball hoop beside the garage.
+
+![The red doors and arched windows at the East Street bend](docs/east-street-winter.jpg)
+
 ## Sissy’s Tacos
 
 Press **M**, search for **Sissys Tacos** and choose **Fast travel**. Press **F** to walk up to the red trailer at 580 North Bardstown Road. The umbrella tables and giraffe are to the left. Follow the driveway on the right to reach the covered picnic area, flamingo and pineapple.
@@ -145,9 +153,9 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,562 building models including a narrow edge buffer. 6,592 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
+- 7,562 building models including a narrow edge buffer. 6,593 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 191 named destinations plus street search, 30,489 tree and shrub placements, including 1,279 additional estimates, local traffic, pedestrians and signals.
+- 193 named destinations plus street search, 30,494 tree and shrub placements, including 1,284 additional estimates, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -161,7 +169,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 191 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 193 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 ## Credits
 

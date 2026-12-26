@@ -5,8 +5,12 @@ import roadSurvey from './data/roads.json' with {type:'json'}
 import {alignServiceRoads} from './business/accessRoads.js'
 import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
+import {snappShop,snappWing} from './westStreet.js'
 
 const corrections=new Map([
+  [340.55,['East Bullitt Animal Clinic','civic']],
+  [428.83,['Shelter Insurance','shop']],
+  [246.65,[undefined,'shop']],
   [1808.6,['Club at Twelve Oaks','civic']],
   [373.68,[undefined,'house']],
   [351.61,[undefined,'house']],
@@ -80,6 +84,17 @@ export const roads=roadSurvey.map(alignServiceRoads).map(road=>{
     if(p.at(-1)[0]===621.47)return {...road,p:[...p.slice(0,3),[670.72,-549.15],[667.83,-543.88],[635.99,-491.85],...p.slice(3)]}
     if(p.at(-1)[0]===621.01)return {...road,p:[p[0],[668.27,-582.8],[650.75,-591.29],[638.1,-595.33],p[1]]}
   }
+  // Follow the bend around the chapel's north corner. Retain the shared
+  // junctions between the parking rows and the side street.
+  if(road.type==='service'&&x===235.88&&z===224.23&&road.p[1][0]===254.45)
+    return {...road,p:[road.p[0],[250.63,190.83],...road.p.slice(1)]}
+  // The rear turnaround must clear the projecting chapel wall even
+  // while the vehicle is rotating between the two rows of parked cars.
+  if(road.type==='service'&&x===210.1&&z===263.82){
+    const p=road.p.flatMap(([u,v])=>u===248.74&&v===230.87?
+      [[245.54,229.86],[247.28,231.1],[247.98,232.34],[247.61,233.78]]:[[u,v]])
+    return {...road,p}
+  }
   if(road.name==='West Street'){
     // Follow the bend alongside the coffee patio between Snapp and Bardstown.
     const p=road.p.flatMap(point=>point[0]===239.17&&point[1]===77.37?[point,[216.37,108.88]]:[point])
@@ -122,6 +137,10 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
     const [dx,dz]=offset
     return {...b,x:b.x+dx,z:b.z+dz,p:b.p.map(([x,z])=>[x+dx,z+dz])}
   }
+  // Replace both pre-construction outlines. The map, collision index and
+  // drawing batches all use the new front and rear wall positions.
+  const snapp=b.x===301.81&&b.z===70.21?snappShop:b.x===304.57&&b.z===56.77?snappWing:null
+  if(snapp)return {...b,...snapp,type:'shop',p:rectangle(snapp,0,0,snapp.w,snapp.d)}
   // The brewery is built by downtown.js, outside the site registry.
   if(b.x===194.85&&b.z===182.78)return {...b,type:'shop',name:'Gallant Fox Brewing'}
   const site=siteFor(b)

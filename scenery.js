@@ -3,6 +3,7 @@ import {oaksLamp,oaksTreeMoves} from './business/oaks/landscape.js'
 import {oaksWoodland} from './business/oaks/woodland.js'
 import {islands,cedarFork} from './business/oaks/islands.js'
 import {oaksPoles} from './business/oaks/poles.js'
+import {jasperSpans} from './business/jasper.js'
 // Keep the source extracts intact. Use the same corrected placements for
 // rendering, collision tests, the map, and in-game data export.
 import base from './data/features.json' with {type:'json'}
@@ -37,6 +38,22 @@ const verges=new Map([
   ['105.22,458.74',[107.27,456.27,8.1,0]], // Bungalow beside Justin Trace
   ['-949.7,-357.6',[-952.4,-366.1,5.3,0]],
   ['341.25,401.25',[346.43,402.58,14,0]],
+  // Transplant the trunks out of the Jasper walks and drives.
+  ['271.73,4.15',[271.52,15.87,8.4,0]],
+  ['243.41,-50.05',[237.65,-52.33,7.2,0]],
+  ['279.79,-36.87',[271.84,-38.88,8.7,0]],
+  ['174.07,-48.83',[170.295,-49.213,3.8,0]],
+  ['216.8,-41.99',[208,-45.67,5.52,0]],
+  ['251.71,-22.95',[247.02,-25.92,7.2,0]],
+  ['305.18,-31.49',[299.8,-31.62,9.6,0]],
+  // Old Mill service lane and side porches.
+  ['243.16,366.46',[241.02,367.5,9.8,0]],
+  ['196.29,318.85',[192.73,322.98,6.4,0,.54]],
+  ['182.13,344.73',[162.63,338.03,11.4,0,.72]],
+  ['159.18,349.85',[156.62,348.19,9.2,0]],
+  // The work yard between the barber shop and new brick hall is open.
+  ['284.42,61.52',[306.39,5.72,7.9,0]],
+  ['284.18,48.34',[315.6,10.15,9.3,0]],
   ['415.5,231',[419.54,233.78,12,0]]
 ])
 export const trees=[
@@ -56,7 +73,15 @@ export const trees=[
 
 // Additional utility runs on the far side of Water and Snapp. Cable spans
 // refer to their previous support by index, as in the original street data.
-const poles=oaksPoles(base.poles),initialCount=poles.length
+// Unflagged poles inferred from road length across the East Street bend.
+const omitted=new Set(['365.92,345.71','397.36,361.09','434.98,379.49','448.96,401.38'])
+const poles=oaksPoles(base.poles,omitted),initialCount=poles.length
+for(const p of poles){
+  if(p[0]===424.08&&p[1]===173.82){p[0]=429.58;p[1]=173.64}
+  if(p[0]===469.4&&p[1]===281){p[0]=468.36;p[1]=283.79}
+  if(p[0]===277.93&&p[1]===8.06){p[0]=282.38;p[1]=2.54}
+  if(p[0]===195.14&&p[1]===364.69){p[0]=196.8;p[1]=359.9}
+}
 for(const span of [
   [[18.9,180.72],[55.27,198.06],[89.93,214.55],[124.52,231.03]],
   [[154.93,31.055],[202.28,54.3],[236.65,70.13]],
@@ -69,9 +94,19 @@ for(const span of [
   }
 }
 
+// Timber supports running from Snapp along the Dooley drive.
+const snappPole=poles.findIndex(p=>p[0]===429.58&&p[1]===173.64)
+poles.push([434.33,193.48,-.586,snappPole,8])
+poles.push([409.56,230.86,-.586,poles.length-1,8])
+poles.push([271.55,86.38,1.125,poles.findIndex(p=>p[0]===236.65&&p[1]===70.13),8])
+const spans=jasperSpans(poles)
 export const additionalPoles=poles.slice(initialCount)
+// Clear the estimated historic lamps from the surveyed lawns and drives
+// on East, Old Mill, Snapp and Jasper Court.
+const unlit=new Set(['359.46,326.41','349.27,359.12','361.88,89.32',
+  '388.81,48.39','323.68,110.83','267.74,-25.62','279.02,90.09'])
 export const furniture={
-  ...base,poles,
+  ...base,poles,spans,
   // The low 10 mph sign faces the inbound lane at the edge of the lawn.
   limits:base.limits.map(p=>{
     if(p[0]===-1136.39&&p[1]===-1673.09)return [-1151.5,-1671.3,2.39,10]
@@ -88,13 +123,21 @@ export const furniture={
     if(x===188.61&&z===161.06)return [186.45,164.33,-.561,'','']
     if(x===232.34&&z===79.09)return [238.95,85.26,-.592,'','']
     if(x===245.99&&z===75.61)return [239.12,69.25,2.53,'','']
+    if(x===337.45&&z===128.82)return [337.89,129.9,...stop.slice(2)]
+    if(x===352.28&&z===125.98)return [353.17,125.65,...stop.slice(2)]
+    if(x===296.67&&z===-16.38)return [294.35,-16.04,...stop.slice(2)]
     return stop
   }),
   lamps:[
-    ...base.lamps.filter(([x,z])=>!(x===260.6&&z===56.6) &&
-      ![-644.28,-606.45,-565.62].includes(x) && !(x===31.43&&z===186.91))
+    ...base.lamps.filter(([x,z])=>!unlit.has(x+','+z) && !(x===260.6&&z===56.6) &&
+      ![-644.28,-606.45,-565.62].includes(x) && !(x===31.43&&z===186.91) && !(x===413.39&&z===433.26))
       .map(p=>p[0]===-356.35&&p[1]===-1141.05?[-371.76,-1112.99,2.5007,0]:oaksLamp(p))
-      .filter(Boolean),
+      .map(p=>{
+        if(!p)return
+        if(p[0]===381.68&&p[1]===288.76)return [384.21,283.28,...p.slice(2)]
+        if(p[0]===198.37&&p[1]===333.62)return [201.77,326.77,...p.slice(2)]
+        return p
+      }).filter(Boolean),
     [189.03,143.48,2.55,1],
     // The existing light at the southern end of Twelve Oaks Drive was
     // relocated onto its island by oaksLamp above.

@@ -2,6 +2,8 @@
 // original survey centre as origin and local +Z facing the street.
 import * as THREE from 'three';
 import {sculpture} from './sissyPatio.js';
+import {addWestStreetColliders} from './westStreet.js';
+import {courses} from './business/kit.js';
 
 const white=0xf6f2e7, iron=0x202126, slate=0x44464d, glass=64, darkGlass=71;
 const steel=2, wall=62, siding=63, plants=78, flowers=79, vent=5, fan=6, door=68;
@@ -25,15 +27,6 @@ function doors(m,x,y,z,w,h) {
     m.box(x+sign*.079,y+.81,z+.12,.033,.49,.042,white);
   }
 }
-function pitched(m,x,z,w,d,y,rise,col,trim=white){
-  const a=[x-w/2,y,z+d/2],b=[x+w/2,y,z+d/2];
-  const c=[x+w/2,y,z-d/2],e=[x-w/2,y,z-d/2];
-  const f=[x,y+rise,z+d/2],g=[x,y+rise,z-d/2];
-  m.face(a,b,f,null,0,trim);m.face(c,e,g,null,0,trim);
-  m.face(e,c,b,a,0,trim);
-  m.face(a,f,g,e,steel,col);m.face(f,b,c,g,steel,col);
-  for (const s of [-1,1])m.box(x+s*w/2,y-.16,z,.13,.21,d,trim);
-}
 function shrub(m,x,z,size) {
   const n=8;
   for(const [y,r,h] of [[.03,.55,.47],[.45,.44,.44],[.86,.33,.36]]) {
@@ -44,23 +37,255 @@ function shrub(m,x,z,size) {
     }
   }
 }
-function funeral(m,b) {
-  const stone=0x808582,steps=0x65615f;
-  m.place(b);
-  // Main house, projecting east chapel, rear loading canopy.
-  m.box(-3.795,-.07,.75,14.85,7.73,19.67,stone,wall,0);
-  m.box(7.425,-.07,3.55,7.59,7.88,25.27,stone,wall,0);
-  m.box(-3.795,7.62,.75,15.23,.22,20.07,white);
-  m.box(-3.795,7.84,.75,14.89,.21,19.8,0xdcd5c8);
-  pitched(m,7.425,3.55,7.9,25.67,7.79,1.36,0xdedbd2,stone);
+const funeralStone=0x747987;
+
+// Mirrored iron scrolls between the rails and in the narrow porch uprights.
+function scrollwork(c,w,h){
+  c.translate(w*.5,h*.5);
+  c.scale(w/40,h/68);
+  c.strokeStyle='#191b20';c.lineWidth=2.7;
+  for(let i=0;i<2;i++){
+    c.scale(-1,1);
+    for(let j=0;j<2;j++){
+      c.scale(1,-1);
+      c.beginPath();c.moveTo(0,0);c.lineTo(14,16);
+      c.bezierCurveTo(26,34,0,36,6,22);
+      c.bezierCurveTo(9,16,15,22,10,25);c.stroke();
+    }
+  }
+}
+function ovalGlass(c,w,h){
+  c.translate(w/2,h/2);
+  for(const [r,color] of [[1,'#ad8c59'],[.89,'#43525c'],[.67,'#6b4658'],[.47,'#50646f']]){
+    c.fillStyle=color;c.beginPath();c.ellipse(0,0,w*r*.49,h*r*.49,0,0,Math.PI*2);c.fill();
+  }
+  c.strokeStyle='#b99c68';c.lineWidth=w*.038;c.beginPath();
+  c.moveTo(0,-h*.42);c.lineTo(w*.27,0);c.lineTo(0,h*.42);c.lineTo(-w*.27,0);
+  c.closePath();c.stroke();
+}
+
+// The Old Mill corner view shows matching balconies on both street faces.
+function funeralElevation(m,b,side,near){
+  const spread=side?6.31:4.68;
+  m.place(side?shift(b,-11.22,.75,-halfPi):shift(b,-3.795,10.585));
+  if(near){
+    // The ornamental panels are shared atlas tiles, backed by solid rails.
+    for(let i=-4;i<=4;i++)m.sign(i*.4,4.6,1.72,.395,.719,scrollwork);
+    for(let i=-7;i<=7;i++)m.sign(i*.24,3.768,1.825,.238,.397,scrollwork);
+    for(const s of [-1,1]){
+      for(let j=0;j<7;j++)m.sign(s*1.8,.931+j*.456,1.699,.242,.454,scrollwork);
+      for(let j=0;j<3;j++)m.box(s*.768,1.15+.605*j,.161,.269,.033,.021,white);
+      for(const x of [-spread,spread])for(const [y,h] of [[1.176,2.576],[4.84,2.224]]){
+        const u=x+s*.375;
+        m.box(u,y+h*.497,.165,.026,h*.503-.101,.027,white);
+        for(const t of [.66,.805])panel(m,u,y+h*t,.176,.547,.024,0,white);
+      }
+      const x=s*1.413;
+      m.box(x,2.087,.167,.259,.56,.194,iron,0,0,true);
+      panel(m,x,2.154,.27,.142,.409,0,0xd2bb85);
+      m.box(x,2.618,.17,.309,.086,.239,iron);
+    }
+    m.sign(0,2.178,.243,.333,.873,ovalGlass);
+    m.box(-.391,1.55,.254,.049,.23,.07,0xbd9856);
+    for(const y of [.832,1.099])m.box(0,y,.216,.752,.191,.039,0x323137);
+    return;
+  }
+  courses(m,0,0,.009,side?19.67:14.85,7.87,funeralStone,80,2.5);
+  // Paired sashes. The first-floor windows are taller than the upper ones.
+  for(const x of [-spread,spread]){
+    for(const [y,h] of [[1.176,2.576],[4.84,2.224]]){
+      m.box(x,y,.095,1.496,h,.105,white);
+      m.box(x,y-.025,.144,1.631,.099,.219,white);
+      for(const s of [-1,1]){
+        const u=x+s*.375;
+        panel(m,u,y+.122,.152,.56,h-.235,87);
+        m.box(u,y+h*.488,.176,.588,.064,.041,white);
+        m.box(x+s*1.121,y+.038,.062,.678,h-.047,.118,iron,5);
+      }
+      m.box(x,y+h+.008,.105,1.924,.239,.221,white);
+      m.box(x,y+h+.247,.132,2.02,.076,.303,white);
+    }
+  }
+  // Tall upper sash, flanking lights, molded heads and eave brackets.
+  m.box(0,4.197,.089,2.179,2.885,.132,white);
+  panel(m,0,4.326,.162,.798,2.172,87);
+  panel(m,0,6.6,.162,.798,.346,87);
+  m.box(0,5.669,.176,.822,.065,.056,white);
+  for(const s of [-1,1])panel(m,.772*s,4.352,.162,.231,2.596,87);
+  m.box(0,7.08,.124,2.334,.292,.249,white);
+  m.box(0,7.37,.144,2.464,.085,.29,white);
+  for(const x of [-spread,0,spread])for(const s of [-1,1]){
+    const u=x+s*(x===0?1.102:.907);
+    m.box(u,7.38,.176,.151,.494,.37,white);
+    m.box(u,7.682,.295,.212,.172,.482,white);
+  }
+  // Single door, two sidelights and a separate transom below the iron balcony.
+  m.box(0,.674,.074,3.258,3.285,.118,white);
+  for(const s of [-1,1])panel(m,s*.768,.943,.139,.26,2.476,87);
+  panel(m,0,3.334,.139,.957,.328,87);
+  m.box(0,.69,.171,.982,2.512,.091,iron);
+  panel(m,0,1.48,.223,.676,1.448,87);
+  m.box(0,3.966,.901,4.277,.229,2.074,iron,0,0,true);
   for(const s of [-1,1]){
-    const x=7.425+s*1.965;
-    m.face([x-1.988,8.41+s*.69,16.411],[x+1.988,8.41-s*.69,16.411],
-      [x+1.988,8.63-s*.69,16.411],[x-1.988,8.63+s*.69,16.411],0,white);
+    const x=s*1.8;
+    for(const dx of [-.119,.119])m.box(x+dx,.685,1.636,.046,3.313,.112,iron);
+    for(const y of [.71,2.066,3.867])m.box(x,y,1.636,.296,.064,.158,iron);
+    m.box(x,4.957,.939,.065,.067,1.579,iron);
+    for(let j=0;j<8;j++)m.box(x,4.181,.184+j*.218,.036,.83,.041,iron);
+  }
+  for(const y of [4.206,4.936,5.042])m.box(0,y,1.691,3.681,.048,.063,iron);
+  for(let j=-4.5;j<=4.5;j++)m.box(j*.4,4.188,1.686,.041,.927,.052,iron);
+  if(side){
+    m.box(0,-.06,.97,4.332,.75,2.079,0x65615f);
+    for(let i=0;i<4;i++)m.box(0,-.04,2.147+i*.303,2.45,.594-.146*i,.306,0x65615f);
+  }
+}
+// McFarland's bench, sloped historical marker and urn sit against the
+// projecting chapel. The wall behind the three is uninterrupted brick.
+const funeralBench=[7.58,16.73,2.56,.77];
+function funeralFurniture(m,b,near){
+  m.place(b);
+  if(!near){
+    // Clipped evergreens either side of the lawn sign. Offset the cuts
+    // vertically around each crown so the tiers climb across its face.
+    for(const [x,z] of [[-10.91,14.14],[-6.78,13.38]]){
+      m.box(x,0,z,.15,.49,.15,0x4e4435);
+      const cuts=[[.21,.48],[.38,.8],[.76,.73],[.81,.49],[1.02,.71],
+        [1.34,.57],[1.39,.39],[1.6,.55],[1.91,.38],[1.96,.25],[2.11,.39]];
+      const p=(i,j)=>{
+        const a=i*Math.PI/4,[y,r]=cuts[j];
+        return [x+r*Math.sin(a),y+.14*Math.sin(a+x),z+r*Math.cos(a)];
+      };
+      for(let i=0;i<8;i++){
+        for(let j=1;j<cuts.length;j++)m.face(p(i,j-1),p(i+1,j-1),p(i+1,j),p(i,j),
+          plants,j%3===1?0x77876d:0xc8deb5);
+        m.face(p(i,10),p(i+1,10),[x,2.68,z],null,plants,0xb9d1a1);
+      }
+    }
+    for(const [u,v,size] of [[-5.37,13.45,.51],[-1.87,13.47,.47],[-.79,12.13,.44],
+      [.41,12.04,.46],[1.89,11.92,.64],[2.94,12.43,.78]])shrub(m,u,v,size);
+  }
+
+  // The white flowers sweep toward the wing, leaving the stair approach
+  // open. Each station gives the crown position, half depth and height.
+  const beds=[
+    [[-11.2,15,.17,.15],[-10.57,15.11,.51,.36],[-9.32,15.19,.58,.43],
+      [-8.28,15.1,.49,.37],[-7.21,14.8,.39,.33],[-6.85,14.53,.16,.19]],
+    [[-.22,13.14,.14,.16],[.64,13.35,.44,.33],[1.5,13.75,.51,.39],
+      [2.28,14.43,.51,.41],[3.05,15.31,.44,.35],[3.56,15.77,.21,.2]]
+  ];
+  for(const bed of beds)for(let i=1;i<bed.length;i++){
+    const [x,z,r,h]=bed[i-1],[X,Z,R,H]=bed[i];
+    if(!near){
+      m.face([x,.033,z+r+.14],[X,.033,Z+R+.14],[X,.033,Z-R-.19],[x,.033,z-r-.19],73,0x715743);
+      m.face([x,.035,z+r],[X,.035,Z+R],[X,H,Z],[x,h,z],plants);
+      m.face([x,h,z],[X,H,Z],[X,.035,Z-R],[x,.035,z-r],plants);
+      if(i===1)m.face([x,.035,z-r],[x,.035,z+r],[x,h,z],null,plants);
+      if(i===bed.length-1)m.face([X,.035,Z+R],[X,.035,Z-R],[X,H,Z],null,plants);
+      continue;
+    }
+    const n=Math.ceil(Math.hypot(X-x,Z-z)*11);
+    for(let j=0;j<n;j++){
+      const t=(j+.5)/n,a=i*7+j*2.36,f=.4+.39*Math.cos(a);
+      const u=x+(X-x)*t,v=z+(Z-z)*t+f*(r+(R-r)*t)+.017;
+      const y=.059+(1-f)*(h+(H-h)*t-.035),s=.049+.012*Math.sin(a);
+      m.face([u-s,y,v],[u-.011,y-s*.74,v+s],[u+s,y,v],
+        [u+.017,y+s*.67,v-s],0,j%3?0xfffdf3:0xe0e7ce);
+      if(j%2){
+        const k=z+(Z-z)*t;
+        m.face([u-.077,h+(H-h)*t+.009,k],[u-.006,h+(H-h)*t+.012,k+.061],
+          [u+.038,h+(H-h)*t+.023,k],[u-.027,h+(H-h)*t+.038,k-.033],0,white);
+      }
+    }
+  }
+  if(!near)return;
+
+  const [x,z,w,d]=funeralBench;
+  m.box(x,-.019,z,w+.34,.075,d+.25,0x9f988b,0,66);
+  const {rod}=sculpture(m,x,z);
+  // Narrow vertical slats bend continuously from seat to backrest.
+  const profile=[[.418,.301],[.501,.257],[.486,-.157],[.551,-.213],[1.03,-.321]];
+  for(let i=-13;i<=13;i++){
+    const u=x+i*.091;
+    for(let j=1;j<profile.length;j++){
+      const [y,v]=profile[j-1],[Y,V]=profile[j];
+      m.face([u-.03,y,z+v],[u+.03,y,z+v],[u+.03,Y,z+V],[u-.03,Y,z+V],0,i%3?iron:0x2d2e32);
+    }
+  }
+  for(const [y,v] of [[.4,.258],[.409,-.179],[.545,-.249],[1.005,-.336]])
+    m.box(x,y,z+v,w-.04,.058,.064,0x14171c,0,0,true);
+  for(const side of [-1,1]){
+    const u=side*1.216;
+    for(const s of [-1,1])rod([u,.056,s*.316],[u,.47,s*.173],.043,.037,iron,4);
+    rod([u,.439,-.21],[u,1.06,-.337],.043,.043,iron,4);
+    rod([u,.466,.207],[u,.758,.164],.028,.029,iron,4);
+    m.box(x+u,.718,z-.043,.081,.052,.497,iron,0,0,true);
+  }
+  // The small metal dedication plate is visible but the wording is unreadable.
+  m.box(x,.798,z-.242,.32,.076,.022,0xaa9469);
+  for(const dx of [-.133,.133])panel(m,x+dx,.826,z-.228,.013,.013,0,iron);
+
+  // Inclined cream display with a dark illustration and ochre footer.
+  m.box(3.98,0,16.73,.089,1.136,.093,iron);
+  m.box(3.98,1.046,16.73,.178,.064,.174,iron);
+  const point=(u,t,lift)=>[3.98+u,1.129+t*.64+lift,16.73-t*.77];
+  const edge=[[-.302,-.213],[.302,-.213],[.302,.213],[-.302,.213]];
+  const upper=edge.map(([u,t])=>point(u,t,0)),lower=edge.map(([u,t])=>point(u,t,-.046));
+  m.face(...upper,0,iron);
+  m.face(...lower.slice().reverse(),0,iron);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    m.face(lower[i],lower[j],upper[j],upper[i],0,iron);
+  }
+  const card=(l,r,a,c,lift,tint)=>m.face(point(l,a,lift),point(r,a,lift),point(r,c,lift),point(l,c,lift),0,tint);
+  card(-.286,.286,-.197,.197,.008,0xe8e5d8);
+  card(-.286,.286,-.197,-.126,.014,0xd4a14c);
+  for(const [u,h] of [[-.21,.1],[-.15,.16],[-.09,.12],[-.03,.076]])
+    card(u-.03,u+.03,-.076,h-.076,.017,0x56616a);
+  for(let j=0;j<4;j++)card(.036,j===3?.167:.236,.109-j*.05,.119-j*.05,.019,slate);
+
+  // Tapered dark planter with long arching blades near the side drive.
+  const pot=sculpture(m,10,16.73);
+  pot.rod([0,.002,0],[0,.476,0],.254,.361,0x373231,10);
+  pot.rod([0,.429,0],[0,.504,0],.383,.376,iron,10);
+  for(let i=0;i<17;i++){
+    const a=i*2.4,r=i%4?.423:.235,h=i%4?.83+.1*Math.sin(a):1.27;
+    const p=(u,v,y)=>[10+u*Math.sin(a)+v*Math.cos(a),y,16.73+u*Math.cos(a)-v*Math.sin(a)];
+    const l=p(r*.72,-.091,h),q=p(r*.72,.091,h);
+    m.face(p(.08,-.046,.5),p(.08,.046,.5),q,l,0,0x637b3d);
+    const tip=p(r+.098,0,i%4?.34+.19*Math.cos(a):1.48);
+    m.face(q,l,tip,null,0,i%2?0x48632e:0x7e9248);
+    m.face(l,q,tip,null,0,0x455b2b);
+  }
+}
+
+function funeralDetails(m,b){
+  for(const side of [false,true])funeralElevation(m,b,side,true);
+  funeralFurniture(m,b,true);
+  m.place(b);
+}
+
+function funeral(m,b) {
+  const stone=funeralStone,steps=0x65615f;
+  m.place(b);
+  // Flat stepped cornices, with the unbroken chapel wall projecting toward Bardstown.
+  for(const [x,z,w,d,h] of [[-3.795,.75,14.85,19.67,7.846],[7.425,3.55,7.59,25.27,8.824]]){
+    m.box(x,-.07,z,w,h+.099,d,stone,wall);
+    m.box(x,h,z,w+.813,.218,d+.818,white,0,0,true);
+    m.box(x,h+.218,z,w+.94,.177,d+.93,0xe6e3da);
+    m.box(x,h+.395,z,w+1,.066,d+1,0x969896,0,3);
+  }
+  courses(m,7.425,0,16.196,7.59,8.825,stone,80,2.4);
+  for(const [x,z] of [[-4.65,8.96],[-9.68,-4.29]]){
+    m.box(x,8.284,z,.538,1.079,.937,stone,80);
+    m.box(x,9.343,z,.613,.117,1.016,0x999b97);
+    m.box(x,9.456,z,.704,.163,1.106,0x737579);
   }
   m.box(2.77,3.88,-12.54,6.1,.28,7.33,0xaba499,0,steel,true);
   for (const x of [.02,5.5])m.box(x,0,-15.82,.33,3.95,.33,white);
-  for(const x of [-7,-2.8])roofUnit(m,x,8.05,-6.1);
+  for(const x of [-7,-2.8])roofUnit(m,x,8.306,-6.1);
+  for(const side of [false,true])funeralElevation(m,b,side,false);
+  m.place(b);
 
   // White paired sashes and layered cornices.
   const windowPair=(x,y,z,w=1.83)=>{
@@ -75,39 +300,15 @@ function funeral(m,b) {
     m.box(x,y+2.119,z,w+.16,.162,.26,white);
     m.box(x,y+2.282,z,w+.28,.065,.316,white);
   };
-  for(const x of [-8.47,.875])for(const y of [1.27,4.993])windowPair(x,y,10.659);
-  windowPair(-3.79,4.496,10.659,2.29);
-  for(let i=0;i<11;i++)m.box(-10.81+i*1.4,7.35,10.67,.13,.34,.34,white);
-  // Wrought-iron balcony, posts, pickets and scroll-like cross bars.
-  m.box(-3.79,.68,10.69,2.13,2.94,.178,white);
-  doors(m,-3.79,.692,10.79,1.416,2.75);
-  m.box(-3.79,3.97,11.45,4.31,.229,2.12,iron,0,0,true);
-  for(const x of [-5.62,-1.96]){
-    m.box(x,.69,12.22,.11,3.32,.11,iron);
-    m.box(x-.091,.69,12.22,.039,3.32,.039,iron);
-    for(let y=.71;y<4;y+=.43)m.box(x-.038,y,12.22,.221,.036,.11,iron);
-    m.box(x,4.199,11.47,.067,.825,.05,iron);
-    m.box(x,4.986,11.47,.069,.061,1.86,iron);
-    for(let j=0;j<=8;j++)m.box(x,4.19,10.67+j*.215,.038,.826,.038,iron);
-  }
-  for(const y of [4.26,4.925,5.054])m.box(-3.79,y,12.278,3.926,.045,.063,iron);
-  for(let i=0;i<=19;i++){
-    const x=-5.634+i*.194;
-    m.box(x,4.16,12.28,.029,.926,.037,iron);
-    m.box(x,4.55,12.28,.077,.08,.057,iron);
-  }
   m.box(-3.79,-.06,11.576,4.61,.75,2.054,steps);
   for(let i=0;i<4;i++)m.box(-3.79,-.04,12.733+i*.319,2.17,.599-.147*i,.329,steps);
   m.box(-3.79,-.04,15.34,1.96,.058,2.997,0xb2a598);
-  for(const x of [-9.84,-6.16,.398,2.71])shrub(m,x,11.83,x===.398?1.8:1.18);
-  for(const x of [-7.9,.019])m.box(x,.02,12.683,4.6,.36,.69,0xf2dfcd,flowers,flowers);
+  funeralFurniture(m,b,false);
   m.box(-8.04,.701,14.43,3.79,1.034,.126,iron);
   for(const x of [-9.883,-6.197])m.box(x,0,14.43,.104,1.85,.11,iron);
 
   m.place(shift(b,11.234,2.7,halfPi));
   for(const x of [-6.9,-3,1,5.3,8.7])windowPair(x,1.21,.054,1.49);
-  m.place(shift(b,-11.231,.36,-halfPi));
-  for(const x of [-7.1,-2.61,3.05,7.2])for(const h of [1.27,4.95])windowPair(x,h,.034,1.53);
 }
 
 // On the West Street side the positive X axis runs toward the back lot.
@@ -303,7 +504,19 @@ export function addDowntownColliders(circle,polygon,buildings) {
   };
   for(const b of buildings) {
     const model=match(b);
-    if(model===dairy){
+    addWestStreetColliders(b,rectangle);
+    if(model===funeral){
+      // The steps and paths between the iron supports stay traversable.
+      for(const dx of [-1.8,1.8]){
+        rectangle(b,-3.795+dx,12.221,.29,.158);
+        rectangle(b,-12.856,.75+dx,.158,.29);
+      }
+      rectangle(b,...funeralBench);
+      for(const [u,r] of [[3.98,.085],[10,.36]]){
+        const {x,z}=shift(b,u,16.73);
+        circle(x,z,r);
+      }
+    }else if(model===dairy){
       const {x,z}=pylon(frame(b,model));
       circle(x,z,.54);
     } else if(model===brewery) {
@@ -376,6 +589,7 @@ export function buildDowntown(m,{b},layer) {
   const fn=match(b);
   if(!fn)return false;
   if(layer==='shell')fn(m,frame(b,fn));
+  if(layer==='details'&&fn===funeral)funeralDetails(m,b);
   if(layer==='details'&&fn===brewery)breweryDetails(m,frame(b,fn));
   return true;
 }
