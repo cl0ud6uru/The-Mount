@@ -2,9 +2,12 @@
 // Coordinates are local to the individual surveyed footprints.
 import * as THREE from 'three';
 import {courtFrame as court} from './sissys.js';
-import {sculpture} from './sissyPatio.js';
+import {sculpture,picnic} from './sissyPatio.js';
 import {surface} from './pavement.js';
-import {rectangle} from './business/kit.js';
+import {rectangle,shedRoof} from './business/kit.js';
+import {bay as overheadDoor} from './business/bardstown/architecture.js';
+import {finish} from './business/village/finishes.js';
+import {laundryFrame as laundry,laundryWalls as outline} from './business/bardstown/fairlaneLot.js';
 
 const half=Math.PI/2, ink=0x29292b, cream=0xf2eee3, white=0xf7f6f1;
 const shingle=1, sheet=2, siding=16, stucco=62, brick=67, pane=81;
@@ -52,10 +55,9 @@ const garage={x:-183.69,z:-293,angle:.35426};
 const autoPole=shift(garage,-13.88,3.62);
 const road={x:-234.96,z:-312.83,angle:-1.214};
 const churchSign=shift(road,51.5,-9.7,-half);
-const laundry={x:-158.9,z:-238.2,angle:-2.85065};
 const laundrySign=shift(laundry,35.62,30.32);
 const studio={x:-219.03,z:-349.31,angle:-2.66375+half};
-const treatmentSign=shift(studio,-6.44,17.2,-.52);
+const studioSign=shift(studio,-6.44,17.2,-.52);
 const yogaFlag=shift(road,-18.35,-9,-.84);
 const smallOffice={x:-250.2,z:-275.21,angle:2.43602};
 const taxOffice={x:-242.08,z:-259.15,angle:2.49066};
@@ -65,21 +67,27 @@ const pickup=shift(court,47.69,2.98,-.24);
 function service(m,b,near){
   const dark=0x393a3f, roofColor=0x4a4445;
   if(!near){
-    // Rear cross-wing and red street end. The long wall beside the
-    // restaurant is white, with two flues towards the back of the bay.
+    // The right-hand pair of doors is about five metres closer to
+    // Fairlane. The eave returns over two side windows at this corner.
     m.place(b);
-    m.box(7.51,-.06,0,10.12,3.36,17.7,white,stucco);
-    roof(m,7.51,0,10.76,18.39,3.3,1.86,roofColor,dark,0x9e6a63);
-    m.box(-5.05,-.04,3.901,15.07,3.63,.071,0xa6483e);
-    for(const x of [-7.78,-3.87,.03]){
-      m.box(x,.037,3.956,3.6,3.07,.113,ink);
-      panel(m,x,.055,4.02,3.38,2.94,58,0xadaaaa);
+    const red=0xa5463d;
+    m.box(7.51,-.06,0,10.12,3.576,17.7,red,finish.siding);
+    roof(m,7.51,0,10.76,18.39,3.516,1.687,roofColor,dark,red);
+    m.box(-5.05,-.04,3.901,15.07,3.63,.071,red,finish.siding);
+    for(const [x,z] of [[-7.301,3.958],[-3.155,3.958],[5.405,8.852],[9.544,8.852]]){
+      overheadDoor(m,x,z,3.22,3.066,0x7b797b,0,dark);
+      for(const dx of [-1.028,0,1.028])panel(m,x+dx,1.531,z+.135,.675,.226,0,0x292728);
     }
-    m.box(-11.02,.018,3.962,1.02,2.33,.103,dark);
-    panel(m,-11.02,1.15,4.024,.78,1.08,pane);
+    windowBay(m,-11.729,1.06,3.96,.873,.91,1,dark,true);
+    for(const x of [-10.373,1.42]){
+      m.box(x,.018,3.962,1.02,2.33,.103,dark);
+      panel(m,x,1.15,4.024,.78,1.08,pane);
+    }
+    m.box(-5.245,1.437,4.032,.841,.493,.09,cream);
+    m.box(-5.25,1.615,4.089,.746,.094,.028,red);
     m.place(shift(b,0,0,-half));
-    m.box(-1.19,-.06,5.06,10.12,3.65,15.06,white,stucco);
-    m.box(-1.19,-.04,12.6,10.12,3.63,.076,0xa3493e);
+    m.box(-1.19,-.06,5.06,10.12,3.65,15.06,red,finish.siding);
+    m.box(-1.19,-.04,12.6,10.12,3.63,.076,red,finish.siding);
     roof(m,-1.19,4.22,10.89,17.44,3.59,1.81,roofColor,ink,0x48484c);
     windowBay(m,2.1,.96,12.65,1.47,1.17,1,0x4c382e);
     m.box(-4.69,3.68,2.18,1.12,.81,1.29,0x9d9b98);
@@ -192,13 +200,27 @@ function rail(m,x,z,length,slats,parallel=false,color=0x958372){
 
 const pizza={x:-255.49,z:-298.77,angle:2.56413};
 const porchPosts=[5.49,8.62,12.14],pizzaTables=[-3.11,-.41];
+// The tall burgundy panel faces the parking lot, perpendicular to the
+// street-end gable. The picnic shelter has its own survey orientation.
+const lotSign=shift(pizza,5.125,-1.58,half);
+const shelterPosts=[-3.974,-.334,3.306],shelterTables=[-2.254,1.536];
+const isPizzaShelter=b=>b.x===-265.32&&b.z===-284.85;
 
 // The survey includes the roof over the recessed entry. Leave the path
 // between the storefront and the timber posts open from the parking lot.
 export function addPizzeriaColliders(b,polygon){
+  if(isPizzaShelter(b)){
+    polygon(rectangle(b,-4.731,-.334,.132,7.456));
+    for(const z of shelterPosts)polygon(rectangle(b,4.018,z,.163,.163));
+    for(const z of shelterTables)polygon(rectangle(b,2.493,z,1.88,1.553));
+    polygon(rectangle(b,2.433,-3.974,3.17,.115));
+    polygon(rectangle(b,-3.222,-6.759,3.031,5.104));
+    return true;
+  }
   if(b.x!==pizza.x||b.z!==pizza.z)return false;
   polygon(rectangle(b,-1.61,0,6.54,24.77));
   polygon(rectangle(b,3.27,-3.66,3.22,17.46));
+  polygon(rectangle(lotSign,-1.725,0,2.262,.514));
   for(const z of porchPosts)polygon(rectangle(b,4.75,z,.137,.137));
   for(const x of pizzaTables)polygon(rectangle(b,x,13.89,1.88,1.406));
   return true;
@@ -227,6 +249,15 @@ function pizzeria(m,b,near){
     windowBay(m,3.11,.09,5.081,2.24,2.42,2,ink);
     m.box(.08,-.043,13.94,9.92,.142,3.22,0x9a8976,0,72);
     m.box(3.29,-.046,8.83,3.36,.138,7.11,0xa49786);
+    m.place(lotSign);
+    m.box(-1.725,-.028,0,2.262,3.282,.514,0x74343b);
+    m.box(0,3.107,0,5.878,2.768,.563,cream,0,0,true);
+    panel(m,0,3.195,.295,5.73,2.592,0,0x812f39);
+    m.place(shift(b,0,-12.39,Math.PI));
+    for(const x of [-.727,2.749]){
+      m.box(x,.041,.038,1.057,2.214,.097,cream);
+      panel(m,x,.068,.098,.942,2.095,0,0x524d49);
+    }
     m.place(shift(b,-4.88,0,-half));
     windowBay(m,10.94,.97,0,1.58,2.21,1,white);
     return;
@@ -242,9 +273,12 @@ function pizzeria(m,b,near){
     m.box(x,.832,13.89,1.87,.106,.743,brown);
   }
   for(const z of [-9,-5.5,.81,6.77])m.box(-3.67,3.91,z,.16,.65,.17,0x918982);
-  vent(m,-1.7,4.87,-7.05,1.36);
-  vent(m,-1.7,4.87,-5.14,1.3);
   const {rod,round}=sculpture(m,0,0);
+  for(const z of [-3.866,-2.179]){
+    rod([-.997,4.402,z],[-.997,5.122,z],.271,.271,0x736865,8);
+    rod([-.997,5.12,z],[-.997,5.361,z],.344,.505,0xa3a2a1,10);
+    rod([-.997,5.36,z],[-.997,5.447,z],.508,.508,0xd6d6ce,10);
+  }
   rod([-2.36,.02,20.27],[-2.36,1.12,20.27],.288,.39,ink,12);
   rod([-2.36,.94,20.27],[-2.36,1.01,20.27],.42,.42,0x121111,12);
   for(let i=0;i<14;i++){
@@ -267,10 +301,40 @@ function pizzeria(m,b,near){
 }
 
 function pizzaAnnex(m,b,near){
-  if(near)return;
   m.place(b);
-  m.box(0,-.046,0,b.w,3.04,b.d,0xc35342,siding);
-  roof(m,0,0,b.w+.49,b.d+.5,2.98,.95,0xb44635,0xc9a08b,0xc35342);
+  const red=0xb55642,timber=0x916c4b,trim=0x714633;
+  if(!near){
+    // Only the side beside the shared drive is screened. The exposed
+    // beams and the red metal gable span an open concrete floor.
+    m.box(-.356,-.058,-.334,8.91,.136,7.472,0xb2a698,66,66);
+    m.box(-4.731,.062,-.334,.132,2.986,7.456,red,sheet);
+    for(const z of shelterPosts){
+      m.box(4.018,.061,z,.163,2.872,.163,timber);
+      m.box(-.356,2.863,z,8.926,.171,.142,trim);
+    }
+    for(const x of [-4.731,4.018])m.box(x,2.836,-.334,.181,.218,7.843,timber);
+    // Both slopes meet above the line of trusses along the long aisle.
+    m.place(shift(b,-.356,-.334,half));
+    shedRoof(m,-4.124,4.124,4.712,0,3.059,4.036,sheet,red,trim);
+    shedRoof(m,-4.124,4.124,0,-4.712,4.036,3.059,sheet,red,trim);
+    m.place(b);
+    m.box(-.356,3.971,-.334,.139,.094,8.268,0xc6674a);
+    // Short dark-roofed storage shed against the rear corner.
+    m.box(-3.222,-.053,-6.759,3.031,2.219,5.104,0xa54033,siding);
+    roof(m,-3.222,-6.759,3.303,5.351,2.155,.738,0x383538,white,0xa54033);
+    m.place(shift(b,-1.7065,-6.759,half));
+    m.box(.186,.055,.032,1.316,1.965,.078,cream);
+    panel(m,.186,.102,.078,1.201,1.842,16,0xbdb8af);
+    return;
+  }
+  rail(m,2.433,-3.974,3.17,17,false,timber);
+  for(const z of shelterTables)picnic(m,2.493,z,false,.078);
+  const {rod}=sculpture(m,0,0);
+  for(const z of shelterPosts){
+    for(const s of [-1,1])rod([-.356+s*4.365,2.926,z],[-.356,3.886,z],.085,.085,timber,4);
+    m.box(-.356,3.027,z,.108,.857,.108,timber);
+    m.box(4.018,.083,z,.219,.167,.219,0x806452);
+  }
 }
 
 // The surveyed corner building is aligned to Meadowview Drive. The entry
@@ -303,7 +367,7 @@ function corner(m,b,near){
     }
     m.box(-.76,.633,9.135,1.27,.788,.157,slate,80);
     m.box(-.76,1.414,9.135,1.39,.085,.201,cap);
-    m.place(treatmentSign);
+    m.place(studioSign);
     for(const x of [-1.37,1.37])m.box(x,-.034,0,.152,3.66,.152,ink);
     m.box(0,2.12,0,2.7,1.48,.107,white);
     m.place(yogaFlag);
@@ -344,7 +408,7 @@ function corner(m,b,near){
   m.box(1.65,4.98,-.61,.19,1.73,.194,0x9f9d94);
   m.box(5.67,.096,9.28,.806,1.13,.087,ink);
   for(const s of [-1,1])m.box(5.67+s*.357,.03,9.07,.073,1.11,.084,ink);
-  m.place(treatmentSign);
+  m.place(studioSign);
   for(const x of [-1.03,-.36]){
     m.box(x,.018,.04,.34,.052,.33,0xc55632);
     const cone=sculpture(m,x,.04);
@@ -363,13 +427,16 @@ function laundromat(m,b,near){
   const front=shift(b,24.12,0,half),stone=0xd4c7b0,tin=0xf1ead7;
   m.place(b);
   if(!near){
-    const outline=[[-24.12,20.33],[24.12,20.33],[24.12,-1.46],[20,-1.46],[20,-20.33],
-      [-9.98,-20.33],[-9.98,-7.31],[-6.12,-7.31],[-6.12,1.45],[-10.83,1.45],[-10.83,12.46],[-24.12,12.46]];
-    // Offset adjacent wall edges equally to make clean mitres, including
-    // the two re-entrant corners on the rear of the building.
+    // Intersect the offsets of adjacent wall edges. The south edge
+    // follows the angled party line alongside the detached parts store.
+    const normals=outline.map(([x,z],i)=>{
+      const [u,v]=outline[(i+1)%outline.length],len=Math.hypot(u-x,v-z);
+      return [(z-v)/len,(u-x)/len];
+    });
     const offset=(i,y,dist)=>{
-      const [x,z]=outline[i],[a,c]=outline[(i+11)%12],[d,e]=outline[(i+1)%12];
-      return [x+Math.sign(c-e)*dist,y,z+Math.sign(d-a)*dist];
+      const [x,z]=outline[i],[a,c]=normals[(i+outline.length-1)%outline.length],[d,e]=normals[i];
+      const k=dist/(1+a*d+c*e);
+      return [x+(a+d)*k,y,z+(c+e)*k];
     };
     for(let i=0;i<outline.length;i++){
       const j=(i+1)%outline.length;
@@ -387,15 +454,16 @@ function laundromat(m,b,near){
       bay(3.17,1.11,5.03,-.88,sheet,tin,Math.ceil(length/6.03));
       bay(5.03,-.88,5.03,-1.03,0,stone,1);
     }
-    for(const [x,X,z,Z] of [[-23.17,23.17,13.39,19.387],[-9.89,23.17,2.39,13.39],[-5.18,23.17,-.518,2.39],
-        [-5.18,19.06,-8.25,-.518],[-9.04,19.06,-19.39,-8.25]]){
-      m.box((x+X)/2,4.81,(z+Z)/2,X-x,.158,Z-z,0x696961,0,3);
-    }
+    const cap=outline.map((_,i)=>offset(i,5.028,-.934));
+    const rim=cap.map(([x,,z])=>new THREE.Vector2(x,z));
+    for(const [a,b,c] of THREE.ShapeUtils.triangulateShape(rim,[]))
+      m.face(cap[a],cap[c],cap[b],null,3,0xdddace);
     m.box(0,-.066,20.948,48.29,.163,1.38,stone);
-    windowBay(m,-16.54,.768,20.34,9.31,1.98,6,ink,true);
-    windowBay(m,-10.49,.083,20.34,1.39,2.687,1,ink);
-    windowBay(m,-8.12,.78,20.34,1.55,1.959,1,ink);
-    m.box(-14.18,3.53,21.06,5.1,1.09,.268,0x82807a);
+    windowBay(m,1.044,.768,20.34,5.727,1.98,4,ink,true);
+    windowBay(m,4.672,.083,20.34,1.39,2.687,1,ink);
+    windowBay(m,6.755,.78,20.34,1.55,1.959,1,ink);
+    m.box(3.876,3.53,21.06,5.1,1.09,.268,0x82807a);
+    overheadDoor(m,-21.67,20.348,3.057,2.669,white);
     m.place(front);
     m.box(-9.75,-.065,.646,21.91,.162,1.326,stone);
     for(const x of [-18.84,-11.55,-4.23]){
@@ -409,7 +477,7 @@ function laundromat(m,b,near){
     m.box(0,4.25,0,3.28,1.21,.259,0x897f6d);
     return;
   }
-  for(const x of [-15,-9,1.6,11,16.8])vent(m,x,4.965,5,1.45);
+  for(const x of [-9,1.6,11,16.8])vent(m,x,5.034,5,1.45);
   for(const [wall,pipes,lamps] of [[shift(b,0,20.33),[-21.78,-5,6.66,18.89],[-17,-11,-5,1,7,13,19]],
       [front,[-12.9,-5.64],[-17.3,-10.48,-3.48]]]){
     m.place(wall);
@@ -502,7 +570,7 @@ function identify(b){
   if(b.x===pizza.x&&b.z===pizza.z)return pizzeria;
   if(b.x===laundry.x&&b.z===laundry.z)return laundromat;
   if((b.x===smallOffice.x&&b.z===smallOffice.z)||(b.x===taxOffice.x&&b.z===taxOffice.z))return offices;
-  if(b.x===-265.32&&b.z===-284.85)return pizzaAnnex;
+  if(isPizzaShelter(b))return pizzaAnnex;
 }
 
 export function buildSissyNeighbors(m,{b},layer){
@@ -521,7 +589,7 @@ export function addSissyNeighborColliders(add){
   for(const x of [1.5,2.14,2.78])post(laundrySign,x,-.11,.35);
   for(let i=0;i<=18;i++)post(court,42.16+i*11.04/18,12.48);
   for(let i=1;i<=36;i++)post(court,53.2,12.48-i*22.112/36);
-  for(const x of [-1.37,1.37])post(treatmentSign,x);
+  for(const x of [-1.37,1.37])post(studioSign,x);
   for(let i=0;i<=34;i++)post(road,-18.35,-37+i*.596,.105);
   for(const x of [-1.08,-.1,1.15,2.48,3.56,4.55])post(studio,x,9.063,.356);
   post(studio,5.67,9.27,.297);
@@ -570,13 +638,13 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
     for(const s of [-1,1])paint(shift(b,0,s*z,s<0?Math.PI:0),y,w,h);
   }
   if(active.has(corner)){
-    const treatment=art(5,5,512,260,paper,text=>{
+    const studioBoard=art(5,5,512,260,paper,text=>{
       text('598 N. BARDSTOWN ROAD',31,31,dark,'bold Georgia');
       c.fillStyle=dark;c.fillRect(12,58,488,2);
-      text('The Treatment Room',139,57,dark,'italic Georgia');
-      text('MASSAGE  •  WELLNESS',218,27,'#756e66','normal Georgia');
+      text('KO Yoga',139,89,dark,'normal Georgia');
+      text('MOUNT WASHINGTON',218,27,'#756e66','normal Georgia');
     });
-    both(treatment,treatmentSign,2.86,.061,2.66,1.444);
+    both(studioBoard,studioSign,2.86,.061,2.66,1.444);
     const yoga=art(529,6,254,254,paper,text=>{
       c.strokeStyle='#b9b8ae';c.lineWidth=3;c.strokeRect(9,9,236,236);
       text('KO',94,136,'#383537','normal Georgia');
@@ -615,6 +683,11 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
       text('PIZZA',227,67,red,'bold Georgia');text('COMPANY',294,26,'#335145','bold Georgia');
     });
     badge(shift(pizza,-1.61,12.754),4.101,1.23,1.23);
+    badge(shift(lotSign,-1.725,.313),4.532,2.05,2.05);
+    const parkingName=art(1143,587,364,51,null,text=>{
+      text('Derby City Pizza',26,47,paper,'italic Georgia',352);
+    });
+    parkingName(shift(lotSign,1.019,.313),4.484,3.16,.601);
     const windows=art(1149,415,364,159,null,text=>{
       text('Derby City',57,62,'#dfd4bc','italic Georgia');
       text('PIZZA',112,55,'#c7b99f','bold Georgia');
@@ -661,7 +734,7 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
   }
   if(active.has(offices)){
     const tax=art(996,837,503,169,paper,text=>{
-      text('LEE TAX SERVICE INC.',44,51,'#285645');
+      text('LILE TAX SERVICE INC.',44,51,'#285645');
       c.fillStyle='#285645';c.fillRect(17,83,470,3);
       text('TAX PREPARATION',123,32,'#285645');
     });
@@ -687,7 +760,7 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
     });
     clinic(shift(laundry,25.016,13.07,half),4.135,6.734,1.22);
     const coin=art(611,650,787,153,paper,text=>text('COIN LAUNDRY',81,105,navy));
-    coin(shift(laundry,-14.18,21.209),4.071,4.976,.972);
+    coin(shift(laundry,3.876,21.209),4.071,4.976,.972);
   }
   if(!idx.length)return;
   const geometry=new THREE.BufferGeometry();

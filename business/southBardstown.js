@@ -155,14 +155,21 @@ function fuelBoard(m,b){
 function forecourt(m,b,near){
   m.place(b)
   if(!near){
-    // Steel soffit, white pinstripe and narrow orange return below the fascia.
-    m.box(0,4.839,0,46.782,.33,9.157,0xafa99d,0,3,true)
-    m.box(0,5.132,0,46.813,.185,9.201,amber)
-    m.box(0,5.31,0,46.841,.097,9.228,white)
-    m.box(0,5.398,0,46.87,.734,9.248,fascia)
+    // The overhead view shows a recessed metal roof, with two rails above
+    // the pumps. The grade falls along the islands. Use the midpoint height.
+    m.box(0,4.713,0,46.782,.257,9.157,0xafa99d,0,3,true)
+    m.box(0,4.956,0,46.813,.158,9.201,amber)
+    m.box(0,5.109,0,46.841,.073,9.228,white)
+    m.box(0,5.139,0,46.738,.049,9.106,0xd4d1c9,0,metal)
+    for(const s of [-1,1]){
+      m.box(0,5.18,s*4.558,46.87,.766,.132,fascia)
+      m.box(s*23.369,5.18,0,.132,.766,9.011,fascia)
+      m.box(0,5.187,s*2.67,46.691,.107,.115,0x928879)
+    }
+    for(const x of pumps)m.box(x,5.187,0,.119,.129,9.046,0x948d83)
     for(const end of [-turn,turn]){
       m.place(shift(b,0,0,end))
-      m.sign(end<0?1.973:0,5.77,23.481,4.126,1.014,circleName)
+      m.sign(end<0?1.466:0,5.56,23.481,5.351,1.052,circleName)
     }
     fuelBoard(m,b)
     m.place(b)
@@ -173,7 +180,7 @@ function forecourt(m,b,near){
       m.box(x,1.773,0,.836,.34,1.461,fascia)
       m.box(x,2.109,0,.869,.097,1.503,amber)
       for(const s of [-1,1]){
-        m.box(x,.137,s*1.869,.41,4.739,.412,white)
+        m.box(x,.137,s*1.869,.41,4.601,.412,white)
         m.box(x,.088,s*1.869,.439,.614,.441,0x414754)
       }
     }
@@ -186,7 +193,7 @@ function forecourt(m,b,near){
       m.sign(0,1.938,.427,.319,.234,{text:String(1+2*j+(s+1)/2)})
       m.place(b)
       for(const dx of [-1.842,1.842])
-        m.box(x+dx,4.766,s*2.197,.844,.098,.574,white,0,0,true)
+        m.box(x+dx,4.631,s*2.197,.844,.098,.574,white,0,0,true)
       m.box(x,.147,s*2.306,.672,.842,.489,0x56575b)
       m.box(x,.937,s*2.306,.693,.106,.506,iron)
     }
@@ -197,7 +204,7 @@ function forecourt(m,b,near){
 }
 const circleFuel={x:302.18,z:254.58,angle:-2.1601,open:true,draw:forecourt,
   plan({area,lawn}){
-    const apron=(x,z,w,d,a=0)=>area(x,z,w,d,a,0x696867,surface.old,-.009)
+    const apron=(x,z,w,d,a=0)=>area(x,z,w,d,a,0xa29d96,surface.old,-.009)
     apron(1.426,.084,61.689,25.893)
     apron(24.446,7.268,31.272,12.877,.087)
     apron(32.377,.927,11.362,18.439,.536)

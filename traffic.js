@@ -502,10 +502,29 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       }
       const onward=check===edge?next:check.b.exits.find(e=>e.dx*check.dx+e.dz*check.dz>.88);
       if(!onward) break;
+      // A queue can fall outside the straight braking cone on the bend
+      // before the bypass. Anticipate traffic on this lane's next segments.
+      if(quick && onward.road.name==='North Bardstown Road' && !onward.road.oneway && onward.road.lanes===3){
+        for(const other of moving)if(other.edge===onward && other.speed<v.speed)
+          target=Math.min(target,coastTo(other.speed,distance+other.dist-7));
+        const x=player.x-onward.a.x,z=player.z-onward.a.z,t=x*onward.dx+z*onward.dz;
+        if(t>=0 && t<=onward.len && Math.abs(z*onward.dx-x*onward.dz-onward.offset)<2.04)
+          target=Math.min(target,coastTo(0,distance+t-7));
+      }
       check=onward;
       distance+=check.len;
     }
+    // The tight right onto North Bardstown sweeps back across the
+    // approach. Wait for space in the receiving lane and behind the turn.
+    const sideTurn=next && edge.len-v.dist<16 && next.road.name==='North Bardstown Road' &&
+      (edge.road.name==='Landis Lane'||edge.road.name==='Meadowview Drive');
+    const right=sideTurn && edge.dx*next.dz-edge.dz*next.dx>.9;
     function avoid(o){
+      if((right && o.edge===next) || (sideTurn && o.edge===edge && o.dist>v.dist &&
+        edge.len-o.dist<7 && o.next && edge.dx*o.next.dz-edge.dz*o.next.dx>.9)){
+        const gap=(o.edge===next?edge.len:0)+o.dist-v.dist;
+        target=Math.min(target,Math.max(0,(gap-10.5)*.95+o.speed));
+      }
       // On a tight arc the leader can leave the forward braking cone.
       // Keep following it across the connector's edge boundaries.
       if(edge.turn && o.edge?.turn && (o.edge===edge || o.edge===next)){
@@ -542,9 +561,9 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     last=player;
     const step=Math.max(0,Math.min(.10,dt));
     for(const car of moving){
-      // A car sweeping around an island can reach a bumper from outside
-      // its braking cone, even after the player leaves the arrival spot.
-      const angle=arrival?.a ?? (car.edge.turn?heading:undefined);
+      // A turn can reach the bumper after the car enters a straight
+      // segment. Keep checking the driver after leaving the arrival spot.
+      const angle=arrival?.a ?? heading;
       if(Number.isFinite(angle) && distance2(player,car)<10**2){
         const next={...car};
         advance(next,player,step,arriving);

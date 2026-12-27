@@ -19,6 +19,11 @@ function layout(b){
     const corners=rectangle(b,x,z,w,d,a)
     strip.push({corners,h,color,finish})
   }
+  // A vehicle on a gravel drive has no painted bay to go with it.
+  function park(x,z,angle=0,pitch=2.972){
+    const p=shift(b,x,z,angle)
+    localParking.push([p.x,p.z,p.angle,pitch])
+  }
   function row(x,z,n,angle=0,occupied=[],pitch=2.972,accessible=-1){
     const ax=Math.cos(angle),az=-Math.sin(angle)
     for(let i=0;i<=n;i++){
@@ -26,8 +31,8 @@ function layout(b){
       area(x+ax*t,z+az*t,.105,5.262,angle,(i===accessible||i===accessible+1&&accessible>=0)?0x639abe:0xe5e0d4,paint,.006)
     }
     for(const i of occupied){
-      const t=(i+.5-n/2)*pitch,p=shift(b,x+ax*t,z+az*t,angle)
-      localParking.push([p.x,p.z,p.angle,pitch])
+      const t=(i+.5-n/2)*pitch
+      park(x+ax*t,z+az*t,angle,pitch)
     }
     if(accessible>=0){
       const t=(accessible+.5-n/2)*pitch
@@ -46,7 +51,7 @@ function layout(b){
     if(spread!==1)point.push(spread)
     streetTrees.push(point)
   }
-  return {area,row,walk,lawn,tree,patch}
+  return {area,row,walk,lawn,tree,patch,park}
 }
 for(const site of sites)if(site.plan)site.plan(layout(siteFrame(site)))
 

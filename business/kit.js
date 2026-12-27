@@ -185,3 +185,14 @@ export function flagpole(m,b,x,z,h=9,a=0){
   }
   m.place(b)
 }
+
+// Transparent diamond mesh for the temporary corner fence and Flatlick Road.
+export function chainLink(c,w,h){
+  c.strokeStyle='#989c9a';c.lineWidth=1.55;c.beginPath()
+  const d=w/21
+  for(let i=-21;i<42;i++){
+    c.moveTo(i*d,0);c.lineTo(i*d+h,h)
+    c.moveTo(i*d,0);c.lineTo(i*d-h,h)
+  }
+  c.stroke()
+}

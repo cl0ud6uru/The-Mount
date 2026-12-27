@@ -5,7 +5,7 @@ import {villageStreets} from './villageStreets.js'
 import {paintTurnarounds} from './business/oaks/islands.js'
 import {oaksStreets} from './business/oaks/streets.js'
 import {oaksLots} from './business/oaks/index.js'
-import {washApproach,clubhouseApproach} from './business/occupancy.js'
+import {washApproach,clubhouseApproach,replacedRow} from './business/occupancy.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
 import paths from './data/paths.json' with {type:'json'}
@@ -249,7 +249,7 @@ export function addRoads(scene,roads,parking,camera){
   downtownRoad(tile,quad)
   for(const [x,z,theta,width=2.97,gold=0] of parking){
     if(isCourtStall(x,z,theta))continue // Yellow stripes in sissyPaving
-    if(washApproach(x,z,theta)||clubhouseApproach(x,z))continue
+    if(washApproach(x,z,theta)||clubhouseApproach(x,z)||replacedRow(x,z,theta))continue
     tile(x,z)
     const s=Math.sin(theta),c=Math.cos(theta),p=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
     for(const sign of [-1,1]){

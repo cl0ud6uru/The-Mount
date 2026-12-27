@@ -10,7 +10,33 @@ export function clubhouseApproach(x,z){
   return x===1823.4&&z===10||x===1822.9&&z===7.1
 }
 
+// Duplicate rows over the same pavement, or stalls inside surveyed
+// walls, fences or driveways. Keep the seeded draw for each old stall.
+const oldStalls=new Set([
+  '-486.4,-2490.8','-485.8,-2493.7','-485.2,-2496.6','-484.5,-2499.5', // portable display aisle
+  '-441.5,-2170.3','-441.5,-2167.4','-441.6,-2164.4', // Ranch Road
+  '-527.7,-1217.5','-488.1,-1162', // playground and Owen Road
+  '-425.2,-817.7','-424.2,-814.9', // Appollo corner
+  '-408.2,-779.6','-411.5,-784.5', // garage approach
+  '-402.6,-750.3','-398.7,-746.8','-397.9,-743.9', // gravel court
+  '-336.4,-581.4','-335.5,-578.6','-334.6,-575.8', // gravel apron opposite Station 1
+  '-178.86,-138.92','-176.45,-140.31' // through drive beside the tan shop
+])
+export function replacedRow(x,z,angle){
+  // Two apparent parking rows on Ranch Road are horizontal tanks.
+  // Cindy's stalls follow the canopy. Lions Club stalls are at the rear.
+  return oldStalls.has(x+','+z)||
+    angle===-2.0368&&x>=-433.4&&x<=-416.5&&z>=-2109.4&&z<=-2093||
+    angle===-1.2227&&x>=-365.6&&x<=-357.5&&z>=-719.1&&z<=-696.9||
+    angle===-.998&&x>=-350.4&&x<=-334.4&&z>=-685.3&&z<=-660.5
+}
+
 export function vacant(x,z,angle){
+  if(replacedRow(x,z,angle))return true
+  // Leave the approach to the twin roller doors and the central drive clear.
+  if(angle===2.054&&x>=-419.8&&x<=-408.8&&z>=-803&&z<=-782.1)
+    return ![-408.8,-415.6,-418.4].includes(x)
+  if(angle===-1.2005&&x>=-402.3&&x<=-399.1&&z>=-753.8&&z<=-745.6)return true
   if(clubhouseApproach(x,z))return true
   // A long pickup in the end bay overhangs the turn beside the chapel.
   if(x===236&&z===228.1)return true
@@ -21,6 +47,10 @@ export function vacant(x,z,angle){
   if(washApproach(x,z,angle))return true
   // Keep the bend in Mount Washington Center's north service loop clear.
   if(x===-300.59&&z===-344.55&&angle===-1.32728)return true
+  // The March aerial shows open stalls on either side of the library
+  // drive and at the top of the angled row behind the funeral home.
+  if(angle===-2.0169&&x>=150.31&&x<=154.44&&z>97&&z<106)return x!==151.69
+  if(x===144.1&&z===97.55||x===240.55&&z===230.82)return true
   // Keep most of the marked bays empty behind WesBanco, as on Water Street.
   if(x>=-15.4&&x<=25.6&&z>=119.6&&z<=154.3&&
     [-.54042,-.5586,-2.08994,-2.04991,-2.09407,-2.09086].includes(angle))

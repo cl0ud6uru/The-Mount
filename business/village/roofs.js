@@ -1,4 +1,4 @@
-import {hip,shift,turn} from '../kit.js'
+import {hip,shift,turn,metal} from '../kit.js'
 import {finish} from './finishes.js'
 import {bow} from './bow.js'
 
@@ -41,14 +41,14 @@ function elevation(m,h,face,x,z,w,y,wall,skin,paint,eave){
 
 // Each gable end lands on the actual wall plane, behind the rake. The
 // projecting soffits have their own underside so they read from the sidewalk.
-export function gable(m,w,d,y,rise,roof,skin,paint,trim,overhang=.235,open=false){
+export function gable(m,w,d,y,rise,roof,skin,paint,trim,overhang=.235,open=false,cover=shingle){
   const r=w/2+overhang,end=d/2+overhang,top=y+rise,t=.137
   const n=Math.max(1,Math.round(end*2/3.8)),rows=Math.max(1,Math.round(Math.hypot(r,rise)/3.6))
   for(const side of [-1,1]){
     const a=side*end,b=-a,x=side*r,z=side*(d/2+.002)
     const point=(i,j)=>[x*(1-j/rows),y+t+rise*j/rows,a+(b-a)*i/n]
     for(let i=0;i<n;i++)for(let j=0;j<rows;j++)
-      m.face(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),shingle,roof)
+      m.face(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),cover,roof)
     m.face([x,y,b],[x,y,a],[0,top,a],[0,top,b],0,trim)
     m.face([x,y,a],[x,y,b],[x,y+t,b],[x,y+t,a],0,trim)
     m.face([x,y,b],[0,top,b],[0,top+t,b],[x,y+t,b],0,trim)
@@ -107,13 +107,13 @@ function roof(m,base,h,w,d,y,rise,shape,skin,color,sides,gSkin,gColor){
     if(swap)m.place(shift(base,0,0,turn))
     const span=Math.max(d,w),end=Math.min(d,w)
     hip(m,0,0,span+.56,end+.56,y+.13,rise,h.cover,
-      span>8?finish.hip:shingle,h.edge,end>7?finish.hipEnd:shingle)
+      h.metal?metal:span>8?finish.hip:shingle,h.edge,h.metal?metal:end>7?finish.hipEnd:shingle)
   }else{
     const side=shape==='side'
     if(side)m.place(shift(base,0,0,turn))
     const material=gSkin??(side?sides[0]:skin)
     gable(m,side?d:w,side?w:d,y,rise,h.cover,material,
-      wallColor(material,gColor??(side?sides[1]:color)),h.edge)
+      wallColor(material,gColor??(side?sides[1]:color)),h.edge,.235,false,h.metal?metal:shingle)
   }
 }
 
@@ -130,12 +130,12 @@ export function structure(m,b,h){
   for(const [x,z,w,d,y,rise,skin,color,face=0] of h.gables??[]){
     const f=shift(b,x,z,face*turn)
     m.place(shift(f,0,-d/2))
-    gable(m,w,d,y,rise,h.cover,skin,wallColor(skin,color),h.edge,.17)
+    gable(m,w,d,y,rise,h.cover,skin,wallColor(skin,color),h.edge,.17,false,h.metal?metal:shingle)
   }
-  for(const [x,z,w,d,base,height,rise] of h.dormers??[]){
-    m.place(shift(b,x,z-d/2))
+  for(const [x,z,w,d,base,height,rise,,,side=0] of h.dormers??[]){
+    m.place(shift(shift(b,x,z,side*turn),0,-d/2))
     m.box(0,base-.12,0,w,height+.12,d,h.edge,siding)
-    gable(m,w,d,base+height,rise,h.cover,'siding',h.edge,h.edge,.126)
+    gable(m,w,d,base+height,rise,h.cover,'siding',h.edge,h.edge,.126,false,h.metal?metal:shingle)
   }
   m.place(b)
   for(const [x,z,w,d,y,skin='brick'] of h.chimneys??[]){

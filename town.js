@@ -6,6 +6,7 @@ import {alignServiceRoads} from './business/accessRoads.js'
 import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
 import {snappShop,snappWing} from './westStreet.js'
+import {laundryFrame,laundryWalls} from './business/bardstown/fairlaneLot.js'
 
 const corrections=new Map([
   [133.79,['Mount Washington Community Ministries','civic']],
@@ -89,13 +90,6 @@ export const roads=roadSurvey.map(alignServiceRoads).map(road=>{
   // junctions between the parking rows and the side street.
   if(road.type==='service'&&x===235.88&&z===224.23&&road.p[1][0]===254.45)
     return {...road,p:[road.p[0],[250.63,190.83],...road.p.slice(1)]}
-  // The rear turnaround must clear the projecting chapel wall even
-  // while the vehicle is rotating between the two rows of parked cars.
-  if(road.type==='service'&&x===210.1&&z===263.82){
-    const p=road.p.flatMap(([u,v])=>u===248.74&&v===230.87?
-      [[245.54,229.86],[247.28,231.1],[247.98,232.34],[247.61,233.78]]:[[u,v]])
-    return {...road,p}
-  }
   if(road.name==='West Street'){
     // Follow the bend alongside the coffee patio between Snapp and Bardstown.
     const p=road.p.flatMap(point=>point[0]===239.17&&point[1]===77.37?[point,[216.37,108.88]]:[point])
@@ -144,17 +138,26 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
   if(snapp)return {...b,...snapp,type:'shop',p:rectangle(snapp,0,0,snapp.w,snapp.d)}
   // The brewery is built by downtown.js, outside the site registry.
   if(b.x===194.85&&b.z===182.78)return {...b,type:'shop',name:'Gallant Fox Brewing'}
+  // Keep the Fairlane key for the two storefronts and their lettering.
+  // The metal parts store next door now has its own independent footprint.
+  if(b.x===laundryFrame.x&&b.z===laundryFrame.z){
+    const p=laundryWalls.map(([u,v])=>{const {x,z}=shift(b,u,v);return [x,z]})
+    return {...b,p,d:26.164,roofColor:0xe3dac6,height:5.03}
+  }
   const site=siteFor(b)
   if(!site)return b
-  const [name,type]=corrections.get(site.x)||[b.name,b.type]
+  // A North Bardstown house and a Village house can share an easting.
+  // Edits on a registered site use its full survey key.
+  const [name,type]=site.revision?[b.name,b.type]:corrections.get(site.x)||[b.name,b.type]
   const p=site.outline?rectangle(siteFrame(site,b),...site.outline):b.p
-  return {...b,name,type,p}
+  return {...b,name,type,p,...site.revision}
 })
 
 for(const site of sites){
   if(!site.newFootprint)continue
   const {x,z,angle,newFootprint}=site
-  buildings.push({...newFootprint,x,z,angle,p:rectangle(site,0,0,newFootprint.w,newFootprint.d)})
+  const p=site.outline?rectangle(siteFrame(site),...site.outline):rectangle(site,0,0,newFootprint.w,newFootprint.d)
+  buildings.push({...newFootprint,x,z,angle,p})
 }
 
 // Survey anchors may sit at the corner of a larger replacement building.

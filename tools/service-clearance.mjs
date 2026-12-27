@@ -7,9 +7,30 @@ import parking from '../data/parking.json' with {type:'json'}
 // Follow the actual road graph, including the connecting pieces before
 // and after the bank canopy. The hand-authored site paths test other bays.
 const drives=[
+  ['Post Office access',[-340.95,-397.3],[-276.12,-430.94]],
+  ['Post Office shortcut',[-294.71,-423.2],[-264.64,-397.6]],
+  ['Mount Washington Center rear spaces',[-451.04,-158.31],[-260,-159.99]],
+  ['North Bardstown garage loop',[-390.4,-762.21],[-380.86,-734.9]],
+  ['BP side drive',[-167.57,-145.5],[-123.53,-142.78]],
+  ['Brick office by BP',[-170.99,-153.77],[-176.08,-166.16]],
+  ['First Baptist sanctuary side door',[-45.32,39.63],[-24.67,3.29]],
+  ['First Baptist annex',[14.48,69.38],[59.17,72.17]],
+  ['WesBanco front apron',[56.7,89.87],[48.21,109.47]],
+  ['Bumper to Bumper side aisle',[-192.11,-205.56],[-120.3,-217.42]],
+  ['Lile Tax Service shared drive',[-234.94,-277.23],[-257.1,-250.48]],
+  ['Plaza cross aisle',[-170.99,-153.77],[-176.18,-127.23]],
+  ['Plaza long aisle',[-239.84,-56.02],[-162.47,-133.19]],
+  ['China Cafe loop',[-284.39,-454.97],[-291.08,-474.4]],
+  ['Animal clinic driveway',[-305.63,-516.83],[-406.95,-476.64]],
+  ['Station 1 north drive',[-297.68,-666.66],[-268.04,-607.18]],
+  ['AutoZone loop',[-304.88,-514.62],[-296.84,-491.11]],
+  ['Gravel lane opposite Station 1',[-420.67,-583.8],[-323.75,-569.81]],
   ['Snapp Street north driveway',[-132.44,-101.8],[-89.56,-192.37]],
   ['Market plaza aisle',[-211.82,-41.84],[-138.9,-76.77]],
   ['Snapp Street north loop',[-22.18,-48.19],[20.83,-28.37]],
+  ['First Baptist Church side aisle',[-24.67,3.29],[1.45,-37.67]],
+  ['Cox’s and Dairy Queen',[-195.68,-33.84],[-133.28,-63.41]],
+  ['Dairy Queen south drive',[-153.08,-13.73],[-119.33,-32.03]],
   ["Wendy's rear lane",[722,-146.72],[684.89,-115.53]],
   ['Stout’s Ace Hardware forecourt',[-63.61,30.13],[-29.72,47.39]],
   ['Middle school parking loop',[-102.14,306.72],[-87.93,315.93]],
@@ -47,7 +68,9 @@ export function checkServiceLanes(index,roads){
     const points=[start]
     for(let i=0;i<count;i++){
       const [x,z]=points.at(-1)
-      const road=roads.find(r=>r.type==='service'&&r.p[0][0]===x&&r.p[0][1]===z)
+      // Both the office loop and the plaza drive begin at the same junction.
+      const road=roads.find(r=>r.type==='service'&&r.p[0][0]===x&&r.p[0][1]===z&&
+        (i<count-1||r.p.at(-1)[0]===end[0]&&r.p.at(-1)[1]===end[1]))
       assert(road,name+' missing service connection at '+[x,z])
       points.push(...road.p.slice(1))
     }

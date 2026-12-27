@@ -328,21 +328,21 @@ function roundel(m,y,z) {
   }
 }
 
-function canopy(m,b,detail) {
+export function canopy(m,b,detail) {
   const green=0x007345;
   if(!detail) {
-    m.box(0,4.43,0,b.w,.82,b.d,ivory,0,0,true);
-    m.box(0,4.58,0,b.w+.05,.42,b.d+.05,green);
-    m.box(0,4.88,0,b.w+.08,.066,b.d+.08,0xb0cd41);
-    m.box(0,4.37,0,b.w+.024,.077,b.d+.024,0x777a75);
+    m.box(0,4.153,0,b.w,.708,b.d,ivory,0,0,true);
+    m.box(0,4.319,0,b.w+.05,.373,b.d+.05,green);
+    m.box(0,4.621,0,b.w+.08,.063,b.d+.08,0xb0cd41);
+    m.box(0,4.093,0,b.w+.024,.077,b.d+.024,0x777a75);
     for(let i=0;i<4;i++){
       m.place(offset(b,0,0,i*Math.PI/2));
-      roundel(m,4.83,(i%2?b.w:b.d)/2+.079);
+      roundel(m,4.514,(i%2?b.w:b.d)/2+.079);
     }
     m.place(b);
   }else {
-    for(const x of [-3.8,-1.23,1.23,3.8])for(const z of [-2.59,2.59])
-      m.box(x,4.315,z,.45,.12,.59,0xfff7dc,0,0,true);
+    for(const t of [-.391,-.132,.132,.391])for(const z of [-2.59,2.59])
+      m.box(t*b.w,4.044,z,.45,.12,.59,0xfff7dc,0,0,true);
   }
   for(const x of pumpXs) {
     if(!detail) {

@@ -113,6 +113,16 @@ Try the drive-through lanes at **Wendy’s** and **Zaxby’s** on Spring Place. 
 
 ![Looking across Old Mill Road at the downtown Circle K](docs/circle-k.png)
 
+## From the bypass to Highway 44
+
+Open the map with **M**, search for **Gypsy Ridge Barns** or **1984 North Bardstown Road** and choose **Fast travel**. Follow North Bardstown south past the shed displays and the red doors of the storage yard. At Landis Lane, pass the blue police station roof on the right. Look for the three cream gables of **Eastland Professional Building** on the left.
+
+Continue past The Village to **Cindy’s Consignments**, the Lions Club and the fire station. At Fairlane, the Sunoco pumps are across the road from **Bumper to Bumper Auto Parts**. Stay on North Bardstown as it bends past Dairy Queen, First Baptist, the Farmers Market and the library. The drive ends at the KY 44 light beside Circle K, about 1.94 miles from the bypass.
+
+For a shorter trip, start at **480 North Bardstown Road**. Follow the main road north past the Sunoco and the old garage. Look for the burgundy sign and covered picnic tables at **Derby City Pizza**. Across the road, **KO Yoga** is beside Sissy’s. Farther north, **The Treatment Room** is at the left entrance of Eastland. Search by business name or street address.
+
+The [North Bardstown reference notes](tools/downtown-sources.md#bypass-to-ky-44) describe the survey coverage, dates and estimated details.
+
 ## Mount Washington Center
 
 Across the road from Sissy’s, look beyond the Derby City Pizza terrace for Family Dollar and Club Fitness. Follow the Meadowview entrance to find Papa Johns, Bullitt County Outfitters and Oak & Willow at the south end of the row. All five shop names are searchable.
@@ -135,7 +145,7 @@ Look for the Dollar Tree tower by B&B Pharmacy, or visit the Oakbrooke Peoples B
 
 ## Landis Lane and nearby homes
 
-Search for **Police station** to arrive on Landis Lane. The small blue canopy faces the parking lot. Follow the covered walk around the end of the building to see the sign facing North Bardstown Road.
+Search for **Police station** to arrive on Landis Lane. Look for the three garage doors across the service aisle. The small blue canopy marks the public entrance. The concrete walk continues around the flag lawn to the doors facing North Bardstown Road.
 
 Farther along Landis Lane, search for **Live Oaks** or **trailer park**. The Black Oak Drive entrance has a blue and white sign, a covered bench and a long ramp. Continue past the 10 mph sign to pull off beside the shared mailboxes. Live Oak Drive loops back to Landis Lane. There is one search result for the community. Individual homes have no pins.
 
@@ -167,9 +177,9 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,559 building models including a narrow edge buffer. 6,596 have height estimates and 7,300 have roof colors based on aerial imagery or local references.
-- 349 street names across 268.4 km of road centerlines, including 97.8 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 194 named destinations plus street search, 30,500 tree and shrub placements, including 1,290 additional estimates, local traffic, pedestrians and signals.
+- 7,566 building models including a narrow edge buffer. 6,626 have height estimates and 7,309 have roof colors based on aerial imagery or local references.
+- 349 street names across 268.3 km of road centerlines, including 97.7 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
+- 220 named destinations plus street search, 30,564 tree and shrub placements, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -183,7 +193,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 194 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads. It also checks the pump islands, teller lanes, car wash, extra utility poles, food court driveways and walking paths. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 220 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads and 53 service routes. North Bardstown tests check the display yard, groups of buildings, cleared lots, pump islands, wash bays and paths to the entrances. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 For optional touch and graphics recovery checks, run `node tools/mobile-smoke.cjs` with Playwright and Chromium installed. It exercises two-finger controls, walking, rotation and WebGL loss during a drive and with the map open. Run `node tools/mobile-wake.cjs` to check returning from the background, a failed redraw and manual reload. It simulates browser visibility and history events and uses the WebGL context loss extension.
 

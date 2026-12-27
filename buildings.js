@@ -1,3 +1,6 @@
+import {annexEntry,churchWall,churchWings,schoolBrick} from './business/bardstown/baptist.js';
+import {courses} from './business/kit.js';
+import {gable as pitchedRoof} from './business/village/roofs.js';
 import {shopFinish} from './business/finish.js';
 import {finish,houseFinish} from './business/village/finishes.js';
 import {peoplesEntry} from './local.js';
@@ -273,7 +276,7 @@ function makeAtlas(compact) {
       }
     } else if([OCULUS,MEDALLION,BELFRY,ARCHED_PANE].includes(k)){
       const round=k===OCULUS||k===MEDALLION;
-      if(k===OCULUS||k===ARCHED_PANE)cladding(k===OCULUS?'#ad6246':'#874535',true);
+      if(k===OCULUS||k===ARCHED_PANE)cladding(k===OCULUS?'#91634f':'#7c4034',true);
       else rect(0,0,256,256,chalk);
       c.save(); c.beginPath();c.arc(128,round?128:81,round?85:65,Math.PI,round?3*Math.PI:2*Math.PI);
       if(!round){c.lineTo(193,232);c.lineTo(63,232);c.closePath();}
@@ -746,7 +749,6 @@ function design(b,index) {
   const peoples=bank&&Math.hypot(b.x-130,b.z-156)<9;
   const canopy=b.type==='roof'||/farmers.? market/i.test(b.name);
   const historicName=String(b.name||'');
-  const library=/library/i.test(historicName);
   const ring=outline(b);
   let front=frontEdge(ring);
   if(baptist) {
@@ -755,14 +757,6 @@ function design(b,index) {
       const f=frontFrame(b,ring[i],ring[(i+1)%ring.length]);
       const d=(f.x+20)**2+(f.z-35)**2;
       if(d<best){front=i;best=d;}
-    }
-  } else if(library && ring.length>4) {
-    // The library entrance is recessed between two cross-gabled wings.
-    let best=-Infinity;
-    for(let i=0;i<ring.length;i++) {
-      const a=ring[i],c=ring[(i+1)%ring.length];
-      const score=(a[1]+c[1])*.5-Math.abs(a[0]+c[0])*.5;
-      if(c[0]-a[0]>5&&score>best){best=score;front=i;}
     }
   }
   const a=ring[front],c=ring[(front+1)%ring.length];
@@ -787,20 +781,20 @@ function design(b,index) {
     (school||civic) && height>6.8?2:1;
   const base=house?.32:shed?.12:.17;
   const wall=ranch?ranch.wall:city?4.14:canopy?4.8:baptist?11.1:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
-    shed?clamp(height*.78||2.65,2.25,3.4):library?6.8:church?clamp(height*.75||6.8,5.6,10.5):
+    shed?clamp(height*.78||2.65,2.25,3.4):church?clamp(height*.75||6.8,5.6,10.5):
     school||civic?clamp(height||6,5.15,12):industry?clamp(height||6.8,5.1,14):
     clamp(height||(mass>1800?7.8:5.25),mass>1800?6.8:4.65,11);
   const skin=ranch?ranch.skin:historic?16:bank?24:church?8:house?(1+Math.floor(rand()*6))*8:shed?BOARD:
-    industry?METAL:school||library?8:civic?STUCCO:pick([8,24,STUCCO,STUCCO,STONE],rand);
-  const accent=library?trim:pick(palette,rand);
+    industry?METAL:school?8:civic?STUCCO:pick([8,24,STUCCO,STUCCO,STONE],rand);
+  const accent=pick(palette,rand);
   const roofColor=lloyd?0x42695b:stansbury?0x963b39:b.roofColor??pick(roofs,rand);
-  const gable=ranch?ranch.gable:historic||church||shed||library||rand()<.56;
+  const gable=ranch?ranch.gable:historic||church||shed||rand()<.56;
   const sections=!baptist && (house||church||shed)?wings(ring):null;
   const rise=ranch?ranch.rise:historic?2.1:church?3.7:shed?.91:clamp((height||5.45)-wall,1.28,3.8);
-  const entrance=lloyd||library?3:bank?2*Math.floor(width/8)+1:stansbury||baptist?5:Math.max(1,Math.round(width/(house?3.5:4)));
+  const entrance=lloyd?3:bank?2*Math.floor(width/8)+1:stansbury||baptist?5:Math.max(1,Math.round(width/(house?3.5:4)));
   const door=Math.floor((entrance-1)*.5);
   const doorX=width*((door+.5)/entrance-.5);
-  return {b,rand,ring,front,frame,width,lloyd,stansbury,historic,library,church,school,shed,house,industry,civic,mass,canopy,baptist,city,
+  return {b,rand,ring,front,frame,width,lloyd,stansbury,historic,church,school,shed,house,industry,civic,mass,canopy,baptist,city,
     floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door,doorX,bank,peoples,ranch,snapp:snappModel(b)};
 }
 
@@ -1032,14 +1026,20 @@ function peoplesDetails(m,{frame}) {
     panel(m,0,y,.016,w,.029,0,trim);
 }
 
-function gableFace(m,x,y,z,w,rise,depth,id=0,color=trim) {
-  const a=[x-w/2,y,z],b=[x+w/2,y,z],c=[x,y+rise,z];
-  const A=[x-w/2,y,z-depth],B=[x+w/2,y,z-depth],C=[x,y+rise,z-depth];
-  m.face(a,b,c,null,id,color);
-  m.face(a,c,C,A,SHINGLE,0x95959a);m.face(c,b,B,C,SHINGLE,0x95959a);
-  beam(m,a,c,.28,trim);beam(m,c,b,.28,trim);
-  m.box(x,y-.22,z-.02,w+.2,.32,.4,trim,0,0,true);
-  m.box(x,y-.28,z-depth*.5,w,.28,depth,color,0,0,true);
+function gableFace(m,frame,y,z,w,rise,depth,id=0,color=white) {
+  m.place(offsetFrame(frame,0,z-depth*.5));
+  pitchedRoof(m,w,depth,y+.025,rise,0x73767b,'brick',color,trim,.08,true);
+  m.place(frame);
+  m.face([-w/2,y,z],[w/2,y,z],[0,y+rise,z],null,id,color);
+  // Layered rakes return into a projecting horizontal cornice.
+  for(const s of [-1,1]){
+    beam(m,[s*w/2,y,z+.05],[0,y+rise,z+.05],.28,trim);
+    beam(m,[s*(w/2-.56),y,z+.112],[0,y+rise-.29,z+.112],.094,white);
+  }
+  m.box(0,y-.28,z-depth*.5,w,.28,depth,trim,0,0,true);
+  m.box(0,y-.22,z-.02,w+.2,.32,.4,trim,0,0,true);
+  m.box(0,y-.094,z+.055,w+.41,.115,.43,white,0,0,true);
+  m.box(0,y-.46,z-.048,w+.08,.086,.388,white,0,0,true);
 }
 
 function firstBaptist(m,o) {
@@ -1047,11 +1047,11 @@ function firstBaptist(m,o) {
   m.place(frame);
   const front=5.14, step=.188, landing=step*12;
   // Red brick stairs, iron rails and three pairs of panelled sanctuary doors.
-  m.box(0,.01,2.56,18.65,landing,5.14,white,SALMON,0);
+  m.box(0,.01,2.56,18.65,landing,5.14,0xa3654f,finish.gable,0);
   for(let i=0;i<12;i++) {
     const y=(12-i)*step;
-    m.box(0,0,front+(i+.5)*.29,18.35,y,.296,0xb4654c);
-    m.box(0,y-.047,front+(i+1)*.29,18.38,.05,.08,0xcf8361);
+    m.box(0,0,front+(i+.5)*.29,18.35,y,.296,0x965b49);
+    m.box(0,y-.047,front+(i+1)*.29,18.38,.05,.08,0xb4765e);
   }
   for(const x of [-9,-2.82,2.82,9]) {
     for(const i of [0,5.5,11]){
@@ -1083,14 +1083,14 @@ function firstBaptist(m,o) {
   }
   drum(m,0,6.69,.32,.17,.14,.72,white,8);
   drum(m,0,7.39,.32,.27,.01,.4,trim,8);
-  gableFace(m,0,11.13,5.19,18.62,5.01,5.42,0,white);
+  gableFace(m,frame,11.13,5.19,18.62,5.01,5.42);
   panel(m,0,11.32,5.212,3.27,3.27,MEDALLION);
   m.box(0,11.6,5.255,6.16,.12,.13,trim);
   // The tower has a brick oculus stage, a white octagonal lantern and a
   // slender weathered metal spire. Its axis follows the sanctuary ridge.
-  m.box(0,wall,-10.08,6.97,10.84,6.96,white,SALMON);
   for(let i=0;i<4;i++){
     m.place(offsetFrame(frame,0,-10.08,i*Math.PI/2));
+    courses(m,0,wall,3.485,6.97,10.84,0xb07961,finish.brick,2.52);
     panel(m,0,18.61,3.49,2.25,2.25,OCULUS);
   }
   m.place(frame);
@@ -1118,11 +1118,11 @@ function firstBaptist(m,o) {
   // The school wing is stepped back from the sanctuary.
   const wing=offsetFrame(o.frame,32.57,-6.55,-.054);
   m.place(wing);
-  gableFace(m,0,wall+.03,.32,16.4,3.97,18.2,24,white);
+  gableFace(m,wing,wall+.03,.32,16.4,3.97,18.2,finish.gable,schoolBrick);
   m.box(0,0,.025,16.17,1.39,.17,white,STONE);
   m.box(0,1.28,.12,16.23,.15,.26,trim);
   for(const x of [-7.15,0,7.15]){
-    for(let j=0;j<3;j++)m.box(x,1.43+j*3.07,.15,.79,3.07,.29,white,24);
+    for(let j=0;j<3;j++)m.box(x,1.43+j*3.07,.15,.79,3.07,.29,schoolBrick,finish.pier);
     m.box(x,10.64,.15,.91,.22,.39,trim);
   }
   for(const s of [-1,1]){
@@ -1135,9 +1135,9 @@ function firstBaptist(m,o) {
   }
   for(let j=-1;j<=1;j++)panel(m,j*.85,11.82,.36,.84,.89,LEADED_PANE);
   m.box(0,11.73,.38,2.71,.1,.16,trim);
-  const annex=offsetFrame(o.frame,46.9,-14.7);
-  m.place(annex);
-  porch(m,0,7.1,3.73,4.17,2,trim,true,.49);
+  churchWings(m,o.frame);
+  m.place(annexEntry(o.frame));
+  porch(m,0,6.97,4.19,5.67,2,trim,true,.49);
   panel(m,0,.26,.19,3.78,3.2,ENTRY);
 
   // Keep the brick monument with its sign face beyond the near-detail range.
@@ -1209,7 +1209,7 @@ function shell(m,o) {
   if(o.city)return cityHall(m,o);
   if(o.peoples)return peoplesBank(m,o);
   if(o.canopy)return shelter(m,o);
-  const {b,rand,ring,front,lloyd,historic,library,church,school,shed,house,industry,civic,
+  const {b,rand,ring,front,lloyd,historic,church,school,shed,house,industry,civic,
     floors,base,wall,skin,accent,roofColor,gable,sections,rise,entrance,door}=o;
   m.place(b);
   const window=lloyd?2:historic?1:pick([1,1,2,3,7],rand);
@@ -1261,62 +1261,11 @@ function shell(m,o) {
       }
     } else if(shed) {
       bay(0,1,base,wall,main?LOADING:BOARD,main?trim:0xb7aca0);
-    } else if(o.baptist&&(main || (Math.abs(dx)>14 && len<18))) {
-      for(let j=0;j<n;j++)for(let k=0;k<3;k++)
-        bay(j/n,(j+1)/n,base+k*(wall-base)/3,base+(k+1)*(wall-base)/3,main?SALMON:24);
-    } else if(church) {
-      for(let j=0;j<n;j++) {
-        if(o.baptist && !main && Math.max(a[0],c[0])>-20){
-          const mid=(wall+base)*.5;
-          for(let f=0;f<2;f++){
-            const y=f?mid:base,Y=f?wall:mid;
-            if(blank||j%4===1)bay(j/n,(j+1)/n,y,Y,8);
-            else {
-              bay(j/n,(j+1)/n,y,y+1.22,8);
-              bay(j/n,(j+1)/n,y+3.55,Y,8);
-              bay(j/n,(j+.15)/n,y+1.22,y+3.55,8);
-              bay((j+.85)/n,(j+1)/n,y+1.22,y+3.55,8);
-              bay((j+.15)/n,(j+.85)/n,y+1.22,y+3.55,BLACK_GLASS);
-            }
-          }
-        } else bay(j/n,(j+1)/n,base,wall,blank?skin:main&&j===door?CHAPEL:ARCH);
-      }
-    } else if(library&&!main&&Math.max(a[1],c[1])< -11) {
-      // Facing Snapp the library has two rows of narrow punched windows
-      // and a recessed back entrance.
-      const rear=frontFrame(b,a,c),center=a[0]>6&&c[0]<-4&&dx< -10;
-      const parapet=wall+(center?0:.47);
-      for(let j=0;j<n;j++)for(let f=0;f<2;f++)
-        bay(j/n,(j+1)/n,base+(parapet-base)*f/2,base+(parapet-base)*(f+1)/2,8,0xd6c8bf);
-      bay(0,1,parapet,parapet+.1,0,0x656467);
-      m.place(rear);
-      if(dx< -4){
-        for(let k=0;k<3;k++){
-          const x=(k-1)*len*.305;
-          for(const y of [.91,4.28]){
-            if(center&&y<2)continue;
-            m.box(x,y,.067,.98,1.62,.12,0x6f5145);
-            panel(m,x,y+.05,.138,.86,1.518,CLEAR_PANE);
-            m.box(x,y-.04,.107,1.13,.1,.26,0xb09483);
-            m.box(x,y,.152,.039,1.59,.043,0x64584e);
-          }
-        }
-      }
-      if(center){
-        m.box(0,.01,1.26,len,.083,2.49,0xbeb19f);
-        m.box(0,.072,.054,4.98,2.84,.18,trim);
-        for(let i=-2;i<=2;i++)panel(m,i*.97,.16,.154,.919,2.64,BLACK_GLASS);
-        m.box(0,2.89,.79,5.8,.21,1.62,trim,0,TAR,true);
-        for(const side of [-1,1]){
-          const x=side*3.72;
-          for(const end of [-.73,.73])m.box(x+end,.085,.74,.072,.87,.082,0x22232a);
-          for(let j=0;j<4;j++){
-            m.box(x,.53,.65+j*.116,1.76,.062,.108,0x303238);
-            m.box(x,.628+j*.105,.676,1.76,.083,.046,0x323438);
-          }
-        }
-      }
+    } else if(o.baptist) {
+      churchWall(m,frontFrame(b,a,c),o.frame,len,base,wall,main);
       m.place(b);
+    } else if(church) {
+      for(let j=0;j<n;j++)bay(j/n,(j+1)/n,base,wall,blank?skin:main&&j===door?CHAPEL:ARCH);
     } else if(school&&b.name==='Mt. Washington Middle School'&&!main&&a[1]>8&&c[1]>8){
       // Water Street has broad stretches of unbroken brick below a raised
       // buff parapet, interspersed with narrow groups of classroom windows.
@@ -1329,15 +1278,6 @@ function shell(m,o) {
         m.place(frontFrame(b,a,c));
         for(let j=0;j<4;j++)panel(m,(j-1.5)*1.47,1.69,.046,1.02,1.88,SCHOOL,0xdedcce);
         m.place(b);
-      }
-    } else if(library && !main && dx>8 && a[1]>9 && c[1]>9) {
-      for(let j=0;j<3;j++){
-        const left=j/3,right=(j+1)/3;
-        bay(left,right,base,1.18,STONE);
-        bay(left,left+.07,1.18,wall,8);
-        bay(right-.07,right,1.18,wall,8);
-        bay(left+.07,right-.07,1.18,5.77,SHOP);
-        bay(left+.07,right-.07,5.77,wall,8);
       }
     } else if(!main && !school && !civic && !industry && !blank) {
       // Brick piers and inset panes on the side elevations. Leave the
@@ -1382,8 +1322,8 @@ function shell(m,o) {
 
   if(o.baptist) {
     // The sanctuary sits along the west side of the larger annex.
-    m.place(o.frame);
-    roof(m,0,-25.15,23.2,42.3,wall+.08,5.95,0x999a9a,SHINGLE,true,SALMON);
+    m.place(offsetFrame(o.frame,0,-25.15));
+    pitchedRoof(m,23.2,42.3,wall-.05,5.95,0x77797e,'brick',0xab735c,trim,.28);
     m.place({x:56.4,z:16.6,angle:-.469});
     roof(m,0,0,23.9,34.7,wall+.08,2.94,0x77858a,METAL,true,8);
     firstBaptist(m,o);
@@ -1394,10 +1334,6 @@ function shell(m,o) {
     // Stagger eaves on smaller sections to avoid coplanar roof surfaces.
     roof(m,cx,cz,w,d,wall+.035-i*.018,localRise,roofColor,historic||church||shed?METAL:SHINGLE,
       gable&&i===0,skin,historic);
-  }
-  if(library) {
-    roof(m,-b.w*.313,-b.d*.029,b.w*.303,b.d*.829,wall+.03,2.85,0x565f65,METAL,true,8);
-    roof(m,b.w*.296,b.d*.049,b.w*.328,b.d*.796,wall+.03,2.85,0x565f65,METAL,true,8);
   }
   if(church && !o.baptist && o.width>=5) {
     m.place(o.frame);
@@ -1442,7 +1378,7 @@ function porch(m,cx,width,h,depth,count,color,pitched=false,postWidth=0) {
 }
 
 function marker(o) {
-  const {doorX,width,lloyd,stansbury,church,school,library,civic,industry,wall}=o;
+  const {doorX,width,lloyd,stansbury,church,school,civic,industry,wall}=o;
   if(o.city)return {x:0,y:4.31,z:.39,w:6.11,h:1.24};
   if(o.canopy&&/market/i.test(o.b.name))return {x:0,y:2.85,z:-.81,w:6.36,h:1.34};
   if(o.canopy)return {x:0,y:wall-1.19,z:.42,w:Math.min(7,width*.85),h:1.06};
@@ -1451,8 +1387,8 @@ function marker(o) {
   const stand=lloyd||stansbury||church;
   const w=stand?clamp(width*.42,2.1,3.8):clamp(width*.67,2.2,school||civic?10.4:8.25);
   const h=stand?w*.29:Math.min(w*.245,wall*.205);
-  const y=stand?1.02:library?4.02:school||civic?3.9:wall-h-.28;
-  const z=stand?3.9:library?3.54:school||civic?2.62:.19;
+  const y=stand?1.02:school||civic?3.9:wall-h-.28;
+  const z=stand?3.9:school||civic?2.62:.19;
   return {x:stand?-width*.35:doorX,y,z,w,h,stand};
 }
 
@@ -1515,7 +1451,7 @@ function commercialEdges(m,o) {
 }
 
 function details(m,o,index) {
-  const {b,rand,width,frame,doorX,wall,rise,sections,lloyd,historic,house,shed,industry,church,school,library,civic,accent}=o;
+  const {b,rand,width,frame,doorX,wall,rise,sections,lloyd,historic,house,shed,industry,church,school,civic,accent}=o;
   if(isDoverShed(b))return doverYard(m);
   if(o.peoples)return peoplesDetails(m,o);
   if(shed||o.city||o.snapp||o.baptist)return;
@@ -1557,13 +1493,12 @@ function details(m,o,index) {
       m.box(0,3.34,1.61,span+.21,1.23,.4,0xe9e0ca);
     }
   } else if(church || school || civic) {
-    const span=Math.min(width*(library?1.06:.82),library?13:church?7.2:9.1);
-    const z=library?3.18:2.4;
-    const canopy=library?4.48:school||civic?4.21:3.6;
+    const span=Math.min(width*.82,church?7.2:9.1);
+    const z=2.4;
+    const canopy=school||civic?4.21:3.6;
     if(span>2.25){
-      porch(m,doorX,span,canopy,z,span>5?4:2,trim,church,library?.54:.26);
+      porch(m,doorX,span,canopy,z,span>5?4:2,trim,church,.26);
       if(!church)m.box(doorX,3.71,z-.07,span+.36,canopy-3.61,.28,accent);
-      if(library)m.box(doorX,canopy+.15,z*.5,span+.58,.26,z+.45,trim);
     }
   } else if(!industry && width>2.5) {
     const n=Math.max(1,Math.min(4,Math.floor(width/4)));

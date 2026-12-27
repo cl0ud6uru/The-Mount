@@ -6,7 +6,7 @@ import {addWestStreetColliders} from './westStreet.js';
 import {courses} from './business/kit.js';
 
 const white=0xf6f2e7, iron=0x202126, slate=0x44464d, glass=64, darkGlass=71;
-const steel=2, wall=62, siding=63, plants=78, flowers=79, vent=5, fan=6, door=68;
+const steel=2, wall=62, siding=63, plants=78, flowers=79, vent=5, fan=6;
 const halfPi=Math.PI/2;
 
 function shift(b,x,z,angle=0) {
@@ -319,7 +319,6 @@ const plaque=[11.25,13.56,.46,.27];
 const rails=[[-2.87,5.62,17.06,.05],[-11.4,2.81,.05,5.62],[5.66,3.41,.05,4.42]];
 const posts=[.24,5.49].flatMap(z=>[-8.4,-3.82,.76,5.34].map(x=>[x,z]));
 const serviceFence=[[7.69,-19.56,8.1,.14],[11.67,-15.54,.14,8.04],[3.71,-15.54,.14,8.04]];
-const pylon=b=>shift(b,-30.48,16.17,-1.19);
 
 function planter(m,x,y,z) {
   const point=(angle,r,h)=>[x+Math.sin(angle)*r,y+h,z+Math.cos(angle)*r];
@@ -516,9 +515,6 @@ export function addDowntownColliders(circle,polygon,buildings) {
         const {x,z}=shift(b,u,16.73);
         circle(x,z,r);
       }
-    }else if(model===dairy){
-      const {x,z}=pylon(frame(b,model));
-      circle(x,z,.54);
     } else if(model===brewery) {
       const front=frame(b,model),side=patio(front);
       for(const fence of serviceFence)rectangle(front,...fence);
@@ -531,58 +527,12 @@ export function addDowntownColliders(circle,polygon,buildings) {
   }
 }
 
-function dairy(m,b) {
-  const terracotta=0xd86c45,red=0xb52f36,cream=0xe2c9af;
-  m.place(b);
-  // The street-facing entrance is opposite the short service yard.
-  m.box(0,-.06,.19,16.19,4.366,17.05,cream,wall);
-  m.box(0,.07,.19,16.28,.634,17.117,0xba9779);
-  m.box(0,3.3,.19,16.41,1.274,17.192,terracotta,steel);
-  m.box(0,4.501,.19,16.54,.163,17.286,slate);
-  m.box(0,3.258,.19,16.525,.138,17.302,iron);
-  for(const x of [-5.92,-3.29,3.29,5.92]){
-    m.box(x,.737,8.765,2.41,2.26,.172,white);
-    panel(m,x,.846,8.857,2.234,2.051,darkGlass);
-  }
-  doors(m,0,.039,8.756,2.381,2.92);
-  m.box(0,3.382,8.87,5.977,1.512,.32,white);
-  m.box(0,3.018,9.115,7.05,.274,1.22,red,0,0,true);
-  for (const x of [-3.258,3.258])m.box(x,.021,9.532,.119,3.046,.121,white);
-  for (const [x,z] of [[3.27,-4.638],[3.39,1.859],[-2.85,4.44],[-4.76,-3.7]])roofUnit(m,x,4.664,z);
-  m.place(shift(b,8.103,.1,halfPi));
-  for(const x of [-6.61,-4.07,-1.53]){
-    m.box(x,.699,.062,2.351,2.356,.101,white);
-    panel(m,x,.798,.121,2.211,2.146,darkGlass);
-  }
-  panel(m,5.55,0,.028,1.23,2.388,door);
-  m.place(shift(b,-8.15,0,-halfPi));
-  panel(m,-1.97,1.05,.054,2.38,1.646,glass);
-  m.box(-1.97,1,.161,2.501,.07,.473,slate);
-  m.box(-1.97,2.81,.397,3.463,.257,.926,slate,0,0,true);
-  m.box(-1.97,2.83,.818,3.543,.195,.129,white);
-  for(const x of [-3.68,-.25])m.box(x,0,.73,.158,1.133,.158,0xe6ad33);
-  m.box(3.424,.007,.17,1.752,.626,.476,0x988f86,vent);
-  // Back service enclosure.
-  m.place(b);
-  m.box(1.211,.012,-10.34,8.94,1.95,.182,0xbbae9b);
-  for(const x of [-3.172,5.591])m.box(x,.012,-9.38,.166,1.95,2.04,0xbbae9b);
-
-  // The pylon stands on the grass triangle at the Flatlick Road fork.
-  m.place(pylon(b));
-  for(const x of [-.43,0,.43])m.box(x,-.06,0,.19,3.48,.22,iron);
-  m.box(0,3.16,0,2.88,1.11,.54,0x29282a);
-  m.box(0,4.25,0,.32,2.62,.34,slate);
-  m.box(0,4.77,0,3.61,.95,.49,0xcf9f65);
-  m.box(0,6.32,0,1.86,1.06,.38,slate);
-}
-
 function match(b) {
   if(Math.abs(b.x-255.65)<.25 && Math.abs(b.z-214.18)<.25)return funeral;
   if(Math.abs(b.x-194.85)<.25 && Math.abs(b.z-182.78)<.25)return brewery;
-  if(b.name==='Dairy Queen')return dairy;
 }
 function frame(b,fn) {
-  return shift(b,0,0,fn===dairy?Math.PI:fn===brewery?-halfPi:0);
+  return shift(b,0,0,fn===brewery?-halfPi:0);
 }
 
 export function buildDowntown(m,{b},layer) {
@@ -648,8 +598,7 @@ function foxBadge(c) {
 // All the storefronts and roadside signs share one draw call.
 export function addDowntownSigns(scene,buildings,compact=false) {
   const signs=[
-    [funeral,-8.04,1.214,14.516,3.61,.897,'McFarland • Troutman • Proffitt','FUNERAL HOME','#f9f6ef','#1a2431'],
-    [dairy,0,4.139,9.049,5.832,1.392,'Dairy Queen','GRILL  &  CHILL','#fbfaf3','#bc2131']
+    [funeral,-8.04,1.214,14.516,3.61,.897,'McFarland • Troutman • Proffitt','FUNERAL HOME','#f9f6ef','#1a2431']
   ];
   const canvas=document.createElement('canvas');
   const scale=compact ? .75 : 1;
@@ -685,20 +634,6 @@ export function addDowntownSigns(scene,buildings,compact=false) {
     label(shift(side,6.83,.163),1.5,.4,.4,16,1052,416,416);
     label(shift(side,-10.42,.134),3.59,1.95,1.95,16,1052,416,416);
     label(shift(side,9.93,.081),2.31,2.05,2.05,16,1052,416,416);
-  }
-  const dq=buildings.find(b=>match(b)===dairy);
-  if(dq) {
-    const pole=pylon(frame(dq,dairy));
-    c.textAlign='center';c.textBaseline='middle';
-    c.fillStyle='#eab974';c.beginPath();c.ellipse(738,1170,233,134,-.12,0,Math.PI*2);c.fill();
-    c.fillStyle='#c83837';c.beginPath();c.ellipse(738,1170,232,116,-.12,0,Math.PI*2);c.fill();
-    c.fillStyle='#fff6e7';c.font='italic bold 182px Georgia';c.fillText('DQ',734,1170);
-    c.fillStyle='#363338';c.fillRect(470,1340,536,125);
-    c.fillStyle='#fff6e7';c.font='italic bold 88px Arial';c.fillText('Grill & Chill',738,1411,510);
-    for(const dir of [-1,1]){
-      label(shift(pole,0,.22*dir,dir<0?Math.PI:0),6.85,3.16,1.87,488,1020,500,300);
-      label(shift(pole,0,.26*dir,dir<0?Math.PI:0),5.25,3.49,.85,470,1340,536,125);
-    }
   }
   // The two smaller boards sit on the north block's portico and porch.
   c.textAlign='center';c.textBaseline='middle';

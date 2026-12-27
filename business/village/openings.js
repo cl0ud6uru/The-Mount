@@ -223,7 +223,7 @@ export function details(m,b,h){
       panel(m,0,y-height/2+.045,.046,w-.09,height-.09,5)
     }else arch(m,y,.04,w,w*.5,h.edge,style==='round',true)
   }
-  for(const [x,z,w,,y,height,,style,count] of h.dormers??[]){
+  for(const [x,z,w,,y,height,,style,count,side] of h.dormers??[]){
     if(h.x===-181.29){
       for(const dx of [-.86,.86]){
         face(x+dx,z)
@@ -231,7 +231,7 @@ export function details(m,b,h){
       }
       continue
     }
-    face(x,z)
+    face(x,z,side)
     if(h.x===-216.64)window(m,h,1.5,height-.21,y+.127,2,'grid arch')
     else window(m,h,w*(w>2?.69:.651),height-.21,y+.127,count??(w>3?3:1),
       style??(h.x===-182.67?'grid arch':'grid'))

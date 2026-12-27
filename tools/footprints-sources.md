@@ -22,6 +22,14 @@ Run from the project root with Python 3, numpy, scipy, Pillow, shapely 2.x and p
 5. Run `python tools/footprints-roofs.py` to add roof colors to data/buildings.json, then run `python tools/city.py` to regenerate the playable map and parking.
 6. Run `python tools/footprints-trees.py` and then `python tools/footprints-trees.py --north` to write data/trees.json.
 
+## North Bardstown from the bypass to KY 44
+
+The [Kentucky Division of Geographic Information](https://kyfromabove.ky.gov/) provides the [KyFromAbove open data](https://registry.opendata.aws/kyfromabove/). The local review combined Phase 3 Season 1 three-inch orthophotos, oblique frames flown March 16, 2024, and available Phase 2 lidar and ground elevations. The roof views establish setbacks, ridges and building groups. Elevation samples relative to nearby ground help distinguish a low porch, an upper story and the main roof. Dates differ between layers. The game has flat driving surfaces, so a hillside can change the apparent height of a facade.
+
+`business/bardstown/survey.js` associates the photo references with both coordinates of each building. Numbered records revise 130 inventory sites, including five obsolete outlines removed from the playable map. Twelve additions include the storage office, fire station wings, a shed behind the Youngstown frontage, the separate parts store and a second BP canopy. Two additional garden buildings near Landis Lane use separate map rings and collision boxes on their original parcels. Previously modeled downtown buildings retain their own survey keys. A reference can include several connected wings, rows of movable stock or an open lot.
+
+The `p` field retains the primary polygon. Where present, `outlines` gives the component footprints used to draw the map. Individual parking bays, porch columns, fuel islands, fences and wash lanes have separate collision geometry. See the [street references](downtown-sources.md#bypass-to-ky-44) for how the views were interpreted.
+
 ## Downtown refinements
 
 For the central square kilometer run `python tools/footprints-downtown-fetch.py` and then `python tools/footprints-downtown.py` after the other steps. The second script requires opencv-python-headless. It aggregates KyFromAbove's three-inch imagery, records manually surveyed parking rows and street-tree locations, and produces an indexed surface mask. The 4096-square mask represents approximately 24 cm per texel. It contains material classes for grass, asphalt, concrete, and brick, plus a measure of distance to their edges. Asphalt grain, cracks, expansion joints, mortar, and grass details are synthesized in the ground shader. Individual species, tree heights, and lot occupancy are approximations.

@@ -1,0 +1,120 @@
+import assert from 'node:assert/strict'
+import {Scene,Group} from 'three'
+import {roads} from '../town.js'
+import {laneBias} from '../bardstown.js'
+import {addTraffic} from '../traffic.js'
+import {carDiscsClear} from '../vehicleContact.js'
+import {dunkinPoliceParking} from '../policeSites.js'
+import parking from '../data/parking.json' with {type:'json'}
+import {northBardstown} from '../business/bardstown/index.js'
+import {siteFrame,siteFor} from '../business/index.js'
+import {shift,rectangle} from '../business/kit.js'
+
+// The original survey point identifies the building even when the walls
+// move. The player map, on the other hand, must show the revised walls.
+export function checkBardstown(index,town,models){
+  checkBend(index)
+  checkLandis(index)
+  const sites=new Map(northBardstown.map(s=>[s.ref,s]))
+  assert.equal(sites.size,northBardstown.length,'Duplicate North Bardstown reference')
+  assert.equal(northBardstown.filter(s=>s.revision).length,130)
+  assert.equal(northBardstown.filter(s=>s.newFootprint).length,12)
+  const display=['001','003'].flatMap(id=>sites.get(id).revision.outlines)
+  assert.equal(display.length,88,'Missing display sheds on the map')
+  const visible=new Map(models.map(b=>[b.p,b]))
+  for(const [id,s] of sites){
+    const b=town.find(b=>b.x===s.x&&b.z===s.z)
+    assert(b&&siteFor(b)===s,'Lost North Bardstown site '+id)
+    const map=visible.get(b.p)
+    if(s.cleared){
+      assert(!map&&!index.hit(b.x,b.z,.31),'Old footprint on open site '+id)
+      continue
+    }
+    assert(map,'Missing North Bardstown map outline '+id)
+    if(map.outlines)for(const ring of map.outlines){
+      assert.equal(ring.length,4)
+      for(const [x,z] of ring)assert(Math.hypot(x-s.x,z-s.z)<100,'Misplaced roof at '+id)
+    }
+    for(const [key,value] of Object.entries(s.revision||{}))
+      assert.equal(map[key],value,'Mismatched '+key+' at '+id)
+    if(s.outline){
+      const expected=rectangle(map,0,0,map.w,map.d)
+      map.p.forEach(([x,z],i)=>assert(Math.hypot(x-expected[i][0],z-expected[i][1])<.001,
+        'Map outline offset from walls at '+id))
+    }
+    if(!s.open)assert(index.hit(map.x,map.z,.15),'Missing wall collision at '+id)
+  }
+  // Two pairs of survey centers have identical X values. Neither of the
+  // homes in The Village should pick up its namesake's new architecture.
+  for(const [id,z] of [['100',-1013.2],['133',-940.47]]){
+    const other=town.find(b=>b.x===sites.get(id).x&&b.z===z)
+    assert(other&&siteFor(other)&&siteFor(other)!==sites.get(id),'Wrong Village house for '+id)
+  }
+  const occupied=(id,u,v)=>{
+    const {x,z}=shift(siteFrame(sites.get(id)),u,v)
+    return !!index.hit(x,z,.15)
+  }
+  for(const [x,z] of [[.66,.84],[3.74,1.28],[-6,.78]])
+    assert(occupied('011',x,z),'Missing portable office steps or platform')
+  for(const z of [-5.78,-1.84,1.57,4.71])assert(occupied('012',-8,z),'Missing delivery truck')
+  for(let i=0;i<5;i++)assert(occupied('012',0,10.05+i*4.12),'Missing storage tank')
+  assert(!occupied('012',-14,2),'Blocked truck apron')
+  assert(occupied('017a',0,4.4)&&!occupied('017a',0,5.37),'Storage office sidewalk')
+  assert(!occupied('023',0,0)&&occupied('023',-3.99,-1.93),'Carport opening and posts')
+  assert(occupied('035',9.22,-9.84)&&occupied('036',-12.611,-6.386),'Landis garden sheds')
+  assert(occupied('042',-8.66,0)&&!occupied('042',0,-2.74),'Sheltered memorial approach')
+  assert(occupied('043',-.64,10.54)&&!occupied('043',-.64,15.8),'Memorial stepping stones')
+  assert(!occupied('089',0,0)&&occupied('089',11.38,-7.4),'Offset garage walls')
+  console.log('North Bardstown Road, '+sites.size+' site plans from the bypass to KY 44.')
+}
+
+// Roll a metre beyond the recovery position. A car turning out of
+// Landis Lane can straighten its wheels before it reaches the bumper.
+function checkLandis(index){
+  const h=index.nearest(-627.6793,-1443.0233,true),a=Math.atan2(h.dx,h.dz)
+  const bias=laneBias(h.r,h.x,h.z,-h.dx)
+  let x=h.x+h.dz*bias,z=h.z-h.dx*bias,seed=1
+  const traffic=addTraffic(new Scene(),roads,parking,{
+    makePoliceCruiser:()=>new Group(),policeParking:dunkinPoliceParking,
+    policeRandom:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  })
+  traffic(166.58,140.38,0,1.119-Math.PI)
+  traffic.arrive({x,z,a})
+  for(let i=1;i<=20*30;i++){
+    if(i<=30){x-=h.dx/30;z-=h.dz/30}
+    traffic(x,z,1/30,a)
+    assert(carDiscsClear(x,z,a,traffic.hit),'Landis turn crossed a stopped car at frame '+i)
+  }
+}
+
+// The bypass bend hides a stopped player and a queue from a straight
+// line of sight. Watch the actual cruisers, then clear the lane.
+function checkBend(index){
+  const h=index.nearest(-501.16,-2390.2,true),a=Math.atan2(h.dx,h.dz)
+  const bias=laneBias(h.r,h.x,h.z,-h.dx),x=h.x+h.dz*bias,z=h.z-h.dx*bias
+  for(const [roll,advance,minimum] of [[2,1,5.5],[4,0,16]]){
+    let seed=roll,nearest=Infinity,passed=false
+    const groups=[]
+    const traffic=addTraffic(new Scene(),roads,[],{
+      makePoliceCruiser(){const g=new Group();groups.push(g);return g},
+      policeRandom:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    })
+    traffic(166.58,140.38,0,1.119-Math.PI)
+    traffic.arrive({x,z,a})
+    for(let i=1;i<=31*30;i++){
+      const d=Math.min(advance,i/30),px=x-h.dx*d,pz=z-h.dz*d
+      if(i<25*30){
+        traffic(px,pz,1/30,a)
+        assert(carDiscsClear(px,pz,a,traffic.hit),'Patrol crossed the stopped driver')
+      }else traffic(px+h.dz*10,pz-h.dx*10,1/30,a)
+      for(const g of groups)if(g.visible){
+        const u=g.position.x-px,v=g.position.z-pz,behind=u*h.dx+v*h.dz
+        if(Math.abs(v*h.dx-u*h.dz)>2.04)continue
+        if(i<25*30&&behind>0)nearest=Math.min(nearest,behind)
+        if(i>=25*30&&Math.abs(behind)<1)passed=true
+      }
+    }
+    assert(nearest>=minimum&&nearest<minimum+6,'Patrol failed to brake for the bypass queue')
+    assert(passed,'Patrol failed to resume after the bypass lane cleared')
+  }
+}

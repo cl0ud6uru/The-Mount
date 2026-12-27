@@ -1,7 +1,8 @@
 // Three independent sites along N Bardstown Road. Every model faces its
 // local +Z. The Post Office sits on the opposite side from Station 1.
 import {shift,turn,white,black,iron,steel,brick,concrete,stone,metal,shingle,glass,
-  flat,flagpole,bollard,vent,board,panes,entrance,courses,panel,shrub} from './kit.js'
+  flat,flagpole,bollard,vent,board,panes,entrance,courses,panel,shrub,rail,awning} from './kit.js'
+import {bay,serviceDoor} from './bardstown/architecture.js'
 import {type} from './lettering.js'
 import {sculpture} from '../sissyPatio.js'
 import {surface} from '../pavement.js'
@@ -259,7 +260,14 @@ function fireStation(m,b,near){
     // from the clear floor so the entrances have depth from every angle.
     m.box(10.698,-.029,-.104,19.538,.065,25.909,0x8c8982,0,concrete)
     m.box(11.906,4.194,-.274,28.078,2.327,25.385,block,0,3,true)
-    m.box(11.872,6.469,-.236,28.244,.128,25.594,ash,0,3)
+    m.box(11.872,6.469,-.236,28.244,.128,25.594,0xe6e4db,0,3)
+    // Three round exhaust caps on the white roof above the apparatus.
+    for(const [x,z] of [[1.57,3.53],[10.68,3.48],[18.44,3.37]]){
+      const {rod}=sculpture(m,x,z)
+      rod([0,6.59,0],[0,6.99,0],.427,.364,steel,10)
+      rod([0,6.97,0],[0,7.15,0],.538,.491,aluminum,10)
+      rod([0,7.15,0],[0,7.27,0],.49,.156,white,10)
+    }
     m.box(10.726,.024,-12.806,19.535,4.321,.531,0x443e3d,5)
     m.box(-.832,.026,-.846,4.133,4.237,24.258,block,brick)
     m.box(22.878,.026,-.846,5.591,4.237,24.258,block,brick)
@@ -311,11 +319,16 @@ const stationOne={
     for(const [x,z]of apparatus)solid(x,z-3.912,2.609,8.309)
     post(-.984,15.753,.09)
   },
-  plan({area,row,walk,lawn}){
-    area(-18.927,20.213,33.426,19.154,0,asphalt)
+  plan({area,row,walk,lawn,patch}){
+    area(-17.51,20.213,36.26,19.154,0,asphalt)
     area(-34.738,-1.281,10.676,44.886,.137,asphalt)
     area(-16.673,-21.089,44.523,15.866,-.071,asphalt)
-    area(12.441,23.677,25.686,21.712,0,concretePad,surface.stone)
+    // A continuous concrete apron covers the cross aisle in front of the
+    // four bays and flares into the road. Keep it above the service asphalt.
+    patch([[.477,12.71],[23.19,12.71],[23.62,28.57],[.938,28.57]],-.004,concretePad,surface.stone)
+    patch([[.938,28.57],[23.62,28.57],[25.83,32.97],[-2.378,32.97]],-.004,concretePad,surface.stone)
+    for(const x of [5.948,10.69,15.435,20.179])
+      area(x,22.699,.033,19.882,0,0x9e9a91,surface.stone,-.002)
     walk(-13.943,11.754,23.616,3.115)
     walk(-3.574,13.899,6.782,5.214)
     row(-15.064,26.724,6,0,[1,4],2.943)
@@ -328,7 +341,7 @@ const stationOne={
 
 // AutoZone, 714 N Bardstown. The orange stripe goes around both corners
 // of the white metal roof. A long service wing steps in twice at the back.
-const orange=0xe85931,taupe=0x81786c,seam=0x6c665d
+const orange=0xe85931,taupe=0x655f58,seam=0x575351
 function autoMark(c,w,h){
   c.save();c.scale(w/400,h/54)
   c.fillStyle='#352e2b';c.fillRect(0,1,192,52)
@@ -385,12 +398,55 @@ function autoRoof(m,b){
   }
 }
 const charcoal=0x373538
+// The blue skirt starts where the orange band ends. Behind it the roof
+// steps down twice. The side gates extend only as far as the payment booth.
+function serviceWing(m,b,near){
+  const blue=0x22468e,gate=0x9a302f
+  m.place(shift(b,16.422,0,turn))
+  if(!near){
+    utilityDoor(m,-10.717,.094)
+    panel(m,11.407,.016,.013,40.35,3.587,63,white)
+    panel(m,11.407,.018,.021,40.35,1.311,0,blue)
+    awning(m,11.407,3.476,-.014,40.35,1.667,2.276,blue,.135)
+    m.box(11.407,3.327,.782,40.36,.112,1.745,0xadaba1,0,0,true)
+    m.box(11.407,3.243,1.674,40.369,.105,.092,orange)
+    m.box(11.407,5.643,-.045,40.362,.133,.126,blue)
+    for(const x of [-7.313,-4.672])serviceDoor(m,x,.046,iron,true)
+    for(const x of [-.479,4.238,8.955,14.832,20.755,26.671])bay(m,x,.068,3.962,3.032,null)
+    for(const x of [-2.862,1.854,6.574,11.289,17.832,23.735,29.576])
+      m.box(x,.037,1.594,.125,3.345,.103,gate)
+    m.place(b)
+    flat(m,21.696,1.414,3.092,2.274,2.485,white,metal,cream)
+    for(const z of [-.711,3.583]){
+      rail(m,22.179,.045,z,7.661,1.496,gate,.183)
+      for(const x of [18.361,26.006])m.box(x,0,z,.127,1.718,.132,gate)
+    }
+    panes(m,21.696,1.022,2.581,2.661,1.129,3,iron)
+    m.place(shift(b,23.273,1.402,turn))
+    panes(m,0,1.022,.044,1.852,1.129,2,iron)
+  }else{
+    for(const x of [-2.862,1.854,6.574,11.289,17.832,23.735,29.576]){
+      m.box(x,.024,1.594,.175,.957,.173,blue)
+      m.box(x,2.619,1.597,.418,.222,.149,white)
+    }
+    m.place(b)
+    for(const z of [-4.127,-17.439])vent(m,12.788,4.469,z,1.371,1.036,.516)
+  }
+  m.place(b)
+}
 function parts(m,b,near){
   m.place(b)
+  serviceWing(m,b,near)
   if(!near){
     m.box(0,-.041,20.181,32.792,5.744,22.741,taupe,63,3)
-    flat(m,9.244,-1.563,14.342,20.642,4.386,0xafa292,63,ash)
-    flat(m,11.256,-21.627,10.298,19.928,3.977,0xb0aa9d,metal,ash)
+    for(const s of [-1,1]){
+      m.place(shift(b,s*16.4,20.181,s*turn))
+      courses(m,0,.018,.021,22.719,3.341,0x676359,63,3.4)
+    }
+    m.place(b)
+    flat(m,9.244,-1.563,14.342,20.642,4.386,white,63,ash)
+    flat(m,11.256,-21.627,10.298,19.928,4.386,white,metal,ash)
+    m.box(16.28,4.356,-11.392,.26,1.394,40.338,white,metal)
     autoRoof(m,b)
     // Painted concrete block below the roof skirt.
     for(let j=0;j<9;j++)m.box(0,j*.389,31.572,32.779,.014,.033,seam)
@@ -398,11 +454,6 @@ function parts(m,b,near){
     for(const u of [-8.388,-4.461,3.629,7.371,11.117])panes(m,u,.681,31.681,2.535,1.923,1,black)
     entrance(m,-.679,.082,31.678,2.087,2.258,aluminum)
     m.sign(-.679,2.527,31.625,.532,.181,{text:'714'})
-    m.place(shift(b,16.422,0,turn))
-    utilityDoor(m,-10.717,.094)
-    utilityDoor(m,13.669,.094)
-    m.box(1.233,.034,.058,3.877,3.716,.128,steel,5)
-    m.place(b)
     for(const x of [-3.463,5.352,10.785])vent(m,x,5.708,15.022,2.347,1.587,.845)
     return
   }
@@ -424,6 +475,9 @@ function parts(m,b,near){
 const autoZone={
   x:-252.72,z:-558.22,angle:-1.28111,draw:parts,
   collide(solid,post){
+    solid(21.696,1.414,3.092,2.274)
+    for(const z of [-.711,3.583])solid(22.179,z,7.782,.157)
+    for(const z of [2.862,-1.854,-6.574,-11.289,-17.832,-23.735,-29.576])post(18.016,z,.093)
     for(const x of [-2.375,.853,1.588])solid(x,32.022,.526,.537)
     for(const x of [19.821,21.236])post(x,53.003,.103)
   },
@@ -432,12 +486,13 @@ const autoZone={
     area(26.084,53.241,9.413,18.036,.16,asphalt)
     area(49.871,13.103,7.41,95.994,.047,asphalt)
     area(29.346,4.712,16.515,82.654,.012,asphalt)
+    area(21.399,-11.317,10.176,40.453,0,concretePad,surface.stone,-.005)
     area(38.971,2.714,19.928,6.532,-.027,asphalt)
     area(20.336,-33.911,55.992,7.838,.041,asphalt)
     area(-15.714,18.886,13.198,48.975,-.112,asphalt)
     area(-6.779,-14.942,18.492,39.694,0,0x817b73,surface.old,-.019)
     walk(.041,32.575,33.048,1.932)
-    area(-.035,36.412,32.639,5.763,0,0xb4aaa2,surface.stone)
+    area(-.035,36.412,32.639,5.763,0,0xb4aaa2,surface.stone,-.005)
     row(-.093,36.632,11,Math.PI,[0,9],2.952,7)
     row(1.419,50.612,12,0,[1,3,8],2.971)
     row(23.111,14.284,7,turn,[1,4],2.913)

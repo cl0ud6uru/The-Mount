@@ -90,12 +90,18 @@ function front(m){
   const slope=-1.42/(6.736-3.22)
   m.sign(door,5.544,24.414+slope*(5.544-3.22)+.082,4.27,1.974,title,slope)
   board(m,door,3.69,24.465,4.393,.969,ace,bronze,.188)
+  // Separate orange cabinet on the low wing, above the three windows.
+  board(m,-19.203,4.045,29.067,2.804,1.279,
+    {text:'STIHL',paper:'#e95218',font:bold},bronze,.228)
+  board(m,-19.203,3.204,29.191,2.637,.327,
+    {text:'AUTHORIZED DEALER',ink:'#292d34',paper:'#ebe8db'},white,.092)
   for(let i=0;i<3;i++)panes(m,1.181+1.945*i,1.04,23.056,1.922,2.078,1,bronze,1,85)
   for(const s of [-1,1])panes(m,door+s*1.895,1.04,23.056,1.689,2.078,1,bronze,1,85)
   panes(m,door,2.301,23.049,2.068,.817,2,bronze)
   entrance(m,door,.035,23.101,2.068,2.307,bronze)
   for(const x of [14.624,16.422,20.064,24.219])panes(m,x,.955,23.051,1.031,1.579,1,bronze,2)
-  for(const x of [-24.712,-21.841,-18.97,-16.099,-11.743])panes(m,x,.929,28.362,1.78,1.682,1,bronze,1,85)
+  entrance(m,-24.518,.054,28.363,1.085,2.286,bronze,false)
+  for(const x of [-22.989,-20.493,-14.146])panes(m,x,.969,28.362,x<-22?1.151:1.877,1.481,1,bronze,1,85)
 }
 function shell(m,b){
   // Each jog of the footprint has a different roof line. The low wing

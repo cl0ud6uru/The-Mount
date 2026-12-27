@@ -1,6 +1,6 @@
 // 180 Landis Lane. +Z faces the public parking lot. The end gable
 // and its four freestanding piers face North Bardstown Road (+X).
-import {shift,turn,brick,metal,iron,steel,white,gable,panes,courses,shrub,board,vent} from './kit.js'
+import {shift,turn,brick,metal,iron,steel,white,gable,panel,panes,courses,shrub,board,vent} from './kit.js'
 import {type} from './lettering.js'
 import {sculpture} from '../sissyPatio.js'
 import {surface} from '../pavement.js'
@@ -54,9 +54,35 @@ function doubleDoor(m,z){
   m.box(0,.074,z+.503,1.628,.021,.777,iron)
 }
 
+// The opposite gable faces the parking aisle. All three overhead doors
+// stay closed on the existing solid wall.
+function garageEnd(m,b,near){
+  m.place(shift(b,-15.27,0,-turn))
+  if(!near){
+    courses(m,0,.012,0,16.235,3.316,clay)
+    m.face([-8.135,3.368,.274],[8.135,3.368,.274],[0,6.827,.274],null,0,0x7c5e48)
+    const {rod}=sculpture(m,0,0)
+    rod([0,5.89,.271],[0,5.89,.342],.285,.285,0xd8c8ac,12)
+  }
+  for(const x of [-5.25,0,5.25]){
+    if(!near){
+      panel(m,x,.015,.018,3.23,2.737,0,0x202124)
+      panel(m,x,.055,.035,3.112,2.641,58,0x404d5f)
+      for(const s of [-1,1])m.box(x+s*1.652,.012,.059,.098,2.732,.138,white)
+      m.box(x,2.744,.059,3.402,.107,.138,white,0,0,true)
+    }else{
+      panel(m,x,1.044,.049,3.112,.31,0,0x444d57)
+      for(const y of [.562,1.016,1.358,1.82,2.267])
+        panel(m,x,y,.057,3.112,.026,0,0x222831)
+      m.box(x,.014,.08,3.21,.071,.142,iron)
+    }
+  }
+}
+
 // The long eave runs over the open covered walk. The blue standing
 // seams follow both roof pitches down from the continuous ridge cap.
 function shell(m,b,near){
+  garageEnd(m,b,near)
   m.place(b)
   if(!near){
     m.box(-1.01,-.041,0,28.5,3.471,16.24,clay,brick)
@@ -75,8 +101,6 @@ function shell(m,b,near){
       m.box(u,.017,pier,.698,3.322,.712,clay,brick)
       m.box(u,3.197,pier,.737,.127,.759,0xad9277)
     }
-    m.place(shift(b,-15.27,0,-turn))
-    courses(m,0,.012,0,16.235,3.316,clay)
     m.place(b)
     for(const z of [-8.36,8.36])m.box(0,3.329,z,31.389,.179,.128,edge)
     for(const z of [-7.12,-2.46,2.46,7.12])shrub(m,16.629,z,1.103,2.337)
@@ -142,7 +166,7 @@ function mast(m,b){
   }
   m.place(b)
 }
-const signX=7.148,signZ=9.129
+const signX=7.148,signZ=9.129,binX=-20.84,binZ=-22.55
 function station(m,b,near){
   shell(m,b,near)
   for(const [x,s] of doorways)side(m,b,x,s,near)
@@ -153,12 +177,24 @@ function station(m,b,near){
     vent(m,8.823,.022,-9.036,1.134,.976,1.154)
     m.box(signX,0,signZ,.052,1.647,.049,steel)
     board(m,signX,1.433,signZ+.044,.346,.495,reserved,white,.05)
+    // Low tan enclosure at the far edge of the service apron.
+    for(const s of [-1,1])m.box(binX+s*1.83,-.026,binZ,.139,1.827,3.808,0xb29d81)
+    m.box(binX,-.026,binZ-1.84,3.558,1.827,.136,0xaa9579)
+    m.box(binX,.082,binZ,2.49,1.35,1.75,0x504d47)
+    m.box(binX,1.416,binZ,2.57,.092,1.852,0x333332)
+    for(const s of [-1,1])m.box(binX+s*.903,.014,binZ+1.862,1.759,1.669,.081,0xab9579)
   }else{
     for(const x of [-14.611,-11.762]){
       m.box(x,0,9.529,.046,1.826,.045,steel)
       board(m,x,1.596,9.578,.336,.464,{text:'PARKING',paper:'#eeeee9',ink:'#314d59'},steel,.056)
     }
     m.box(-2.778,.008,10.687,1.878,.126,.198,0xe7a544)
+    for(const x of [-7.64,-4.18])m.box(x,.008,10.548,1.578,.112,.186,0xdfcd92)
+    for(const z of [-6.32,-4.19,-1.069,1.069,4.19,6.32])
+      m.box(-16.17,.005,z,.169,.118,1.855,0xbeb4a5)
+    for(const x of [-1.771,0,1.771])m.box(binX+x,.012,binZ+1.904,.062,1.776,.067,iron)
+    for(const z of [-19.161,-16.187,-13.213])
+      m.box(-7.164,.003,z,.144,.129,1.883,0xb7aa92)
   }
 }
 
@@ -174,15 +210,29 @@ export const policeStation=[{
     post(...flag,.091)
     solid(8.823,-9.036,1.265,1.106)
     solid(-.273,-9.113,8.558,1.486)
+    solid(binX,binZ,3.799,3.816)
   },
   plan({area,walk,row,tree}){
-    area(-6.917,19.797,41.898,20.686,0,0x676669,surface.old,-.014)
-    area(-22.445,8.744,14.492,42.67,0,0x6e6c69,surface.old,-.013)
-    area(-26.683,35.016,6.145,16.912,-.014,0x717071,surface.old,-.012)
+    // The pale apron wraps the garage. Striping continues past the
+    // garage towards the back, leaving the Landis Lane access clear.
+    // Adjoining slabs cover the generic service lanes below the parking lot.
+    area(-.584,19.767,29.232,20.626,0,0xada79d,surface.stone,-.002)
+    area(-22.445,4.67,14.49,50.82,0,0xada79d,surface.stone,-.002)
+    area(-26.683,36.455,6.145,12.85,-.014,0xa69f93,surface.stone,-.003)
+    area(-11.024,-14.427,8.352,12.626,0,0xada79d,surface.stone,-.002)
+    area(binX,binZ,4.009,3.976,0,0xaaa69b,surface.stone,-.005)
+    row(-26.962,-7.208,9,turn,[],2.975)
+    row(-9.536,-16.187,3,turn,[],2.974)
+    area(-22.239,-1.772,.14,26.779,.539,0xdcd6c5,surface.paint,.004)
     walk(-1.01,9.757,28.559,1.063)
     walk(entry,9.188,3.237,2.227)
     walk(back,-9.283,3.342,2.462)
+    walk(.561,-11.013,14.808,1.189)
     walk(14.639,0,2.851,16.297)
+    walk(14.638,9.452,1.286,2.646)
+    walk(16.927,11.615,5.855,1.706)
+    walk(19.012,4.927,1.685,11.674)
+    walk(17.114,-.068,2.115,1.684)
     area(-1.002,8.656,28.543,1.1,0,0x705441,surface.old,.011)
     area(16.636,0,1.697,16.297,0,0x674836,surface.old,.01)
     // Keep the measured space at (-17.7,27.2) in the outer row.

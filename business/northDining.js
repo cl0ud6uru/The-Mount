@@ -80,7 +80,7 @@ function sunroom(m){
   }
   m.sign(.751,2.901,14.809,2.388,.366,{text:'China Cafe',ink:'#fff0ce',font:'italic bold 1em Georgia'},-5.36)
 }
-const cafeSign={x:8.823,z:25.143,a:1.335}
+const cafeSign={x:10.82,z:19.818,a:1.556}
 function cafe(m,b,near){
   m.place(b)
   mansard(m,b,near)
@@ -143,7 +143,7 @@ const restaurant={
     walk(6.124,.743,1.498,24.779)
     walk(-5.874,.184,1.056,23.821)
     lawn(4.857,22.308,15.448,10.775)
-    row(10.233,.694,8,turn,[0,4,6,7],2.886,2)
+    row(9.592,.694,8,turn,[4,6],2.886,2)
     tree(-15.204,-4.344,4.747,0)
   },
   collide(solid,post){

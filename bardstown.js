@@ -20,6 +20,8 @@ export function laneBias(road,x,z,dx){
     return lane+dir*(median-cross(x,z))
   }
   if(approach(road,x,z))return 2+1.45*blend(68,33,Math.hypot(x-293.85,z-205.48))
+  // The bypass approach has a full-width center turn lane.
+  if(road.name==='North Bardstown Road'&&!road.oneway&&road.lanes===3)return (road.width-1)/3
   return Math.min(2,road.width*.25)
 }
 export function sidewalkOffset(road,x,z,dx,sign){

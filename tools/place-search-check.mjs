@@ -22,8 +22,30 @@ for(const [query,name] of [
   ...['Mt. Washington Community Ministries','Food pantry','275 Snapp'].map(q=>[q,'Mount Washington Community Ministries']),
   ['12 Oaks','Twelve Oaks'],
   ['Shelter Insurance','Shelter Insurance'],
-  ['East Bullitt Animal Clinic','East Bullitt Animal Clinic']
+  ['East Bullitt Animal Clinic','East Bullitt Animal Clinic'],
+  ['1984 North Bardstown Road','Gypsy Ridge Barns'],
+  ['480 North Bardstown Road','Mt. Washington Garage Door Co. (2024)'],
+  ['Derby Pizza','Derby City Pizza Company'],
+  ['598 North Bardstown Road','KO Yoga'],
+  ['Yoga studio','KO Yoga'],
+  ['Vita Infusion','Vita Vittoriosa IV Therapy & Wellness'],
+  ['913 North Bardstown Road','Vita Vittoriosa IV Therapy & Wellness'],
+  ['1200 N. Bardstown Road','Eastland Professional Building'],
+  ['1200 North Bardstown Road Suite D','The Treatment Room'],
+  ['1200 N Bardstown Rd Ste. D','The Treatment Room'],
+  ['Impact Outpatient','Eastland Professional Building'],
+  ['1905 North Bardstown Road','Miss Lili’s Pet Salon'],
+  ['1925 North Bardstown Road','Miss Lili’s Pet Salon'],
+  ['279 Landis Lane','Highland Memorial Gardens'],
+  ['Lions Hall','Mount Washington Lions Club'],
+  ['727 N Bardstown','Mt. Washington Animal Clinic'],
+  ['Fire Station 1','Mt. Washington Fire Department'],
+  ['Auto Value','Bumper to Bumper Auto Parts'],
+  ['coin laundry','Wash House of Mt. Washington'],
+  ['Branch library','Mt. Washington Library']
 ])assert.equal(searchPlaces(places,query)[0].name,name)
+assert.deepEqual(searchPlaces(places,'532 North Bardstown Road').map(p=>p.name),
+  ['UofL Health Primary Care Associates','Wash House of Mt. Washington'])
 for(const query of ['The Village','Village subdivision']){
   assert.equal(searchPlaces(places,query)[0].name,'The Village')
 }

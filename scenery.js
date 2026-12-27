@@ -19,6 +19,30 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // North Bardstown. The Post Office shortcut, the rear of the shopping
+  // center and the two drives at Snapp pass under the edges of these crowns.
+  ['-293,-418',[-295.08,-414.55,9,0]],
+  ['-432.86,-193.36',[-434.24,-194.04,6.8,0]],
+  ['-358.15,-205.81',[-359.4,-203.52,9.7,0]],
+  ['-288.33,-171.63',[-285.37,-176.66,10.9,0]],
+  ['-284,-169',[-280.61,-174.57,11,0]],
+  ['-126.75,-160',[-126.11,-161.54,9,0]],
+  ['-93.26,-176.51',[-91.72,-176.13,9.8,0]],
+  ['-99.85,-172.61',[-100.57,-172.94,9.8,0]],
+  ['-102.78,-164.55',[-104.11,-165.33,10.7,0]],
+  // At the library and First Harrison, keep the end of the aisle open.
+  ['183.88,105.62',[183.49,107.07,6.9,0]],
+  ['353.75,213.25',[352.23,213.91,11,0]],
+  // Flatlick Road. The gravel loop is open to the rear of the house.
+  ['-151.12,31.49',[-145.99,30.07,10.7,0]],
+  ['-145.51,17.33',[-152.52,24.9,8.1,0]],
+  ['-147.71,-0.98',[-158.08,33.57,7.5,0]],
+  ['-152.83,10.01',[-143.18,18.29,5.1,0]],
+  ['-162.11,-10.25',[-176.04,-5.32,9,0]],
+  // West Avenue. The maple stands west of the concrete walk to the ramp.
+  ['177.84,136.65',[174.202,134.26,9.9,0]],
+  // The planted island sits in the parking row beside the tan metal shop.
+  ['-199.5,-115.75',[-192.31,-124.15,4.69,0,.74]],
   // The Evans and Meadowview service yards and entrances.
   ['245.85,-396.24',[239.015,-398.551,5.7,0]],
   // Keep the Evans Lane and Lloyd Court driveways and paths open.
@@ -120,6 +144,16 @@ for(const p of poles){
   if(p[0]===469.4&&p[1]===281){p[0]=468.36;p[1]=283.79}
   if(p[0]===277.93&&p[1]===8.06){p[0]=282.38;p[1]=2.54}
   if(p[0]===195.14&&p[1]===364.69){p[0]=196.8;p[1]=359.9}
+  // The line at Station 1 crosses the entire apron in a single span,
+  // from the lawn by AutoZone to the grass beyond the parking stops.
+  if(p[0]===-317.67&&p[1]===-575.06){p[0]=-311.86;p[1]=-559.79}
+  if(p[0]===-333.16&&p[1]===-620.48){p[0]=-334.58;p[1]=-623.83}
+}
+const stationNorth=poles.find(([x,z])=>x===-334.58&&z===-623.83)
+if(stationNorth){
+  const previous=stationNorth[3]
+  stationNorth[3]=poles.length
+  poles.push([-328.9,-605.14,-2.8128,previous])
 }
 for(const span of [
   [[18.9,180.72],[55.27,198.06],[89.93,214.55],[124.52,231.03]],

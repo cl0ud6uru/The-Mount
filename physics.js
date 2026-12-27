@@ -1,3 +1,4 @@
+import {churchColliders} from './business/bardstown/baptist.js'
 import {siteColliders} from './business/index.js'
 import {addPizzeriaColliders,addSissyNeighborColliders} from './sissyNeighbors.js'
 import {addSissyColliders} from './sissys.js'
@@ -32,6 +33,7 @@ export function worldIndex(roads,buildings,trees){
     if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle)||
        addSissyColliders(b,polygon)||addPizzeriaColliders(b,polygon))continue
     if(b.type!=='roof')polygon(b.p)
+    if(b.x===24.6&&b.z===19.9)churchColliders(b,circle,polygon)
   }
   for(const ring of water)polygon(ring,true)
   for(const list of [props.poles,props.lamps,props.stops,props.limits,details.hydrants])

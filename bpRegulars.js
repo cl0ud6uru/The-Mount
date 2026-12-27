@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {shift} from './business/kit.js'
+import {terraceBench} from './business/bardstown/dairy.js'
 
 // Forecourt coordinates relative to the BP storefront; clear of the door and pumps.
 export const bpRegulars=[
@@ -25,12 +27,9 @@ export function addBPRegulars(scene,buildings){
 export function addDairyQueenRegulars(scene,buildings){
   const b=buildings.find(b=>b.name==='Dairy Queen'&&b.x===-154.96&&b.z===-36.46)
   if(!b)return
-  // Front facade runs between these surveyed corners. Place the bench
-  // toward the left end, far from the center entrance and drive lanes.
-  const [ax,az]=b.p[3],[bx,bz]=b.p[2]
-  const angle=Math.atan2(az-bz,bx-ax),c=Math.cos(angle),s=Math.sin(angle)
-  const xOffset=5.69-4.7,zOffset=.85-8.1
-  const frame={x:(ax+bx)/2+xOffset*c+zOffset*s,z:(az+bz)/2-xOffset*s+zOffset*c,angle}
+  // The shared bench model has its seat centred at (-5.69, 8.10).
+  // Face the patio, leaving the gap in the railing clear.
+  const frame=shift(shift(b,0,0,Math.PI),terraceBench[0]+5.69,terraceBench[1]-8.10)
   return addBenchRegulars(scene,frame,dqRegulars,'Dairy Queen')
 }
 

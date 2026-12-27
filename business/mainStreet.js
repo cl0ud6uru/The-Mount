@@ -1,5 +1,5 @@
 import {sculpture} from '../sissyPatio.js'
-import {shift,turn,board,black,iron,white,metal,brick,glass,panes,panel,courses,entrance,gable,awning,rail,flowerBox,pot,flat,vent} from './kit.js'
+import {shift,turn,chainLink,board,black,iron,white,metal,brick,panes,panel,courses,entrance,gable,awning,rail,flowerBox,pot,flat,vent} from './kit.js'
 
 const red=0xa7604b,cream=0xeee7dc,pewter=0x53565d,roof=0xb6b6c8
 const floristGold={text:'MW Florist',ink:'#ffd778',font:'bold 1em Georgia'}
@@ -379,50 +379,7 @@ function row(m,b,near){
   }
 }
 
-function blueHouse(m,b,near){
-  m.place(b)
-  const blue=0xb3d5f0
-  if(!near){
-    m.box(0,-.04,0,16.82,6.242,11.49,blue,16)
-    m.place(shift(b,0,0,turn))
-    gable(m,0,0,12.08,17.61,6.17,2.43,0xab6147,blue,white,16,metal)
-    m.place(b)
-    for(const side of [-1,1]){
-      m.place(shift(b,0,side*5.75,side===1?0:Math.PI))
-      courses(m,0,.18,.023,16.78,6.05,blue,16,3.1)
-      for(const x of [-8.27,8.27])m.box(x,0,.027,.152,6.14,.177,white)
-      for(const x of [-6.22,-2.62,1.79,6.029]){
-        panes(m,x,3.778,.083,1.12,1.729,1,white,2)
-        if(x!==-2.62)panes(m,x,.752,.08,1.12,1.739,1,white,2)
-      }
-      panel(m,-2.62,.229,.109,1.27,2.295,68)
-      awning(m,-2.44,2.746,.07,5.26,1.755,.58,0xb46e51,.147)
-      for(const x of [-4.733,-.244])m.box(x,.2,1.703,.11,2.563,.11,white)
-      m.box(-2.474,0,.971,5.22,.24,1.947,0xb3aaa2)
-    }
-    m.place(shift(b,-8.458,0,-turn))
-    awning(m,0,2.61,0,10.23,1.565,.522,0xa04c40)
-    for(const x of [-3.58,-.21,3.35])panes(m,x,3.704,.057,1.16,1.89,1,white,2)
-    return
-  }
-  for(const x of [-4.18,-.782])rail(m,x,.251,7.571,1.16,.871,white)
-  for(const x of [-4.9,-.55,3.83])pot(m,x,.061,8.211,.301,true)
-  m.place(shift(b,-8.449,0,-turn))
-  m.box(0,0,.782,10.02,.255,1.736,0xcfc5b1)
-  for(let i=0;i<5;i++)m.box(-4.857+2.423*i,.23,1.412,.11,2.377,.11,white)
-  for(const x of [-3.587,1.005])rail(m,x,.29,1.432,2.242,.93,cream)
-}
-
 const sides=[[-47,15.98,24.7,15.98],[24.7,15.98,26.24,13.83],[26.24,13.83,30.1,-13.18],[-47,15.98,-47,-3.6]]
-function chain(c,w,h){
-  c.strokeStyle='#989c9a';c.lineWidth=1.55;c.beginPath()
-  const d=w/21
-  for(let i=-21;i<42;i++){
-    c.moveTo(i*d,0);c.lineTo(i*d+h,h)
-    c.moveTo(i*d,0);c.lineTo(i*d-h,h)
-  }
-  c.stroke()
-}
 function lot(m,b,near){
   // Temporary fence around the cleared northwest corner of Old Mill.
   for(const [x,z,u,v] of sides){
@@ -439,7 +396,7 @@ function lot(m,b,near){
       }
       for(const side of [0,Math.PI]){
         m.place(shift(b,px,pz,a+side))
-        m.sign(0,1.027,.003,w,1.79,chain)
+        m.sign(0,1.027,.003,w,1.79,chainLink)
         if(!side&&i%5===2)board(m,0,1.28,.03,.7,.209,{paper:'#197868',text:'F E N C E'},white,.034)
       }
     }
@@ -463,6 +420,5 @@ export const mainStreet=[
   {x:222.1,z:194.13,draw:row,collide(solid){
     for(const wall of mingusWall)solid(...wall)
   }},
-  {x:184.37,z:123.72,draw:blueHouse},
   {x:274.57,z:166.36,cleared:true,draw:lot,open:true,collide:lotFence},
 ]

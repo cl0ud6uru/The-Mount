@@ -26,7 +26,9 @@ function tile(roads,buildings,trees,mobile){
   for(const p of water){ctx.beginPath();draw(p);ctx.fill()}
   for(const b of buildings){
     if(siteFor(b)?.cleared)continue
-    ctx.beginPath();draw(b.p)
+    ctx.beginPath()
+    if(b.outlines)for(const p of b.outlines)draw(p)
+    else draw(b.p)
     ctx.fillStyle=b.type==='house'?'#40545a':b.name?'#67787c':'#526268'
     ctx.fill()
   }
@@ -50,16 +52,22 @@ function arrow(ctx,x,z,theta,size){
 }
 
 const searchText=s=>s.toLowerCase().replace(/mt[.]? |mount /g,'').replace(/[^a-z0-9]/g,'')
+// Addresses use the abbreviated street name. Accept the spelling on the map too.
+const addressText=s=>searchText(s.replace(/\b(north|south)\b/gi,d=>d[0])
+  .replace(/\b(suite|ste|unit)\b(?=\.?\s*#?\w)/gi,'')
+  .replace(/\broad\b/gi,'Rd').replace(/\blane\b/gi,'Ln').replace(/\bstreet\b/gi,'St'))
 export function searchPlaces(items,query,defaults=[]){
   const q=searchText(query.trim())
   if(!q)return defaults
+  const address=/^\d/.test(q)?addressText(query):null
   // Enter selects the first button. Keep the original order within each group.
   const exact=[],prefix=[],other=[]
   for(const p of items){
     const name=searchText(p.name)
     if(name===q)exact.push(p)
     else if(name.startsWith(q))prefix.push(p)
-    else if(name.includes(q)||[p.aliases,p.address].some(s=>s&&searchText(s).includes(q)))other.push(p)
+    else if(name.includes(q)||[p.aliases,p.address].some(s=>s&&searchText(s).includes(q))||
+      (address&&p.address&&addressText(p.address).includes(address)))other.push(p)
   }
   return [...exact,...prefix,...other]
 }

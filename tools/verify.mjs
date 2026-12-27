@@ -23,6 +23,7 @@ import {localParking} from '../business/grounds.js'
 import {vacant} from '../business/occupancy.js'
 import {dunkinPoliceParking} from '../policeSites.js'
 import {checkSites} from './site-checks.mjs'
+import {checkBardstown} from './bardstown-check.mjs'
 import {checkVillage} from './village-checks.mjs'
 import {checkOaks} from './oaks-checks.mjs'
 import {checkOaksStreets} from './oaks-street-checks.mjs'
@@ -161,7 +162,7 @@ for(const {p} of oilLoop){
     for(let j=0;j<=n;j++)assert(safe(x+(u-x)*j/n,z+(v-z)*j/n,a),'Blocked Valvoline loop')
   }
 }
-assert.equal(places.length,194)
+assert.equal(places.length,220)
 // Food court entrance, open canopy and the walkway between the trailer
 // and the island. A solid collider for the whole roof would block the path.
 {
@@ -188,6 +189,7 @@ assert.equal(places.length,194)
     assert(index.hit(...at(i,j),.26),'Missing food court collision '+[i,j])
 }
 const models=buildingData()
+checkBardstown(index,town,models)
 for(const [x,z] of [[-1141.66,-1658.08],[-1132.52,-1671.6]]){
   assert(!models.some(b=>b.x===x&&b.z===z),'Obsolete Black Oak footprint on the map')
 }
@@ -202,7 +204,7 @@ for(const b of models){
 }
 // The station roofs have custom pump islands. Check the actual vehicle
 // width through each lane, including both canopy ends and the approaches.
-for(const [x,z,rows] of [[-147.67,-134.32,[0]],[853.74,-260.33,[-10.4,-1.05,10.3]]]){
+for(const [x,z,rows] of [[-147.67,-134.32,[0]],[-130.46,-129.05,[0]],[853.74,-260.33,[-10.4,-1.05,10.3]]]){
   const station=town.find(b=>b.x===x&&b.z===z)
   assert(station,'Missing gas station footprint')
   const c=Math.cos(station.angle),s=Math.sin(station.angle)

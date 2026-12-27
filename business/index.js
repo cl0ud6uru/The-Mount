@@ -110,6 +110,7 @@ import {mcdonalds} from './mcdonalds.js'
 import {tacoBell} from './tacoBell.js'
 import {plaza} from './plaza.js'
 import {mainStreet} from './mainStreet.js'
+import {northBardstown} from './bardstown/index.js'
 import {rectangle,shift} from './kit.js'
 
 // Entries refer to the centers of the surveyed footprints. Sites that share
@@ -214,7 +215,7 @@ export const sites=[...mainStreet,...plaza,tacoBell,mcdonalds,pncBank,kfc,...oak
   ...policeStation,
   ...liveOaks,
   ...liveOaksEntry,
-  sunnysideRanch,woodpointeRow,...twelveOaks]
+  sunnysideRanch,woodpointeRow,...twelveOaks,...northBardstown]
 const lookup=new Map(sites.map(s=>[s.x+','+s.z,s]))
 export const siteFor=b=>lookup.get(b.x+','+b.z)
 

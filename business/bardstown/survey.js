@@ -1,0 +1,175 @@
+import {turn,shift,rectangle} from '../kit.js'
+
+// Numbers follow the field book from the bypass toward KY 44. Keep each
+// survey key intact even when a building faces a side road. The five values
+// are east, south, surveyed angle in radians, width and depth in metres.
+// Lettered additions are separate roofs missing in the building inventory.
+const frames={
+  1:[-439.59,-2516.6,1.35563,12.38,22.29], // Gypsy Ridge Barns display yard
+  2:[-516.61,-2554.25,1.44511,9.77,15.88], // Gabled outbuilding beyond the display yard
+  3:[-479.42,-2450.34,0.3473,9.31,6.18], // Display office and shed row
+  4:[-522.56,-2501.73,1.35589,24.76,11.26], // Metal shop beside the sales drive
+  5:[-551.98,-2479.12,1.45426,28.74,13.23], // Allen’s Body & Paint
+  6:[-562.96,-2407.16,1.38432,22.59,15.18], // Upper bungalow by the shared drive
+  7:[-552.48,-2375.12,1.42087,19.02,10.01], // Two-story building behind the brick shop
+  '007a':[-542.33,-2370.68,1.43117,10.4,4.7], // Small brick shop on the lower drive
+  8:[-675.57,-2372.92,-1.58426,8.91,11.53], // Weathered shed at the tree line
+  9:[-667.55,-2314.9,1.59662,9.94,12.01], // Gambrel house on the hillside
+  10:[-385.45,-2179.94,-1.46278,25.51,56.4], // Ranch Road workshop yard
+  11:[-428.62,-2167.08,-1.59253,5.31,13.8], // Low utility wing on Ranch Road
+  12:[-407,-2092.21,-2.03681,6.7,15.13], // Ranch Road tank yard
+  13:[-475.6,-2035.43,-2.08227,53.41,25.67], // Ranch Road service garages
+  14:[-663.46,-2026.94,1.545,30.24,15.77], // Barn on the gravel loop
+  15:[-762.93,-1852.05,-1.93587,16.2,27.72], // West barn beyond Ranch Road
+  16:[-731.43,-1843.44,1.1934,18.58,16.19], // Near barn opposite Ranch Road
+  17:[-602.74,-1806.76,-1.89029,61.21,11.62], // Back row at the storage yard
+  '017a':[-612.67,-1822.12,-1.902409,12.4,10.1], // Ranch Road storage office
+  18:[-626.3,-1790.93,-1.88282,54.95,8.97], // Long middle storage row
+  19:[-646.43,-1772.25,-1.85144,35.17,4.67], // Storage wall beside North Bardstown
+  20:[-730.47,-1752.1,1.67498,12.12,7.26], // Container and side bay by the green roof
+  21:[-648.23,-1732.26,-2.08659,29.26,4.5], // South row of storage units
+  22:[-743.3,-1748.83,-1.50038,29.7,17.61], // Green-roofed garage and sheds
+  23:[-743.22,-1719.11,-1.77192,8.42,4.15], // Carport beside the green house
+  24:[-731.94,-1708.36,1.34128,8.44,20.41], // Green roof and twin dormers
+  25:[-642.38,-1671.25,-1.17299,8,9.48], // Small roof in the trees near Clarks
+  26:[-743.17,-1654.92,-1.16899,14.5,9.98], // Tiffany Court brick ranch
+  27:[-613.91,-1654.59,0.58527,11.19,9.85], // Green metal roof off Clarks
+  28:[-631.3,-1649.03,0.31637,9.49,12.93], // Pale-roofed house behind Clarks
+  29:[-750.09,-1627.08,-0.66776,9.73,14.79], // Brick ranch at the bend
+  30:[-730.31,-1616.14,-0.75678,14.12,8.88], // Rear deck on the court
+  31:[-716.94,-1601.58,-0.75202,12.96,10.46], // Fenced brick ranch
+  32:[-700.66,-1576.54,1.46752,12.5,14.06], // Covered porch opposite Clarks Drive
+  33:[-702.35,-1565.52,-1.62751,5.95,7.76], // Red carport and corner shed
+  34:[-789.89,-1538.57,2.49596,37.67,16.21], // Landis Lane apartments, north row
+  35:[-738.25,-1551.48,-0.24757,12.88,13.13], // Brick house behind the board fence
+  36:[-716.3,-1554.3,-2.70117,12.92,11.15], // Court house with a timber deck
+  '036a':[-687.91,-1548.32,0.698132,3.25,5.2], // Red gambrel shed on the verge
+  37:[-713.87,-1533,-1.08396,7.79,8.12], // Backyard shed near the station
+  38:[-758.63,-1513.14,2.45351,37.4,16.21], // Landis Lane apartments, south row
+  40:[-764.85,-1429.36,1.75591,10.38,7.41], // Square mausoleum along Landis
+  41:[-754.11,-1405.67,2.5215,7.29,4.65], // Detached memorial vault
+  42:[-738.44,-1393.22,2.56156,27.53,8.15], // Long bank of memorial vaults
+  43:[-677.74,-1314.26,1.65962,5.7,7.91], // Memorial circle
+  44:[-477.81,-1336.8,-0.82113,52.94,20.35], // Long rear building beside the field
+  45:[-538.41,-1280.47,-1.27197,56.32,15.41], // Eastland Professional Building
+  48:[-608.38,-1206.44,0.68307,18.79,10.56], // East Lakeview brick ranch
+  49:[-517.7,-1228.06,-0.96514,5.98,16.52], // Auto lot office beside the playground
+  50:[-504.03,-1202.69,0.57765,31.96,21.64], // Bright Beginners Montessori
+  51:[-405.22,-1207.42,-2.47451,12.68,11.42], // Yellow cottage on Owen Road
+  52:[-597.98,-1135.9,-2.52672,23.43,15.53], // Lakeview ranch and double garage
+  53:[-408.14,-1188.29,0.68118,14.08,25.28], // Green-roofed garage on Owen Road
+  54:[-494.23,-1151.73,-2.78636,12.55,12.59], // Bullitt Barber Co.
+  56:[-430.54,-1165.67,0.65775,42.38,33.32], // Watch Me Grow Childcare
+  57:[-468.85,-1123.42,0.49716,42.95,21.47], // Goins Automotive
+  58:[-474.11,-1090.25,0.23434,10.07,13.93], // Screened brick ranch behind the auto lot
+  59:[-447.3,-1064.72,-2.70031,6.81,7.02], // Open ground behind the cottage
+  60:[-459.4,-1056.78,-2.82222,16.32,14.63], // White cottage at the gravel drive
+  61:[-528.67,-1024.68,-2.81599,12.59,18.92], // Former shop pad at 1057
+  62:[-438.51,-1049.57,-2.86831,8.49,3.99], // Red metal shed beside the drive
+  63:[-453.16,-1035.66,-1.22706,9.51,8.43], // Steep gable with a front chimney
+  64:[-537.67,-985.79,0.57911,18.12,7.74], // Youngstown metal workshop
+  65:[-444.76,-1011.8,-1.0782,13.89,9.75], // Striped-awning cottage
+  66:[-426.54,-1008.98,-1.07432,5.98,6.43], // Rust-red roof behind the cottage
+  67:[-508.85,-977,-2.77142,16.89,12.32], // White two-story farmhouse
+  '067a':[-509.68,-949.17,1.928,3.42,6.32], // White gambrel shed at the end of the gravel spur
+  70:[-484.2,-922.7,1.87831,32.91,14.46], // Multi-unit residence by the office
+  72:[-463.3,-905.87,1.77032,11.97,7.62], // Small office by Dollar General
+  73:[-408.51,-912.78,-1.35738,12.62,12.43], // Tree-lined bungalow south of Village Lane
+  74:[-391.24,-903.8,-1.18939,8.3,6.55], // Small garage behind the bungalows
+  75:[-403.35,-893.58,-1.19311,14.5,8.84], // House on the shared drive
+  76:[-369.4,-901.54,1.84505,5.78,13.6], // Metal workshop at the back of the lot
+  78:[-395.09,-871.07,-1.16444,17.92,9.83], // White house with a dark cross gable
+  '078a':[-387.49,-871.65,-1.204277,7.3,4.2], // Rear extensions by the concrete drive
+  79:[-373.63,-865.96,-0.87445,6.37,12.74], // Shed behind the driveway
+  80:[-389.2,-849.95,-1.16287,9.69,12.54], // Tan house with a small front gable
+  81:[-366.61,-842.81,-1.30133,7.68,13.4], // Brown outbuilding on the shared drive
+  82:[-389.83,-833.67,-1.22209,9.27,13.5], // Dawson ITP
+  83:[-468.95,-798.01,-2.91945,8.73,15.95], // Tan building on Appollo Drive
+  84:[-437.78,-803.55,2.94241,13.15,9.29], // Small shop on the Appollo corner
+  85:[-484.9,-783.72,-2.88631,13.44,25.21], // Brick building behind the Appollo court
+  86:[-376.75,-810.92,-1.26196,8.8,26.47], // Gray block building with blue awnings
+  87:[-427.52,-785.61,2.05398,18.29,17.93], // Mt. Washington Body Shop
+  88:[-373.67,-790.45,-1.16235,9.68,13.32], // White house with the red door
+  89:[-416.04,-774.17,2.179,6.36,7.16], // Detached twin-bay garage
+  90:[-369.34,-780.22,-1.17098,7.22,16.57], // Porch house with a wide dormer
+  91:[-342.55,-786.02,-1.19187,8.72,12.91], // Garage behind the dormer houses
+  92:[-421.23,-756.59,2.13341,8.61,15.33], // Two-story house behind the trees
+  93:[-323.09,-781.9,1.86658,14.39,9.47], // Two-story rear building on the gravel court
+  94:[-363.66,-762.5,-1.20048,8.17,14.42], // Cottage with a single gabled dormer
+  95:[-444.71,-729.29,2.02342,15.46,10.09], // Green-roofed row at the end of the drive
+  96:[-413.05,-737.83,2.07577,10.47,18.33], // Two-story building with dark shutters
+  97:[-358.94,-751.1,-1.31418,9.07,15.03], // Low bungalow under a full porch
+  98:[-438.73,-717.31,1.97895,4.31,6.06], // Small green shed behind the row
+  99:[-409.84,-718.93,1.84423,13.1,17.24], // Lawn between the gravel drives
+  100:[-352.03,-735.83,-1.29843,9.94,11.35], // White gable beside the consignment store
+  101:[-443.73,-703.43,2.05156,14.77,18.6], // Rust-roofed garage at the back of the lawn
+  102:[-337.25,-735.42,-1.21621,4.27,5.88], // Gap along the consignment store
+  103:[-327.59,-723.45,-1.22267,24.78,62.39], // Cindy’s Consignments
+  '103a':[-420.51,-695.28,0.279253,13.6,7.2], // Detached garage by the stone ranch
+  104:[-396.58,-680.1,2.02236,23.05,12.51], // Stone ranch by the guardrail
+  105:[-334.6,-681.44,-0.99799,32.35,10.42], // Mount Washington Lions Club
+  106:[-415.97,-634.96,0.59698,6.81,5.9], // Todd Drive detached garage
+  107:[-383.45,-645.87,0.52142,18.3,23.61], // Todd Drive split-level house
+  108:[-399.48,-630.8,0.52901,17.68,18.46], // Todd Drive brick ranch
+  109:[-373.96,-591.52,-2.82497,14.01,25.31], // Two-story center with one-story wings
+  110:[-399.11,-574.11,-2.6077,21.06,10.09], // Brick ranch behind the parking lot
+  '111a':[-246.47,-605.79,0.314159,15.63,27.2], // Rear hipped wing behind the fire station
+  '111a-west':[-261.95,-592.02,0.314159,22.36,10.47], // West return of the same wing
+  '111b':[-272.08,-641.4,-1.05674,26.6,11.3], // Open timber frame, September 2024
+  112:[-368.57,-569.23,-2.79434,11.3,7.63], // White workshop at the gravel lot
+  113:[-380.84,-540.83,-2.82137,8.29,8.24], // Rear garage beside the brick ranch
+  '113a':[-379.74,-523.37,0.279253,6.1,6.2], // Small white shed beyond the rear garage
+  114:[-358.54,-542.5,1.87488,18.81,17.97], // Brick ranch north of the clinic drive
+  116:[-400.84,-499.35,-1.25406,16.49,17.56], // Mt. Washington Animal Clinic
+  117:[-200.84,-566.62,-1.22977,15.63,20.88], // Blue-roofed building behind AutoZone
+  121:[-216.62,-494.25,-1.20001,9.77,8.96], // Small building behind China Cafe
+  126:[-186.39,-359.83,-2.62608,9.84,11.86], // Tan cottage on Meadowview
+  133:[-156.42,-295.29,0.27245,16,11.97], // Paired entrances on Fairlane
+  135:[-233.59,-238.2,2.40176,9.3,16.03], // Yellow porch house by the pumps
+  136:[-244.18,-217.43,2.47833,12.06,17.46], // Garage cluster beside Sunoco
+  137:[-221.45,-213.89,1.93839,7.21,17.13], // Sunoco pump island
+  '138a':[-160.02,-224.02,-1.5024,16.01,31.08], // Bumper to Bumper Auto Parts
+  139:[-232.36,-201.23,1.9397,8.35,6.81], // Sunoco shop
+  140:[-205.67,-185.91,1.97362,8.95,15.92], // Light gray porch cottage
+  141:[-110.5,-218.27,-3.10865,9.89,18.52], // Rear service garage behind the parts store
+  142:[-201.19,-170.35,2.1101,8.46,12.34], // Charcoal porch cottage
+  144:[-252.71,-138.95,-0.10582,25.09,11.43], // Apartments beyond the lot
+  145:[-196.77,-154.94,2.10894,9.26,11.32], // Brick house with a white dormer
+  148:[-198.66,-137.96,2.09894,12.25,30.08], // Tan metal-front building
+  149:[-218.76,-115.99,2.25147,12.38,9.9], // Open edge of the plaza lot
+  '151a':[-130.46,-129.05,.384,7.32,7.37], // Snapp Street pump roof
+  154:[-81.68,-126.2,-0.44096,12.57,13.84], // White garage behind the Snapp storefront
+  155:[-87.17,-104.36,-0.32157,9.6,17.4], // Brick bungalow with a red roof
+  156:[-66.76,-94.14,-0.41965,15.49,15.7], // Blue bungalow on Snapp
+  157:[-99.17,-63.67,2.51812,12.88,21.7], // Cox’s Smokers Outlet at the fork
+  158:[-154.96,-36.46,-1.13768,16.3,17.9], // Dairy Queen at Flatlick Road
+  159:[-165.73,6.01,2.72209,13.33,25.01], // Tall white house at Flatlick
+  162:[-22.08,-29.35,2.71618,25.3,10.57], // Two-story building beside the church
+  169:[171.92,72.25,-.36021,42.52,33.93], // Mt. Washington Branch Library
+  171:[184.37,123.72,1.12956,16.81,11.5], // Blue two-story house at West Avenue
+}
+
+export function size(id,turns=0){
+  const [,,,w,d]=frames[id]
+  return turns%2?[d,w]:[w,d]
+}
+
+export function parcel(id,{turns=0,type,name,height,roofColor,footprints,...model}){
+  const [x,z,angle,w,d]=frames[id]
+  const site={x,z,angle,rotation:turns*turn,ref:String(id).padStart(3,'0'),...model}
+  const revision={type,name,height,roofColor}
+  // Preserve the site anchor for routing. Draw separate roof sections on
+  // the map where a single survey polygon spans a driveway or a courtyard.
+  if(footprints){
+    const frame=shift(site,0,0,site.rotation)
+    revision.outlines=footprints.map(part=>rectangle(frame,...part))
+  }
+  for(const k in revision)if(revision[k]===undefined)delete revision[k]
+  if(typeof id==='string')site.newFootprint={w,d,source:model.source??'KyFromAbove',...revision}
+  else site.revision=revision
+  return site
+}
+
+export function vacant(id,plan){
+  return parcel(id,{cleared:true,open:true,draw(){},plan})
+}

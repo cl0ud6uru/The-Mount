@@ -1,4 +1,4 @@
-import {concrete,hip,iron,shift,turn} from '../kit.js'
+import {concrete,hip,iron,metal as metalRoof,shift,turn} from '../kit.js'
 import {finish} from './finishes.js'
 import {structure,gable,tint} from './roofs.js'
 import {details} from './openings.js'
@@ -77,7 +77,8 @@ function porch(m,b,h,data,near){
   const arched=style.includes('arch'),masonry=pier&&arched
   const continuous=style.includes('continuous')
   const sideways=h.x===-387.48
-  const rails=metal?iron:h.x===-352.03?0x895a40:trim
+  const rails=h.railColor?tint(h.railColor):metal?iron:h.x===-352.03?0x895a40:trim
+  const cover=h.metal?metalRoof:finish.shingle
   m.place(f)
   if(near){
     const n=continuous?0:Math.ceil(y/.182)
@@ -138,16 +139,16 @@ function porch(m,b,h,data,near){
   }else if(shape==='gable'){
     m.place(shift(f,0,d*.397))
     const brick=style.includes('brickGable')
-    gable(m,w,d*1.206,eave,rise,h.cover,brick?'brick':'siding',brick?base:trim,trim,.185,style.includes('openGable'))
+    gable(m,w,d*1.206,eave,rise,h.cover,brick?'brick':'siding',brick?base:trim,trim,.185,style.includes('openGable'),cover)
   }else if(shape==='hip'){
-    hip(m,0,0,w+.39,d*2+.31,eave+.117,rise,h.cover,finish.shingle,trim)
+    hip(m,0,0,w+.39,d*2+.31,eave+.117,rise,h.cover,cover,trim)
   }else{
     const l=-w/2-.14,r=-l,v=d+.215,Y=eave+rise,t=.118
     const a=[l,eave,v],c=[r,eave,v],p=[r,Y,-.063],q=[l,Y,-.063]
     const n=Math.max(1,Math.round(w/3.8))
     for(let i=0;i<n;i++){
       const x=l+(r-l)*i/n,u=l+(r-l)*(i+1)/n
-      m.face([x,eave,v],[u,eave,v],[u,Y,-.063],[x,Y,-.063],finish.shingle,h.cover)
+      m.face([x,eave,v],[u,eave,v],[u,Y,-.063],[x,Y,-.063],cover,h.cover)
     }
     // A narrow sloping fascia leaves the ends of an open porch clear.
     const low=([x,y,z])=>[x,y-t,z]
