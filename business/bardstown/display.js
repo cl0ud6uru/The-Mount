@@ -164,7 +164,8 @@ const sales=parcel(1,{
     tree(-54.96,18.61,7.015,0,.706)
     park(-64.88,-36.96,-1.535)
     for(const [x,z] of [[-23.08,31.53],[-22.08,36.92]])tree(x,z,3.709,1,.634)
-    gravel([[-29,-44],[-15,-44],[-15,-52],[-29,-52]])
+    // North gravel entrance between the two ranks of display barns.
+    patch([[-38.17,-44],[-28.07,-44],[-30.24,-51.73],[-40.21,-51.97]],-.015,0xbcb5a8,surface.gravel)
   },
   collide(solid,post){
     for(const s of stock)solid(...s)
@@ -191,7 +192,9 @@ const salesEdge=parcel(3,{
   footprints:frontage,
   plan({patch}){
     patch([[-14,3.65],[43.36,.836],[52.97,-13.54],[-11.82,-18.37]],-.007,0xb2aa9e,surface.gravel)
-    patch([[-14,3.65],[-11.82,-18.37],[-19.99,-19.66],[-35.37,-.48]],-.008,0xaea599,surface.gravel)
+    // Leave grass along the service lane on either side of the south drive.
+    patch([[-14,3.65],[-11.82,-18.37],[-17.36,-8.52],[-17.41,-2.37]],-.015,0xaea599,surface.gravel)
+    patch([[-17.41,-2.37],[-17.36,-8.52],[-27.28,-9.28],[-31.84,-2.75]],-.015,0xaea599,surface.gravel)
   },
   collide(solid){
     for(const s of frontage)solid(...s)

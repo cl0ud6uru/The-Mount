@@ -49,15 +49,28 @@ async function exercise(browser,initial){
           const ctx=canvas.getContext('2d')
           ctx.drawImage(bitmap,0,0);bitmap.close()
           const pixels=ctx.getImageData(0,0,w,h).data
-          // Exclude the storefront above the car and passing brake lights.
-          let l=w,r=0,t=h,b=0
+          const rows=new Uint16Array(h),cols=new Uint16Array(w)
           const half=Math.min(w*.2,h*.19)
           for(let y=Math.floor(h*(w<h?.5:.4));y<h*.82;y++)for(let x=Math.floor(w/2-half);x<w/2+half;x++){
             const i=(x+y*w)*4
             if(pixels[i]>155&&pixels[i+1]>25&&pixels[i]>pixels[i+1]*2.4&&pixels[i]>pixels[i+2]*2.7){
-              l=Math.min(x,l);r=Math.max(x,r);t=Math.min(y,t);b=Math.max(y,b)
+              rows[y]++;cols[x]++
             }
           }
+          // A distant brake light can enter the crop on a slow frame.
+          // Keep the densest band on each axis, spanning short gaps in
+          // the paint at the rear window and trim. Do not assume a ratio.
+          function span(counts){
+            let first=0,last=-1,total=0,best=0,range=[0,-1]
+            for(let i=0;i<counts.length;i++)if(counts[i]){
+              if(!total||i-last>12){total=0;first=i}
+              last=i
+              total+=counts[i]
+              if(total>best){best=total;range=[first,last]}
+            }
+            return range
+          }
+          const [l,r]=span(cols),[t,b]=span(rows)
           return [r-l+1,b-t+1,l,t]
         },bytes.toString('base64'))
         r.exitTop=(await page.locator('#mobileExit').boundingBox()).y

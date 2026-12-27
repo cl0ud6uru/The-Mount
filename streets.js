@@ -18,6 +18,10 @@ import {northPaving} from './northBlock.js'
 import {westStreetPaving} from './westStreet.js'
 import {streetMaterial,surface} from './pavement.js'
 
+// Through lanes continue past the two ends of the bypass slip road.
+// Only the edge stripe on the ramp side opens up at these junctions.
+const bypassSlip=(x,z)=>x===-389.93&&z===-2506.69||x===-424.98&&z===-2437.64
+
 // Collect coordinates once, in short runs of 64 quads. Expanding each
 // corner into five growing JS arrays used to keep the entire town's
 // temporary positions, indices, UVs, finishes and colors alive together.
@@ -204,15 +208,36 @@ export function addRoads(scene,roads,parking,camera){
       }
       if(major){
         const start=junctions.get(p[i].join()),end=junctions.get(p[i+1].join())
-        const a=start?.n>2?start.w*.5+1:0,b=end?.n>2?l-end.w*.5-1:l
+        const a=start?.n>2&&!bypassSlip(x,z)?start.w*.5+1:0
+        const b=end?.n>2&&!bypassSlip(x1,z1)?l-end.w*.5-1:l
         const stripe=(o,wd,col,from=a,to=b)=>strip(o-wd/2,o+wd/2,.014,col,from,to,surface.paint)
         for(const s of [-1,1]){
-          if(!flatlick)stripe(s*(h-.36),.135,white)
+          if(!flatlick){
+            // Trim the edge stripes where the bypass slip road forks and
+            // rejoins Bardstown. Distances are metres along each segment.
+            const o=s*(h-.36)
+            if(x===-389.93&&z===-2506.69&&type==='trunk_link')
+              stripe(o,.135,white,s>0?9.5734:18.7567,b)
+            else if(x===-389.93&&z===-2506.69&&s>0)stripe(o,.135,white,a,8.1695)
+            else if(x===-385.85&&z===-2490.03&&s>0)stripe(o,.135,white,.9979,b)
+            else if(x===-410.92&&z===-2450.08)stripe(o,.135,white,a,s>0?10.5999:3.104)
+            else if(x===-424.98&&z===-2437.64&&s<0){
+              stripe(o,.135,white,0,6.4709)
+              stripe(o,.135,white,14.8156,b)
+            }else stripe(o,.135,white)
+          }
           if(lanes>1&&!oneway){
             const mid=lanes%2?((w-1)/lanes)*.5:0
             stripe(s*(mid+.105),.145,yellow)
             if(!mid&&!flatlick)stripe(s*.33,.035,0x373a40)
             else if(mid)for(let t=-(distance%9);t<b;t+=9)stripe(s*(mid-.135),.12,yellow,Math.max(a,t),Math.min(b,t+3.2))
+          }
+        }
+        if(type==='trunk_link'&&x===-404.8&&z===-2455.42){
+          // The yield triangles point back up the ramp toward the driver.
+          for(let i=0;i<6;i++){
+            const t=(i-2.5)*.56,tip=point(.25,t)
+            quad(tip,point(1,t-.23),point(1,t+.23),tip,.014,white,surface.paint)
           }
         }
         for(let k=1;k<lanes;k++){

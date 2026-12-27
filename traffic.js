@@ -502,19 +502,18 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
 
   function advance(v,player,dt,arriving,unattended){
     if(v.arrived) return;
-    const {edge,next}=v;
+    const {edge,next}=v,approachGap=edge.len-v.dist;
     const quick=edge.slowLeft && v.leftLane ? 0 : v.quickPace||0;
     let target=edge.speed*(edge.slowLeft ? corridorPace(v) :
       quick?(edge.major?quick:Math.min(quick,1.3)):v.pace);
-    if(!next) target=Math.min(target,Math.max(0,edge.len-v.dist-2.4)*1.4);
+    if(!next) target=Math.min(target,Math.max(0,approachGap-2.4)*1.4);
     else if(edge.dx*next.dx+edge.dz*next.dz<.7){
-      const approachGap=edge.len-v.dist;
       if(quick)target=Math.min(target,coastTo(5.2,approachGap-15));
       else if(approachGap<15)target=Math.min(target,5.2);
     }
     // Check the next junction even if this road has short survey segments.
     // Cars already committed on amber finish crossing instead of reversing.
-    let distance=edge.len-v.dist, check=edge;
+    let distance=approachGap, check=edge;
     for(let i=0;i<(quick?14:7) && distance<(quick?62:35);i++) {
       if(check.turnIn){
         target=Math.min(target,coastTo(check.via.speed,distance-check.turnIn-1));
@@ -529,7 +528,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       if(!onward) break;
       // A queue can fall outside the straight braking cone on the bend
       // before the bypass. Anticipate traffic on this lane's next segments.
-      if(quick && onward.road.name==='North Bardstown Road' && !onward.road.oneway && onward.road.lanes===3){
+      if(onward.road.lanes===3 && !onward.road.oneway && onward.road.name==='North Bardstown Road'){
         for(const other of moving)if(other.edge===onward && other.speed<v.speed)
           target=Math.min(target,coastTo(other.speed,distance+other.dist-7));
         const x=player.x-onward.a.x,z=player.z-onward.a.z,t=x*onward.dx+z*onward.dz;
@@ -541,11 +540,27 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     }
     // The tight right onto North Bardstown sweeps back across the
     // approach. Wait for space in the receiving lane and behind the turn.
-    const sideTurn=next && edge.len-v.dist<16 && next.road.name==='North Bardstown Road' &&
-      (edge.road.name==='Landis Lane'||edge.road.name==='Meadowview Drive');
+    const sideTurn=next && approachGap<16 && next.road.name==='North Bardstown Road' &&
+      (edge.road.name==='Landis Lane'||edge.road.name==='Meadowview Drive'||edge.road.name==='Fairlane Drive');
     const right=sideTurn && edge.dx*next.dz-edge.dz*next.dx>.9;
+    const fairlane=right && edge.road.name==='Fairlane Drive';
+    const merge=next && v.leftLane && edge.slowLeft && next.slowLeft && approachGap>5 && approachGap<16 &&
+      edge.road.name==='Mt Washington Bypass' && next.road.name===edge.road.name;
     function avoid(o){
-      if((right && o.edge===next) || (sideTurn && o.edge===edge && o.dist>v.dist &&
+      // Fairlane has a long unsignalled approach. Yield before the turn
+      // only if through traffic will reach our lane in 1.25 s and we
+      // will still be 3 m short of the junction at the 5.2 m/s turn speed.
+      if(fairlane && o.next===next && o.edge.road.name===next.road.name && o.speed>3){
+        const through=o.edge.len-o.dist;
+        if(approachGap>5 && through<1.25*o.speed && 5.2*through<(approachGap-3)*o.speed)
+          target=Math.min(target,Math.max(0,(approachGap-8)*1.2));
+      }
+      // Yield in the inside bypass lane to a committed left turn already
+      // across its stop line and at least half a queue space farther ahead.
+      if(merge && o.next===next && o.leftLane && o.edge.road.name==='North Bardstown Road' &&
+        o.edge.len-o.dist<8 && o.edge.len-o.dist+3.5<approachGap)
+        target=Math.min(target,Math.max(0,(approachGap-7)*1.2));
+      if((right && !fairlane && o.edge===next) || (sideTurn && o.edge===edge && o.dist>v.dist &&
         edge.len-o.dist<7 && o.next && edge.dx*o.next.dz-edge.dz*o.next.dx>.9)){
         const gap=(o.edge===next?edge.len:0)+o.dist-v.dist;
         target=Math.min(target,Math.max(0,(gap-10.5)*.95+o.speed));

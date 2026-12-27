@@ -40,7 +40,9 @@ import {shift,rectangle} from '../business/kit.js'
 // move. The player map, on the other hand, must show the revised walls.
 export function checkBardstown(index,town,models){
   checkBend(index)
+  checkBypass(index)
   checkLandis(index)
+  checkFairlane(index)
   const sites=new Map(northBardstown.map(s=>[s.ref,s]))
   assert.equal(sites.size,northBardstown.length,'Duplicate North Bardstown reference')
   assert.equal(northBardstown.filter(s=>s.revision).length,158)
@@ -94,6 +96,32 @@ export function checkBardstown(index,town,models){
   console.log('North Bardstown Road, '+sites.size+' site plans from the bypass to KY 44.')
 }
 
+// The two arrival histories produce a pair following the same turn and a
+// crossing with a pickup already travelling on North Bardstown Road.
+function checkFairlane(index){
+  const h=index.nearest(-231,-301,true),a=Math.atan2(h.dx,h.dz)
+  const b=laneBias(h.r,h.x,h.z,-h.dx),x=h.x+h.dz*b,z=h.z-h.dx*b
+  for(const fromTown of [true,false]){
+    const scene=new Scene(),traffic=addTraffic(scene,roads,[])
+    const trucks=scene.getObjectByName('Pickups')
+    if(fromTown)traffic(166.58,140.38,0,1.119-Math.PI)
+    traffic.arrive({x,z,a})
+    let closest=Infinity
+    for(let frame=0;frame<46*30;frame++){
+      traffic(x,z,1/30,a)
+      assert(carDiscsClear(x,z,a,traffic.hit),'Fairlane traffic crossed the player')
+      const m=trucks.instanceMatrix.array,turn=[]
+      for(let i=0;i<trucks.count;i++){
+        const u=m[16*i+12]+213.46,v=m[16*i+14]+258.65
+        if(u<1||u>13||v< -7||v>-.5||m[16*i+8]<.35)continue
+        for(const [p,q] of turn)closest=Math.min(closest,Math.hypot(u-p,v-q))
+        turn.push([u,v])
+      }
+    }
+    assert(closest>5&&closest<8,'Expected a clear Fairlane '+(fromTown?'following gap':'merge'))
+  }
+}
+
 // Roll a metre beyond the recovery position. A car turning out of
 // Landis Lane can straighten its wheels before it reaches the bumper.
 function checkLandis(index){
@@ -142,5 +170,37 @@ function checkBend(index){
     }
     assert(nearest>=minimum&&nearest<minimum+6,'Patrol failed to brake for the bypass queue')
     assert(passed,'Patrol failed to resume after the bypass lane cleared')
+  }
+}
+
+// Observe actual fleet positions. Two successive arrivals on the approach
+// bring an ordinary pair of sedans around the bend without a long wait.
+function checkBypass(index){
+  for(const bend of [false,true]){
+    const scene=new Scene(),traffic=addTraffic(scene,roads,[])
+    const models=['Sedans','SUVs','Pickups'].map(name=>scene.getObjectByName(name))
+    function arrive(u,v,dir=1){
+      const h=index.nearest(u,v,true),b=dir*laneBias(h.r,h.x,h.z,dir*h.dx)
+      const pose={x:h.x-h.dz*b,z:h.z+h.dx*b,a:Math.atan2(-dir*h.dx,-dir*h.dz)}
+      traffic.arrive(pose)
+      return pose
+    }
+    if(bend){arrive(-569.4,-2200);arrive(-543.1,-2310)}
+    else traffic(166.58,140.38,0,1.119-Math.PI)
+    const {x,z,a}=bend?arrive(-501.16,-2390.2):arrive(-368.5,-2452.13,-1)
+    const [cx,cz]=bend?[x,z]:[-359.9,-2454.2]
+    let closest=Infinity
+    for(let frame=0;frame<(bend?12:6)*30;frame++){
+      traffic(x,z,1/30,a)
+      assert(carDiscsClear(x,z,a,traffic.hit),'Bypass traffic crossed the player')
+      const nearby=[]
+      for(const model of models)for(let i=0;i<model.count;i++){
+        const m=model.instanceMatrix.array,u=m[16*i+12]-cx,v=m[16*i+14]-cz
+        if(u*u+v*v>15**2)continue
+        for(const [p,q] of nearby)closest=Math.min(closest,Math.hypot(u-p,v-q))
+        nearby.push([u,v])
+      }
+    }
+    assert(closest>4.5&&closest<8,'Expected a close, clear pair at the bypass '+(bend?'bend':'merge'))
   }
 }
