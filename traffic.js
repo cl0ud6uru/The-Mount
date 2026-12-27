@@ -543,16 +543,17 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     const sideTurn=next && approachGap<16 && next.road.name==='North Bardstown Road' &&
       (edge.road.name==='Landis Lane'||edge.road.name==='Meadowview Drive'||edge.road.name==='Fairlane Drive');
     const right=sideTurn && edge.dx*next.dz-edge.dz*next.dx>.9;
-    const fairlane=right && edge.road.name==='Fairlane Drive';
+    const fairlane=sideTurn && edge.road.name==='Fairlane Drive';
     const merge=next && v.leftLane && edge.slowLeft && next.slowLeft && approachGap>5 && approachGap<16 &&
       edge.road.name==='Mt Washington Bypass' && next.road.name===edge.road.name;
     function avoid(o){
-      // Fairlane has a long unsignalled approach. Yield before the turn
-      // only if through traffic will reach our lane in 1.25 s and we
-      // will still be 3 m short of the junction at the 5.2 m/s turn speed.
-      if(fairlane && o.next===next && o.edge.road.name===next.road.name && o.speed>3){
-        const through=o.edge.len-o.dist;
-        if(approachGap>5 && through<1.25*o.speed && 5.2*through<(approachGap-3)*o.speed)
+      // Yield to an imminent merge onto the same lane. On a tight right,
+      // include close calls only if braking at 9.1 m/s² leaves 5.5 m
+      // before the turn. A left turn crosses a fast cruiser's lane sooner.
+      if(fairlane && o.next===next && (right || o.quickPace) && o.edge.road.name===next.road.name && o.speed>3){
+        const through=o.edge.len-o.dist,braking=v.speed*v.speed/(2*9.1);
+        const margin=!right?0:approachGap>5.5+braking?1:3;
+        if(approachGap>5 && through<1.25*o.speed && 5.2*through<(approachGap-margin)*o.speed)
           target=Math.min(target,Math.max(0,(approachGap-8)*1.2));
       }
       // Yield in the inside bypass lane to a committed left turn already

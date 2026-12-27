@@ -120,6 +120,34 @@ function checkFairlane(index){
     }
     assert(closest>5&&closest<8,'Expected a clear Fairlane '+(fromTown?'following gap':'merge'))
   }
+  // Three seconds at spawn puts a sedan beside a late right turn. In
+  // the opposite lane a fast cruiser reaches the pickup turning left.
+  for(const patrol of [false,true]){
+    const scene=new Scene(),groups=[],dir=patrol?1:-1
+    const offset=dir*laneBias(h.r,h.x,h.z,dir*h.dx)
+    const x=h.x-h.dz*offset,z=h.z+h.dx*offset,a=Math.atan2(-dir*h.dx,-dir*h.dz)
+    let seed=9,closest=Infinity
+    const traffic=addTraffic(scene,roads,parking,patrol?{
+      makePoliceCruiser(){const car=new Group();groups.push(car);return car},
+      policeRandom:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    }:{})
+    const models=(patrol?['Pickups']:['SUVs','Sedans']).map(name=>scene.getObjectByName(name))
+    traffic(166.58,140.38,0,1.119-Math.PI)
+    if(!patrol)for(let i=0;i<30;i++)traffic(166.58,140.38,.1,1.119-Math.PI)
+    traffic.arrive({x,z,a})
+    for(let frame=0;frame<300;frame++){
+      traffic(x,z,patrol?1/30:.1,a)
+      assert(carDiscsClear(x,z,a,traffic.hit),'Fairlane traffic crossed the player')
+      const near=groups.filter(g=>g.visible).map(g=>[g.position.x,g.position.z])
+      for(const model of models)for(let i=0;i<model.count;i++){
+        const m=model.instanceMatrix.array,u=m[16*i+12],v=m[16*i+14]
+        if(Math.hypot(u+213.46,v+258.65)>9)continue
+        for(const [p,q] of near)closest=Math.min(closest,Math.hypot(u-p,v-q))
+        near.push([u,v])
+      }
+    }
+    assert(closest>4.8&&closest<7,'Expected a clear Fairlane '+(patrol?'patrol crossing':'late merge'))
+  }
 }
 
 // Roll a metre beyond the recovery position. A car turning out of
