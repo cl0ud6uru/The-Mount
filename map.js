@@ -7,12 +7,14 @@ import {water} from './water.js'
 import paths from './data/paths.json' with {type:'json'}
 const $=id=>document.getElementById(id)
 const gold='#ffbe31',cyan='#58e5ff',bg='#172b30',ink='#09171e'
-function tile(roads,buildings,trees,mobile){
-  const c=document.createElement('canvas')
+function tile(roads,buildings,trees,mobile,c=document.createElement('canvas')){
   // Only the static background is sampled at half resolution on phones.
-  // Street labels, routes, pins and the arrow use the display canvas.
-  c.width=mobile?1800:3600;c.height=mobile?1890:3780
+  // Repaint the same backing store after a 2D context restoration.
+  const w=mobile?1800:3600,h=mobile?1890:3780
+  if(c.width!==w)c.width=w
+  if(c.height!==h)c.height=h
   const ctx=c.getContext('2d',{alpha:false})
+  ctx.setTransform(1,0,0,1,0,0)
   ctx.fillStyle=bg;ctx.fillRect(0,0,c.width,c.height)
   ctx.scale(c.width/6000,c.width/6000);ctx.translate(3000,3300)
   ctx.fillStyle='#1a3a34'
@@ -334,6 +336,10 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     invalidateRadar()
     if(!document.hidden&&!$('map').hidden)drawMap()
   }
+  layer.addEventListener('contextrestored',()=>{
+    tile(roads,buildings,trees,mobile,layer)
+    refreshMaps()
+  })
   atlas.addEventListener('contextrestored',refreshMaps)
   document.addEventListener('visibilitychange',refreshMaps)
   addEventListener('pageshow',refreshMaps)

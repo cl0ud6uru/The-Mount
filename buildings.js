@@ -1,3 +1,4 @@
+import {packFaceNormals} from './packedFaces.js';
 import {annexEntry,churchWall,churchWings,schoolBrick} from './business/bardstown/baptist.js';
 import {courses} from './business/kit.js';
 import {gable as pitchedRoof} from './business/village/roofs.js';
@@ -477,12 +478,11 @@ class Batch {
     }else g.setAttribute('uv',new THREE.Float32BufferAttribute(this.uv,2));
     g.setAttribute('color',new THREE.Uint8BufferAttribute(this.color,3,true));
     g.setIndex(this.seasonal?this.index.concat(this.seasonal):this.index);
-    g.computeVertexNormals();
     if(mobile){
-      const src=g.attributes.normal.array,normal=new Int8Array(src.length);
-      for(let i=0;i<src.length;i++)normal[i]=Math.round(src[i]*127);
+      const normal=new Int8Array(this.pos.length);
+      packFaceNormals(g,normal,3);
       g.setAttribute('normal',new THREE.BufferAttribute(normal,3,true));
-    }
+    }else g.computeVertexNormals();
     g.computeBoundingSphere();
     const m = new THREE.Mesh(g,material);
     if(this.seasonal){

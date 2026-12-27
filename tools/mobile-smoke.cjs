@@ -107,6 +107,32 @@ fs.mkdirSync(out,{recursive:true})
   await tap('#mapBtn')
   await $('#find').fill('Shelter Insurance')
   await $('#list button').first().tap()
+  // Losing just the static 2D layer used to leave both maps blank even
+  // though the WebGL scene and the selected destination were intact.
+  const repainted=await $('#atlas').evaluate(canvas=>{
+   const atlas=canvas.getContext('2d'),draw=atlas.drawImage
+   let layer,paints=0
+   atlas.drawImage=function(source,...rest){
+    if(!layer)layer=source
+    if(source===layer)paints++
+    return draw.call(this,source,...rest)
+   }
+   try{
+    canvas.dispatchEvent(new Event('contextrestored'))
+    const ctx=layer.getContext('2d')
+    const sample=()=>[...ctx.getImageData(layer.width/2,layer.height/2,4,4).data].join()
+    const expected=sample()
+    ctx.save()
+    ctx.resetTransform()
+    ctx.clearRect(0,0,layer.width,layer.height)
+    ctx.restore()
+    const cleared=sample()!==expected
+    layer.dispatchEvent(new Event('contextrestored'))
+    return cleared&&sample()===expected&&paints===2
+   }finally{delete atlas.drawImage}
+  })
+  assert(repainted,'Static map did not repaint the open atlas on the same canvas')
+  assert.equal(await $('#targetName').textContent(),'Shelter Insurance')
   await interrupt()
   await $('#map').waitFor()
   assert.equal(await $('#targetName').textContent(),'Shelter Insurance')

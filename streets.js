@@ -1,3 +1,4 @@
+import {packFaceNormals} from './packedFaces.js'
 import {ky44Approach,paintKy44Approach} from './ky44Approach.js'
 import {sitePaving} from './business/grounds.js'
 import {villageLots} from './business/village/index.js'
@@ -70,11 +71,8 @@ function geometry(batch,palette,worldUV){
   g.setAttribute('position',new T.BufferAttribute(p,3))
   if(uv)g.setAttribute('uv',new T.BufferAttribute(uv,2))
   g.setAttribute('color',new T.BufferAttribute(rgb,3,true))
-  // Compute the same area-weighted normals as before, one tile at a time.
-  // Store a signed normalized XYZ and an unscaled finish in four bytes.
-  g.computeVertexNormals()
-  const normals=g.attributes.normal.array
-  for(let k=0;k<n;k++)for(let c=0;c<3;c++)detail[4*k+c]=Math.round(normals[3*k+c]*127)
+  // Keep the unscaled finish in the fourth byte of each packed normal.
+  packFaceNormals(g,detail,4)
   const packed=new T.InterleavedBuffer(detail,4)
   g.setAttribute('normal',new T.InterleavedBufferAttribute(packed,3,0,true))
   g.setAttribute('surface',new T.InterleavedBufferAttribute(packed,1,3))
