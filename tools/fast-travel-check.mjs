@@ -29,6 +29,17 @@ const index=worldIndex(roads,buildings,trees)
   assert.equal(arrive(blocked,{recovery:home}),home)
   assert.notEqual(arrive(()=>true,{recovery:home}),home)
 }
+// The first lane can hold a car but leave no room to reverse. Prefer the
+// adjacent space only when it is close and has a clear departure.
+{
+  const r={p:[[900,1000],[1100,1000]],oneway:true,name:'Approach'}
+  const index={nearest:()=>({r,x:1000,z:1000,dx:1,dz:0,d:0})}
+  const arrive=clear=>travelPose(index,clear,1000,1000,0)
+  assert.equal(arrive(()=>true).x,1000)
+  assert.equal(arrive(x=>x>999.5).x,1006)
+  assert.equal(arrive(x=>x<1000.5).x,994)
+  assert.equal(arrive(x=>x===1000||x>1010).x,1000)
+}
 // A shared search pin can snap to the crossing even when the centerline
 // reports the right road. Check the two actual lane centers and first retry.
 {
@@ -125,6 +136,29 @@ for(const [from,to,delay,heading] of [
       }
     }
   }
+}
+// A side street feeds the lane in front of an arriving car, as at
+// Meadowview. Leave room to start even after a quick exit and re-entry.
+{
+  const side={p:[[500,1000],[1000,1000]],type:'primary',lanes:1,oneway:true,width:6,name:'Side street'}
+  const main={...side,name:'Through road',p:[[1000,1000],[1000,400]]}
+  const traffic=addTraffic(new Scene(),[side,main])
+  const x=1000,z=1002.5,a=0
+  traffic(1000,1015)
+  traffic.arrive({x,z,a})
+  for(let i=0;i<450;i++){
+    if(i>=5&&i<12)traffic(x+2,z,1/30,a,{x,z})
+    else traffic(x,z,1/30,a)
+    assert(carDiscsClear(x,z,a,traffic.hit),'Turning car crossed the parked player')
+    assert(carDiscsClear(x,z-1.5,a,traffic.hit),'Turning car blocked departure')
+  }
+  assert(traffic.hit(994,1000),'Missing car waiting on the side street')
+  let passed=false
+  for(let i=0;i<120;i++){
+    traffic(1000,1015,1/30,a)
+    if(traffic.hit(1000,1000))passed=true
+  }
+  assert(passed,'Side street did not reopen after departure')
 }
 // Simulate a nose protruding into a cross street. The player center is
 // outside the normal following lane, but the front disc is in the way.

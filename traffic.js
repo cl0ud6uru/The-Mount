@@ -542,6 +542,9 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     // approach. Wait for space in the receiving lane and behind the turn.
     const sideTurn=next && approachGap<16 && next.road.name==='North Bardstown Road' &&
       (edge.road.name==='Landis Lane'||edge.road.name==='Meadowview Drive'||edge.road.name==='Fairlane Drive');
+    // A leader turning off a two-way main road also sweeps back across
+    // its lane. Give it the same room as a tight right from a side road.
+    const followRight=sideTurn || (approachGap<16 && edge.major && !edge.road.oneway && edge.road.lanes===2);
     const right=sideTurn && edge.dx*next.dz-edge.dz*next.dx>.9;
     const fairlane=sideTurn && edge.road.name==='Fairlane Drive';
     const merge=next && v.leftLane && edge.slowLeft && next.slowLeft && approachGap>5 && approachGap<16 &&
@@ -561,8 +564,9 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       if(merge && o.next===next && o.leftLane && o.edge.road.name==='North Bardstown Road' &&
         o.edge.len-o.dist<8 && o.edge.len-o.dist+3.5<approachGap)
         target=Math.min(target,Math.max(0,(approachGap-7)*1.2));
-      if((right && !fairlane && o.edge===next) || (sideTurn && o.edge===edge && o.dist>v.dist &&
-        edge.len-o.dist<7 && o.next && edge.dx*o.next.dz-edge.dz*o.next.dx>.9)){
+      if((right && !fairlane && o.edge===next) || (followRight && o.edge===edge && o.dist>v.dist &&
+        edge.len-o.dist<7 && o.next && (sideTurn || !o.next.major) &&
+        edge.dx*o.next.dz-edge.dz*o.next.dx>.9)){
         const gap=(o.edge===next?edge.len:0)+o.dist-v.dist;
         target=Math.min(target,Math.max(0,(gap-10.5)*.95+o.speed));
       }
@@ -574,7 +578,12 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       }
       const x=o.x-v.x,z=o.z-v.z;
       const ahead=x*v.dx+z*v.dz,lateral=Math.abs(x*v.dz-z*v.dx);
-      if(ahead>0 && ahead<(quick?62:28) && lateral<2.04) {
+      // Cross traffic can miss the center of a newly arrived car yet
+      // stop against its front corner. Allow space for it to pull out
+      // without increasing the gap between cars in parallel lanes.
+      const extra=arrival && o===(unattended||player) && next && approachGap<14 && next.road.name!==edge.road.name
+        ? 2.8*Math.abs(v.dx*arrival.cos-v.dz*arrival.sin) : 0;
+      if(ahead>0 && ahead<(quick?62:28) && lateral<2.04+extra) {
         // On a map jump, retained traffic had no chance to brake for
         // the new car in its lane. Start it at a safe approach speed.
         if(arriving && o===player)v.speed=Math.min(v.speed,coastTo(0,ahead-7));
@@ -597,7 +606,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   let arrival=null;
   const update=(x,z,dt=0,heading,unattended=null,arriving=false)=>{
     const player={x,z},jump=arriving||distance2(player,last)>100**2;
-    if(arrival && (unattended || x!==arrival.x || z!==arrival.z))arrival=null;
+    if(arrival && distance2(arrival,unattended||player)>2**2)arrival=null;
     refreshTime-=dt;
     if (jump || refreshTime<=0) {repopulate(player,jump,unattended);refreshTime=.48;}
     last=player;
@@ -606,7 +615,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     // approach from outside the braking cone. Test its next pose against
     // both the vehicle and the person. Keep protecting the vehicle after
     // re-entry, even when it is stationary on a straight road.
-    const vehicle=unattended||player,angle=arrival?.a??heading;
+    const vehicle=unattended||player,angle=heading??arrival?.a;
     for(const car of moving){
       const nearCar=Number.isFinite(angle)&&distance2(vehicle,car)<10**2;
       const nearWalker=unattended&&distance2(player,car)<10**2;
@@ -629,7 +638,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     sleigh.removeFromParent();
   };
   update.arrive=({x,z,a})=>{
-    arrival={x,z,a};
+    arrival={x,z,a,sin:Math.sin(a),cos:Math.cos(a)};
     update(x,z,0,a,null,true);
   };
   update.hit=(x,z,radius=.8)=>visible.some(v=>hitsTrafficCar(v,x,z,radius,lengths[v.kind]));

@@ -121,6 +121,29 @@ function checkFuelSigns(site,b){
   }
 }
 
+// A sharp right from a two-lane highway into a residential street, like
+// the turn at Meadowview. The follower must leave space for the rear
+// corner of the lead car as it crosses the end of the approach.
+{
+  const main={p:[[790,1000],[1000,1000]],type:'primary',lanes:2,width:8,name:'Highway'}
+  const side={p:[[1000,1000],[1000,1500]],type:'residential',lanes:2,width:6,name:'Side street'}
+  const scene=new Scene(),traffic=addTraffic(scene,[main,side])
+  const groups=['Sedans','SUVs','Pickups'].map(name=>scene.getObjectByName(name))
+  traffic(970,1009,0,0)
+  let closest=Infinity
+  for(let i=0;i<36*30;i++){
+    traffic(970,1009,1/30,0)
+    const turn=[]
+    for(const group of groups)for(let k=0;k<group.count;k++){
+      const m=group.instanceMatrix.array,u=m[k*16+12]-1000,v=m[k*16+14]-1000
+      if(u< -15||u>4||v<0||v>8)continue
+      for(const [x,z] of turn)closest=Math.min(closest,Math.hypot(x-u,z-v))
+      turn.push([u,v])
+    }
+  }
+  assert(closest>5.3&&closest<8,'Expected two vehicles with a safe gap on the right turn')
+}
+
 // The two arrival histories produce a pair following the same turn and a
 // crossing with a pickup already travelling on North Bardstown Road.
 function checkFairlane(index){
