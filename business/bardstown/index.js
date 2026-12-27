@@ -37,6 +37,13 @@ import {sideMeadow} from './sideMeadow.js'
 import {sideCourt} from './sideCourt.js'
 import {sideStout} from './sideStout.js'
 import {sideLandis} from './sideLandis.js'
+import {toddDrive} from './toddDrive.js'
+import {firstStreet} from './firstStreet.js'
+import {tiffanyCorner} from './tiffanyCorner.js'
+import {stoutGene} from './stoutGene.js'
+import {clarksDormers} from './clarksDormers.js'
+import {meadowviewYard} from './meadowviewYard.js'
+import {meadowsCourt} from './meadowsCourt.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -46,5 +53,7 @@ export const northBardstown=[
   ...fairlane,...sunoco,...parts,...cottages,...bp,
   ...snapp,...cox,...dairy,...flatlick,...westAvenue,...library,
   ...sideWest,...sideNorth,...sideAppollo,...sideSouth,
-  ...sideMeadow,...sideCourt,...sideStout,...sideLandis
+  ...sideMeadow,...sideCourt,...sideStout,...sideLandis,
+  ...toddDrive,...firstStreet,...tiffanyCorner,...stoutGene,
+  ...clarksDormers,...meadowviewYard,...meadowsCourt
 ]

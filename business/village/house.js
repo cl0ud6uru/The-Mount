@@ -83,10 +83,11 @@ function porch(m,b,h,data,near){
   if(near){
     const n=continuous?0:Math.ceil(y/.182)
     if(sideways)m.place(shift(f,-w/2,d/2,-turn))
+    // Give each tread its own strip. Stacking full-depth steps puts
+    // several concrete faces in exactly the same plane on both sides.
     for(let i=1;i<n;i++){
-      const length=.297*(n-i)
-      m.box(sideways?0:u,.001,(sideways?0:d)+length/2,sideways?1.18:width,
-        i*y/n,length,0xc4bbac,concrete,concrete)
+      const z=(sideways?0:d)+.297*(n-i-.5)
+      m.box(sideways?0:u,.001,z,sideways?1.18:width,i*y/n,.297,0xc4bbac,concrete,concrete)
     }
     if(sideways){
       stairRail(m,.59,y,0,.297*(n-1),rails)

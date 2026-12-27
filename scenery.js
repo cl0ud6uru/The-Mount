@@ -19,6 +19,8 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // The tree beside the Clarks Drive house stands on the lawn by the drive.
+  ['-474.9,-1813.6',[-481.87,-1806.42,9.8,0]],
   // North Bardstown. The Post Office shortcut, the rear of the shopping
   // center and the two drives at Snapp pass under the edges of these crowns.
   ['-293,-418',[-295.08,-414.55,9,0]],
@@ -209,6 +211,8 @@ export const furniture={
       .map(p=>p[0]===-356.35&&p[1]===-1141.05?[-371.76,-1112.99,2.5007,0]:oaksLamp(p))
       .map(p=>{
         if(!p)return
+        // Move the Stout corner lamp off the garage approach.
+        if(p[0]===-253&&p[1]===-739.63)return [-248.86,-732.23,...p.slice(2)]
         if(p[0]===513.17&&p[1]===319.6)return [510.16,318.17,...p.slice(2)]
         if(p[0]===381.68&&p[1]===288.76)return [384.21,283.28,...p.slice(2)]
         if(p[0]===198.37&&p[1]===333.62)return [201.77,326.77,...p.slice(2)]

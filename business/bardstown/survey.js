@@ -176,6 +176,16 @@ const frames={
   226:[-297.13,-791.36,1.89979,13.12,9.81], // Red brick house by the bend
   227:[-174.02,-431.19,.40763,11.03,9.15], // Meadowview garage and open side bay
   228:[-114.85,-251.95,-2.93631,4.38,7.46], // Light outbuilding at end of Fairlane drive
+  229:[-420.95,-559.87,-2.64496,17.38,9.28], // Raised porch and brick wings on Todd Drive
+  230:[-423.19,-542.71,-2.37226,8.02,11.48], // Gable garage on the same drive
+  231:[-613.99,-1042.21,.54246,17.65,12.16], // 1st Street ranch with a projecting gable and recessed front step
+  232:[-793.46,-1663.5,-.69112,9.86,14.54], // Pale brick hip roof at Federick and Tiffany courts
+  233:[-259.05,-728.03,2.07799,20.89,15.84], // Hip roof at Stout and Gene
+  234:[-231.38,-680.92,-2.69769,15.32,14], // Brick house with rear solar array on Gene
+  235:[-499.28,-1807.06,.88969,27.75,12.73], // Three dormers and a long porch on Clarks Drive
+  236:[-124.5,-384.25,-2.68513,7.39,7.5], // Meadowview yard building with three open side bays
+  237:[-140.57,-395.35,-2.65603,10,11.67], // White Meadowview house with the stepped rear roof
+  238:[-827.84,-1804.85,-.62378,36.26,21.7], // Meadows Drive, linked brick wings and recessed court
 }
 
 export function size(id,turns=0){
