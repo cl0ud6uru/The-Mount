@@ -43,11 +43,24 @@ fs.mkdirSync(out,{recursive:true})
   await page.goto(url,{waitUntil:'domcontentloaded'})
   await ready()
   console.log('Loaded',await page.title())
+  // A parked car with no waypoint should not keep rewriting its dashboard
+  // or toggling the marker. Keep the animation loop running during the check.
+  const writes=await page.evaluate(async()=>{
+   let count=0
+   const watch=new MutationObserver(items=>count+=items.length)
+   for(const id of ['marker','hints','speed','gear','arc','streetname','direction'])
+    watch.observe(document.getElementById(id),{attributes:true,childList:true,characterData:true,subtree:true})
+   for(let i=0;i<6;i++)await new Promise(requestAnimationFrame)
+   watch.disconnect()
+   return count
+  })
+  assert.equal(writes,0,'Repeated dashboard updates while stationary')
   const gas=await center('W',1),brake=await center('S',1)
   const left=await center('A',2),right=await center('D',2)
   await shot('start')
   await press('touchStart',gas)
   await page.waitForFunction(()=>+document.querySelector('#speed').textContent>=3)
+  assert.equal(await $('#gear').textContent(),'1')
   await press('touchStart',gas,left);await frames(2);await held('AW')
   await press('touchMove',gas,right);await frames(2);await held('DW')
   await press('touchMove',brake,right);await frames(2);await held('DS')

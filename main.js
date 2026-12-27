@@ -403,7 +403,6 @@ async function init(){
     const pedal=Number(touch.has('KeyW'))-Number(touch.has('KeyS'))
     help.update(dt,gas===pedal?pedal:0,!next,onFoot,player.x-x,player.z-z)
     player.speed=speed
-    if(total>13)$('hints').hidden=true
     if(!orbit.active&&elapsed-lastDrag>1.5&&ab>.5){
       drag=delta(drag,0)*Math.exp(-dt*3);pitch*=Math.exp(-dt*3)
     }
@@ -412,11 +411,22 @@ async function init(){
     const t=Math.PI*(-.62+i*1.24/48),s=Math.sin(t),c=Math.cos(t),r=i%4?98:102
     $('ticks').insertAdjacentHTML('beforeend','<line stroke="'+(i>=41?'#ffb92e':'#ffffffe0')+'" stroke-width="'+(i%4?1:2.3)+'" x1="'+(105+s*94)+'" y1="'+(114-c*94)+'" x2="'+(105+s*r)+'" y2="'+(114-c*r)+'"/>')
   }
+  const hints=$('hints'),speedLabel=$('speed'),gearLabel=$('gear'),arc=$('arc')
+  const shifts=[12.7,20.7,30.5,40.4]
+  let lastSpeed
   function dash(){
-    const v=Math.abs(player.speed)
-    $('speed').textContent=Math.round(v*2.23694)
-    $('gear').textContent=v<.1?'N':player.speed<0?'R':1+[12.7,20.7,30.5,40.4].filter(n=>v>n).length
-    $('arc').style.strokeDashoffset=100-Math.min(100,2+v*1.9)
+    // Update once per frame, even when physics takes several steps.
+    if(total>13&&!hints.hidden)hints.hidden=true
+    const speed=player.speed
+    if(speed===lastSpeed)return
+    lastSpeed=speed
+    const v=Math.abs(speed),mph=String(Math.round(v*2.23694))
+    let gear=1
+    while(gear<=shifts.length&&v>shifts[gear-1])gear++
+    const label=v<.1?'N':speed<0?'R':String(gear)
+    if(speedLabel.textContent!==mph)speedLabel.textContent=mph
+    if(gearLabel.textContent!==label)gearLabel.textContent=label
+    arc.style.strokeDashoffset=100-Math.min(100,2+v*1.9)
   }
   await step(9)
   started=true

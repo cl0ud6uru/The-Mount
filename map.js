@@ -363,14 +363,14 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   }
   $('tour').onclick=()=>startTrip('Downtown tour',[3,5,4,1,0])
   $('parks').onclick=()=>startTrip('Parks tour',[10,11,9,8,7])
-  const point=new Vector3()
+  const point=new Vector3(),marker=$('marker')
   function pointTo(camera){
-    const marker=$('marker')
-    marker.hidden=true
-    if(!dest)return
-    point.set(dest.x,6,dest.z).project(camera)
-    if(point.z<0||point.z>1||Math.abs(point.x)>.94||Math.abs(point.y)>.68)return
-    marker.hidden=false
+    if(dest)point.set(dest.x,6,dest.z).project(camera)
+    if(!dest||point.z<0||point.z>1||Math.abs(point.x)>.94||Math.abs(point.y)>.68){
+      if(!marker.hidden)marker.hidden=true
+      return
+    }
+    if(marker.hidden)marker.hidden=false
     marker.style.left=(50+point.x*50)+'%';marker.style.top=(50-point.y*50)+'%'
   }
   function showAchievements(){
@@ -438,11 +438,14 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     if(prev&&prev.x===x&&prev.z===z&&prev.a===a&&prev.speed===speed&&
       prev.carX===parked?.x&&prev.carZ===parked?.z&&prev.line===line&&prev.count===visited.size)return
     draw(radar,x,z,1.29/(1+Math.abs(speed)*.018))
-    if(!prev||prev.a!==a)
-      $('direction').textContent=['N','NW','W','SW','S','SE','E','NE'][(Math.round(a*4/Math.PI)%8+8)%8]
+    if(!prev||prev.a!==a){
+      const direction=['N','NW','W','SW','S','SE','E','NE'][(Math.round(a*4/Math.PI)%8+8)%8]
+      if($('direction').textContent!==direction)$('direction').textContent=direction
+    }
     if(!prev||prev.x!==x||prev.z!==z){
       const nearby=index.nearest(x,z,true)
-      $('streetname').textContent=nearby.d>80?'Bullitt County':(nearby.r.name||'Mt. Washington').replace('North ','N. ').replace('South ','S. ').replace(' Road',' Rd').replace(' Street',' St')
+      const street=nearby.d>80?'Bullitt County':(nearby.r.name||'Mt. Washington').replace('North ','N. ').replace('South ','S. ').replace(' Road',' Rd').replace(' Street',' St')
+      if($('streetname').textContent!==street)$('streetname').textContent=street
     }
     radarView={x,z,a,speed,carX:parked?.x,carZ:parked?.z,line,count:visited.size}
   }
