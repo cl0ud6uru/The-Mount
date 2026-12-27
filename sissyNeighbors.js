@@ -61,7 +61,8 @@ const studioSign=shift(studio,-6.44,17.2,-.52);
 const yogaFlag=shift(road,-18.35,-9,-.84);
 const smallOffice={x:-250.2,z:-275.21,angle:2.43602};
 const taxOffice={x:-242.08,z:-259.15,angle:2.49066};
-const taxSign=shift(road,51.46,8.24,Math.PI-.63);
+// The two signposts stand on the grass beside the tax office driveway.
+const taxSign=shift(taxOffice,-5.56,16.51,-2.025);
 const pickup=shift(court,47.69,2.98,-.24);
 
 function service(m,b,near){
@@ -185,8 +186,8 @@ export function sissyNeighborPaving(tile,quad){
   for(let i=0;i<8;i++)line(laundry,25.38,19.48-i*2.94,30.27,19.48-i*2.94);
   pave(smallOffice,[[-8.12,9.74],[13.4,9.74],[15.56,27.26],[-8.12,20.95]],0xc6bba6,-.012,surface.stone);
   pave(smallOffice,[[5.58,-11],[11.32,-11],[13.4,9.74],[5.58,9.74]],0xc6bba6,-.012,surface.stone);
-  pave(taxOffice,[[-6.7,6.61],[5.69,6.61],[6.46,21.98],[-6.7,18.57]],0x716e6a);
-  pave(taxOffice,[[-4.81,18.43],[.67,19.72],[.67,25.63],[-4.81,22.31]],0x746f6d,-.01);
+  pave(taxOffice,[[-4.84,6.61],[5.69,6.61],[6.46,21.98],[-4.352,18.57]],0x716e6a);
+  pave(taxOffice,[[-4.352,18.524],[.67,19.72],[.67,25.63],[-4.81,22.31]],0x746f6d,-.01);
 }
 
 function rail(m,x,z,length,slats,parallel=false,color=0x958372){

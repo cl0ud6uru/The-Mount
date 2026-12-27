@@ -158,9 +158,9 @@ const body=parcel(87,{
       hip(m,4.255,9.014,3.476,3.347,2.922,.628,0x755644,1,trim)
       m.box(4.237,3.518,9.01,4.21,.179,.135,0xd4bfa5)
       m.place(shift(b,-.618,0,-turn))
-      panel(m,5.432,1.367,.016,1.516,1.23,0,iron)
-      bay(m,-4.927,.001,5.945,2.614,0x94796b,6,0x68584c)
-      for(let j=0;j<6;j++)panel(m,-7.374+j*.979,1.059,.146,.821,.412,71)
+      // Local +X here follows the wall toward Bardstown, past the twin bays.
+      bay(m,2.896,.001,3.061,2.614,0x94796b,6,0x68584c)
+      panel(m,6.818,1.367,.016,1.104,.825,0,iron)
       m.place(shift(b,9.133,0,turn))
       for(const u of [-4.276,1.259,5.916])windowBay(m,u,.008,1.327,1.19,1.22,2,trim)
     }else{

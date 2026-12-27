@@ -4,7 +4,7 @@ import {type} from './lettering.js'
 import {sculpture} from '../sissyPatio.js'
 import {surface} from '../pavement.js'
 
-const coffee=0x453b36,sand=0xd5bc9a,yellow=0xf1b823,aluminum=0xb8b4ac
+const coffee=0x453b36,yellow=0xf1b823,aluminum=0xb8b4ac
 // The two Bardstown storefronts use split yellow faces in a silver housing.
 function cabinet(c,w,h){
   c.fillStyle='#ada99d';c.fillRect(0,0,w,h)
@@ -73,18 +73,20 @@ function ribs(m,w,y,h,z){
   const count=Math.round(w/.34)
   for(let i=0;i<count;i++)m.box((i+.5-count/2)*w/count,y,z,.036,h,.052,0x362e2b)
 }
+// The sign stands on the parking side of the Bardstown entrance.
+const northPole=[15.48,36.35],northUnits=[1.214,4.827,8.316,11.836]
 function north(m,b,near){
   m.place(b)
   if(!near){
-    m.box(0,-.051,0,42.36,5.57,23.58,sand,brick)
+    m.box(0,-.051,0,42.36,5.57,23.58,0xeadfc9,metal)
     courses(m,0,0,11.802,42.34,3.041,0xecd8b7,brick)
     m.box(0,3.037,11.838,42.393,2.767,.199,0x60524a,63)
     m.box(0,5.743,11.852,42.49,.135,.322,0x352c28)
-    m.box(0,5.505,0,42.463,.113,23.623,coffee,0,2)
+    m.box(0,5.505,0,42.463,.113,23.623,0xd4d5d4,0,metal)
     glazing(m,1.737,11.801,6.248)
     awning(m,1.738,3.105,11.906,10.367,1.511,.886,0x766256)
     board(m,1.733,4.842,12.033,9.854,1.302,cabinet,aluminum,.251)
-    pylon(m,b,24.68,41.61,-1.312,4.823,1.984,5.441,poleSign,coffee,.289)
+    pylon(m,b,...northPole,-turn,4.823,1.984,5.441,poleSign,coffee,.289)
     // The split block stops at the corner. The Apollo side is pale sheet metal.
     m.place(shift(b,-21.18,0,-turn))
     courses(m,0,.01,.025,23.58,5.492,0xeadfc9,metal,4.7)
@@ -128,7 +130,13 @@ function north(m,b,near){
     m.box(-21.289,5.022,z,.193,.205,.344,iron)
     m.box(-21.363,5.012,z,.078,.112,.288,0xffebbe)
   }
-  for(const z of [-4.994,4.988])vent(m,-8.49,5.609,z,2,1.527,.881)
+  // The metal roof carries a dish. Four condensers sit against the rear wall.
+  m.box(-18.109,5.61,6.338,.092,.789,.092,steel)
+  sculpture(m,-18.109,6.338).rod([0,6.23,0],[0,6.405,.112],.173,.581,aluminum,10)
+  for(const x of northUnits){
+    vent(m,x,.031,-13.298,1.91,1.687,1.324)
+    m.box(x,1.192,-12.168,1.096,2.105,.849,aluminum,metal)
+  }
   // Rolling stock cages along the side visible from Apollo.
   for(let i=0;i<5;i++){
     const z=.884+i*1.252
@@ -265,14 +273,16 @@ export const generalStores=[
     collide(solid,post){
       for(const x of [-1.393,.769,2.705,4.867])post(x,13.435,.113)
       for(const x of [-2.479,5.952])post(x,11.906,.084)
-      post(24.68,41.61,.22)
+      post(...northPole,.22)
+      for(const x of northUnits)solid(x,-12.989,2.051,2.432)
       solid(-21.751,3.353,1.054,6.372)
       solid(-6.71,12.574,4.814,1.032)
       solid(8.13,12.42,1.24,.999)
       for(const x of [7.57,8.69])post(x,13.44,.1)
     },
-    plan({area,row,walk}){
+    plan({area,row,walk,lawn}){
       const apron=0xb8ae9d
+      lawn(...northPole,.917,4.418)
       area(-.43,25.146,56.428,26.82,0,apron,surface.stone,-.003)
       area(-27.224,4.94,12.05,29.975,0,apron,surface.stone,-.003)
       area(18.177,41.442,8.835,13.63,0,apron,surface.stone,-.003)

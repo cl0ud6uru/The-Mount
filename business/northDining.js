@@ -137,7 +137,7 @@ function cafe(m,b,near){
 const restaurant={
   x:-257.96,z:-480.74,angle:-1.27909,draw:cafe,
   plan({area,row,lawn,walk,tree}){
-    area(1.995,-4.232,31.992,41.417,0,0x605c5a)
+    area(1.995,-4.232,31.992,41.417,0,0x605c5a,surface.old,-.019)
     area(12.889,17.587,11.968,21.809,-.017,0x625c58)
     area(-8.291,20.754,7.049,21.191,.331,0x655f59)
     walk(6.124,.743,1.498,24.779)
@@ -152,6 +152,8 @@ const restaurant={
     solid(6.06,7.026,1.835,.405,turn)
     for(const z of [-5.28,-3.072])post(-6.138,z,.101)
     solid(-5.704,-4.212,.518,1.985)
+    // The survey recess continues behind the drive-through wall.
+    solid(-4.647,7.576,1.596,8.2)
   }
 }
 
@@ -236,7 +238,7 @@ const therapy={
   x:-339.09,z:-429.54,angle:1.86545,draw:clinic,open:true,
   plan({area,row,walk,lawn}){
     area(4.315,32.753,37.46,33.459,0,0xb7ad9d,surface.old)
-    area(18.761,-1.183,15.313,36.962,0,0xa99e90)
+    area(18.761,-1.183,15.313,36.962,0,0xa99e90,surface.old,-.019)
     area(4.699,-20.343,33.907,9.776,0,0x897f72)
     walk(.067,16.305,23.526,1.379)
     walk(9.533,13.957,4.686,4.344)
@@ -334,7 +336,8 @@ const chapel={
     area(19.952,24.626,8.033,9.481,0,0x9b9488)
     area(14.885,-17.884,7.943,19.916,.053,0x9b9488)
     lawn(-1.363,18.635,16.149,16.759)
-    walk(5.167,11.184,4.153,2.581)
+    // Keep the ramp approach above the raised lawn and its stone edging.
+    area(5.167,11.184,4.153,2.581,0,0xc8bfae,surface.stone,.024)
     walk(6.384,-.218,1.477,23.371)
     row(10.197,.79,7,turn,[3,6],2.888,0)
   },
@@ -358,34 +361,41 @@ function lifelineSign(c,w,h){
 
 // The white hall is set well back above the smaller chapel. Its entrance
 // faces the street, opposite the longer edge used as the map's front.
+// The higher, two-story front joins a wider, single-story rear wing.
+const hallWings=[[0,7.192,16.15,14.443,5.732],[-.771,-9.359,17.935,18.773,3.73]]
 function rearHall(m,b,near){
   m.place(b)
   if(!near){
-    siding(m,b,0,-2.166,17.263,33.159,6.867)
-    gable(m,0,-2.146,18.243,34.011,6.794,2.433,0x42454a,snow,tinted,63,metal)
+    for(const part of hallWings)siding(m,b,...part)
+    gable(m,0,7.267,16.943,15.18,5.667,2.58,0x42454a,snow,tinted,63,metal)
+    gable(m,-.771,-9.354,18.704,19.416,3.663,2.878,0x42454a,snow,tinted,63,metal)
     for(const x of [-6.227,-3.019,.528,3.851,7.021]){
-      panes(m,x,4.238,14.479,.772,1.493,1,iron)
+      panes(m,x,3.797,14.479,.772,1.462,1,iron)
       if(Math.abs(x)>3.4)panes(m,x,1.107,14.479,.761,1.514,1,iron)
     }
     entrance(m,.748,.041,14.519,2.348,2.469,black)
     for(const s of [-1,1])m.box(.748+s*2.157,-.02,18.281,.169,2.981,.169,iron)
     gable(m,.748,16.383,5.641,4.559,2.928,.856,0x41464a,white,iron,63,metal)
     // The LifeLine panel was still on this gable in September 2024.
-    board(m,.759,7.442,14.784,2.902,1.442,lifelineSign,black,.134)
+    board(m,.759,6.696,14.784,2.902,1.442,lifelineSign,black,.134)
     for(const s of [-1,1]){
-      m.place(shift(b,8.672*s,-2.159,turn*s))
-      for(let i=0;i<6;i++)for(const y of [1.151,4.154])
-        panes(m,-13.129+5.17*i,y,.058,.845,1.532,1,tinted)
+      m.place(shift(b,8.112*s,0,turn*s))
+      for(const z of s<0?[8.114,12.301]:[3.28,8.114,12.301])for(const y of [1.092,3.781])
+        panes(m,-s*z,y,.058,.845,1.455,1,tinted)
+      if(s<0)entrance(m,4.811,.054,.062,1.506,2.183,iron)
+      m.place(shift(b,-.771+9.005*s,0,turn*s))
+      for(let i=0;i<5;i++)panes(m,s*(14.874-i*2.583),1.041,.058,.81,1.387,1,tinted)
     }
     return
   }
   for(const s of [-1,1]){
-    m.box(8.589*s,.016,14.327,.156,6.849,.178,tinted)
-    m.box(8.872*s,6.719,-2.133,.481,.172,33.988,tinted)
+    m.box(8.034*s,.016,14.327,.156,5.715,.178,tinted)
+    m.box(8.263*s,5.605,7.267,.417,.172,15.168,tinted)
+    m.box(-.771+9.136*s,3.591,-9.354,.43,.172,19.401,tinted)
     m.box(.752+2.153*s,.008,18.273,.334,.229,.334,steel)
   }
   m.box(.751,.006,16.619,5.144,.067,4.314,cream,concrete)
-  m.box(0,4.063,14.462,17.274,.054,.055,steel)
+  m.box(0,3.316,14.462,16.164,.054,.055,steel)
   m.box(.748,2.849,18.324,4.584,.146,.177,iron)
   m.place(shift(b,0,-18.803,Math.PI))
   serviceDoor(m,2.548,.073)
@@ -393,13 +403,16 @@ function rearHall(m,b,near){
 const hall={
   x:-379.96,z:-467.48,angle:-1.24293,rotation:Math.PI,draw:rearHall,open:true,
   plan({area,row,walk}){
-    area(-1.47,25.479,29.669,22.034,0,0x969084)
-    area(-14.023,4.539,7.471,38.366,.04,0x908b81)
+    area(-1.47,25.479,29.669,22.034,0,0x969084,surface.old,-.02)
+    // The side parking row faces away from the service lane.
+    area(-16.034,2.976,11.36,40.173,0,0x908b81,surface.old,-.016)
+    row(-18.97,.219,12,turn,[],2.791)
+    walk(-9.627,4.811,3.272,1.751)
     walk(.775,16.66,6.274,4.414)
     row(-6.659,18.436,3,0,[1],2.859)
   },
   collide(solid,post){
-    solid(0,-2.166,17.263,33.159)
+    for(const [x,z,w,d] of hallWings)solid(x,z,w,d)
     for(const s of [-1,1])post(.748+s*2.157,18.281,.164)
   }
 }
@@ -488,8 +501,8 @@ const formerPharmacy={
   x:-224.45,z:-426.9,angle:-1.23702,draw:pharmacy,open:true,
   plan({area,row,walk}){
     area(6.469,23.988,70.612,19.626,0,0x67615f)
-    area(31.113,-3.515,22.313,37.514,0,0x696361)
-    area(-24.166,-1.586,9.372,34.617,0,0x696362)
+    area(31.113,-3.515,22.313,37.514,0,0x696361,surface.old,-.019)
+    area(-24.166,-1.586,9.372,34.617,0,0x696362,surface.old,-.019)
     area(.395,-19.654,57.612,9.057,0,0x6e6867)
     walk(3.843,14.21,31.348,1.964)
     walk(20.865,2.036,2.586,26.313)

@@ -464,7 +464,7 @@ function parts(m,b,near){
     }
     m.place(b)
     flat(m,9.244,-1.563,14.342,20.642,4.386,white,63,ash)
-    flat(m,11.256,-21.627,10.298,19.928,4.386,white,metal,ash)
+    flat(m,11.256,-21.627,10.298,19.928,4.341,white,metal,ash)
     m.box(16.28,4.356,-11.392,.26,1.394,40.338,white,metal)
     autoRoof(m,b)
     partsPylon(m,b)
@@ -505,7 +505,7 @@ const autoZone={
   plan({area,walk,row,patch}){
     patch([[30.77,10.19],[41.171,10.19],[42.858,52.01],[30.77,52.47]],-.015,asphalt,surface.old)
     row(39.29,29.957,14,turn-.04,[],2.751)
-    area(2.399,42.912,47.096,21.011,0,0x767272)
+    area(2.399,42.912,47.096,21.011,0,0x767272,surface.old,-.019)
     area(26.084,53.241,9.413,18.036,.16,asphalt)
     area(49.871,13.103,7.41,95.994,.047,asphalt)
     area(29.346,4.712,16.515,82.654,.012,asphalt)

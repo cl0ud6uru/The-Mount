@@ -1,7 +1,7 @@
 // 1123 and 1197 N Bardstown Road. Local +Z looks toward the road, with
 // the lower-numbered shop units to the left when viewed from the street.
 import {shift,turn,white,black,iron,steel,brick,glass,concrete,metal,
-  flat,panes,entrance,board,courses,vent,bollard,awning} from './kit.js'
+  panes,entrance,board,courses,vent,bollard,awning} from './kit.js'
 import {sculpture} from '../sissyPatio.js'
 import {type} from './lettering.js'
 import {surface} from '../pavement.js'
@@ -90,7 +90,7 @@ function trailer(m,b,near){
     m.box(-3.991,.027,0,.105,.635,.112,iron)
     m.box(2.723,.017,0,.138,.409,.117,steel)
     m.sign(-2.075,1.628,1.201,1.751,2.06,catrinaArt)
-    m.sign(.771,2.401,1.211,3.694,.428,catrinaName)
+    m.sign(.771,2.454,1.211,3.694,.371,catrinaName)
     panes(m,.339,1.214,1.22,2.756,.978,3,aluminum,1,85)
     m.box(.333,1.173,1.442,2.992,.107,.448,aluminum,3,3,true)
     awning(m,.326,2.033,1.257,2.884,.729,.186,charcoal,.091)
@@ -107,7 +107,7 @@ function trailer(m,b,near){
     rod([x,1.284,1.518],[x,1.464,1.518],.047,.043,[0xea4744,0xffba35,0xd7b669,0x7d9a42][i],7)
     rod([x,1.463,1.518],[x,1.519,1.518],.044,.009,cream,7)
   }
-  m.sign(.354,.688,1.209,3.466,.29,{text:'TACOS    •    BIRRIA    •    QUESADILLAS',ink:'#ffbe4b'})
+  m.sign(.354,1.012,1.209,2.936,.249,{text:'TACOS    •    BIRRIA    •    QUESADILLAS',ink:'#ffbe4b'})
   m.place(b)
 }
 
@@ -180,20 +180,31 @@ function station(m,b,near){
   for(const [i,[x,z]] of pumps.entries())dispenser(m,b,x,z,1+i*2,near)
   trailer(m,b,near)
   if(!near){
-    m.box(0,4.267,0,12.376,1.283,9.516,coast,0,3,true)
-    m.box(0,4.267,0,12.413,.207,9.553,maize,0,0,true)
-    m.box(0,4.217,0,12.312,.061,9.465,aluminum,0,0,true)
+    // The fascia rises nearly a metre above the pale, recessed roof.
+    // Its south overhang is longer than the one above pump 3.
+    const roof=shift(b,-.9,.36)
+    m.place(roof)
+    m.box(0,4.17,0,13.24,.117,10.02,aluminum,0,metal,true)
+    for(const s of [-1,1]){
+      m.box(0,4.256,s*4.976,13.28,.923,.119,coast)
+      m.box(0,4.244,s*4.983,13.304,.143,.143,maize)
+      m.box(s*6.58,4.252,0,.12,.922,9.855,coast)
+      m.box(s*6.587,4.24,0,.145,.138,9.844,maize)
+      m.box(0,4.281,s*1.65,13.08,.162,.127,iron)
+      m.box(s*2.29,4.286,0,.092,.116,9.88,steel)
+      m.place(shift(roof,s*6.641,0,s*turn))
+      m.sign(s*3.269,4.774,.018,.739,.739,vee)
+      m.place(roof)
+    }
+    m.sign(-4.113,4.781,5.049,4.099,.721,valero)
+    m.sign(.102,4.755,5.048,4.362,.628,waveArt)
+    m.sign(5.283,4.777,5.051,.753,.748,vee)
+    m.place(b)
     for(const s of [-1,1]){
       const x=s*3.256
-      for(const v of [-.783,.783])m.box(x,.092,v,.319,4.223,.29,aluminum)
+      for(const v of [-.783,.783])m.box(x,.092,v,.319,4.123,.29,aluminum)
       m.box(x,.013,0,.997,.151,2.234,sand,concrete)
-      m.place(shift(b,s*6.212,0,s*turn))
-      m.sign(s*3.269,4.978,.024,.947,.946,vee)
-      m.place(b)
     }
-    m.sign(-3.873,4.98,4.789,4.098,.901,valero)
-    m.sign(.102,4.942,4.79,3.879,.693,waveArt)
-    m.sign(4.983,4.979,4.787,.964,.953,vee)
     for(const s of [-1,1]){
       m.box(s*.988,.169,8.633,.111,3.648,.118,steel)
       m.box(s*1.596,3.697,8.633,1.298,.112,.158,steel)
@@ -201,9 +212,9 @@ function station(m,b,near){
     }
     return
   }
-  for(const x of [-4.89,-1.778,1.778,4.89])for(const z of [-2.688,2.688]){
-    m.box(x,4.148,z,.653,.109,.425,steel,0,0,true)
-    m.box(x,4.13,z,.522,.026,.357,cream,0,0,true)
+  for(const x of [-5.79,-2.678,.878,3.99])for(const z of [-2.328,3.048]){
+    m.box(x,4.085,z,.653,.109,.425,steel,0,0,true)
+    m.box(x,4.067,z,.522,.026,.357,cream,0,0,true)
   }
   for(const s of [-1,1]){
     const x=3.246*s
@@ -215,6 +226,7 @@ function station(m,b,near){
 }
 const valeroSite={
   x:-583.94,z:-1246.67,angle:1.90517,open:true,draw:station,
+  outline:[-.9,.36,13.28,10.07],
   collide(solid){
     for(const [x,z] of pumps)solid(x,z,3.168,1.203)
     for(const x of [-3.256,3.256])solid(x,.361,1.002,2.982)
@@ -234,23 +246,38 @@ const valeroSite={
   }
 }
 
-// Independent service-store footprint behind the forecourt. A turquoise
-// folded awning runs across its display windows.
+// The south half extends behind the narrower display wing. Keep the
+// original survey key while rotating the wall, footpath and obstacles together.
+const martKey={x:-593.48,z:-1238.7,angle:1.85044}
+const martRotation=2.049-martKey.angle
+const martPlan=[[-10.65,-3.05],[-1.31,-3.05],[-1.31,-.08],[8.31,-.08],[8.31,3.62],[-10.65,3.62]]
 function market(m,b,near){
-  m.place(b)
+  const front=shift(b,-1.17,1.19)
+  m.place(front)
   if(!near){
-    flat(m,0,0,18.409,4.866,3.192,cream,63,white)
-    awning(m,0,3.111,2.415,18.681,.859,.493,wave,.719)
-    m.box(0,2.397,3.293,18.671,.673,.064,blue)
+    // Two adjoining dark membrane roofs with separate perimeter flashings.
+    m.box(-4.81,-.05,-.905,9.34,3.129,6.67,cream,63)
+    m.box(4.67,-.05,.58,9.62,3.071,3.7,cream,63)
+    m.box(-4.81,3.067,-.905,9.492,.153,6.808,aluminum)
+    m.box(4.67,3.008,.58,9.744,.152,3.842,aluminum)
+    m.box(-4.81,3.215,-.905,9.271,.022,6.593,0x403f44)
+    m.box(4.67,3.155,.58,9.529,.022,3.628,0x4b494c)
+    awning(m,0,3.011,2.415,19.07,.965,.351,wave,.614)
+    m.box(0,2.397,3.4,19.058,.594,.064,blue)
     for(let i=0;i<5;i++)
       panes(m,-7.771+1.412*i,1.537,2.518,1.307,1.043,1,steel,1,85)
     panes(m,2.496,.812,2.51,3.621,1.826,3,aluminum)
     entrance(m,5.427,.087,2.561,1.837,2.32,aluminum)
-    m.box(5.409,2.496,3.351,2.407,.481,.072,blue)
-    m.sign(5.409,2.739,3.398,2.261,.434,valero)
-    m.place(shift(b,0,-2.459,Math.PI))
-    entrance(m,.157,.065,.082,1.126,2.279,iron,false)
+    m.box(5.409,2.496,3.465,2.407,.481,.072,blue)
+    m.sign(5.409,2.739,3.512,2.261,.434,valero)
+    vent(m,-1.332,3.237,.966,1.614,1.232,1.027)
     m.place(b)
+    vent(m,-3.839,.03,-3.709,1.253,1.042,1.085)
+    // The refuse screen opens to the parking lot, south of the market.
+    m.box(-15.36,-.04,-3.042,3.162,1.851,.12,0x584739,metal)
+    for(const x of [-16.88,-13.84])m.box(x,-.04,-1.112,.117,1.842,3.768,0x554638,metal)
+    m.box(-15.33,.035,-1.57,2.21,1.417,1.626,0x36695e)
+    m.box(-15.33,1.443,-1.57,2.289,.201,1.693,black)
     return
   }
   for(const [i,text] of ['COLD','COFFEE','DRINKS','LOTTERY','ICE'].entries())
@@ -262,16 +289,34 @@ function market(m,b,near){
   m.sign(-8.74,1.42,3.014,.376,.146,{text:'AIR'})
   m.sign(5.407,1.97,2.696,.748,.252,{text:'1197'})
   m.sign(7.279,1.545,2.458,1.294,1.071,{text:'Speedy Mart',sub:'WELCOME',paper:'#a32e34'})
-  vent(m,-1.702,3.347,-.886,1.244,1.026,.813)
+  m.box(-.486,3.221,-1.473,.095,.129,5.429,aluminum)
+  m.box(-1.431,3.221,-4.122,1.942,.132,.093,aluminum)
+  m.box(-2.344,1.127,-4.299,.094,2.203,.085,aluminum)
+  const {rod}=sculpture(m,0,0)
+  rod([-1.332,4.384,.966],[-1.332,4.421,.966],.388,.388,iron,10)
+  rod([-8.601,3.227,1.558],[-8.601,3.842,1.558],.054,.046,steel)
+  rod([-8.599,3.8,1.558],[-8.79,3.959,1.667],.104,.493,white,10)
+  for(const x of [1.1,3.692,7.183])m.box(x,3.16,.059,.113,.347,.115,steel)
+  for(const x of [1.018,5.863,7.213])m.box(x,.097,-1.309,.058,2.937,.072,aluminum)
+  m.box(6.539,1.019,-1.342,.869,.782,.129,steel,5)
 }
 const speedyMart={
-  x:-593.48,z:-1238.7,angle:1.85044,open:true,draw:market,
+  ...martKey,rotation:martRotation,open:true,draw:market,
+  revision:{name:'Speedy Mart',type:'shop',p:martPlan.map(([u,v])=>{
+    const {x,z}=shift({...martKey,angle:martKey.angle+martRotation},u,v)
+    return [x,z]
+  })},
   collide(solid){
-    solid(0,0,18.413,4.866)
-    solid(-.731,2.879,1.158,.722)
-    solid(-8.74,2.82,.451,.358)
+    solid(-5.98,.285,9.34,6.67)
+    solid(3.5,1.77,9.62,3.7)
+    solid(-1.901,4.069,1.158,.722)
+    solid(-9.91,4.01,.451,.358)
+    solid(-3.839,-3.709,1.383,1.172)
+    solid(-15.36,-3.042,3.162,.12)
+    for(const x of [-16.88,-13.84])solid(x,-1.112,.117,3.768)
+    solid(-15.33,-1.57,2.289,1.693)
   },
-  plan({walk}){walk(0,3.344,18.566,1.967)}
+  plan({walk}){walk(-1.17,4.47,19.084,1.765)}
 }
 
 
@@ -368,20 +413,39 @@ function dinerBoard(c,w,h){
   type(c,'CRYSTAL’S COUNTRY',w*.496,h*.202,w*.92,h*.178,'#231911')
   type(c,'DINER  OPEN',w*.499,h*.407,w*.775,h*.18,'#231911')
 }
+// The pale membrane falls toward the service alley. Two raised joins
+// run from the front parapet to the rear edge between the shop groups.
+const deckY=z=>4.213+.068*z
 function greenRoof(m){
-  const y=2.934,h=5.556,L=46.962,l=45.513,Z=10.378,z=8.823
+  const y=2.934,h=5.556,L=46.962,l=45.475,Z=10.378,z=8.83,end=6.54
+  const f=deckY(z),r=deckY(-z),base=-.053
+  m.face([-l,base,z],[l,base,z],[l,f,z],[-l,f,z],63,pale)
+  m.face([l,base,-z],[-l,base,-z],[-l,r,-z],[l,r,-z],63,pale)
+  m.face([-l,f,z],[l,f,z],[l,r,-z],[-l,r,-z],3,white)
+  for(const x of [-cell,3*cell]){
+    const a=x-.114,b=x+.114
+    m.face([a,f,z],[x,f+.163,z],[x,r+.163,-z],[a,r,-z],0,sand)
+    m.face([x,f+.163,z],[b,f,z],[b,r,-z],[x,r+.163,-z],0,aluminum)
+    m.face([a,r,-z],[x,r+.163,-z],[b,r,-z],null,0,aluminum)
+  }
+  m.box(0,r-.126,-z-.051,90.95,.159,.136,aluminum)
   m.box(0,y-.085,9.432,L*2,.095,1.926,white,0,0,true)
   m.face([-L,y,Z],[L,y,Z],[l,h,z],[-l,h,z],metal,green)
+  m.face([l,f,z],[-l,f,z],[-l,h,z],[l,h,z],0,aluminum)
   m.box(0,h-.04,z,91.16,.117,.179,edge)
   m.box(0,y-.052,Z,L*2,.106,.087,rib)
-  m.box(0,h-.22,-.035,90.946,.236,17.59,steel,0,3)
   for(const s of [-1,1]){
-    m.face([s*L,y,Z],[s*l,h,z],[s*l,y,z],null,0,white)
-    const tri=[[s*L,y,Z],[s*L,y,-8.861],[s*l,h,-8.861],[s*l,h,z]]
-    m.face(...(s>0?tri:tri.reverse()),metal,green)
-    m.box(s*46.161,y-.067,.769,1.637,.079,19.223,white,0,0,true)
-    m.box(s*45.727,4.112,-8.826,.472,2.408,.122,pale)
-    m.face([s*L,y,-8.868],[s*l,y,-8.868],[s*l,h,-8.868],null,0,pale)
+    const a=s*l,b=s*L
+    const wall=[[a,base,z],[a,base,-z],[a,r,-z],[a,f,z]]
+    m.face(...(s>0?wall:wall.reverse()),63,pale)
+    // Only a short return at each end carries the green folded metal.
+    const fold=[[b,y,Z],[b,y,end],[a,h,end],[a,h,z]]
+    m.face(...(s>0?fold:fold.reverse()),metal,green)
+    const cap=[[b,y,end],[a,y,end],[a,h,end]]
+    m.face(...(s>0?cap:cap.reverse()),null,0,white)
+    const inside=[[a,deckY(end),end],[a,f,z],[a,h,z],[a,h,end]]
+    m.face(...(s>0?inside:inside.reverse()),0,aluminum)
+    m.box((a+b)/2,y-.085,(end+8.469)/2,L-l,.095,8.469-end,white,0,0,true)
   }
   // Raised vertical ribs follow the sloping face of the mansard.
   for(let i=-144;i<=144;i++){
@@ -444,7 +508,6 @@ function display(m,i,door=0,double=false){
 function strip(m,b,near){
   m.place(b)
   if(!near){
-    m.box(0,-.053,0,90.95,5.398,17.66,pale,63)
     courses(m,-3.701,.029,8.848,83.529,2.767,pale,brick)
     courses(m,bay(11),.017,8.854,7.675,2.871,red,brick)
     greenRoof(m)
@@ -487,8 +550,9 @@ function strip(m,b,near){
     const x=bay(i)
     m.box(x,2.776,9.671,.562,.088,.273,steel,0,0,true)
     m.box(x,2.761,9.671,.489,.025,.217,0xffefcf,0,0,true)
-    if(i%2===1)vent(m,x,5.359,-4.839,1.401,1.211,.786)
   }
+  for(const [x,z] of [[-39.2,-6.83],[-32.77,4.33],[-.33,1.02],[6.86,-.56],[32.78,-6.16],[34.62,2.09]])
+    vent(m,x,deckY(z)-.059,z,1.401,1.211,.786)
   for(const i of [0,4,8,9,10,11])board(m,bay(i)-3.444,1.496,8.884,.238,.348,{text:'P',sub:'ACCESS',paper:'#145687'},white,.044)
   for(let j=0;j<30;j++){
     const x=-44.202+j*2.948
@@ -549,13 +613,14 @@ const lakeviewShops={
   },
   plan({area,row,walk}){
     // Keep the existing line markings visible across the full store row.
-    area(-.068,17.841,108.855,20.613,0,0x8d8a86,surface.old,-.019)
-    area(-52.341,24.293,8.552,20.749,0,0x878480,surface.old,-.019)
-    area(42.189,26.21,10.077,16.913,0,0x878480,surface.old,-.019)
-    area(51.072,2.34,12.358,30.086,0,0x83817e)
-    area(60.836,8.643,13.122,9.809,0,0x83817e)
-    area(0,-12.946,100.763,8.539,0,0x8c8982)
-    area(-51.13,-1.561,10.455,31.78,0,0x888782)
+    area(-.068,17.841,108.855,20.613,0,0x8d8a86,surface.old,-.027)
+    area(10.055,29.82,88.61,3.345,0,0x8d8a86,surface.old,-.027)
+    area(-52.341,24.293,8.552,20.749,0,0x878480,surface.old,-.011)
+    area(42.189,26.21,10.077,16.913,0,0x878480,surface.old,-.011)
+    area(51.072,2.34,12.358,30.086,0,0x83817e,surface.old,-.007)
+    area(62.324,8.643,10.146,9.809,0,0x83817e,surface.old,-.007)
+    area(0,-12.946,100.763,8.539,0,0xaba697,surface.gravel,-.024)
+    area(-51.13,-1.561,10.455,31.78,0,0x888782,surface.old,-.003)
     walk(0,10.323,91.387,2.823)
     row(48.629,.413,5,-turn,[1,3],2.899)
   }

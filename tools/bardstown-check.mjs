@@ -71,6 +71,7 @@ export function checkBardstown(index,town,models){
         'Map outline offset from walls at '+id))
     }
     if(!s.open)assert(index.hit(map.x,map.z,.15),'Missing wall collision at '+id)
+    if(id==='137'||id==='151a')checkFuelSigns(s,siteFrame(s,b))
   }
   // Two pairs of survey centers have identical X values. Neither of the
   // homes in The Village should pick up its namesake's new architecture.
@@ -94,6 +95,30 @@ export function checkBardstown(index,town,models){
   assert(occupied('043',-.64,10.54)&&!occupied('043',-.64,15.8),'Memorial stepping stones')
   assert(!occupied('089',0,0)&&occupied('089',11.38,-7.4),'Offset garage walls')
   console.log('North Bardstown Road, '+sites.size+' site plans from the bypass to KY 44.')
+}
+
+// Both sides of the price board must clear the pole and sign cabinet.
+// Check the centerline at three heights, including the low Sunoco panel.
+function checkFuelSigns(site,b){
+  let frame=b
+  const boxes=[],panels=[]
+  site.draw({
+    place(p){frame=p},
+    face(){},
+    box(x,y,z,w,h,d){boxes.push({p:shift(frame,x,z),y,w,h,d})},
+    sign(x,y,z,w,h){
+      if(h>1)panels.push({p:shift(frame,x,z),y,h})
+    }
+  },b,false)
+  assert.equal(panels.length,site.ref==='137'?4:2,'Missing price board faces at '+site.ref)
+  for(const panel of panels)for(const {p,y,w,h,d} of boxes){
+    const dx=panel.p.x-p.x,dz=panel.p.z-p.z,c=Math.cos(p.angle),s=Math.sin(p.angle)
+    if(Math.abs(dx*c-dz*s)>w/2||Math.abs(dx*s+dz*c)>d/2+.002)continue
+    for(const fraction of [-.43,0,.43]){
+      const level=panel.y+fraction*panel.h
+      assert(level<y||level>y+h,'Obstructed price board at '+site.ref)
+    }
+  }
 }
 
 // The two arrival histories produce a pair following the same turn and a

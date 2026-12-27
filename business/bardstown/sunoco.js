@@ -157,7 +157,8 @@ const island=parcel(137,{
         for(const x of [-1.937,1.937])m.box(x,3.718,v,.769,.091,.442,0xf8f2e7,0,0,true)
       const sign=shift(b,-.286,14.864,turn)
       m.place(sign)
-      m.box(0,-.02,0,.368,5.886,.324,0x9f9b93)
+      // The support runs inside both sign cabinets.
+      m.box(0,-.02,0,.368,5.886,.178,0x9f9b93)
       m.box(0,2.123,0,2.003,3.861,.24,0xa7a5a1)
       m.box(0,.403,0,1.788,1.526,.209,white)
       for(const s of [-1,1]){

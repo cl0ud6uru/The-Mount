@@ -73,8 +73,8 @@ const partsStore=parcel('138a',{
       m.place(b)
       m.box(-6.669,-.043,-24.991,2.762,2.672,17.916,0x626977,metal,metal)
     }else{
-      m.sign(streetWindows[1],2.129,15.701,.746,.226,{text:'OPEN',paper:'#312e37',ink:'#b15a85'})
-      for(const x of [streetWindows[0],streetWindows[2]])panel(m,x,2.15,15.698,.779,.232,0,0xeee6cc)
+      m.sign(streetWindows[1],2.129,15.726,.746,.226,{text:'OPEN',paper:'#312e37',ink:'#b15a85'})
+      for(const x of [streetWindows[0],streetWindows[2]])panel(m,x,2.15,15.724,.779,.232,0,0xeee6cc)
       for(const z of [3.726,-6.891,-14.823])m.box(8.03,.021,z,.131,4.084,.139,trim)
       for(let j=0;j<6;j++)m.box(9.91,.017,-13.857+j*2.939,.176,.116,1.723,0xa09c90,concrete)
       m.box(8.62,.03,11.441,1.203,.067,1.041,0x575249)
@@ -100,7 +100,7 @@ const rear=parcel(141,{
       board(m,5.338,3.364,5.031,5.611,.669,{text:'AUTO SERVICE',paper:'#d9d8cd',ink:'#372e32'},trim,.107)
       m.box(-2.129,4.493,-3.266,.206,.847,.23,iron)
     }else{
-      for(const x of [-4.711,-.838,3.141])m.box(x,2.968,5.111,.35,.174,.21,iron)
+      for(const x of [-4.711,-.838,2.217])m.box(x,2.968,5.111,.35,.174,.21,iron)
     }
   }
 })

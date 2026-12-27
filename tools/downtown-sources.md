@@ -27,6 +27,15 @@ The second December 27 pass uses the Kentucky Division of Geographic Information
 - At the hillside house near the bypass (009), the state lidar shows two distinct roof pitches on each side of the ridge. The front deck spans the dark end wall. The uphill wall has pale siding. The ground drops about 1.8 m toward the front, so the level game lot uses the downhill deck clearance and lowers the rear door. The sheltered entrance and fittings are estimates. The concrete walk ends just short of the gravel drive.
 - South of the starting point, the state orthophoto shows a continuous walk from the circular plaza to the library and a paved apron beneath the front parking row. The planted islands follow the existing game stripes. Their edges are approximate.
 
+The December 27 storefront review uses [KyFromAbove](https://registry.opendata.aws/kyfromabove/) aerial views and lidar. The measurements describe the buildings at the time of the survey. The game retains the names of the existing destinations.
+
+- At Lile Tax Service, the two signposts stand in the lawn alongside the apron. At 611 N Bardstown, Washington Center has a long recessed arcade, projecting gym entrance, shorter south wing and covered loading ramp. The five storefronts follow the pier spacing. Suite boundaries and door positions under the canopy are estimates.
+- At 686 and 695, the pickup lane follows the recessed side of China Cafe. The chapel has a side ramp. The two-story front of LifeLine's rear hall steps down to a longer one-story wing. The number of parking stripes is approximate.
+- At 903, the body shop's side bay faces the apron beyond the twin bays. At 941, the Dollar General sign stands on the parking side of the entrance. The roof has a small dish and four cooling units stand behind the store.
+- At 1098, the office door faces the motor court at an angle to the garage. At 1123, the green roof wraps just around the ends of the shop row. Two raised seams run across the light deck toward the service alley.
+- At 1197, the pump canopy has a recessed deck about 4.25 m above the forecourt and a rim about 5.2 m high. The store sits at a different angle with a deeper south wing and a refuse screen across the gap. The food trailer keeps its game location. Equipment sizes, signs and window lettering are approximate.
+- At 1560, the storage building along the road has a stepped tan roof and two groups of eight doors facing the yard. The office has an offset red ridge. The game leaves the sliding gate open beside the entrance.
+
 Brick and siding colors, window divisions, obscured openings, stair rails and porch dimensions are approximate. The driveway and walking checks use the same solids and parked vehicles as the game.
 
 ## Downtown façades

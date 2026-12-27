@@ -138,6 +138,8 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
   if(snapp)return {...b,...snapp,type:'shop',p:rectangle(snapp,0,0,snapp.w,snapp.d)}
   // The brewery is built by downtown.js, outside the site registry.
   if(b.x===194.85&&b.z===182.78)return {...b,type:'shop',name:'Gallant Fox Brewing'}
+  // The tax office sign is drawn by sissyNeighbors outside the site registry.
+  if(b.x===-242.08&&b.z===-259.15)return {...b,type:'shop'}
   // Keep the Fairlane key for the two storefronts and their lettering.
   // The metal parts store next door now has its own independent footprint.
   if(b.x===laundryFrame.x&&b.z===laundryFrame.z){

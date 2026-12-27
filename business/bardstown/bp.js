@@ -37,7 +37,7 @@ export const bp=[parcel('151a',{
     canopy(m,b,near)
     m.place(roadside)
     if(!near){
-      m.box(0,0,0,.396,4.949,.402,0xc6c0af,concrete)
+      m.box(0,0,0,.396,2.445,.402,0xc6c0af,concrete)
       m.box(0,2.436,0,1.949,2.684,.343,0x2d7457,0,0,true)
       for(const s of [1,-1]){
         m.place(shift(roadside,0,0,s>0?0:Math.PI))
