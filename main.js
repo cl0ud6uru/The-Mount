@@ -32,7 +32,7 @@ import {makeSantaSleigh} from './santaSleigh.js'
 import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
 import {addFountains} from './business/oaks/fountains.js'
-import {recoveryLanes} from './business/oaks/turnarounds.js'
+import {travelLanes} from './business/oaks/turnarounds.js'
 import {tireVisit,tireDriveBy} from './tireVisit.js'
 import {hometownPizzaEncounter} from './business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from './business/mcdonalds.js'
@@ -240,20 +240,15 @@ async function init(){
     // between its piers facing into the neighborhood, even after a U-turn.
     const heading=inbound?Math.atan2(nearX-targetX,nearZ-targetZ):player.a
     let spot
-    for(const main of [true,false]){
-      const near=index.nearest(nearX,nearZ,main)
-      if(main&&near.d>(look?Math.max(32,index.nearest(x,z).d+8):85))continue
-      for(const h of recoveryLanes(near)){
-        const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
-        const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
-        const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
-        const u=clamp(h.x-h.dz*bias,-2990,2990),v=clamp(h.z+h.dx*bias,-3290,2990)
-        if(canPlace(u,v,angle)){
-          spot={x:u,z:v,a:angle}
-          break
-        }
+    for(const h of travelLanes(index,x,z,look,front)){
+      const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
+      const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
+      const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
+      const u=clamp(h.x-h.dz*bias,-2990,2990),v=clamp(h.z+h.dx*bias,-3290,2990)
+      if(canPlace(u,v,angle)){
+        spot={x:u,z:v,a:angle}
+        break
       }
-      if(spot)break
     }
     Object.assign(player,spot||startingPose,{onFoot:false,speed:0})
     // Return to road can also put the car directly in front of traffic

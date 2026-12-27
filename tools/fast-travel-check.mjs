@@ -5,6 +5,7 @@ import {carDiscsClear} from '../vehicleContact.js'
 import {worldIndex} from '../physics.js'
 import {roads,buildings} from '../town.js'
 import {trees} from '../scenery.js'
+import {streetTargets,searchPlaces} from '../map.js'
 import {laneBias} from '../bardstown.js'
 import {recoveryLanes} from '../business/oaks/turnarounds.js'
 import {dunkinPoliceParking} from '../policeSites.js'
@@ -12,6 +13,32 @@ import places from '../data/places.json' with {type:'json'}
 import parking from '../data/parking.json' with {type:'json'}
 
 const index=worldIndex(roads,buildings,trees)
+// A shared search pin can snap to the crossing even when the centerline
+// reports the right road. Check the two actual lane centers and first retry.
+{
+  const labels=streetTargets(roads)
+  const selectable=labels.filter(p=>!p.mapOnly)
+  const items=[...places,...selectable]
+  assert.deepEqual(labels.filter(p=>p.mapOnly).map(p=>p.name).sort(),['Hillside View Drive','Merlot Court'])
+  assert.equal(labels.length,new Set(roads.filter(r=>r.name&&r.type!=='service').map(r=>r.name)).size)
+  for(const name of ['West Street','Appollo Drive','Landis Lane','Village Lane','Twelve Oaks Drive']){
+    assert.equal(searchPlaces(items,name)[0],selectable.find(p=>p.name===name))
+  }
+  for(const p of places.filter(p=>p.inbound))assert.equal(searchPlaces(items,p.name)[0],p)
+  for(const p of selectable){
+    const near=index.nearest(p.x,p.z,true)
+    assert.equal(near.r.name,p.name)
+    assert(near.d<1e-5,p.name+' target off road')
+    for(const h of [...recoveryLanes(near)].slice(0,2)){
+      for(const dir of (h.r.oneway?[1]:[-1,1])){
+        const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
+        const x=h.x-h.dz*bias,z=h.z+h.dx*bias
+        assert.equal(index.nearest(x,z,true).r.name,p.name)
+        assert(carDiscsClear(x,z,Math.atan2(h.dx,h.dz),index.hit),p.name+' blocked street arrival')
+      }
+    }
+  }
+}
 // Leaving this porch can put the player at Jasper Court's dead end.
 // When traffic occupies that spot, the first retry must go back up the road.
 {

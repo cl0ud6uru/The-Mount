@@ -2,13 +2,39 @@ import assert from 'node:assert/strict'
 import {Scene,Group} from 'three'
 import {roads} from '../town.js'
 import {laneBias} from '../bardstown.js'
-import {addTraffic} from '../traffic.js'
+import {addTraffic,makeNetwork,locate} from '../traffic.js'
 import {carDiscsClear} from '../vehicleContact.js'
 import {dunkinPoliceParking} from '../policeSites.js'
 import parking from '../data/parking.json' with {type:'json'}
 import {northBardstown} from '../business/bardstown/index.js'
 import {siteFrame,siteFor} from '../business/index.js'
 import {shift,rectangle} from '../business/kit.js'
+
+// The two directed edges must describe the same pose as a vehicle crosses
+// a node. Test the painted lanes at Old Mill, West Street and Evans Lane.
+{
+  const {vertices}=makeNetwork(roads)
+  const edges=[...vertices.values()].flatMap(v=>v.exits)
+  for(const [key,count] of [['293.85,205.48',8],['188,153.53',8],['14.48,69.38',4]]){
+    const crossing=vertices.get(key)
+    let checked=0
+    for(const a of edges.filter(e=>e.b===crossing))for(const b of crossing.exits){
+      if(a.road.name===b.road.name||Math.abs(a.dx*b.dz-a.dz*b.dx)<=.8)continue
+      function pose(d){
+        const v=d<0?{edge:a,next:b,dist:a.len+d}:{prev:a,edge:b,dist:d}
+        locate(v)
+        return v
+      }
+      for(const d of [-7,0,7]){
+        const p=pose(d-.0001),q=pose(d+.0001)
+        assert(Math.hypot(p.x-q.x,p.z-q.z)<.001,'Traffic jumped at '+key)
+        assert(p.dx*q.dx+p.dz*q.dz>.999,'Traffic heading snapped at '+key)
+      }
+      checked++
+    }
+    assert.equal(checked,count)
+  }
+}
 
 // The original survey point identifies the building even when the walls
 // move. The player map, on the other hand, must show the revised walls.

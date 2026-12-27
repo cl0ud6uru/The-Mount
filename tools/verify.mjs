@@ -21,7 +21,8 @@ import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRe
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {sidewalkSpans} from '../pedestrian.js'
-import {hitsTrafficCar} from '../vehicleContact.js'
+import {travelLanes} from '../business/oaks/turnarounds.js'
+import {carDiscsClear,hitsTrafficCar} from '../vehicleContact.js'
 import {localParking} from '../business/grounds.js'
 import {vacant} from '../business/occupancy.js'
 import {dunkinPoliceParking} from '../policeSites.js'
@@ -246,7 +247,7 @@ for(const r of roads){
 }
 console.log({kilometers:meters/1000,streetNames:new Set(roads.map(r=>r.name).filter(Boolean)).size,trees:trees.length,buildings:models.length,roofColors:models.filter(b=>b.roofColor).length,heights:models.filter(b=>b.height).length})
 let farthest=0
-for(const place of places){
+for(const [i,place] of places.entries()){
  const {x,z}=place
  const [tx,tz]=place.front||[x,z]
  const path=route(...home,tx,tz)
@@ -262,16 +263,29 @@ for(const place of places){
  const gap=Math.hypot(x-u,z-v)
  farthest=Math.max(gap,farthest)
  assert(gap<115,place.name+' unreachable')
- // Mirror the game's fallback to a drivable shopping aisle when the
- // selected entrance is well away from the perimeter road.
- const road=index.nearest(tx,tz,true)
- const h=road.d>Math.max(32,index.nearest(x,z).d+8)?index.nearest(tx,tz):road
- for(const heading of headings){
-   const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
-   const a=Math.atan2(-h.dx*dir,-h.dz*dir)
-   const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
-   const ok=[0,6,-6,12,-12,18,-18].some(t=>safe(h.x-h.dz*bias+h.dx*t,h.z+h.dx*bias+h.dz*t,a))
-   assert(ok,place.name+' needs an alternate parking spot in direction '+dir)
+ // Check the actual retry sequence, including an occupied first spot.
+ // A successful fast travel should clear the route without widening it.
+ const radius=i<35?Math.max(36,Math.min(index.nearest(x,z).d+10,125)):14
+ for(const start of headings){
+   const heading=place.inbound?Math.atan2(tx-place.front[2],tz-place.front[3]):start
+   let parked
+   for(let attempt=0;attempt<2;attempt++){
+     let spot
+     for(const h of travelLanes(index,x,z,true,place.front)){
+       const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
+       const a=Math.atan2(-h.dx*dir,-h.dz*dir)
+       const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
+       const u=h.x-h.dz*bias,v=h.z+h.dx*bias
+       if(!safe(u,v,a))continue
+       if(parked&&!carDiscsClear(u,v,a,(x,z,r)=>hitsTrafficCar(parked,x,z,r,2.58)))continue
+       spot={x:u,z:v,dx:Math.sin(a),dz:Math.cos(a)}
+       break
+     }
+     assert(spot,place.name+' has no clear arrival on attempt '+attempt)
+     assert(Math.hypot(x-spot.x,z-spot.z)<radius||
+       (place.front&&Math.hypot(tx-spot.x,tz-spot.z)<9),place.name+' left the route active')
+     parked=spot
+   }
  }
 }
 for(const [x,z,a] of curbParking){

@@ -199,7 +199,7 @@ function grid(){
   };
 }
 
-function makeNetwork(roads){
+export function makeNetwork(roads){
   const edges=grid(),vertices=new Map();
   function vertex([x,z]){
     const k=key(x,z);
@@ -257,8 +257,29 @@ function santaDriver(roads,vertices,random){
 }
 
 // Smooth headings over node boundaries to keep cars aligned with curved streets.
-function locate(v){
+export function locate(v){
   const {edge:e,dist:t,prev:p,next:n}=v;
+  // The painted lanes downtown are shifted from the surveyed centerlines.
+  // Carry one quadratic turn across the junction, tangent to both lanes.
+  const reach=7,past=t<reach,other=past?p:t>e.len-reach?n:null;
+  if(other && v.kind!=='santa' && e.road.name!==other.road.name){
+    const a=past?p:e,b=past?e:n,{x,z}=a.b,cross=a.dx*b.dz-a.dz*b.dx;
+    if(Math.abs(cross)>.8 && (mainStreet(a.road,x,z)||mainStreet(b.road,x,z))){
+      const lane=(edge,d)=>mainStreet(edge.road,x,z)||approach(edge.road,x,z)
+        ? laneBias(edge.road,x+d*edge.dx,z+d*edge.dz,edge.dx) : edge.offset;
+      const from=lane(a,-reach),to=lane(b,reach);
+      // The lane intersection is the control point, relative to the junction.
+      const cx=(from*b.dx-to*a.dx)/cross,cz=(from*b.dz-to*a.dz)/cross;
+      const u=.5+(past?t:t-e.len)/(2*reach),w=1-u;
+      const incoming=(reach+cx*a.dx+cz*a.dz)*w,outgoing=(reach-cx*b.dx-cz*b.dz)*u;
+      v.x=x+cx-w*incoming*a.dx+u*outgoing*b.dx;
+      v.z=z+cz-w*incoming*a.dz+u*outgoing*b.dz;
+      const dx=incoming*a.dx+outgoing*b.dx,dz=incoming*a.dz+outgoing*b.dz;
+      const speed=Math.hypot(dx,dz)||1;
+      v.dx=dx/speed;v.dz=dz/speed;v.angle=Math.atan2(-v.dx,-v.dz);
+      return;
+    }
+  }
   // Use a wider arc for the sleigh's sharp left at the Flatlick fork.
   const look=v.kind==='santa'?4.6:2.8, fore=Math.max(0,t+look-e.len),aft=Math.max(0,look-t);
   function coord(axis,dir) {

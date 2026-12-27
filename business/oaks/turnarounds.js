@@ -2,9 +2,24 @@ import {islands} from './islands.js'
 
 const approachLength=12
 
+// Prefer a marked entrance on a shopping aisle over a perimeter road.
+// Keep the public road as a backup when the aisle is occupied.
+export function* travelLanes(index,x,z,look,front){
+  const [u,v]=front||[x,z],entranceIndex=look&&front?index:null
+  const road=index.nearest(u,v,true),near=index.nearest(u,v)
+  if(road.d>(look?Math.max(32,index.nearest(x,z).d+8):85)){
+    yield* recoveryLanes(near,entranceIndex)
+    return
+  }
+  const aisle=entranceIndex&&road.d>road.r.width/2&&near.d<=near.r.width/2
+  if(aisle)yield* recoveryLanes(near,entranceIndex)
+  yield* recoveryLanes(road,entranceIndex)
+  if(!aisle&&near.r!==road.r)yield* recoveryLanes(near,entranceIndex)
+}
+
 // Try the nearest lane first. If it is occupied, measure retries along
 // the road so a bend or dead end cannot send the car onto a lawn.
-export function* recoveryLanes(h){
+export function* recoveryLanes(h,entranceIndex=null){
   const {p,name}=h.r
   const island=islands.find(i=>i.name===name&&Math.hypot(i.center[0]-h.x,i.center[1]-h.z)<approachLength+18)
   const key=island?.center.join()
@@ -26,13 +41,22 @@ export function* recoveryLanes(h){
     segments.push({x,z,dx:(a-x)/len,dz:(b-z)/len,start:length,end:length+len})
     length+=len
   }
-  for(const t of [0,6,-6,12,-12,18,-18]){
+  // Try an extra car position inside the nine-metre entrance radius.
+  const offsets=entranceIndex?[0,6,-6,8,-8,12,-12,18,-18]:[0,6,-6,12,-12,18,-18]
+  for(const t of offsets){
     if(!planted&&!t)continue
     let at=Math.max(station,minimum)+dir*t
     if(loop)at=(at%length+length)%length
-    if(at<minimum)continue
-    const s=segments.find(s=>at<=s.end)
+    const s=at>=minimum&&segments.find(s=>at<=s.end)
     if(s)yield {r:h.r,x:s.x+s.dx*(at-s.start),z:s.z+s.dz*(at-s.start),dx:dir*s.dx,dz:dir*s.dz}
+    // A survey split beside China Cafe or First Baptist can put the
+    // nearest retry on the next segment of the same two-way street.
+    else if(entranceIndex&&!planted&&name&&!h.r.oneway&&h.r.type!=='service'&&Math.abs(t)<=8){
+      const next=entranceIndex.nearest(h.x+t*h.dx,h.z+t*h.dz,true)
+      if(next.r===h.r||next.r.name!==name||next.r.oneway||next.d>.2)continue
+      if(Math.abs(next.dx*h.dx+next.dz*h.dz)<.98)continue
+      if(next.r.p.some(([x,z])=>p.some(([a,b])=>x===a&&z===b)))yield next
+    }
   }
 }
 

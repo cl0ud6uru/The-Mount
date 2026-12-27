@@ -41,6 +41,8 @@ If the browser interrupts graphics, the game waits for them to come back. Tap **
 
 The map points north. Gold dots are undiscovered landmarks. Blue dots are visited. Tap a dot, select a place, search street names or click an arbitrary position to set a destination. The gold line follows streets. A dashed end segment shows the direction from the last road to the destination. Drive, walk or use Fast travel to arrive nearby. Discovery progress saves in local browser storage where supported. The car restarts downtown after reloading.
 
+You can search for 341 streets inside the driving area. Street names take you onto the selected road, clear of the nearest intersection where space permits. For a shop with a marked entrance on a parking aisle, Fast travel can put you on that aisle. If the roads connecting two places leave the map, **Drive partway** follows the route up to the gap. **Fast travel** still reaches the selected street.
+
 ## Explore downtown
 
 Head northwest on North Bardstown Road from West Street. Pass Peoples Bank on the left and the fountain and Farmers Market on the right. Continue toward the church and the Evans Lane crossing. Turn around to see the storefronts, the brewery and the cable-suspended signals at KY 44. To reach the plaza, stop the car and press F to walk. The city gazebo stands beside the library near Snapp Street.

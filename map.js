@@ -72,6 +72,49 @@ export function searchPlaces(items,query,defaults=[]){
   return [...exact,...prefix,...other]
 }
 
+// Keep the existing street order and representative road. A middle survey
+// vertex can be shared by two streets or be the end of a two-point road.
+// Slide it along this street far enough to leave room for lane retries.
+export function streetTargets(roads){
+  const seen=new Set(),junctions=new Set(),labels=new Set(),result=[]
+  const streets=roads.filter(r=>r.type!=='service')
+  for(const r of streets)for(const p of r.p){
+    const key=p.join()
+    if(seen.has(key))junctions.add(key)
+    seen.add(key)
+  }
+  for(const {name,type,p} of streets.sort((a,b)=>b.p.length-a.p.length)){
+    if(!name||labels.has(name))continue
+    labels.add(name)
+    const middle=Math.floor(p.length/2),distance=[0]
+    for(let j=1;j<p.length;j++){
+      distance[j]=distance[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1])
+    }
+    let a=middle-1,b=Math.min(middle+1,p.length-1)
+    while(a>0&&!junctions.has(p[a].join()))a--
+    while(b<p.length-1&&!junctions.has(p[b].join()))b++
+    // At a junction use the longer adjacent block.
+    if(junctions.has(p[middle].join())){
+      if(distance[middle]-distance[a]>=distance[b]-distance[middle])b=middle
+      else a=middle
+    }
+    // Up to 18 m of retries, plus clearance for a cross street.
+    const margin=Math.min(24,(distance[b]-distance[a])/2)
+    const at=clamp(distance[middle],distance[a]+margin,distance[b]-margin)
+    let [x,z]=p[middle]
+    if(at!==distance[middle]){
+      const j=distance.findIndex(d=>d>=at)
+      const t=(at-distance[j-1])/(distance[j]-distance[j-1])
+      x=p[j-1][0]+t*(p[j][0]-p[j-1][0])
+      z=p[j-1][1]+t*(p[j][1]-p[j-1][1])
+    }
+    // Keep labels for road fragments entirely outside the playable bounds.
+    const mapOnly=Math.abs(x)>2990||z< -3290||z>2990
+    result.push({x,z,name,major:/trunk|primary|secondary|tertiary/.test(type),mapOnly})
+  }
+  return result
+}
+
 export function navigatorUI({roads,buildings,trees,places,player,index,car,travel,screen,toast,audio,encounterLocations,mobile=false}){
   const layer=tile(roads,buildings,trees,mobile),route=createRouter(roads)
   const radar=$('radar').getContext('2d'),atlas=$('atlas'),full=atlas.getContext('2d')
@@ -79,14 +122,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   const repeated=new Set(places.filter((p,i)=>places.some((q,j)=>i!==j&&p.name===q.name)).map(p=>p.name))
   const label=p=>p.address&&repeated.has(p.name)?p.name+' · '+p.address:p.name
   const visited=new Set(),achievements=createEncounterAchievements(encounterLocations)
-  const roadNames=[]
-  const labels=new Set()
-  for(const r of roads.filter(r=>r.name&&r.type!=='service').sort((a,b)=>b.p.length-a.p.length)){
-    if(labels.has(r.name))continue
-    labels.add(r.name)
-    const i=Math.floor(r.p.length/2),[x,z]=r.p[i]
-    roadNames.push({x,z,name:r.name,major:/trunk|primary|secondary|tertiary/.test(r.type)})
-  }
+  const roadNames=streetTargets(roads)
   try{for(const i of JSON.parse(localStorage.getItem('ky.drive.stops')||'[]'))visited.add(i)}catch{}
   let dest=null,line=[],mx=0,mz=0,zoom=1,ratio=1,timer=0,lastRouteX=Infinity,lastRouteZ=Infinity
   let showTimer,prevDist=Infinity,achievementUntil=0,deferredLandmark
@@ -117,12 +153,15 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     const [tx,tz]=dest.front||[dest.x,dest.z]
     line=route(player.x,player.z,tx,tz)
     lastRouteX=player.x;lastRouteZ=player.z
-    let d=0
+    let d=0,partial=false
     if(line.length){
       const last=line[line.length-1]
       const gap=Math.hypot(last[0]-tx,last[1]-tz)
-      if(gap>20)d+=gap
+      if(gap>20){d+=gap;partial=roadNames.includes(dest)}
     }
+    // Some clipped streets connect only beyond the map boundary.
+    const action=partial?'Drive partway':'Drive route'
+    if($('go').textContent!==action)$('go').textContent=action
     for(let i=1;i<line.length;i++)d+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1])
     d=Math.max(d,Math.hypot(tx-player.x,tz-player.z))
     if(Math.abs(prevDist-d)>.3){
@@ -145,7 +184,7 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
     return b
   })
   const search=$('find')
-  const searchable=[...places,...roadNames]
+  const searchable=[...places,...roadNames.filter(p=>!p.mapOnly)]
   function results(){
     const options=searchPlaces(searchable,search.value,stops)
     $('list').replaceChildren()
