@@ -22,7 +22,7 @@ import {addBPRegulars,bpRegulars,addDairyQueenRegulars,dqRegulars} from '../bpRe
 import {createAudio} from '../audio.js'
 import {addSissyCat,catLoopSeconds,sissyCatPose} from '../sissyCat.js'
 import {sidewalkSpans} from '../pedestrian.js'
-import {travelLanes} from '../business/oaks/turnarounds.js'
+import {travelPose} from '../travel.js'
 import {carDiscsClear,hitsTrafficCar} from '../vehicleContact.js'
 import {localParking} from '../business/grounds.js'
 import {vacant} from '../business/occupancy.js'
@@ -268,24 +268,24 @@ for(const [i,place] of places.entries()){
  // A successful fast travel should clear the route without widening it.
  const radius=i<35?Math.max(36,Math.min(index.nearest(x,z).d+10,125)):14
  for(const start of headings){
-   const heading=place.inbound?Math.atan2(tx-place.front[2],tz-place.front[3]):start
    let parked
    for(let attempt=0;attempt<2;attempt++){
-     let spot
-     for(const h of travelLanes(index,x,z,true,place.front)){
-       const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
-       const a=Math.atan2(-h.dx*dir,-h.dz*dir)
-       const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
-       const u=h.x-h.dz*bias,v=h.z+h.dx*bias
-       if(!safe(u,v,a))continue
-       if(parked&&!carDiscsClear(u,v,a,(x,z,r)=>hitsTrafficCar(parked,x,z,r,2.58)))continue
-       spot={x:u,z:v,dx:Math.sin(a),dz:Math.cos(a)}
-       break
-     }
+     const clear=(u,v,a)=>safe(u,v,a)&&(!parked||carDiscsClear(u,v,a,(x,z,r)=>hitsTrafficCar(parked,x,z,r,2.58)))
+     const spot=travelPose(index,clear,x,z,start,place)
      assert(spot,place.name+' has no clear arrival on attempt '+attempt)
      assert(Math.hypot(x-spot.x,z-spot.z)<radius||
        (place.front&&Math.hypot(tx-spot.x,tz-spot.z)<9),place.name+' left the route active')
-     parked=spot
+     const dx=Math.sin(spot.a),dz=Math.cos(spot.a)
+     // Check a straight departure in both directions. A parked SUV on
+     // High Point and a light in the Village Lane drive used to halt it.
+     if(!attempt&&['209 High Point Ct #400','351 Village Ln'].includes(place.address)){
+       const cars=localParking.filter(([x,z])=>Math.hypot(x-spot.x,z-spot.z)<22)
+         .map(([x,z,a])=>({x,z,dx:Math.sin(a),dz:Math.cos(a)}))
+       const hit=(x,z,r)=>index.hit(x,z,r)||cars.some(c=>hitsTrafficCar(c,x,z,r,2.58))
+       for(let d=-9;d<=15;d+=.25)
+         assert(carDiscsClear(spot.x-d*dx,spot.z-d*dz,spot.a,hit),place.name+' blocked departure at '+d+' m')
+     }
+     parked={...spot,dx,dz}
    }
  }
 }

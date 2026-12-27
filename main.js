@@ -32,13 +32,12 @@ import {makeSantaSleigh} from './santaSleigh.js'
 import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
 import {addFountains} from './business/oaks/fountains.js'
-import {travelLanes} from './business/oaks/turnarounds.js'
+import {travelPose} from './travel.js'
 import {tireVisit,tireDriveBy} from './tireVisit.js'
 import {hometownPizzaEncounter} from './business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from './business/mcdonalds.js'
 import {addBuildings} from './buildings.js'
 import {addFeatures} from './features.js'
-import {laneBias} from './bardstown.js'
 import {addRoads} from './streets.js'
 import {worldIndex,clamp,delta} from './physics.js'
 import {carDiscsClear,resolveCarMotion} from './vehicleContact.js'
@@ -235,33 +234,21 @@ async function init(){
     return carDiscsClear(x,z,a,(u,v,r)=>index.hit(u,v,r)||traffic.hit(u,v,r))
   }
   function travel(x,z,look=false,front=null,inbound=false){
-    const [nearX,nearZ,targetX,targetZ]=front||[x,z,x,z]
-    // A neighborhood gateway has a preferred direction of travel. Arrive
-    // between its piers facing into the neighborhood, even after a U-turn.
-    const heading=inbound?Math.atan2(nearX-targetX,nearZ-targetZ):player.a
-    let spot
-    for(const h of travelLanes(index,x,z,look,front)){
-      const dir=h.r.oneway||-h.dx*Math.sin(heading)-h.dz*Math.cos(heading)>=0?1:-1
-      const angle=Math.atan2(-h.dx*dir,-h.dz*dir)
-      const bias=h.r.oneway?0:laneBias(h.r,h.x,h.z,h.dx*dir)*dir
-      const u=clamp(h.x-h.dz*bias,-2990,2990),v=clamp(h.z+h.dx*bias,-3290,2990)
-      if(canPlace(u,v,angle)){
-        spot={x:u,z:v,a:angle}
-        break
-      }
-    }
-    Object.assign(player,spot||startingPose,{onFoot:false,speed:0})
+    const spot=travelPose(index,canPlace,x,z,player.a,{front,inbound,recovery:look?null:startingPose})
+    if(!spot)return false
+    Object.assign(player,spot,{onFoot:false,speed:0})
     // Return to road can also put the car directly in front of traffic
     // with too little room to brake, even a few metres from the old pose.
     traffic.arrive(player)
     car.position.set(player.x,.03,player.z);car.rotation.set(0,player.a,0)
     drag=pitch=steering=slip=0;camAngle=player.a
     if(look&&Math.hypot(player.x-x,player.z-z)>8){
-      const bearing=Math.atan2(player.x-targetX,player.z-targetZ)
+      const bearing=Math.atan2(player.x-(front?.[2]??x),player.z-(front?.[3]??z))
       drag=delta(bearing,player.a);lastDrag=elapsed-1
       view=1
     }
     $('dash').hidden=false;$('mobileExit').textContent='Exit Car'
+    return true
   }
   function foot(){
     if(player.onFoot){

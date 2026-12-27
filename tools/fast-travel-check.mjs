@@ -8,11 +8,27 @@ import {trees} from '../scenery.js'
 import {streetTargets,searchPlaces} from '../map.js'
 import {laneBias} from '../bardstown.js'
 import {recoveryLanes} from '../business/oaks/turnarounds.js'
+import {travelPose} from '../travel.js'
 import {dunkinPoliceParking} from '../policeSites.js'
 import places from '../data/places.json' with {type:'json'}
 import parking from '../data/parking.json' with {type:'json'}
 
 const index=worldIndex(roads,buildings,trees)
+// Only Return to road may fall back downtown. A blocked map destination
+// must still be available for a later retry once the lane opens.
+{
+  const p=places.find(p=>p.address==='209 High Point Ct #400')
+  const home={x:166.58,z:140.38,a:1.119-Math.PI}
+  const arrive=(clear,options=p)=>travelPose(index,clear,p.x,p.z,home.a,options)
+  let attempts=0
+  const blocked=()=>{attempts++;return false}
+  assert.equal(arrive(blocked),null)
+  assert(attempts>1,'Blocked destination did not try another lane')
+  const open=arrive(()=>true)
+  assert(open&&Math.hypot(open.x-p.front[0],open.z-p.front[1])<1,'Expected the entrance lane')
+  assert.equal(arrive(blocked,{recovery:home}),home)
+  assert.notEqual(arrive(()=>true,{recovery:home}),home)
+}
 // A shared search pin can snap to the crossing even when the centerline
 // reports the right road. Check the two actual lane centers and first retry.
 {

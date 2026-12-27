@@ -22,9 +22,23 @@ import { buildSissys } from './sissys.js';
 import { buildDowntown } from './downtown.js';
 import { ranchStyle, frontGarden, snappModel, isDoverShed, doverShed, doverYard } from './residential.js';
 
+function nextRandom(n) {
+  return (Math.imul(n,1664525)+1013904223)>>>0;
+}
+
 function randomSource(seed) {
-  let n = seed >>> 0;
-  return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
+  return () => (seed=nextRandom(seed))/4294967296;
+}
+
+// Keep the generator state local for a full tile. Hand it back so the
+// following tile's brush strokes and noise use the same random sequence.
+function tileNoise(data,seed,strength) {
+  for(let i=0;i<data.length;i+=4) {
+    seed=nextRandom(seed);
+    const noise=(seed/4294967296-.5)*strength;
+    data[i]+=noise;data[i+1]+=noise;data[i+2]+=noise;
+  }
+  return seed;
 }
 
 function canvas(width, height) {
@@ -62,7 +76,8 @@ function makeAtlas(compact) {
   const resolution=compact?.5:1;
   const atlas = canvas(2048*resolution, atlasHeight*resolution), c = canvas(256, 256);
   if(compact)atlas.scale(resolution,resolution);
-  const rand = randomSource(7453);
+  let seed=7453;
+  const rand=()=>(seed=nextRandom(seed))/4294967296;
   const rect = (x,y,w,h,color) => {
     c.fillStyle = color;
     c.fillRect(x,y,w,h);
@@ -387,10 +402,7 @@ function makeAtlas(compact) {
     }
     if (k) {
       const image = c.getImageData(0,0,256,256);
-      for(let i=0;i<image.data.length;i+=4) {
-        const noise = (rand()-.5)*(k===SHINGLE?46:15);
-        image.data[i]+=noise; image.data[i+1]+=noise; image.data[i+2]+=noise;
-      }
+      seed=tileNoise(image.data,seed,k===SHINGLE?46:15);
       c.putImageData(image,0,0);
     }
   }

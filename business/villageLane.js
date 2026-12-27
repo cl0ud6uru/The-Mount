@@ -288,7 +288,8 @@ function tower(m,b){
   m.box(6.568,7.214,11.847,3.103,.126,2.132,smoke)
   board(m,6.565,5.966,12.941,2.129,1.289,fiveStar,0xa2805c,.136)
 }
-const martLights=[[-10.781,30.577],[10.576,31.871],[19.029,30.979],[18.812,18.366]]
+// Keep the first light on the grass beyond the inbound service lane.
+const martLights=[[-7,34.917],[10.576,31.871],[19.029,30.979],[18.812,18.366]]
 function quickMart(m,b,near){
   m.place(b)
   if(!near){

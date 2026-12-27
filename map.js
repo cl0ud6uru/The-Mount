@@ -298,7 +298,11 @@ export function navigatorUI({roads,buildings,trees,places,player,index,car,trave
   $('clear').onclick=()=>setDest(null)
   $('fast').onclick=()=>{
     const p=dest
-    travel(p.x,p.z,true,p.front,p.inbound)
+    if(!p)return
+    if(!travel(p.x,p.z,true,p.front,p.inbound)){
+      toast('Fast travel blocked. Follow the route or choose another stop.')
+      return
+    }
     if(!trip&&arrived(p,player.x,player.z))setDest(null)
     screen('');timer=0
     if(!stops.includes(p)||visited.has(stops.indexOf(p)))toast('Near '+p.name)
