@@ -215,7 +215,8 @@ const greenGarage=parcel(22,{
   draw(m,b,near){
     if(near)return
     const finish={shape:'hip',wall:0xe1e3d9,roof:green}
-    hall(m,b,-9.39,-3.86,10.91,9.89,2.83,1.49,finish)
+    // Align the two wings at the rear, 2 cm inside the taller bay.
+    hall(m,b,-9.39,-3.85,10.91,9.87,2.83,1.49,finish)
     hall(m,b,1.76,0,11.67,17.61,3.06,1.93,finish)
     hall(m,b,11.18,-4.02,7.34,9.53,2.84,1.5,{...finish,shape:'gable'})
     bay(m,.91,8.81,6.31,2.67,white,4)

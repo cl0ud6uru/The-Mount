@@ -3,6 +3,7 @@ import {finish} from '../village/finishes.js'
 import {gable} from '../village/roofs.js'
 import {type} from '../lettering.js'
 import {parcel} from './survey.js'
+import {surface} from '../../pavement.js'
 
 // The four arms carry gables. The lower quadrants between them are flat,
 // including the projection above the entry. The survey polygon still
@@ -10,6 +11,7 @@ import {parcel} from './survey.js'
 const clay=0x885347,trim=0xe3d9ca,stone=0xd0b897,roof=0x767274,edge=0x565154,bronze=0x312b28
 const wings=[[-10.457,-16.925,12.982],[11.491,-15.01,15.138]]
 const cross=[[-21.219,-turn],[21.254,turn]]
+const overhang=.164
 const libraryTitle=(c,w,h)=>{
   for(const [i,t] of ['MT. WASHINGTON','BRANCH LIBRARY'].entries()){
     const face='bold 1em Arial'
@@ -40,7 +42,7 @@ function arm(m,b,x,z,length,a){
   m.box(0,.004,.02,w,.834,.195,stone,finish.ashlar)
   tallWindows(m,.027)
   m.place(shift(f,0,-length/2))
-  gable(m,w,length,6.401,2.137,roof,'brick',clay,edge,.164,false,metal)
+  gable(m,w,length,6.401,2.137,roof,'brick',clay,edge,overhang,false,metal)
   m.place(f)
   m.box(0,5.813,.114,.162,.191,.179,trim)
 }
@@ -102,13 +104,16 @@ function perimeter(m,b){
     m.box(0,-.047,-.061,length,.591,.148,stone,finish.ashlar)
   }
   m.place(b)
-  for(const [x,z,w,d] of [
-    [-.006,.601,42.493,24.684],[-17.349,-13.279,7.764,3.26],
-    [-1.218,13.338,10.339,7.103],[12.594,12.122,17.137,5.992],
-    [.744,-12.493,15.041,1.864],[18.809,.029,4.867,23.421]
-  ])m.box(x,6.096,z,w,.142,d,edge,0,3)
+  // Terminate each projection at the main deck, which already spans
+  // the entire east side. Coplanar tar panels would compete at a distance.
+  const rear=-11.741,front=12.943
+  for(const [x,w,z0,z1] of [
+    [-.006,42.493,rear,front],[-17.349,7.764,-14.909,rear],
+    [-1.218,10.339,front,16.8895],[12.594,17.137,front,15.118],
+    [.744,15.041,-13.425,rear]
+  ])m.box(x,6.096,(z0+z1)/2,w,.142,z1-z0,edge,0,3)
   for(const [x,v,w] of [[-18.231,12.983,6.01],[18.731,15.153,4.879]]){
-    m.box(x,3.01,v+.057,w,2.602,.176,trim,62)
+    m.box(x,3.01,v+.057,w-.028,2.602,.176,trim,62)
     m.box(x,3.004,v+.103,w,.281,.181,stone,finish.ashlar)
     m.box(x,5.533,v+.107,w,.154,.19,edge)
     panes(m,x,1.017,v+.096,1.935,1.631,1,bronze)
@@ -118,7 +123,24 @@ function perimeter(m,b){
 
 const branch=parcel(169,{
   type:'civic',height:11.329,roofColor:roof,
-  plan({tree}){
+  plan({tree,patch}){
+    // The downtown mask carries the grass islands into the bays. Keep
+    // the concrete below the existing stripes and clear of the brick path.
+    const slab=points=>patch(points,-.027,0x999892,surface.stone)
+    slab([[4.43,15.51],[4.43,21.94],[21.38,21.94],[21.38,15.51]])
+    slab([[21.79,-11.1],[21.79,14.72],[26.85,14.72],[25.24,-11.1]])
+    slab([[33.06,-1.24],[33.19,8.85],[35.32,8.85],[35.32,-1.24]])
+    slab([[-9.06,27.59],[-10.16,40.66],[-5.56,40.66],[-4.43,27.59]])
+    slab([[7.07,28.03],[6,42.02],[10.39,42.02],[11.52,28.03]])
+    // Retain the tapered end bed and the two narrow planted dividers.
+    const bed=points=>patch(points,.004,0x788849,surface.grass)
+    bed([[16.76,17.57],[17.01,22.46],[17.57,22.41],[20.94,17.57]])
+    bed([[-4.78,32.13],[-5.57,39.95],[-4.04,40.11],[-3.95,32.18]])
+    bed([[11.13,30.69],[10.32,40.86],[11.34,40.98],[12.87,30.89]])
+    // Continue the west walk to the circular paving over the raised lawn.
+    slab([[-18,13.48],[-18,16.3],[-6.68,16.3],[-6.68,13.48]])
+    patch([[-25.52,14.53],[-23.81,16.31],[-22.48,16.24],[-22.57,14.38]],.055,0xbeb7a5,surface.stone)
+
     // Two low ornamental trees inside the hedges flanking the brick walk.
     tree(-8.024,49.634,3.386,0,1.211)
     tree(-2.981,50.137,3.481,0,1.183)
@@ -133,7 +155,9 @@ const branch=parcel(169,{
     if(!near){
       perimeter(m,b)
       for(const [x,start,end] of wings)arm(m,b,x,end,end-start,0)
-      for(const [u,a] of cross)arm(m,b,u,-.397,21.255,a)
+      // Each gable sheet extends past its end wall. Meet at the midpoint.
+      const halfSpan=(cross[1][0]-cross[0][0])/2-overhang
+      for(const [u,a] of cross)arm(m,b,u,-.397,halfSpan,a)
       // The north gables have the same three bays, opposite Snapp.
       for(const [x,z] of wings){
         m.place(shift(b,x,z,Math.PI))

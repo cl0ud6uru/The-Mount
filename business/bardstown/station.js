@@ -99,7 +99,7 @@ const wash=parcel(117,{
         m.box(0,3.66,v,15.637,.235,d,red)
         m.box(0,3.895,v,15.637,.282,d,white)
         m.box(0,3.978,z,.148,3.44-.317*Math.abs(z),.232,white)
-        for(const s of [-1,1])m.box(0,.012,z+s*.058,15.72,.119,.399,0x8e8982,concrete)
+        m.box(0,.012,z,15.72,.119,.515,0x8e8982,concrete)
       }
       m.place(shift(b,0,0,turn))
       // Carry the white triangles above the openings on a lintel.

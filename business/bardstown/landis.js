@@ -1,5 +1,6 @@
 import {turn,shift,panel,white,concrete,rail,gable,flat,stone,shrub,board} from '../kit.js'
 import {sculpture} from '../../sissyPatio.js'
+import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
 import {hall,serviceDoor,windowBay} from './architecture.js'
 import {parcel} from './survey.js'
@@ -166,19 +167,21 @@ function figure(m,b){
 }
 const lawnSign={text:'HIGHLAND',sub:'MEMORIAL GARDENS',paper:'#74644e',ink:'#f2dfbb',border:'#dbc7a4',font:'bold 1em Georgia'}
 const hedges=[[.09,38.5],[.42,51.12],[.52,63.65],[.51,75.66],[-15.52,67.64],[17.31,61.7]]
-function crescent(place){
-  for(const s of [-1,1])for(let i=0;i<8;i++){
-    const a=s*(.156+i*.114)
-    place(-.64+Math.sin(a)*15.75,Math.cos(a)*15.75,a)
+// Share radial edges between hedge sections. Leave the central walk open.
+function crescent(half,place){
+  const point=(a,r)=>[-.64+Math.sin(a)*r,Math.cos(a)*r]
+  for(const start of [-1.011,.099])for(let i=0;i<8;i++){
+    const a=start+i*.114,b=start+(i+1)*.114
+    place(point(a,15.75+half),point(b,15.75+half),point(b,15.75-half),point(a,15.75-half),i)
   }
 }
 const circle=parcel(43,{
   type:'civic',name:'Highland Memorial Gardens',height:3.26,roofColor:cap,
-  plan({walk,area}){
+  plan({walk,area,patch}){
     for(let i=0;i<6;i++)walk(-.64,11.72+i*1.021,.971,.778)
     walk(-.64,19.133,1.475,3.838)
     area(.09,80.76,7.63,2.16,0,0x9f9181)
-    crescent((x,z,a)=>area(x,z,2.018,1.804,a,0x8a8066))
+    crescent(.902,(a,b,c,d)=>patch([a,b,c,d],-.012,0x8a8066,surface.old))
   },
   collide(solid,post){
     post(-.64,10.54,.67)
@@ -203,9 +206,15 @@ const circle=parcel(43,{
       for(const s of [-1,1])m.box(s*1.35,0,0,.128,.72,.134,bronze)
       m.place(b)
       for(const [x,z] of hedges)m.box(x,.027,z,1.42,1.17,3.61,0x94a66f,78,78)
-      crescent((x,z,a)=>{
-        m.place(shift(b,x,z,a))
-        m.box(0,-.024,0,1.94,.705,1.392,0x859c68,78,78)
+      const hedge=(a,b,c,d)=>m.face(a,b,c,d,78,0x859c68)
+      crescent(.696,(p,q,r,s,i)=>{
+        const [a,b,c,d]=[p,q,r,s].map(([x,z])=>[x,-.024,z])
+        const [A,B,C,D]=[p,q,r,s].map(([x,z])=>[x,.681,z])
+        hedge(a,b,B,A)
+        hedge(c,d,D,C)
+        hedge(A,B,C,D)
+        if(i===0)hedge(d,a,A,D)
+        if(i===7)hedge(b,c,C,B)
       })
     }else{
       // Flush markers and small flower vases, with the two access drives

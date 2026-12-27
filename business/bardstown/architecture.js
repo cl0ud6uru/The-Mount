@@ -51,20 +51,57 @@ export function bay(m,x,z,w,h,color=white,lights=0,frame=iron){
     panel(m,x+w*((j+.5)/lights-.5),h*.67,z+.13,w/lights*.76,h*.136,71)
 }
 
-export function gambrel(m,w,d,y,rise,roof,paint,trim=white,skin=metal){
-  const profile=[[-.5,0],[-.322,.68],[0,1],[.322,.68],[.5,0]]
+// Project the siding onto the whole end wall. Using the default triangle
+// texture would turn vertical ribs into a fan above the door.
+function mapGambrelSiding(uv,profile,i,l,r,double){
+  if(!uv)return
+  const n=uv.length-6,u=uv[n],v=uv[n+1],du=uv[n+2]-u,dv=uv[n+5]-v
+  const offset=double?(i<2?1:0):.5
+  const step=double?2:1
+  uv[n]=u+du*(offset+profile[r][0]*step)
+  uv[n+1]=v+dv*profile[r][1]
+  uv[n+2]=u+du*(offset+profile[l][0]*step)
+  uv[n+3]=v+dv*profile[l][1]
+  uv[n+4]=u+du*offset
+  uv[n+5]=v
+}
+
+// Horizontal boards keep their course height as the wall narrows.
+function clapboardEnd(m,pt,z,rows,color){
+  const a=pt(4,z),b=pt(3,z),peak=pt(2,z)
+  const at=(i,s)=>[s*(a[0]+(b[0]-a[0])*i/rows),a[1]+(b[1]-a[1])*i/rows,z]
+  for(let i=0;i<rows;i++)
+    m.face(at(i,1),at(i,-1),at(i+1,-1),at(i+1,1),finish.siding,color)
+  m.face(b,pt(1,z),peak,null,finish.siding,color)
+  if(m.uv){
+    const uv=m.uv,n=uv.length-1,v=uv[n-4]
+    uv[n]=v+(uv[n]-v)*Math.min(1,(peak[1]-b[1])*rows/(b[1]-a[1]))
+  }
+}
+
+export function gambrel(m,w,d,y,rise,roof,paint,trim=white,skin=metal,
+  {shoulder=.322,knee=.68,overhang=.18,rear=paint,rearSkin=skin}={}){
+  const profile=[[-.5,0],[-shoulder,knee],[0,1],[shoulder,knee],[.5,0]]
   const pt=(i,z,t=0)=>[profile[i][0]*w,y+profile[i][1]*rise+t,z]
+  const a=d/2+overhang,sheets=Math.max(1,Math.round(2*a/4.1))
   for(let i=0;i<4;i++){
-    const a=d/2+.18
-    m.face(pt(i,a,.098),pt(i+1,a,.098),pt(i+1,-a,.098),pt(i,-a,.098),metal,roof)
+    // The standing seams run down the slope, perpendicular to the ridge.
+    for(let k=0;k<sheets;k++){
+      const l=2*a*k/sheets-a,r=2*a*(k+1)/sheets-a
+      m.face(pt(i,l,.098),pt(i,r,.098),pt(i+1,r,.098),pt(i+1,l,.098),metal,roof)
+    }
     m.face(pt(i,-a),pt(i+1,-a),pt(i+1,a),pt(i,a),0,trim)
     for(const s of [-1,1]){
       const l=s>0?i:i+1,r=s>0?i+1:i,z=s*d/2
       m.face(pt(l,s*a),pt(r,s*a),pt(r,s*a,.098),pt(l,s*a,.098),0,trim)
-      m.face(pt(r,z),pt(l,z),[0,y-.024,z],null,skin,paint)
+      if(s<0&&rearSkin===finish.siding)continue
+      m.face(pt(r,z),pt(l,z),[0,y,z],null,s>0?skin:rearSkin,s>0?paint:rear)
+      mapGambrelSiding(m.uv,profile,i,l,r,w>6.15)
     }
   }
-  for(const s of [-1,1])m.box(s*w/2,y-.046,0,.094,.153,d+.368,trim)
+  if(rearSkin===finish.siding)
+    clapboardEnd(m,pt,-d/2,Math.max(1,Math.round(rise*knee/2.5)),rear)
+  for(const s of [-1,1])m.box(s*w/2,y-.046,0,.094,.153,2*a+.008,trim)
 }
 
 // The roof frame follows the actual ridge, independent of door orientation.

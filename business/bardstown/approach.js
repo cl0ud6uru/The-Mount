@@ -3,7 +3,7 @@ import {finish} from '../village/finishes.js'
 import {surface} from '../../pavement.js'
 import {display} from './display.js'
 import {parcel} from './survey.js'
-import {home,garage,windowBay,hall,bay,serviceDoor,sash,door,stoop} from './architecture.js'
+import {home,garage,windowBay,hall,gambrel,bay,serviceDoor,sash,door,stoop} from './architecture.js'
 
 const hillside=garage(2,{
   type:'industrial',eave:6.07,rise:1.43,wall:0x797a77,roof:0x505258,trim:0xaaa9a3,
@@ -238,22 +238,67 @@ const oldShed=garage(8,{
     }
   }
 })
+// The house sits across a slope. Keep the front deck high enough to walk
+// underneath and bring the pale uphill entrance down to the game's grade.
+const barnWalls=[-.89,.7,10.06,11.5]
+const posts=[-7.12,-5.53,-2.75,-.97,1.88,5.08]
 const hillsideHouse=parcel(9,{
-  type:'house',height:8.08,roofColor:0x894e40,
-  collide(solid){solid(0,7.41,10.81,2.81)},
+  type:'house',turns:.02628/turn,height:8.673,roofColor:0x8e635b,outline:barnWalls,
+  plan({area,patch,walk,park}){
+    area(-1.15,9.18,18.69,12.53,0,0x77854a,surface.grass,-.019)
+    const gravel=p=>patch(p,-.011,0xb9b1a0,surface.gravel)
+    gravel([[-13.87,15.563],[5.42,14.907],[5.51,18.075],[-13.73,19.245]])
+    gravel([[-13.95,8.43],[-9.18,8.43],[-9.15,15.403],[-13.87,15.563]])
+    gravel([[5.42,14.907],[6.66,15.492],[6.89,17.351],[5.51,18.075]])
+    park(-11.24,11.423,.04)
+    // A narrow band of lawn separates the walk from the gravel lane.
+    const path=p=>patch(p,.016,0xc2baac,surface.stone)
+    const l=[-4.823,8.715],r=[-3.877,8.899]
+    path([[-4.734,6.453],[-3.743,6.453],r,l])
+    path([l,r,[-6.099,14.67],[-6.992,14.324]])
+    walk(-2.647,-5.84,2.431,1.61)
+  },
+  collide(solid,post){
+    for(const x of posts)post(x,8.828,.113)
+    for(const x of [-7.12,5.08])post(x,6.59,.113)
+    solid(-2.647,-5.326,2.152,.521)
+  },
   draw(m,b,near){
-    m.place(b)
+    const [x,z,w,d]=barnWalls,wood=0x89715c,cap=0xb29b81,back=0xc2c7cc
+    const deck=2.354
     if(!near){
-      hall(m,b,0,0,9.94,12.01,3.39,4.57,{shape:'gambrel',wall:0x4b342a,roof:0x915449,trim:0x3d332b})
-      windowBay(m,0,6.01,1.62,4.15,1.26,2)
-      for(const x of [-3.14,3.14])windowBay(m,x,6.01,1.49,1.11,1.5,2)
-      serviceDoor(m,.01,6.01,0x6d4c30,true,.71)
-      m.box(0,.52,7.41,10.81,.19,2.81,0x835f44)
-      for(const x of [-5.21,-2.88,0,2.88,5.21])m.box(x,0,8.71,.137,1.63,.137,0x775136)
-      m.box(0,1.603,8.71,10.8,.085,.115,0x856043)
+      m.place(shift(b,x,z))
+      m.box(0,-.045,0,w,2.36,d,back,finish.siding)
+      gambrel(m,w,d,2.315,6.26,0x8e635b,0x4d3931,0x5a4139,metal,
+        {shoulder:.286,knee:.848,overhang:.35,rear:back,rearSkin:finish.siding})
+      m.place(b)
+      // Two pairs of glazed doors look onto the deck below a twin window.
+      for(const u of [-2.121,.17])panes(m,u,deck+.024,6.526,1.86,2.154,2,0xaca99e)
+      windowBay(m,-.89,6.451,1.386,5.684,1.397,2)
+      for(const u of [x-w/4,x+w/4])panel(m,u,-.044,6.47,w/2,2.22,metal,0x4c4035)
+      serviceDoor(m,-4.238,6.47,0x81705f,true,.025,2.061)
+      m.box(-1.02,deck-.178,7.711,12.481,.178,2.513,wood,72,72,true)
+      for(const u of posts)m.box(u,-.032,8.828,.167,deck-.146,.167,wood)
+      for(const u of [-7.12,5.08])m.box(u,-.032,6.59,.167,deck-.146,.167,wood)
+      m.box(-1.02,deck+.936,8.828,12.412,.084,.134,cap)
+      m.place(shift(b,0,0,Math.PI))
+      panes(m,2.647,.271,5.12,1.816,2.084,2,white)
+      m.box(2.647,.005,5.326,2.152,.259,.521,0xb8b2a5,concrete,concrete)
+      windowBay(m,-1.426,5.052,1.068,1.173,1.003)
+      windowBay(m,.97,5.052,.827,6.072,1.036)
     }else{
-      rail(m,0,.71,8.71,10.51,.92,0x795638,.219)
-      for(let i=0;i<4;i++)m.box(5.55+i*.291,.01,7.29,.291,.628-.156*i,1.34,0x8f694a)
+      m.place(b)
+      m.box(-3.397,1.677,6.555,.157,.286,.102,iron)
+      panel(m,-3.397,1.716,6.612,.124,.176,0,0xf8e8bd)
+      for(let i=0;i<=60;i++)m.box(-7.12+i*12.2/60,deck,8.828,i%10?.034:.087,.936,.052,wood)
+      m.box(-1.02,deck+.103,8.828,12.278,.064,.077,wood)
+      for(const u of [-7.12,5.08]){
+        m.place(shift(b,u,7.71,turn))
+        rail(m,0,deck,0,2.095,1,wood,.207)
+      }
+      m.place(b)
+      m.box(-.494,8.394,-3.671,.196,.712,.196,0x979796,metal)
+      m.box(-.494,9.106,-3.671,.312,.091,.312,iron)
     }
   }
 })
