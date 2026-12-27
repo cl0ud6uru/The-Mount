@@ -35,7 +35,7 @@ The game runs offline. Graphics, map data, fonts and sounds are bundled in the H
 
 On a phone, hold **Gas** with your right thumb and steer with your left. Slide between the arrows to change direction. A short tap makes a small correction. Lift off the gas to slow down, or press **Brake** and keep holding to reverse. When stopped, tap **Exit Car**. Use **Walk** or **Back** and the same steering arrows. Hold to build up to a run.
 
-Drag the scenery to look around. Tap the minimap for navigation. If you get stuck, pause and choose **Return to road**. Touch devices start in **Performance** mode. The graphics button in the pause menu switches to **High detail** for sharper rendering and shadows.
+Drag the scenery to look around. Tap the minimap for navigation. If a wall or another vehicle blocks you, holding a pedal on the touch screen for a moment brings up a tip and a **Return to road** button. You can also pause and choose **Return to road**. Touch devices start in **Performance** mode. The graphics button in the pause menu switches to **High detail** for sharper rendering and shadows.
 
 If the browser interrupts graphics, the game waits for them to come back. Tap **Resume** when the pause menu appears. If restoration stalls, **Reload game** restarts downtown. Saved discoveries and achievements depend on browser storage.
 

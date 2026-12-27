@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {featureVisibility} from './featureVisibility.js'
 import {furniture} from './scenery.js'
 import detail from './data/details.json' with {type:'json'}
 import {oldVillageMail,villageMail} from './business/village/mail.js'
@@ -199,7 +200,7 @@ function signs() {
   return {texture, lookup};
 }
 
-export function addFeatures(scene, roads, buildings) {
+export function addFeatures(scene, roads, buildings, mobile=false) {
   // Placement tests against road polygons and building footprints are
   // precomputed by tools/roads_features.py. Only nearby geometry is uploaded.
   const {texture,lookup} = signs();
@@ -668,10 +669,14 @@ export function addFeatures(scene, roads, buildings) {
     attr.addUpdateRange(0,count*attr.itemSize);
     attr.needsUpdate=true;
   }
+  // Keep traffic signal phases, wires and the label atlas independent
+  // of camera changes and preserve all offscreen shadow casters.
+  const select=mobile?featureVisibility([boxes,poles,globes,bushes],upload):null;
   let lastX=Infinity,lastZ=Infinity,second=-1;
-  function update(x,z,seconds=0) {
+  function update(x,z,seconds=0,camera=null) {
     time = seconds;
-    if((x-lastX)**2+(z-lastZ)**2>26**2) {
+    const moved=(x-lastX)**2+(z-lastZ)**2>26**2;
+    if(moved) {
       lastX=x;lastZ=z;
       for (const m of batches) m.count=0;
       lineCount=labelCount=lensPhases.length=0;
@@ -714,6 +719,7 @@ export function addFeatures(scene, roads, buildings) {
       panels.setDrawRange(0,labelCount);
       second=-1;
     }
+    select?.(camera,moved);
     if(second !== Math.floor(time) && lenses.count) {
       second=Math.floor(time);
       for(let i=0;i<lenses.count;i++) {

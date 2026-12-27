@@ -1566,17 +1566,30 @@ export function addBuildings(scene,buildings,index,{mobile=false,compactTextures
 
   function build(group,layer,draw) {
     const batch=new Batch(),finishSigns=attachSigns(batch);
+    // Keep dense courtyard sections in the same streamed group. Their own
+    // bounding spheres let Three skip sections outside a phone's view.
+    let sections;
+    function section(draw,frame){
+      const part=new Batch();
+      part.place(frame);
+      draw(part,layer);
+      (sections??=[]).push(part.mesh(material,layer,mobile));
+    }
     for(const b of group.items) {
       const site=siteFor(b);
       if(site){site.draw(batch,siteFrame(site,b),layer==='details');continue;}
       const o=design(b,index);
-      if(buildSissyNeighbors(batch,o,layer)||buildSissys(batch,o,layer)||
+      if(buildSissyNeighbors(batch,o,layer)||buildSissys(batch,o,layer,mobile?section:null)||
         buildDowntown(batch,o,layer)||buildNorthBlock(batch,o,layer)||
         buildWestStreet(batch,o,layer)||buildEastBrooke(batch,o,layer)||buildFlatlick(batch,o,layer))continue;
       draw(batch,o,index);
     }
     const mesh=batch.mesh(material,layer,mobile);
-    if(mesh){finishSigns(mesh);scene.add(mesh);}
+    if(mesh){
+      if(sections)mesh.add(...sections);
+      finishSigns(mesh);
+      scene.add(mesh);
+    }
     group[layer]=mesh||null;
   }
 

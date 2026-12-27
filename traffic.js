@@ -388,7 +388,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     }else otherSpawns++;
     moving.push(v);
   }
-  function repopulate(player,initial){
+  function repopulate(player,initial,unattended){
     moving=moving.filter(v=>v===santa || (distance2(player,v)<RANGE**2 && !(v.arrived && distance2(player,v)>75**2)));
     // Weight each candidate by the actual length of road inside the spawn area.
     let weight=0,road=null,best=9**2;
@@ -428,6 +428,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
         const v={...style(),edge,dist,next:follow(edge),speed:12.1,pace:dir>0?1:.84,leftLane:prefersLeft(otherSpawns)};
         if(dir>0) {v.kind=0;v.paint=0xe5dcc6;}
         locate(v);
+        if(unattended&&distance2(v,unattended)<7**2)return;
         if(moving.some(o=>distance2(v,o)<26**2)||parked.some(o=>distance2(v,o)<6**2))return;
         if(moving.length>=movingLimit) {
           const i=moving.findIndex(o=>o!==santa && !same(o) && distance2(player,o)>133**2);
@@ -452,6 +453,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       const v={...style(),edge:e,dist:lo+random()*(hi-lo),next:follow(e),speed:e.speed*.78,pace:.75+random()*.25,
         leftLane:prefersLeft(e.slowLeft?corridorSpawns:otherSpawns)};
       locate(v);
+      if(unattended&&distance2(v,unattended)<7**2)continue;
       if(distance2(player,v)<(initial?22:116)**2 || moving.some(o=>{
             const adjacent=e.slowLeft && o.edge.slowLeft && v.leftLane!==o.leftLane &&
               v.dx*o.dx+v.dz*o.dz>.85 && Math.abs((o.x-v.x)*v.dz-(o.z-v.z)*v.dx)>2.4;
@@ -466,6 +468,8 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     parked=[];
     for (const car of spaces.nearby(player).filter(c=>distance2(c,player)<RANGE**2).sort((a,b)=>(b.kind==='police')-(a.kind==='police')||distance(a)-distance(b))){
       if (parked.length>=CAP-moving.length) break;
+      // A long walk can make a parked bay eligible for streaming again.
+      if(unattended&&!old.has(car)&&distance2(unattended,car)<6**2)continue;
       if(car.kind!=='police'){
         if(!old.has(car) && (distance2(player,car)<5**2 || moving.some(o=>distance2(car,o)<5**2))) continue;
         if(parked.some(o=>distance2(car,o)<2.44**2)) continue;
@@ -475,7 +479,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     visible=[...moving,...parked];
   }
 
-  function advance(v,player,dt,arriving){
+  function advance(v,player,dt,arriving,unattended){
     if(v.arrived) return;
     const {edge,next}=v;
     const quick=edge.slowLeft && v.leftLane ? 0 : v.quickPace||0;
@@ -542,6 +546,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
       }
     }
     avoid(player);
+    if(unattended)avoid(unattended);
     for (const other of visible) if(other!==v) avoid(other);
     v.speed=Math.max(0,v.speed+Math.min((quick?4.1:2.82)*dt,Math.max(-9.1*dt,target-v.speed)));
     v.dist+=dt*v.speed;
@@ -553,23 +558,28 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   }
 
   let arrival=null;
-  const update=(x,z,dt=0,heading,arriving=false)=>{
+  const update=(x,z,dt=0,heading,unattended=null,arriving=false)=>{
     const player={x,z},jump=arriving||distance2(player,last)>100**2;
-    if(arrival && (x!==arrival.x || z!==arrival.z))arrival=null;
+    if(arrival && (unattended || x!==arrival.x || z!==arrival.z))arrival=null;
     refreshTime-=dt;
-    if (jump || refreshTime<=0) {repopulate(player,jump);refreshTime=.48;}
+    if (jump || refreshTime<=0) {repopulate(player,jump,unattended);refreshTime=.48;}
     last=player;
     const step=Math.max(0,Math.min(.10,dt));
+    // At a bend, or after the player gets out and walks, a car can
+    // approach from outside the braking cone. Test its next pose against
+    // both the vehicle and the person. Keep protecting the vehicle after
+    // re-entry, even when it is stationary on a straight road.
+    const vehicle=unattended||player,angle=arrival?.a??heading;
     for(const car of moving){
-      // A turn can reach the bumper after the car enters a straight
-      // segment. Keep checking the driver after leaving the arrival spot.
-      const angle=arrival?.a ?? heading;
-      if(Number.isFinite(angle) && distance2(player,car)<10**2){
+      const nearCar=Number.isFinite(angle)&&distance2(vehicle,car)<10**2;
+      const nearWalker=unattended&&distance2(player,car)<10**2;
+      if(nearCar||nearWalker){
         const next={...car};
-        advance(next,player,step,arriving);
-        if(carDiscsClear(x,z,angle,(u,v,r)=>hitsTrafficCar(next,u,v,r,lengths[next.kind])))Object.assign(car,next);
-        else car.speed=0;
-      }else advance(car,player,step,arriving);
+        advance(next,player,step,arriving,unattended);
+        const hit=(u,v,r)=>hitsTrafficCar(next,u,v,r,lengths[next.kind]);
+        if((nearWalker&&hit(x,z,.31))||(nearCar&&!carDiscsClear(vehicle.x,vehicle.z,angle,hit)))car.speed=0;
+        else Object.assign(car,next);
+      }else advance(car,player,step,arriving,unattended);
     }
     draw(visible,player,step);
   };
@@ -583,7 +593,7 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
   };
   update.arrive=({x,z,a})=>{
     arrival={x,z,a};
-    update(x,z,0,a,true);
+    update(x,z,0,a,null,true);
   };
   update.hit=(x,z,radius=.8)=>visible.some(v=>hitsTrafficCar(v,x,z,radius,lengths[v.kind]));
   update.escapes=(from,to)=>escapesTraffic(visible,lengths,from,to);

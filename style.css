@@ -77,7 +77,7 @@ details{margin-top:20px;font-size:13px}details p{margin-bottom:0}a,#extract{colo
 #target{padding-top:17px;border-top:1px solid #ffffff25}
 #target strong{display:block;color:var(--gold);margin-bottom:12px}
 #target button{font-size:14px;padding:10px 8px}
-#touch,#touchHelp{display:none}
+#touch,#touchHelp,#roadHelp{display:none}
 /* iOS can select nearby HUD text (not just button labels) during a hold. */
 #game,#game *,#hud,#hud *,#show{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 @media(max-width:920px){#hints{max-width:42%;flex-wrap:wrap;justify-content:center;gap:7px 13px}#dest{top:85px}#sidebar{width:282px}.controls{font-size:14px}}
@@ -106,6 +106,10 @@ details{margin-top:20px;font-size:13px}details p{margin-bottom:0}a,#extract{colo
 #dash:not([hidden])~#touch .walk,#dash[hidden]~#touch .drive{display:none}
 #touch #mobileExit{font-size:15px;width:clamp(69px,19vw,88px);height:44px}
 #hints{display:none}
+#roadHelp{display:flex;position:absolute;top:calc(var(--head) + 52px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 2 * var(--edge));align-items:center;gap:12px;padding:5px 5px 5px 14px;border:1px solid #ffffff40;border-radius:14px;background:#112333f5;box-shadow:0 4px 14px #06111e28;font-size:15px;line-height:1.18}
+#roadReturn{font-size:14px;min-height:44px;padding:8px 11px;white-space:nowrap;touch-action:manipulation}
+#dest:not([hidden])~#roadHelp{top:calc(var(--head) + 98px)}
+#hud:has(#discovery:not([hidden])) #roadHelp,body:has(#toast:not([hidden])) #roadHelp{display:none}
 #brand,#buttons,#show{top:var(--head)}
 #brand,#mini{left:var(--edge)}#buttons,#show,#dash{right:var(--edge)}
 #brand{font-size:21px;gap:5px}#brand svg{width:40px;height:35px}#brand small{font-size:9px;letter-spacing:3px}
@@ -158,6 +162,10 @@ section{padding:20px}.row button{font-size:14px;padding:10px}
 :root{--pad:10px;--key-height:clamp(52px,16vh,70px)}#dash{width:98px}#mini{width:115px}#mini span{top:4px;right:4px;width:17px;height:17px;font-size:11px}#street i{font-size:12px;min-width:16px}
 #sidebar{padding:12px 15px}#sidebar h1{font-size:28px}#list button{padding:8px}
 #discovery{top:14%}#dest{top:10px;font-size:12px}#mini,#dash{bottom:65px}
+}
+/* Keep Exit Car clear of the rear wheels above the landscape home indicator. */
+@media(pointer:coarse) and (orientation:landscape) and (max-height:510px){
+#touch #mobileExit{align-self:end}
 }
 #find{display:block;margin:14px 0 0;width:100%;background:#0a1520;color:white;border:1px solid #ffffff37;border-radius:8px;padding:10px;font:16px Barlow;touch-action:auto}
 #find:focus{outline:none;border-color:var(--gold)}

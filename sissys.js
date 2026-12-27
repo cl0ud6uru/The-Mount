@@ -346,12 +346,17 @@ function roadside(m,near){
   m.box(33.756,1.394,-26.849,2.188,.194,1.632,0x2a2827)
 }
 
-export function buildSissys(m,{b},layer){
+export function buildSissys(m,{b},layer,section){
   if(!match(b))return false
   const near=layer==='details'
   m.place(frame)
   shop(m,near);kitchen(m,near);roadside(m,near)
-  drawPatio(m,layer);drawDining(m,layer)
+  if(near&&section){
+    section(drawPatio,frame)
+    section(drawDining,frame)
+  }else{
+    drawPatio(m,layer);drawDining(m,layer)
+  }
   return true
 }
 

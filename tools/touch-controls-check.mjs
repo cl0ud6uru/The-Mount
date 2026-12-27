@@ -4,6 +4,8 @@ import {bindTouchControls} from '../touchControls.js'
 
 export function checkTouchControls(){
   const win=new EventTarget(),doc=new EventTarget()
+  win.visualViewport=new EventTarget()
+  win.screen={orientation:new EventTarget()}
   let interruptions=0
   let reads=0
   function button(key,x){
@@ -125,6 +127,32 @@ export function checkTouchControls(){
   hold(left,20);hold(gas,20)
   dispatch(left,'lostpointercapture',{pointerId:20});held(gas)
   dispatch(win,'pointercancel',{pointerId:20});held()
+  // A native touch list can outlive one missed pointerup, even when both
+  // fingers began on Gas and one moved to Brake. IDs differ by API.
+  for(const event of ['touchend','touchcancel']){
+    const first={target:gas,clientX:320,clientY:720,identifier:0}
+    const second={target:gas,clientX:358,clientY:722,identifier:15}
+    for(const t of [first,second]){
+      dispatch(gas,'pointerdown',{pointerId:30+t.identifier,button:0,pointerType:'touch',clientX:t.clientX,clientY:t.clientY})
+      dispatch(win,'touchstart',{changedTouches:{0:t,length:1}})
+    }
+    move(30,255);held(gas,brake)
+    dispatch(win,event,{changedTouches:[second],touches:[first]});held(brake)
+    dispatch(win,event,{changedTouches:[first],touches:[]});held()
+  }
+  // Only the visual viewport changed. Keep the touch but re-read its pad.
+  hold(left,51);move(51,100);held(right)
+  right.x=198
+  dispatch(win.visualViewport,'resize');held(right)
+  move(51,215);held(right)
+  let count=interruptions
+  for(const [target,event] of [[win,'orientationchange'],[win.screen.orientation,'change']]){
+    hold(gas,50);hold(left,51)
+    dispatch(target,event);dispatch(win,'resize');held()
+    assert.equal(interruptions,++count)
+    assert(!gas.hasPointerCapture(50)&&!left.hasPointerCapture(51))
+    move(50,330);move(51,205);held()
+  }
   assert.match(fs.readFileSync(new URL('../style.css',import.meta.url),'utf8'),
     /#hud,\s*#hud \*[^{}]*\{[^{}]*-webkit-user-select:none;[^{}]*-webkit-touch-callout:none/,
     'WebKit selection suppression covers the speedometer and all other HUD text')

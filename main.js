@@ -11,6 +11,7 @@ import details from './data/details.json' with {type:'json'}
 import {createCar} from './car.js'
 import {createAudio} from './audio.js'
 import {navigatorUI} from './map.js'
+import {roadHelp} from './roadHelp.js'
 import {bindTouchControls} from './touchControls.js'
 import {bindCameraOrbit} from './cameraOrbit.js'
 import {observeViewport,cameraFraming} from './cameraViewport.js'
@@ -94,14 +95,17 @@ async function init(){
   }
   // Resizing clears the drawing buffer. Apply it before the next frame
   // so an orientation change cannot erase a freshly rendered scene.
-  function resize(){pendingResize=true}
+  function resize(){
+    pendingResize=true
+    // A restored context may still be waiting for a nonempty canvas.
+    graphics.onVisible()
+  }
   observeViewport(renderer.domElement,window,resize)
   size()
   function onVisible(){
     if(document.hidden)return
     last=performance.now()
     resize()
-    graphics.onVisible()
   }
   addEventListener('pageshow',event=>{if(event.persisted)onVisible()})
   document.addEventListener('visibilitychange',onVisible)
@@ -132,7 +136,7 @@ async function init(){
   await step(4)
   const forest=addTrees(scene,[...trees,...plazaShrubs],mobile)
   await step(6)
-  const props=addFeatures(scene,roads,buildings)
+  const props=addFeatures(scene,roads,buildings,mobile)
   const updateFlockCameras=addFlockCameras(scene)
   const fountains=addFountains(scene,trees)
   const sleigh=winter.value?makeSantaSleigh():null
@@ -162,6 +166,7 @@ async function init(){
   const locals=addLocal(scene,mobile),people=addWalkers(scene,roads,index),audio=createAudio()
   let state='',viewHidden=false,steering=0,slip=0,total=0,bumpTimer=0
   let lastDrag=0,brake=false,throttle=false
+  const help=roadHelp($('roadHelp'))
   const keys=new Set()
   await step(8)
   function render(dt){
@@ -172,9 +177,6 @@ async function init(){
     camera.fov=framing.fov+Math.min(Math.abs(speed)*.2,9)
     camera.updateProjectionMatrix()
     elapsed+=dt
-    sky(x,z,elapsed);streets(x,z);town(x,z);props(x,z,elapsed)
-    fountains(x,z,elapsed)
-    traffic(x,z,dt,onFoot?undefined:a);locals(x,z,elapsed);people(x,z,dt)
     const model=onFoot?walker:car
     model.position.set(x,.03,z)
     model.rotation.y=a
@@ -197,6 +199,11 @@ async function init(){
     camera.rotation.order='YXZ'
     camera.rotation.y=yaw;camera.rotation.x=-(view===2?.055:onFoot?.138:view===1?.265:.185)-pitch
     if(view!==2)camera.rotation.x-=framing.tilt
+    sky(x,z,elapsed);streets(x,z);town(x,z)
+    // Advance the signal clock before traffic reads it for this frame.
+    props(x,z,elapsed,mobile&&performanceMode?camera:null)
+    fountains(x,z,elapsed)
+    traffic(x,z,dt,onFoot?car.rotation.y:a,onFoot?car.position:null);locals(x,z,elapsed);people(x,z,dt)
     forest(x,z,camera,performanceMode)
     walker.visible=onFoot&&view!==2
     car.visible=onFoot||view!==2
@@ -204,6 +211,7 @@ async function init(){
     renderer.render(scene,camera);nav.pointTo(camera)
   }
   function screen(next){
+    help.clear()
     state=next;keys.clear();touch.clear();orbit.clear();$('toast').hidden=true;$('discovery').hidden=true
     for(const name of ['pause','map'])$(name).hidden=name!==next
     if(next==='pause'){
@@ -262,7 +270,7 @@ async function init(){
   }
   function foot(){
     if(player.onFoot){
-      if(Math.hypot(player.x-car.position.x,player.z-car.position.z)>5)return toast('Move closer to the car or press R')
+      if(Math.hypot(player.x-car.position.x,player.z-car.position.z)>5)return mobile?help.offer('Move closer to your car'):toast('Move closer to the car or press R')
       player.x=car.position.x;player.z=car.position.z;player.a=car.rotation.y;player.onFoot=false
     }else{
       if(Math.abs(player.speed)>2.5)return toast('Stop the car to get out')
@@ -274,6 +282,7 @@ async function init(){
       if(!ok)return toast('Find space to open the door')
       player.onFoot=true
     }
+    help.clear()
     view=drag=pitch=player.speed=steering=slip=0
     $('dash').hidden=player.onFoot;$('mobileExit').textContent=player.onFoot?'Enter Car':'Exit Car'
     if(!mobile)toast(player.onFoot?'Walk with WASD · Shift to run · F to enter':'Back in the car')
@@ -297,8 +306,9 @@ async function init(){
     toast(active?'Sound on':'Sound off')
   }
   const cycle=()=>{view=(view+1)%3;drag=pitch=0;camAngle=player.a;toast(['Chase camera','Wide camera','First person'][view])}
-  const hide=()=>{viewHidden=!viewHidden;if(viewHidden)touch.clear();$('hud').hidden=viewHidden;$('show').hidden=!viewHidden}
+  const hide=()=>{viewHidden=!viewHidden;if(viewHidden){touch.clear();help.clear()};$('hud').hidden=viewHidden;$('show').hidden=!viewHidden}
   $('show').onclick=hide
+  $('roadReturn').onclick=reset
   $('return').onclick=reset;$('mobileExit').onclick=foot
   $('pauseBtn').onclick=()=>screen('pause');$('play').onclick=()=>screen('')
   $('camBtn').onclick=cycle;$('soundBtn').onclick=toggleSound
@@ -402,10 +412,14 @@ async function init(){
     }else{
       if(ab>2&&bumpTimer<=0){
         audio.bump();bumpTimer=.65
-        if(Math.abs(x)>2985||z>2985||z< -3285)toast('Edge of the map · Turn around or press R')
+        if(Math.abs(x)>2985||z>2985||z< -3285)toast(mobile?'Edge of the map · Turn around':'Edge of the map · Turn around or press R')
       }
       speed=-v*.18;slip=0
     }
+    // Only a held touch pedal can offer help. Braking and ordinary
+    // slow driving leave the HUD alone, even next to a wall.
+    const pedal=Number(touch.has('KeyW'))-Number(touch.has('KeyS'))
+    help.update(dt,gas===pedal?pedal:0,!next,onFoot,player.x-x,player.z-z)
     player.speed=speed
     if(total>13)$('hints').hidden=true
     if(!orbit.active&&elapsed-lastDrag>1.5&&ab>.5){

@@ -32,7 +32,7 @@ export function bindTouchControls({doc,win,buttons,onInterrupt=()=>{}}){
       if(e.button!==0)return
       e.preventDefault()
       release(e.pointerId)
-      const p={owner:button,other,type:e.pointerType}
+      const p={owner:button,other,type:e.pointerType,x:e.clientX,y:e.clientY}
       active.set(e.pointerId,p)
       select(p,button)
       try{button.setPointerCapture(e.pointerId)}catch{}
@@ -42,7 +42,13 @@ export function bindTouchControls({doc,win,buttons,onInterrupt=()=>{}}){
     })
   }
   // Read layout once per drag, never on each frame or move.
-  win.addEventListener('resize',()=>{for(const p of active.values())p.pad=null})
+  const resize=()=>{for(const p of active.values())p.pad=null}
+  win.addEventListener('resize',resize)
+  win.visualViewport?.addEventListener('resize',resize)
+  // A rotation can relocate both pads without a final pointer event.
+  // Ordinary toolbar resizes only invalidate the cached button rectangles.
+  win.addEventListener('orientationchange',interrupt)
+  win.screen?.orientation?.addEventListener?.('change',interrupt)
   win.addEventListener('pointermove',e=>{
     const p=active.get(e.pointerId)
     if(!p)return
@@ -63,16 +69,30 @@ export function bindTouchControls({doc,win,buttons,onInterrupt=()=>{}}){
   for(const event of ['pointerup','pointercancel'])win.addEventListener(event,end,true)
   // iOS can omit a pointer end. A native touch keeps its original target,
   // but its identifier need not match the pointer ID. Preserve other fingers.
-  function onButton(list,b){
+  const owns=(b,t)=>t.target===b||b.contains?.(t.target)
+  // Two fingers can start on one button, then slide to different pedals.
+  // Match the original contact before they move. Older event streams
+  // without a matching start retain the button-level fallback.
+  win.addEventListener('touchstart',e=>{
+    for(let i=0;i<e.changedTouches?.length;i++)for(const p of active.values()){
+      const t=e.changedTouches[i]
+      if(p.type==='touch'&&p.nativeId===undefined&&owns(p.owner,t)&&
+        Math.hypot(t.clientX-p.x,t.clientY-p.y)<2){
+        p.nativeId=t.identifier
+        break
+      }
+    }
+  },{capture:true,passive:true})
+  function onButton(list,p){
     for(let i=0;i<list?.length;i++){
-      const target=list[i].target
-      if(target===b||b.contains?.(target))return true
+      const t=list[i]
+      if(owns(p.owner,t)&&(p.nativeId===undefined||p.nativeId===t.identifier))return true
     }
     return false
   }
   function reconcile(e){
     for(const [id,p] of active)if(p.type==='touch'&&(!e.touches?.length||
-      onButton(e.changedTouches,p.owner)&&!onButton(e.touches,p.owner)))release(id)
+      onButton(e.changedTouches,p)&&!onButton(e.touches,p)))release(id)
   }
   for(const event of ['touchend','touchcancel'])win.addEventListener(event,reconcile,{capture:true,passive:true})
   win.addEventListener('blur',interrupt)

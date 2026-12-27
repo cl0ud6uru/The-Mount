@@ -15,11 +15,21 @@ export function watchContext(canvas,loading,{onLost,onRestore}){
     loading.hidden=false
     progress.hidden=true
   }
+  function ready(){
+    if(canvas.ownerDocument?.hidden)return false
+    const {width,height}=canvas.getBoundingClientRect()
+    return width>0&&height>0
+  }
   function lost(event){
     event.preventDefault()
     if(gate&&!waiting)return
     // Some mobile browsers never restore. Leave retry in the player's hands.
-    timer=setTimeout(retry,12000)
+    clearTimeout(timer)
+    timer=setTimeout(()=>{
+      // One final layout check if the browser missed a resize notification.
+      if(waiting&&ready())restored()
+      else retry()
+    },12000)
     if(waiting){waiting=false;return}
     suspend()
     label.textContent='Restoring graphics…'
@@ -27,9 +37,10 @@ export function watchContext(canvas,loading,{onLost,onRestore}){
   }
   function restored(){
     if(!gate)return
+    // Unlock can precede layout. Keep the first visible upload inside
+    // this guard until both dimensions are ready, without polling.
+    if(!ready()){waiting=true;return}
     clearTimeout(timer)
-    // The first upload can fail. Keep it inside the recovery guard after unlock.
-    if(canvas.ownerDocument?.hidden){waiting=true;return}
     waiting=false
     const done=resume
     gate=resume=null
