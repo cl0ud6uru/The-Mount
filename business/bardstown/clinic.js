@@ -7,8 +7,8 @@ const workshop=garage(112,{
   turns:-1,type:'garage',shape:'side',wall:0xefe7d3,trim:0xd6cebd,roof:0xf7f2e6,eave:2.762,rise:1.346,
   bays:[[.153,2.541,2.314,0xe8e0d1]],windows:[[-2.452,1.099,.746,1.646]],
   plan({area}){
-    area(-.497,12.371,15.832,19.262,.064,0xb2a89d,surface.gravel)
-    area(-.684,28.215,15.448,18.267,.052,0xb9afa2,surface.gravel)
+    area(-.497,12.371,15.832,19.262,.064,0xb2a89d,surface.gravel,-.005)
+    area(-.684,28.215,15.448,18.267,.052,0xb9afa2,surface.gravel,-.019)
   },
   collide(solid){solid(-5.616,5.313,3.622,.116)},
   extra(m,b,near){
@@ -60,7 +60,7 @@ const animalClinic=home(116,{
   shrubs:[[-1.764,9.626,.997,1.295],[2.974,9.432,1.174,1.242],[4.736,9.225,.907,1.218],[6.706,5.12,1.282,1.481]],
   extra:{
     plan({area,walk,row,tree}){
-      area(-15.876,13.563,14.034,59.921,.054,0x77736e)
+      area(-15.876,13.563,14.034,59.921,.054,0x77736e,surface.old,-.019)
       area(-13.474,61.28,8.204,63.311,.059,0x7f7a76)
       walk(-7.516,6.344,6.528,2.476)
       walk(-9.063,-2.611,1.52,16.557)

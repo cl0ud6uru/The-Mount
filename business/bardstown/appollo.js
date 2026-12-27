@@ -145,7 +145,7 @@ const body=parcel(87,{
   type:'shop',name:'Mt. Washington Body Shop',height:4.572,roofColor:0xb1a797,
   outline:[4.257,-.024,9.746,17.928],
   plan({area,walk}){
-    area(-1.389,10.24,30.573,15.583,.029,0x88847d)
+    area(-1.389,10.24,30.573,15.583,.029,0x88847d,surface.old,-.005)
     area(-9.428,.78,18.086,21.671,.05,0x898177)
     walk(4.235,9.893,3.661,1.983)
   },

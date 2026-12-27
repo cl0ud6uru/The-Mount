@@ -14,6 +14,16 @@ The local field guide indexes 173 sites, 14 additional views of individual struc
 
 The December 27 review used [KyFromAbove](https://kyfromabove.ky.gov/) roof and oblique views to check the police garage, parking apron, walks and flag lawn, the shop bays near the bypass, the salon entrance and runs, the cemetery memorial and vaults, and the open shelter behind Derby City Pizza. The garden sheds beside Landis Lane and behind the Youngstown frontage are visible from several directions. Colors, door and trim detail, the form of the memorial figure and hidden walls are estimates. The panorama links above open approximate directions and may show newer imagery. The game includes original geometry and lettering. Source photography stays outside the build.
 
+### 480 North Bardstown to the bypass and nearby streets
+
+The second December 27 pass uses the Kentucky Division of Geographic Information’s [KyFromAbove survey](https://registry.opendata.aws/kyfromabove/). The three-inch 2024 orthophotos and opposing oblique views establish building orientation, porch and wing placement, parking and the connections between each house and its outbuildings. Available lidar heights relative to the local ground help distinguish two-story walls from single-story garages. The models are estimates. They do not establish current occupancy, accessibility or property boundaries.
+
+- The rear stair and upper landing at 480 face the service loop. At 496 the dormer faces north and a pair of rails marks the ramp. At 520 the three window groups face the road and the four front parking spaces back toward the drive. The stair at 480 is scenery.
+- At the [post office](https://about.usps.com/newsroom/local-releases/ky/2022/0725-usps-expands-next-day-delivery-options-usps-connect-in-louisville-area.htm) the collection box stands on its own concrete island. The [AutoZone](https://www.autozone.com/locations/ky/mount-washington/714-n-bardstown-rd.html) marker has a broad upper cabinet and a narrower blue panel. The lower lettering is unreadable in the state views. The game uses “CAR WASH” for the neighboring bays. The pale fascia continues along both wings at [Station 1](https://www.mtwashingtonfire.com/stations.html).
+- Survey records 201–228 cover side streets. Youngstown Park Drive has two matching brick blocks. Several garages on Stout Street and Meadowview Drive are detached from the houses they serve. The low, open building near Meadows Drive is an equipment shed. Two small outbuildings behind the Clarks Drive house have separate map outlines. The neighboring Landis garden buildings already had their own outlines.
+
+Brick and siding colors, window divisions, obscured openings, stair rails and porch dimensions are approximate. The driveway and walking checks use the same solids and parked vehicles as the game.
+
 ## Downtown façades
 
 The building models are original low-poly interpretations. References were checked visually and remain outside the game. The reconstructed elevations combine available street photography, roof shapes in the state aerial survey and the game's building polygons. Colors, signs, window placement, elevation details, planting, patio furniture and unphotographed sides are approximate. Aerial imagery and business pages can reflect different years.

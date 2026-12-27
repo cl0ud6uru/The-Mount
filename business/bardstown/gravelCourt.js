@@ -81,7 +81,7 @@ const twoStory=home(96,{
     sash(5.236,7.137,1.578,1.428,3.442,2,'shutters',1),sash(5.236,6.942,1.156,1.351,.779,1,'plain',1)],
   doors:[door(0,9.165,.062),door(5.236,3.171,2.712,'plain',1.076,2.017,1),door(5.236,2.607,.089,'glass',1.071,2.047,1)],
   extra:{
-    plan({area}){area(10.295,.521,9.194,43.024,-.047,0xa89e8d,surface.gravel);area(.174,15.598,15.727,12.795,.091,0x968c7f,surface.gravel)},
+    plan({area}){area(10.295,.521,9.194,43.024,-.047,0xa89e8d,surface.gravel,-.005);area(.174,15.598,15.727,12.795,.091,0x968c7f,surface.gravel)},
     collide(solid){solid(5.943,1.058,1.421,7.018)},
     draw(m,b,near){
       m.place(b)

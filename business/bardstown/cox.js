@@ -1,4 +1,5 @@
 import {turn,shift,white,metal,iron,panes,entrance,board,pylon,awning} from '../kit.js'
+import {surface} from '../../pavement.js'
 import {type} from '../lettering.js'
 import {parcel} from './survey.js'
 import {serviceDoor} from './architecture.js'
@@ -32,8 +33,8 @@ const shop=parcel(157,{
   turns:2,type:'shop',name:'Cox’s Smokers Outlet',height:5.769,roofColor:0x989897,
   plan({row,area,walk}){
     area(-5.335,4.736,24.412,32.557,.011,0xa5a097)
-    area(8.825,13.94,9.647,11.059,0,0xa09b92)
-    area(1.404,21.915,10.674,5.6,.015,0x9d9a95)
+    area(8.825,13.94,9.647,11.059,0,0xa09b92,surface.old,-.019)
+    area(1.404,21.915,10.674,5.6,.015,0x9d9a95,surface.old,-.005)
     walk(.12,12.797,13.248,4.011)
     walk(-7.178,.053,1.565,21.7)
     row(-10.629,-.5,7,-turn,[0,2,5],2.804,4)

@@ -5,6 +5,7 @@ import {parcel} from './survey.js'
 import {hall,bay,serviceDoor} from './architecture.js'
 
 const charcoal=0x48494b,trim=0x353537
+const streetWindows=[1.675,3.891,6.085]
 function partsSign(c,w,h){
   c.fillStyle='#252428';c.fillRect(0,0,w,h)
   c.strokeStyle='#b1aea5';c.lineWidth=h*.022;c.strokeRect(h*.032,h*.032,w-h*.064,h*.936)
@@ -17,7 +18,11 @@ function partsSign(c,w,h){
 const partsStore=parcel('138a',{
   type:'shop',name:'Bumper to Bumper Auto Parts',height:5.34,roofColor:0xe2ded4,
   plan({area,row,walk,park}){
-    area(6.436,21.486,30.624,11.711,.057,0x9b9992)
+    area(6.436,21.486,30.624,11.711,.057,0x9b9992,surface.old,-.004)
+    // The front stalls back toward the shared drive. The shop door is
+    // around the corner, beyond the narrow strip of lawn.
+    area(1.171,16.236,13.282,1.387,0,0x78804c,surface.grass,.004)
+    row(-3.579,22.037,4,turn,[1],2.794)
     area(15.317,-6.23,15.849,44.826,0,0x96938a)
     area(17.163,29.589,7.936,10.566,-.09,0x93908b)
     walk(8.614,.041,1.169,30.441)
@@ -36,7 +41,12 @@ const partsStore=parcel('138a',{
     m.place(b)
     if(!near){
       hall(m,b,0,0,16.01,31.08,4.081,1.147,{wall:charcoal,trim,roof:0xe8e4da,cover:metal})
-      for(const x of [-1.431,1.231,3.963])panes(m,x,.854,15.628,1.507,1.806,x<2?3:1,white,x<2?3:1)
+      for(const [i,x] of streetWindows.entries())panes(m,x,.854,15.628,1.422,1.806,i<2?3:1,white,i<2?3:1)
+      // Six pale roof lights on each slope, running down the corrugations.
+      for(const z of [3.71,-.034,-3.68,-7.42,-11.09,-13.934])for(const a of [-5.187,2.081]){
+        const p=(x,t)=>[x,4.232+1.147*(1-Math.abs(x)/8.185),z+t]
+        m.face(p(a,.416),p(a+3.106,.416),p(a+3.106,-.416),p(a,-.416),0,0xc4c2b5)
+      }
       board(m,-.223,4.009,15.64,5.802,1.097,partsSign,iron,.113)
       m.place(shift(b,8.011,0,turn))
       entrance(m,-11.428,.052,.115,1.178,2.289,iron,false)
@@ -63,8 +73,8 @@ const partsStore=parcel('138a',{
       m.place(b)
       m.box(-6.669,-.043,-24.991,2.762,2.672,17.916,0x626977,metal,metal)
     }else{
-      m.sign(1.232,2.129,15.701,.746,.226,{text:'OPEN',paper:'#312e37',ink:'#b15a85'})
-      for(const x of [-1.434,3.963])panel(m,x,2.15,15.698,.779,.232,0,0xeee6cc)
+      m.sign(streetWindows[1],2.129,15.701,.746,.226,{text:'OPEN',paper:'#312e37',ink:'#b15a85'})
+      for(const x of [streetWindows[0],streetWindows[2]])panel(m,x,2.15,15.698,.779,.232,0,0xeee6cc)
       for(const z of [3.726,-6.891,-14.823])m.box(8.03,.021,z,.131,4.084,.139,trim)
       for(let j=0;j<6;j++)m.box(9.91,.017,-13.857+j*2.939,.176,.116,1.723,0xa09c90,concrete)
       m.box(8.62,.03,11.441,1.203,.067,1.041,0x575249)
@@ -75,7 +85,7 @@ const partsStore=parcel('138a',{
 const rear=parcel(141,{
   type:'garage',turns:1,height:5.318,roofColor:0x4f5053,
   plan({area,park}){
-    area(.665,14.831,25.896,22.731,.036,0x968e86,surface.gravel)
+    area(.665,14.831,25.896,22.731,.036,0x968e86,surface.gravel,-.019)
     area(-13.118,.275,16.874,43.591,.037,0x948b7f,surface.gravel)
     for(const u of [-3.403,-6.637,-9.863,-13.079])park(u,-8.114,-2.948)
     park(6.842,9.761,Math.PI-.019)

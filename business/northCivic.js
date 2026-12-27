@@ -1,7 +1,7 @@
 // Three independent sites along N Bardstown Road. Every model faces its
 // local +Z. The Post Office sits on the opposite side from Station 1.
 import {shift,turn,white,black,iron,steel,brick,concrete,stone,metal,shingle,glass,
-  flat,flagpole,bollard,vent,board,panes,entrance,courses,panel,shrub,rail,awning} from './kit.js'
+  flat,flagpole,bollard,vent,board,pylon,panes,entrance,courses,panel,shrub,rail,awning} from './kit.js'
 import {bay,serviceDoor} from './bardstown/architecture.js'
 import {type} from './lettering.js'
 import {sculpture} from '../sissyPatio.js'
@@ -143,17 +143,19 @@ const postal={
     for(const x of [-5.262,3.094])post(x,16.431,.054)
     for(const x of [-6.436,-1.112,1.448,5.963])post(x,-15.636,.112)
   },
-  plan({area,row,walk,tree}){
+  plan({area,row,walk,tree,patch}){
     area(5.294,23.727,33.138,14.871,.014,concretePad,surface.stone)
     area(-9.691,35.979,4.855,18.717,-.066,concretePad,surface.stone)
-    area(25.107,35.208,7.398,19.246,.019,asphalt)
-    area(20.589,23.667,9.729,7.833,.149,asphalt)
-    area(16.056,-.627,13.605,44.94,.071,asphalt)
-    area(3.684,-22.314,36.759,14.94,0,asphalt)
+    // The light concrete loop continues behind the collection box.
+    patch([[-7.65,30.89],[17.87,30.89],[16.811,35.398],[-7.583,35.398]],-.017,concretePad,surface.stone)
+    area(25.107,35.208,7.398,19.246,.019,concretePad,surface.stone)
+    area(20.589,23.667,9.729,7.833,.149,concretePad,surface.stone)
+    area(16.056,-.627,13.605,44.94,.071,concretePad,surface.stone)
+    area(3.684,-22.314,36.759,14.94,0,concretePad,surface.stone)
     walk(.076,16.723,20.664,2.924)
     walk(10.584,.321,1.598,29.597)
     walk(-10.771,20.079,1.807,6.694)
-    walk(-6.691,35.684,1.384,3.791)
+    patch([[-7.711,34.711],[-5.981,34.711],[-5.947,35.463],[-7.712,37.018]],.017,0xc8bfae,surface.stone)
     row(1.967,21.262,5,0,[4],3.022,1)
     row(13.68,.336,8,turn,[0,3,6],2.854)
     row(-1.483,-26.863,6,Math.PI,[0,4],2.87)
@@ -165,7 +167,7 @@ const postal={
 // Station 1. The apparatus are parked inside the bays, so their leading
 // bumpers, mirrors and tires remain visible from the concrete apron.
 const cherry=0xb52f2d,engineRed=0x9e2423,chrome=0xcdcec9,light=0xf8f8ef,
-  windscreen=0x26363f,block=0x715f59,facing=0xc3bca8
+  windscreen=0x26363f,block=0x715f59,facing=0xe6e4db
 const piers=[1.219,5.961,10.703,15.445,20.187]
 const apparatus=piers.slice(1).map((p,i)=>[(p+piers[i])/2,[9.987,9.628,8.247,7.287][i]])
 function wheel(m,s,z){
@@ -244,7 +246,9 @@ function fireStation(m,b,near){
   if(!near){
     // The offices have a lower roof. The glazed block returns under the
     // two rounded metal fascias and the red round columns.
-    flat(m,-13.575,-1.374,23.791,23.237,4.831,block,brick,ash)
+    flat(m,-13.575,-1.374,23.791,23.237,4.831,block,brick,light)
+    // The pale fascia returns along the side of each wing.
+    m.box(-25.433,2.527,-1.196,.146,2.248,23.542,facing)
     courses(m,-13.636,.042,10.269,23.494,2.662,block,brick)
     m.box(-13.879,2.527,10.736,22.842,2.25,2.054,facing,0,3,true)
     fascia(m,-13.864,2.527,12.44,22.831,2.248,.792)
@@ -259,7 +263,7 @@ function fireStation(m,b,near){
     // Real open bays. The roof, back walls and the trucks are separate
     // from the clear floor so the entrances have depth from every angle.
     m.box(10.698,-.029,-.104,19.538,.065,25.909,0x8c8982,0,concrete)
-    m.box(11.906,4.194,-.274,28.078,2.327,25.385,block,0,3,true)
+    m.box(11.906,4.194,-.274,28.078,2.327,25.385,facing,0,3,true)
     m.box(11.872,6.469,-.236,28.244,.128,25.594,0xe6e4db,0,3)
     // Three round exhaust caps on the white roof above the apparatus.
     for(const [x,z] of [[1.57,3.53],[10.68,3.48],[18.44,3.37]]){
@@ -434,6 +438,21 @@ function serviceWing(m,b,near){
   }
   m.place(b)
 }
+// One pole at the far end of the south stalls. Both panels face
+// traffic along Bardstown. The wash panel uses a generic description.
+const roadside=[42.22,50.33]
+function partsPylon(m,b){
+  const a=turn+.151
+  pylon(m,b,...roadside,a,3.754,1.668,3.346,
+    {text:'CAR WASH',paper:'#27538b',ink:'#fff0c9',border:'#456ea0'},0x303337,.286)
+  m.place(shift(b,...roadside,a))
+  m.box(0,5.014,0,4.018,1.077,.455,white,0,0,true)
+  for(const dir of [0,Math.PI]){
+    m.place(shift(b,...roadside,a+dir))
+    m.sign(0,5.553,.242,3.926,.763,autoMark)
+  }
+  m.place(b)
+}
 function parts(m,b,near){
   m.place(b)
   serviceWing(m,b,near)
@@ -448,6 +467,7 @@ function parts(m,b,near){
     flat(m,11.256,-21.627,10.298,19.928,4.386,white,metal,ash)
     m.box(16.28,4.356,-11.392,.26,1.394,40.338,white,metal)
     autoRoof(m,b)
+    partsPylon(m,b)
     // Painted concrete block below the roof skirt.
     for(let j=0;j<9;j++)m.box(0,j*.389,31.572,32.779,.014,.033,seam)
     for(let j=-41;j<=41;j++)m.box(j*.39,.002,31.571,.012,3.371,.031,seam)
@@ -475,13 +495,16 @@ function parts(m,b,near){
 const autoZone={
   x:-252.72,z:-558.22,angle:-1.28111,draw:parts,
   collide(solid,post){
+    post(...roadside,.246)
     solid(21.696,1.414,3.092,2.274)
     for(const z of [-.711,3.583])solid(22.179,z,7.782,.157)
     for(const z of [2.862,-1.854,-6.574,-11.289,-17.832,-23.735,-29.576])post(18.016,z,.093)
     for(const x of [-2.375,.853,1.588])solid(x,32.022,.526,.537)
     for(const x of [19.821,21.236])post(x,53.003,.103)
   },
-  plan({area,walk,row}){
+  plan({area,walk,row,patch}){
+    patch([[30.77,10.19],[41.171,10.19],[42.858,52.01],[30.77,52.47]],-.015,asphalt,surface.old)
+    row(39.29,29.957,14,turn-.04,[],2.751)
     area(2.399,42.912,47.096,21.011,0,0x767272)
     area(26.084,53.241,9.413,18.036,.16,asphalt)
     area(49.871,13.103,7.41,95.994,.047,asphalt)

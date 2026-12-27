@@ -18,7 +18,7 @@ const rear=garage('111a',{
     serviceDoor(m,1.798,0,white,true)
   },
   plan({area,walk}){
-    area(-15.89,-7.471,15.447,19.628,.01,0x74706c)
+    area(-15.89,-7.471,15.447,19.628,.01,0x74706c,surface.old,-.019)
     walk(-8.632,-4.332,1.711,17.965)
   }
 })
@@ -31,7 +31,7 @@ const wood=0xb88651,lightWood=0xe3b881,steelRoof=0x9d9fa0
 const piers=[-13.144,-7.788,-2.648,2.648,7.788,13.144]
 const frame=parcel('111b',{
   type:'industrial',source:'September 2024 street survey',open:true,height:8,roofColor:steelRoof,
-  plan({area}){area(0,5.9,28.244,12.639,0,0x857c72,surface.gravel)},
+  plan({area}){area(0,5.9,28.244,12.639,0,0x857c72,surface.gravel,-.019)},
   collide(solid){
     solid(0,-5.53,26.481,.169)
     for(const x of [-13.14,13.14])solid(x,0,.164,11.223)
@@ -80,8 +80,8 @@ const wash=parcel(117,{
   type:'garage',open:true,height:7.55,roofColor:blue,
   plan({area}){
     area(-.362,-.966,34.261,26.519,0,0xb5b1a4,surface.stone,-.005)
-    area(-16.711,-.258,9.384,44.702,0,0xbeb9ab,surface.stone)
-    area(15.622,3.249,10.628,38.834,0,0x77726e)
+    area(-16.711,-.258,9.384,44.702,0,0xbeb9ab,surface.stone,-.0155)
+    area(15.622,3.249,10.628,38.834,0,0x77726e,surface.old,-.019)
   },
   collide(solid){
     for(const s of [-1,1]){

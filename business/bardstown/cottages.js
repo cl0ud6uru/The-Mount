@@ -1,4 +1,5 @@
 import {turn,shift,white,iron,metal,pylon,rail,panes,panel,entrance,awning,shrub} from '../kit.js'
+import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
 import {home,door,stoop,sash,serviceDoor} from './architecture.js'
 import {parcel,vacant} from './survey.js'
@@ -112,7 +113,7 @@ const longShop=parcel(148,{
   type:'shop',height:4.906,roofColor:0xb3b1a2,
   plan({area}){
     area(.184,20.05,13.274,11.371,0,0x8a8580)
-    area(-12.361,.387,12.428,34.985,.014,0x827d75)
+    area(-12.361,.387,12.428,34.985,.014,0x827d75,surface.old,-.005)
   },
   collide(solid){solid(-.094,15.671,1.761,.582)},
   draw(m,b,near){

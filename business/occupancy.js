@@ -13,6 +13,7 @@ export function clubhouseApproach(x,z){
 // Duplicate rows over the same pavement, or stalls inside surveyed
 // walls, fences or driveways. Keep the seeded draw for each old stall.
 const oldStalls=new Set([
+  '-182.47,-223.44','-181.91,-220.81','-181.34,-218.19','-180.78,-215.56', // parts store, replaced by fence-side bays
   '-486.4,-2490.8','-485.8,-2493.7','-485.2,-2496.6','-484.5,-2499.5', // portable display aisle
   '-441.5,-2170.3','-441.5,-2167.4','-441.6,-2164.4', // Ranch Road
   '-527.7,-1217.5','-488.1,-1162', // playground and Owen Road

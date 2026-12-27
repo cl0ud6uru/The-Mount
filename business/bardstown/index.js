@@ -29,6 +29,14 @@ import {dairy} from './dairy.js'
 import {flatlick} from './flatlick.js'
 import {westAvenue} from './westAvenue.js'
 import {library} from './library.js'
+import {sideWest} from './sideWest.js'
+import {sideNorth} from './sideNorth.js'
+import {sideAppollo} from './sideAppollo.js'
+import {sideSouth} from './sideSouth.js'
+import {sideMeadow} from './sideMeadow.js'
+import {sideCourt} from './sideCourt.js'
+import {sideStout} from './sideStout.js'
+import {sideLandis} from './sideLandis.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -36,5 +44,7 @@ export const northBardstown=[
   ...youngstown,...villageFront,...appollo,...porches,...gravelCourt,
   ...consignment,...lions,...todd,...clinic,...station,
   ...fairlane,...sunoco,...parts,...cottages,...bp,
-  ...snapp,...cox,...dairy,...flatlick,...westAvenue,...library
+  ...snapp,...cox,...dairy,...flatlick,...westAvenue,...library,
+  ...sideWest,...sideNorth,...sideAppollo,...sideSouth,
+  ...sideMeadow,...sideCourt,...sideStout,...sideLandis
 ]

@@ -1,12 +1,14 @@
 // North Bardstown, north of Snapp Street. Local +Z faces the street.
 // Reuse the building atlas and the existing distance-based detail batches.
 import {surface} from './pavement.js';
+import {shedRoof} from './business/kit.js';
 
 const shingle=1, louver=5, siding=48, loading=58, stucco=62, glass=64,
   brick=67, shopGlass=71, leaves=78, block=4;
 const ivory=0xf4f0dc, white=0xfafafa, dark=0x28282a, concrete=0xb2aba2;
 const pumpXs=[-2.75,2.75];
 const office={x:-153.04,z:-165.8,angle:-1.2077};
+const shop={x:-160.75,z:-186.87,angle:-1.41641};
 
 function offset(b,x,z,turn=0) {
   const c=Math.cos(b.angle),s=Math.sin(b.angle);
@@ -17,9 +19,9 @@ function offset(b,x,z,turn=0) {
 // overhead survey. End each apron at Bardstown's slanted pavement edge.
 export function northPaving(tile,quad) {
   tile(office.x,office.z);
-  function strip(a,b,c,d,color,finish=surface.old,y=-.012) {
+  function strip(a,b,c,d,color,finish=surface.old,y=-.012,base=office) {
     const points=[a,b,c,d].map(([u,v])=>{
-      const {x,z}=offset(office,u,v);
+      const {x,z}=offset(base,u,v);
       return [x,z];
     });
     quad(...points,y,color,finish);
@@ -32,7 +34,6 @@ export function northPaving(tile,quad) {
   strip([5.17,7.16],[9.28,7.16],[9.11,14],[4.36,14],0x908678);
   strip([4.36,14],[9.11,14],[10.5,17.2],[2.95,17.4],0x95897a);
   strip([-10,-13],[9.65,-13],[9.65,-7.2],[-10,-7.2],0x756f6b,surface.old,-.023);
-  strip([-30,2],[-17,5],[-14.5,17.9],[-34,18.46],0xb4a895,surface.grass);
   strip([-17,5],[-12.37,10.8],[-12.28,17.9],[-14.5,17.9],0xa89c83,surface.grass);
   strip([-17,5],[-16,-6],[-12.32,-8],[-12.37,10.8],0x928561,surface.grass);
   strip([10.52,-12],[39,-12],[39,16.4],[10.52,17.2],0x585856,surface.road);
@@ -43,6 +44,12 @@ export function northPaving(tile,quad) {
     const z=-5+i*2.81;
     strip([10.9,z],[16.04,z],[16.04,z+.095],[10.9,z+.095],0xdeb366,surface.paint,.004);
   }
+  // 496 has a paved apron and a narrower gravel track around the south side.
+  tile(shop.x,shop.z);
+  strip([-10.8,8.8],[3.82,8.8],[5.6,17.5],[-10.66,21.43],0xaaa297,surface.old,-.006,shop);
+  strip([-10.4,-5.69],[-5,-7.19],[-4.8,8.8],[-10.8,8.8],0x918a81,surface.old,-.006,shop);
+  strip([3.82,8.8],[8.21,8.29],[9.71,16.51],[5.6,17.5],0xb9b2a2,surface.gravel,-.004,shop);
+  strip([5.5,-8],[8.12,-7.89],[8.21,8.29],[4.96,8.667],0xa9a191,surface.gravel,-.004,shop);
 }
 
 function panel(m,x,y,z,w,h,skin,color=white) {
@@ -121,7 +128,7 @@ function garageOffice(m,b,detail) {
       for(let row=0;row<3;row++)
         brickCourses(m,depth/2,width,row*2.12-.06,row*3/8);
       if(i%2===0)brickCourses(m,depth/2,width+.63,6.3,0,1.99);
-      if(i)for(const x of [-3.9,2.1])for(const y of [.65,3.87])
+      if(i%2)for(const x of [-3.9,2.1])for(const y of [.65,3.87])
         windowSash(m,x,y,depth/2,.92,2.07);
     }
     m.place(b);
@@ -136,6 +143,31 @@ function garageOffice(m,b,detail) {
     m.box(-1.33,-.05,8.22,3.89,.27,2.37,concrete);
     for(const s of [-1,1])m.box(-1.33+1.76*s,.22,9.22,.28,2.74,.28,ivory);
     gable(m,-1.33,2.96,8.39,4.65,2.83,.86,0x794d38,siding,0x999c83);
+    // Rear landing and open timber flight above the asphalt service loop.
+    m.place(offset(b,0,-front,Math.PI));
+    const timber=0x885a43;
+    for(const y of [.12,3.25]){
+      panel(m,.66,y,.026,1.17,2.23,0,ivory);
+      panel(m,.66,y,.034,1.02,2.154,0,0x503e37);
+    }
+    m.box(.66,5.5,.342,1.324,.127,.731,0x907f6f,0,shingle,true);
+    m.box(.65,3.026,.854,1.74,.174,1.701,timber,72,72,true);
+    for(const x of [-.158,1.458])m.box(x,0,1.643,.114,4.116,.115,timber);
+    m.box(.65,4.076,1.643,1.763,.087,.112,timber);
+    m.box(1.458,4.076,.847,.115,.087,1.691,timber);
+    for(let i=0;i<16;i++){
+      const u=-4.54+.27*i,y=.2*i;
+      m.face([u,y,.426],[u,y,1.669],[u,y+.2,1.669],[u,y+.2,.426],0,timber);
+      m.face([u,y+.2,1.669],[u+.27,y+.2,1.669],[u+.27,y+.2,.426],[u,y+.2,.426],72,0xb48a67);
+    }
+    for(const v of [.43,1.665]){
+      for(const h of [-.147,1.03]){
+        const p=(i,t)=>[-4.54+.27*i,h+.2*i+t,v];
+        m.face(p(0,0),p(16,0),p(16,h<0?.31:.096),p(0,h<0?.31:.096),0,timber);
+        m.face(p(0,h<0?.31:.096),p(16,h<0?.31:.096),p(16,0),p(0,0),0,timber);
+      }
+      for(let i=0;i<16;i+=4)m.box(-4.51+.27*i,.2*i,v,.078,1.109,.076,timber);
+    }
     return;
   }
   m.box(.006,1.12,front+.18,.081,.071,.11,0xb5a172);
@@ -203,8 +235,8 @@ function gableShop(m,b,detail) {
     m.box(-.18,.07,front+.058,1.07,2.21,.135,0x224480);
     panel(m,-.18,.93,front+.14,.81,1.19,shopGlass);
     m.box(0,-.05,7.57,9.32,.14,2.69,concrete);
-    m.box(0,2.59,7.67,9.89,.29,3.02,0xe3e1d8,0,shingle,true);
-    m.box(0,2.86,8.54,2.61,.99,.24,white);
+    shedRoof(m,-4.945,4.945,9.18,6.16,2.664,3.177,shingle,0x55565b,white);
+    m.box(0,2.69,8.54,2.61,1.16,.24,white);
     panel(m,0,2.91,8.675,2.59,.2,0,0x224480);
     for(const x of [-.88,.88])panel(m,x,3.25,8.675,.38,.4,0,0xad3d3a);
     for(const x of [-4.18,4.18]){
@@ -213,6 +245,20 @@ function gableShop(m,b,detail) {
     }
     m.place(offset(b,b.w/2,0,Math.PI/2));
     for(const x of [-3.48,.2,3.82])windowSash(m,x,.85,0,.97,1.4);
+    // Narrow shed dormer on the north roof pitch.
+    m.place(offset(b,0,-.66,-Math.PI/2));
+    shedRoof(m,-1.47,1.47,5.11,.124,5.024,5.926,shingle,0x61616a,white);
+    panel(m,0,3.292,4.982,2.792,1.673,siding,white);
+    for(const s of [-1,1]){
+      const u=s*1.395;
+      m.face([u,3.296,4.982],[u,4.962,4.982],[u,5.885,.153],null,siding,white);
+      m.face([u,5.885,.153],[u,4.962,4.982],[u,3.296,4.982],null,siding,white);
+    }
+    m.box(.403,5.596,2.071,.124,.629,.124,0x868585);
+    // Twin rails flank the short ramp from the drive up to the porch.
+    m.place(b);
+    m.face([-3.91,.004,11.59],[-2.53,.004,11.59],[-2.53,.094,8.91],[-3.91,.094,8.91],0,0x858987);
+    for(const x of [-3.91,-2.53])m.box(x,1.014,10.25,.089,.086,2.68,0x666d6d);
     return;
   }
   windowSash(m,0,4.05,front+.34,.82,1);
@@ -220,8 +266,8 @@ function gableShop(m,b,detail) {
   m.box(0,3.6,front+.56,.98,.45,.49,0x646467,louver);
   m.box(4.43,-.04,front+.07,.09,3.14,.085,white);
   m.box(-.18,.094,front+.484,1.19,.022,.715,0x615349);
-  m.box(-4.12,1.03,7.44,.107,.102,2.2,0x7e8581);
-  for(let i=0;i<12;i++)m.box(-4.12,.092,6.51+.17*i,.055,.94,.054,0x7e8581);
+  for(const x of [-3.91,-2.53])for(let i=0;i<7;i++)
+    m.box(x,.074-.012*i,8.95+.432*i,.052,.953+.012*i,.054,0x7e8581);
   m.box(5.47,-.04,2.78,.73,1.1,.76,0x28463d);
   m.box(5.47,1.052,2.78,.81,.11,.84,dark);
 }
@@ -376,7 +422,7 @@ export function canopy(m,b,detail) {
 
 // Match by survey centre since these five footprints have no place names.
 const sites=new Map([
-  [office.x,[office.z,garageOffice]],[-160.75,[-186.87,gableShop]],
+  [office.x,[office.z,garageOffice]],[shop.x,[shop.z,gableShop]],
   [-103.89,[-186.36,apartments]],[-133.81,[-144.33,fuelShop]],[-147.67,[-134.32,canopy]]
 ]);
 function model(b) {
@@ -394,9 +440,21 @@ export function buildNorthBlock(m,{b},layer) {
   return true;
 }
 
-// The survey polygon is the canopy roof. Only its pump islands block driving.
+// Add exterior steps and posts without replacing the shop walls. Only the
+// pump canopy needs its original survey polygon suppressed.
 export function addPumpColliders(b,circle) {
-  if(model(b)!==canopy)return false;
+  const draw=model(b);
+  if(!draw)return false;
+  function post(x,z,r){const p=offset(b,x,z);circle(p.x,p.z,r);}
+  if(draw===garageOffice){
+    for(const x of [-3.09,.43])post(x,9.22,.161);
+    for(let i=0;i<=10;i++)post(-.99+i*.492,-8.044,.65);
+  }
+  if(draw===gableShop){
+    for(const x of [-4.18,4.18])post(x,8.56,.305);
+    for(const x of [-3.91,-2.53])for(let j=0;j<8;j++)post(x,8.954+j*.371,.085);
+  }
+  if(draw!==canopy)return false;
   for(const x of pumpXs)for(const z of [-.9,0,.9]){
     const p=offset(b,x,z);
     circle(p.x,p.z,.48);

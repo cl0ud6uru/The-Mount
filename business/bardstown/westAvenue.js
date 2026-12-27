@@ -1,4 +1,5 @@
 import {shift,turn,iron,concrete} from '../kit.js'
+import {surface} from '../../pavement.js'
 import {home,door,sash} from './architecture.js'
 import {sculpture} from '../../sissyPatio.js'
 
@@ -53,7 +54,7 @@ const house=home(171,{
   walk:[[.064,11.19,1.174],[.002,21.115,1.13]],
   extra:{
     plan({area,park}){
-      area(9.398,-5.574,7.23,13.463,0,0x867e74)
+      area(9.398,-5.574,7.23,13.463,0,0x867e74,surface.old,-.005)
       area(7.928,-11.579,14.247,5.729,0,0x807a6f)
       park(9.289,-.885,turn)
     },

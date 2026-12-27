@@ -147,6 +147,35 @@ const frames={
   162:[-22.08,-29.35,2.71618,25.3,10.57], // Two-story building beside the church
   169:[171.92,72.25,-.36021,42.52,33.93], // Mt. Washington Branch Library
   171:[184.37,123.72,1.12956,16.81,11.5], // Blue two-story house at West Avenue
+  // Side streets visible from North Bardstown. Numeric keys keep the original anchors.
+  201:[-533.98,-943.23,-2.82653,11.73,16.1], // Youngstown court, northern brick block
+  202:[-527.08,-923.44,-2.83095,11.88,16.25], // Youngstown court, southern brick block
+  203:[-582.11,-1062.11,.54993,21.67,10.87], // 1st Street ranch with white metal carport
+  204:[-762.38,-1679.22,-.11041,13.25,10.15], // Green metal roof on Tiffany Court
+  205:[-754.89,-1565.19,-.67332,13.25,9.9], // Brick ranch and carport on Federick Court
+  206:[-466.57,-1229.08,.44502,15.09,16.77], // Buff brick gables on Owen Road
+  207:[-317.75,-806.58,1.76084,7.47,7.32], // Stout Street metal garage and lean-to
+  208:[-347.49,-893.55,1.89583,8.68,7.14], // Stout Street shingled garage
+  209:[-502.69,-830.3,.09841,13.45,8.79], // Appollo Drive brick house with rear deck
+  210:[-423.14,-612.41,.54939,15.34,10.27], // Todd Drive, two levels over brick and lower garage
+  211:[-168,-369.51,-2.65556,9.58,13.21], // Meadowview Drive, paved side drive and covered porch
+  212:[-310.66,-820.62,1.90488,16.43,11.35], // Stout Street hip-roof house
+  213:[-340.98,-906.09,1.85595,18.26,9.18], // Stout Street brick house with gabled entry
+  214:[-161.79,-346.74,-2.73769,9.1,9.32], // Meadowview two-level garage behind 211
+  215:[-126.51,-265.32,-2.85518,14.59,11.8], // Fairlane brick house with hipped roof
+  216:[-172.39,-415.07,.4778,9.83,12.03], // Meadowview house with burgundy steel roof
+  217:[-632.61,-1188.08,.54714,22.51,9.22], // East Lakeview ranch and white carport
+  218:[-567.85,-998.01,-2.61961,23.67,14.51], // 1st Street ranch with a ramp and covered deck
+  219:[-752.99,-1820.88,-.62944,12.54,4.54], // Green machine shed by the two barns
+  220:[-336.24,-865.08,1.84744,8.12,9.98], // Stout Street green-roof garage
+  221:[-312.97,-797.8,1.787,6.87,10.12], // Stout Street white garage
+  222:[-321,-848.73,1.91687,21.22,11.3], // Long hip-roof brick house
+  223:[-594.64,-1675.76,.82587,15.94,9], // Low hip roof off Clarks Drive
+  224:[-767.57,-1579.03,2.52215,14,13.11], // Cross-gabled ranch on Federick Court
+  225:[-330.46,-878.88,1.91056,15.29,9.63], // Four-post entry and patio
+  226:[-297.13,-791.36,1.89979,13.12,9.81], // Red brick house by the bend
+  227:[-174.02,-431.19,.40763,11.03,9.15], // Meadowview garage and open side bay
+  228:[-114.85,-251.95,-2.93631,4.38,7.46], // Light outbuilding at end of Fairlane drive
 }
 
 export function size(id,turns=0){

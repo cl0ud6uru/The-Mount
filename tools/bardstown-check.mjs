@@ -43,7 +43,7 @@ export function checkBardstown(index,town,models){
   checkLandis(index)
   const sites=new Map(northBardstown.map(s=>[s.ref,s]))
   assert.equal(sites.size,northBardstown.length,'Duplicate North Bardstown reference')
-  assert.equal(northBardstown.filter(s=>s.revision).length,130)
+  assert.equal(northBardstown.filter(s=>s.revision).length,158)
   assert.equal(northBardstown.filter(s=>s.newFootprint).length,12)
   const display=['001','003'].flatMap(id=>sites.get(id).revision.outlines)
   assert.equal(display.length,88,'Missing display sheds on the map')

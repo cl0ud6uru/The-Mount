@@ -123,6 +123,10 @@ Continue past The Village to **Cindy’s Consignments**, the Lions Club and the 
 
 For a shorter trip, start at **480 North Bardstown Road**. Follow the main road north past the Sunoco and the old garage. Look for the burgundy sign and covered picnic tables at **Derby City Pizza**. Across the road, **KO Yoga** is beside Sissy’s. Farther north, **The Treatment Room** is at the left entrance of Eastland. Search by business name or street address.
 
+The service drive at 480 goes around the brick office to a timber staircase. At 496, follow the rails up the ramp to the porch. The entrance at 520 is around the corner from the three street-facing windows. Farther up the road, the blue collection box stands beside the post office loop. Look for the two-panel AutoZone sign and the four engine bays at Station 1.
+
+Turn off onto **Meadowview Drive** to find the burgundy roof and the two-story garage. On **Stout Street**, narrow drives lead past the brick houses to detached garages. On **1st Street**, one of the brick ranches has a basketball goal beside the driveway.
+
 The [North Bardstown reference notes](tools/downtown-sources.md#bypass-to-ky-44) describe the survey coverage, dates and estimated details.
 
 ## Mount Washington Center
@@ -179,9 +183,9 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,566 building models including a narrow edge buffer. 6,626 have height estimates and 7,309 have roof colors based on aerial imagery or local references.
+- 7,566 building models including a narrow edge buffer. 6,628 have height estimates and 7,309 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.3 km of road centerlines, including 97.7 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 220 named destinations plus street search, 30,564 tree and shrub placements, local traffic, pedestrians and signals.
+- 220 named destinations plus street search, 30,573 tree and shrub placements, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 

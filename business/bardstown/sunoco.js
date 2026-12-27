@@ -135,10 +135,10 @@ function dispenser(m,b,z,near){
 const island=parcel(137,{
   name:'Sunoco canopy',type:'roof',open:true,height:4.29,roofColor:0xdcd8cd,
   plan({area,patch,lawn}){
-    area(-3.258,-1.157,24.915,30.855,.012,0xaaa59c,surface.old)
+    area(-3.258,-1.157,24.915,30.855,.012,0xaaa59c,surface.old,-.019)
     area(-9.051,9.997,16.929,21.885,.02,0xa4a097,surface.old)
     area(5.898,10.613,9.382,19.919,.017,0xa69f96,surface.old)
-    patch([[-16.861,7.683],[-15.829,-13.253],[-9.364,-21.696],[-5.267,7.683]],-.011,0xaaa599,surface.old)
+    patch([[-16.861,7.683],[-15.829,-13.253],[-9.364,-21.696],[-5.267,7.683]],-.005,0xaaa599,surface.old)
     lawn(-.225,15.579,2.08,5.287)
   },
   collide(solid,post){

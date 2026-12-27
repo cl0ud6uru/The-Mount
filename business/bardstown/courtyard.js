@@ -1,4 +1,5 @@
 import {white,shift,turn,metal,black,iron,panel,panes,courses,entrance,vent,pylon,concrete,pot,flat,fence} from '../kit.js'
+import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
 import {type} from '../lettering.js'
 import {parcel} from './survey.js'
@@ -102,12 +103,12 @@ function arcade(m,b,n,pitch,near){
 const dayCare=parcel(56,{
   type:'school',turns:2,name:'Watch Me Grow Childcare',height:7.33,roofColor:0x616161,open:true,
   plan({area,walk,row,tree}){
-    area(10.758,12.131,31.624,23.573,.012,0x84817d)
+    area(10.758,12.131,31.624,23.573,.012,0x84817d,surface.old,-.026)
     walk(8.311,1.378,25.479,2.742)
     walk(-3.952,8.369,2.971,15.919)
     row(8.911,5.448,7,0,[0,1,3,4,6],2.862,5)
     row(8.95,13.395,7,Math.PI,[0,1,2,4,5,6],2.88)
-    area(10.017,28.047,21.748,16.113,-.083,0x827c77)
+    area(10.017,28.047,21.748,16.113,-.083,0x827c77,surface.old,-.019)
     row(10.482,29.275,4,-turn-.079,[0,1,2,3],2.72)
     area(21.85,22.034,5.114,37.314,-.133,0x817a75)
     area(23.927,-.157,5.793,33.653,-.015,0x817a75)
