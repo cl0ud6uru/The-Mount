@@ -44,6 +44,13 @@ import {stoutGene} from './stoutGene.js'
 import {clarksDormers} from './clarksDormers.js'
 import {meadowviewYard} from './meadowviewYard.js'
 import {meadowsCourt} from './meadowsCourt.js'
+import {benjaminPlace} from './benjaminPlace.js'
+import {bypassFlatlick} from './bypassFlatlick.js'
+import {clarkAppollo} from './clarkAppollo.js'
+import {youngstownPair} from './youngstownPair.js'
+import {firstNeighbors} from './firstNeighbors.js'
+import {georgiaYards} from './georgiaYards.js'
+import {meadowsClarks} from './meadowsClarks.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -55,5 +62,7 @@ export const northBardstown=[
   ...sideWest,...sideNorth,...sideAppollo,...sideSouth,
   ...sideMeadow,...sideCourt,...sideStout,...sideLandis,
   ...toddDrive,...firstStreet,...tiffanyCorner,...stoutGene,
-  ...clarksDormers,...meadowviewYard,...meadowsCourt
+  ...clarksDormers,...meadowviewYard,...meadowsCourt,
+  ...benjaminPlace,...bypassFlatlick,...clarkAppollo,...youngstownPair,
+  ...firstNeighbors,...georgiaYards,...meadowsClarks
 ]

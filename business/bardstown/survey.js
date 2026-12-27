@@ -186,6 +186,27 @@ const frames={
   236:[-124.5,-384.25,-2.68513,7.39,7.5], // Meadowview yard building with three open side bays
   237:[-140.57,-395.35,-2.65603,10,11.67], // White Meadowview house with the stepped rear roof
   238:[-827.84,-1804.85,-.62378,36.26,21.7], // Meadows Drive, linked brick wings and recessed court
+  239:[-799.71,-1940.3,-1.47226,16.34,15.23], // Benjamin Place, brown roof and recessed porch
+  240:[-801.64,-1917.59,-1.77624,15.63,14.99], // Benjamin Place, dark cross-gable and wide apron
+  241:[-812.75,-1894.66,-2.23812,15.84,14.72], // Benjamin Place, light gables and rear steps
+  242:[-805.65,-1962.28,-1.33228,12.66,13.51], // Benjamin Place, layered front gables and side drive
+  243:[-376.39,-2239.11,1.80488,12.45,16.27], // Three covered material bays beside the bypass
+  244:[-283.52,-149.89,-.47468,24.35,11.57], // East apartment block off Flatlick Road
+  245:[-412.75,-1113.91,-2.81213,12.04,10.2], // Gabled yard building facing the deck beside B Clark Lane
+  246:[-515.11,-787.92,-2.83016,14.13,9.15], // Brick ranch with front porch and two approaches on Appollo Drive
+  247:[-557.47,-892.49,-2.83028,12.1,16.1], // Youngstown west pair, south entrance and court return
+  248:[-564.35,-912.41,-2.82953,11.97,16.03], // Youngstown west pair, diagonal path to the rear lawn
+  249:[-652.37,-1016.43,.56494,19.76,11.77], // Brown roof and front chimney near the 1st Street bend
+  250:[-633.64,-1031.06,.38092,13.57,12.19], // Offset gables and curved entry walk on 1st Street
+  251:[-594.14,-976.63,-2.61239,27.41,20.45], // Green hip roofs and metal patio cover across 1st Street
+  252:[-402.18,-363.94,-1.59449,14.3,13.31], // Georgia Avenue bend, rear white canopy
+  253:[-413.68,-341.37,-1.9781,14.16,8.87], // Gray cross gable on the southern tangent
+  254:[-411.41,-387.87,-1.18753,14.17,9.17], // Brick ranch with a short front awning
+  255:[-850.36,-1721.39,.90545,19.56,15.68], // Gabled brick apartments and paired balconies beside Meadows Drive
+  256:[-797.93,-1685.32,-2.25346,9.88,6.4], // Hipped garage and pale carport behind the Federick corner
+  257:[-471.49,-1887.69,1.61675,8.49,8.5], // Weathered twin-height equipment shelter off Clarks Drive
+  258:[-310.54,-163.98,-.48444,24.77,11.72], // West apartment block on the same drive
+  259:[-813.97,-1676.9,-2.23779,9.77,13.14], // Pale hipped house facing Federick Court off Meadows Drive
 }
 
 export function size(id,turns=0){
