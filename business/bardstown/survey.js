@@ -314,6 +314,15 @@ const frames={
   364:[-853.94,-1630.92,-0.71193,7.25,7.01], // Side garage off Federick behind the CS-3126 apartment drive with a red shed and camper
   365:[-863.11,-1760.12,-2.22954,15.66,19.17], // Meadows Drive apartments, brick gables, four balconies and a path to 255
   366:[-813.88,-1985.45,-1.31679,14.4,16.43], // Benjamin Place, brick front and wide covered terrace overlooking a round pool
+  367:[-64.72,-116.5,1.17008,8,9.75], // Hilltop, white metal roof and long open-ended shelter
+  368:[-43.23,-120.97,1.16961,9.07,14.22], // Hilltop, silver roof and small gabled porch
+  369:[-28.8,-75.97,-2.00048,15.18,9], // Red gable, full-length porches and garage at the corner of Snapp and Hilltop
+  370:[-2.17,-128.86,-1.93029,14.53,8.15], // Hilltop, stepped gables flanked by a pair of drives
+  371:[14.08,-129.75,-2.0087,6.17,7.14], // White metal bay and two weathered sheds behind the Hilltop drive
+  372:[-225.69,52.79,2.55611,16.56,9.49], // Flatlick, tan workshop on the gravel track behind the church
+  373:[-108.67,145.08,0.97148,18.94,15.45], // Water Street supply yard, weathered metal roof and bulk material bins
+  374:[-82.48,179.42,2.56631,17.7,9.59], // Pool building off Water Street, three silver vents and fabric shade
+  375:[-2.96,244.66,2.89397,109.45,85.6], // Mt. Washington Middle School on Water Street, blue hip and three-story west wing
 }
 
 export function size(id,turns=0){

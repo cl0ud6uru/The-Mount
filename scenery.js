@@ -24,6 +24,10 @@ const verges=new Map([
   // Fairlane's gravel turnout and the strip between two garage drives.
   ['-85.45,-267.58',[-81.38,-267.68,8.3,0]],
   ['-97.41,-319.82',[-95.54,-321.55,9.7,0]],
+  // The crowns hang over both Hilltop drives and the white garage.
+  ['3.66,-111.57',[2.8,-109.5,11.4,0]],
+  ['-3.42,-118.65',[-4.63,-113.3,10.5,1]],
+  ['5.37,-136.72',[6.74,-138.44,7.8,0]],
   // Keep the Hilltop walk and the doors of the small sheds clear.
   ['-47.85,-200.68',[-52.6,-198.07,10.6,0]],
   ['-40.28,-209.47',[-40.03,-213.45,11.3,0]],
@@ -81,7 +85,9 @@ const verges=new Map([
   ['81.54,341.55',[81.54,341.55,10,0,0.7]],
   ['85.45,354.49',[86.95,355.28,9.6,0,0.68]],
   ['448.97,206.79',[446.07,210.46,9.8,0]],
-  // Move the Water Street school drive trunk onto the grass.
+  // The Water Street school drive and the lawn beside the pool fence.
+  ['-64.21,155.52',[-55.47,165.38,7.4,1]],
+  ['-30,181.5',[-33.28,184.1,15,0]],
   ['-26.86,175.29',[-25.15,171.76,9.5,0]],
   ['489.5,205.32',[491.55,206.4,8.7,1]],
   ['142.4,502',[148.6,509.6,9.2,0]],

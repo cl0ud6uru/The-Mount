@@ -1278,19 +1278,6 @@ function shell(m,o) {
       m.place(b);
     } else if(church) {
       for(let j=0;j<n;j++)bay(j/n,(j+1)/n,base,wall,blank?skin:main&&j===door?CHAPEL:ARCH);
-    } else if(school&&b.name==='Mt. Washington Middle School'&&!main&&a[1]>8&&c[1]>8){
-      // Water Street has broad stretches of unbroken brick below a raised
-      // buff parapet, interspersed with narrow groups of classroom windows.
-      for(let j=0;j<n;j++){
-        for(let f=0;f<2;f++)bay(j/n,(j+1)/n,base+(wall-1.32-base)*f/2,base+(wall-1.32-base)*(f+1)/2,24);
-        bay(j/n,(j+1)/n,wall-1.32,wall,STONE,0xc7b69d);
-      }
-      bay(0,1,wall,wall+.1,0,0x767169);
-      if(len>8&&len<22){
-        m.place(frontFrame(b,a,c));
-        for(let j=0;j<4;j++)panel(m,(j-1.5)*1.47,1.69,.046,1.02,1.88,SCHOOL,0xdedcce);
-        m.place(b);
-      }
     } else if(!main && !school && !civic && !industry && !blank) {
       // Brick piers and inset panes on the side elevations. Leave the
       // service side of large stores mostly solid, with vents and loading bays.

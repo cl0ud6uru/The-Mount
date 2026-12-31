@@ -48,7 +48,7 @@ export function checkBardstown(index,town,models){
   checkLawns()
   const sites=new Map(northBardstown.map(s=>[s.ref,s]))
   assert.equal(sites.size,northBardstown.length,'Duplicate North Bardstown reference')
-  assert.equal(northBardstown.filter(s=>s.revision).length,296)
+  assert.equal(northBardstown.filter(s=>s.revision).length,305)
   assert.equal(northBardstown.filter(s=>s.newFootprint).length,12)
   const display=['001','003'].flatMap(id=>sites.get(id).revision.outlines)
   assert.equal(display.length,88,'Missing display sheds on the map')
@@ -97,6 +97,13 @@ export function checkBardstown(index,town,models){
   assert(occupied('042',-8.66,0)&&!occupied('042',0,-2.74),'Sheltered memorial approach')
   assert(occupied('043',-.64,10.54)&&!occupied('043',-.64,15.8),'Memorial stepping stones')
   assert(!occupied('089',0,0)&&occupied('089',11.38,-7.4),'Offset garage walls')
+  assert(!occupied('367',.372,12.692)&&occupied('367',2.921,12.692),'Hilltop shelter walls and lane')
+  assert(occupied('371',.156,-4.661)&&!occupied('371',.156,-1.13),'Rear of the metal bay')
+  assert(occupied('372',-6.304,5.967)&&!occupied('372',8.41,-.298),'Flatlick workshop apron')
+  assert(occupied('373',2.111,-11.87)&&!occupied('373',2.111,-17.96),'Supply yard bins and drive')
+  assert(occupied('374',0,0)&&!occupied('374',0,7.147),'Pool building and deck')
+  assert(occupied('375',52,10)&&!occupied('375',27.916,26),'School wing and covered walk')
+  assert(!occupied('375',-23,19)&&!occupied('375',-33,-7),'School courtyards')
   console.log('North Bardstown Road, '+sites.size+' site plans from the bypass to KY 44.')
 }
 

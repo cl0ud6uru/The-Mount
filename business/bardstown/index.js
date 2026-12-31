@@ -79,6 +79,11 @@ import {federickEnd} from './federickEnd.js'
 import {apartmentCourt} from './apartmentCourt.js'
 import {meadowsWalk} from './meadowsWalk.js'
 import {benjaminPool} from './benjaminPool.js'
+import {hilltopEast} from './hilltopEast.js'
+import {fieldShop} from './fieldShop.js'
+import {supplyYard} from './supplyYard.js'
+import {waterPool} from './waterPool.js'
+import {middleSchool} from './middleSchool.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -114,5 +119,10 @@ export const northBardstown=[
   ...federickEnd,
   ...apartmentCourt,
   ...meadowsWalk,
-  ...benjaminPool
+  ...benjaminPool,
+  ...hilltopEast,
+  ...fieldShop,
+  ...supplyYard,
+  ...waterPool,
+  ...middleSchool
 ]
