@@ -243,7 +243,7 @@ const oldShed=garage(8,{
 const barnWalls=[-.89,.7,10.06,11.5]
 const posts=[-7.12,-5.53,-2.75,-.97,1.88,5.08]
 const hillsideHouse=parcel(9,{
-  type:'house',turns:.02628/turn,height:8.673,roofColor:0x8e635b,outline:barnWalls,
+  type:'house',turns:.02628/turn,height:7.752,roofColor:0x8e635b,outline:barnWalls,
   plan({area,patch,walk,park}){
     area(-1.15,9.18,18.69,12.53,0,0x77854a,surface.grass,-.019)
     const gravel=p=>patch(p,-.011,0xb9b1a0,surface.gravel)
@@ -268,13 +268,13 @@ const hillsideHouse=parcel(9,{
     const deck=2.354
     if(!near){
       m.place(shift(b,x,z))
-      m.box(0,-.045,0,w,2.36,d,back,finish.siding)
-      gambrel(m,w,d,2.315,6.26,0x8e635b,0x4d3931,0x5a4139,metal,
-        {shoulder:.286,knee:.848,overhang:.35,rear:back,rearSkin:finish.siding})
+      m.box(0,-.045,0,w,2.278,d,back,finish.siding)
+      gambrel(m,w,d,2.233,5.421,0x8e635b,0x4d3931,0x5a4139,metal,
+        {shoulder:.303,knee:.816,overhang:.35,rear:back,rearSkin:finish.siding})
       m.place(b)
       // Two pairs of glazed doors look onto the deck below a twin window.
       for(const u of [-2.121,.17])panes(m,u,deck+.024,6.526,1.86,2.154,2,0xaca99e)
-      windowBay(m,-.89,6.451,1.386,5.684,1.397,2)
+      windowBay(m,-.89,6.451,1.386,5.105,1.374,2)
       for(const u of [x-w/4,x+w/4])panel(m,u,-.044,6.47,w/2,2.22,metal,0x4c4035)
       serviceDoor(m,-4.238,6.47,0x81705f,true,.025,2.061)
       m.box(-1.02,deck-.178,7.711,12.481,.178,2.513,wood,72,72,true)
@@ -285,7 +285,7 @@ const hillsideHouse=parcel(9,{
       panes(m,2.647,.271,5.12,1.816,2.084,2,white)
       m.box(2.647,.005,5.326,2.152,.259,.521,0xb8b2a5,concrete,concrete)
       windowBay(m,-1.426,5.052,1.068,1.173,1.003)
-      windowBay(m,.97,5.052,.827,6.072,1.036)
+      windowBay(m,.97,5.052,.827,5.407,1.036)
     }else{
       m.place(b)
       m.box(-3.397,1.677,6.555,.157,.286,.102,iron)
@@ -297,8 +297,8 @@ const hillsideHouse=parcel(9,{
         rail(m,0,deck,0,2.095,1,wood,.207)
       }
       m.place(b)
-      m.box(-.494,8.394,-3.671,.196,.712,.196,0x979796,metal)
-      m.box(-.494,9.106,-3.671,.312,.091,.312,iron)
+      m.box(-.494,7.456,-3.671,.196,.712,.196,0x979796,metal)
+      m.box(-.494,8.168,-3.671,.312,.091,.312,iron)
     }
   }
 })

@@ -1,44 +1,9 @@
-import {turn,shift,white,metal,concrete,awning,shingle,gable,rail,panel,shedRoof} from '../kit.js'
+import {turn,shift,white,metal,concrete,awning,shingle,gable,panel,shedRoof} from '../kit.js'
 import {finish} from '../village/finishes.js'
 import {surface} from '../../pavement.js'
-import {home,garage,door,sash,stoop,bay,hall} from './architecture.js'
+import {home,garage,door,sash,stoop,bay,hall,timberStair} from './architecture.js'
 import {parcel,vacant} from './survey.js'
 
-// Timber stairs climb the two facing walls of the gravel court. Use the
-// side of the house as the origin so the steps and the landing meet.
-function stairs(m,b,x,z,side,height,run,near){
-  const wood=0x916746,d=1.37,deck=2.774
-  const f=shift(b,x,z,side*turn)
-  m.place(f)
-  if(!near){
-    m.box(0,height-.16,d/2,deck,.16,d,wood,72,72,true)
-    for(const u of [-1.299,1.299])m.box(u,.022,d-.082,.143,height+.867,.13,wood)
-    m.box(0,height+.798,d-.082,deck,.11,.107,wood)
-    const n=Math.ceil(height/.186)
-    for(let j=0;j<n;j++){
-      m.box(1.387*side+side*(j+.5)*run/n,height*(1-(j+1)/n),d/2,run/n,height/n,d-.07,wood,72,72,true)
-    }
-    for(const v of [.095,d-.072]){
-      for(let j=0;j<=3;j++){
-        const y=height*(1-j/3)
-        m.box(side*(1.374+run*j/3),y,v,.095,.933,.096,wood)
-      }
-      const a=1.353*side,r=a+run*side
-      for(const y of [-.078,.791]){
-        const p=[a,height+y,v],q=[r,y,v],u=[r,y+.132,v],t=[a,height+y+.132,v]
-        m.face(p,q,u,t,0,wood)
-        m.face(t,u,q,p,0,wood)
-        const cap=[t,u,[r,y+.132,v-.092],[a,height+y+.132,v-.092]]
-        if(side<0)cap.reverse()
-        m.face(...cap,0,wood)
-      }
-    }
-  }else{
-    rail(m,0,height,d-.072,deck-.123,.843,wood,.162)
-    m.place(shift(f,-side*1.311,d/2,turn))
-    rail(m,0,height,0,d,.839,wood,.157)
-  }
-}
 // The trees hide a one-story addition behind the two-story house.
 // Keep its low roof below the upper window and the exterior stair landing.
 const backRoom=[-.804,-5.936,8.651,3.957]
@@ -69,7 +34,7 @@ const shaded=home(92,{
         shedRoof(m,-5.334,3.774,-3.92,-8.155,3.309,2.335,finish.shingle,0x896e5d,white)
         m.box(-.805,2.282,-7.926,8.809,.077,.113,white)
       }
-      stairs(m,b,-5.269,.126,-1,2.811,4.276,near)
+      timberStair(m,b,-5.269,.126,-1,2.811,4.276,near)
     }
   }
 })
@@ -113,7 +78,7 @@ const twoStory=home(96,{
         m.place(shift(b,5.239,.024,turn))
         shedRoof(m,-5.94,6.294,1.724,-.027,5.097,5.312,1,0x61605f,white)
       }
-      stairs(m,b,5.236,3.171,1,2.712,4.23,near)
+      timberStair(m,b,5.236,3.171,1,2.712,4.23,near)
     }
   }
 })

@@ -1,5 +1,5 @@
 // Use the same joinery, paving, brick courses and glazing as Village Lane.
-import {turn,shift,white,black,iron,metal,glass,concrete,panel,flat,hip,gable} from '../kit.js'
+import {turn,shift,white,black,iron,metal,glass,concrete,rail,panel,flat,hip,gable} from '../kit.js'
 import {finish} from '../village/finishes.js'
 import {houseSite} from '../village/site.js'
 import {parcel,size} from './survey.js'
@@ -25,6 +25,42 @@ export const sash=(x,z,w=1,h=1.37,y=.94,n=1,style='blind',side=0)=>[x,z,w,h,y,n,
 export const door=(x,z,y=.25,style='storm',w=1.08,h=2.12,side=0)=>[x,z,w,h,style,y,side]
 export const stoop=(x,z,w,d,y=.25,eave=2.74,rise=.46,shape='shed',posts=2,style='open',side=0)=>
   [x,z,w,d,y,eave,rise,shape,posts,style,side]
+
+// A straight flight runs along the wall toward the back yard. The
+// origin is on the wall at the center of the upper landing.
+export function timberStair(m,b,x,z,side,height,run,near,deck=2.774,d=1.37,wood=0x916746){
+  const half=deck/2
+  const f=shift(b,x,z,side*turn)
+  m.place(f)
+  if(!near){
+    m.box(0,height-.16,d/2,deck,.16,d,wood,72,72,true)
+    for(const u of [.088-half,half-.088])m.box(u,.022,d-.082,.143,height+.867,.13,wood)
+    m.box(0,height+.798,d-.082,deck,.11,.107,wood)
+    const n=Math.ceil(height/.186)
+    for(let j=0;j<n;j++){
+      m.box(half*side+side*(j+.5)*run/n,height*(1-(j+1)/n),d/2,run/n,height/n,d-.07,wood,72,72,true)
+    }
+    for(const v of [.095,d-.072]){
+      for(let j=0;j<=3;j++){
+        const y=height*(1-j/3)
+        m.box(side*(half-.013+run*j/3),y,v,.095,.933,.096,wood)
+      }
+      const a=(half-.034)*side,r=a+run*side
+      for(const y of [-.078,.791]){
+        const p=[a,height+y,v],q=[r,y,v],u=[r,y+.132,v],t=[a,height+y+.132,v]
+        m.face(p,q,u,t,0,wood)
+        m.face(t,u,q,p,0,wood)
+        const cap=[t,u,[r,y+.132,v-.092],[a,height+y+.132,v-.092]]
+        if(side<0)cap.reverse()
+        m.face(...cap,0,wood)
+      }
+    }
+  }else{
+    rail(m,0,height,d-.072,deck-.123,.843,wood,.162)
+    m.place(shift(f,-side*(half-.076),d/2,turn))
+    rail(m,0,height,0,d,.839,wood,.157)
+  }
+}
 
 export function windowBay(m,x,z,w=1.13,y=1,h=1.28,n=1,frame=white){
   panel(m,x,y,z+.03,w+.125,h+.13,0,frame)

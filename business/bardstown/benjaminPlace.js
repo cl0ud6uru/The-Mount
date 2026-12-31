@@ -1,7 +1,8 @@
-import {turn,shift,rectangle,vent,white,panel} from '../kit.js'
+import {turn,shift,rectangle,vent,white,panel,rail} from '../kit.js'
+import {sculpture} from '../../sissyPatio.js'
 import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
-import {home,hall,sash,door,stoop} from './architecture.js'
+import {home,hall,sash,door,stoop,timberStair} from './architecture.js'
 
 // The street bends around the front gardens. These edges connect the four
 // concrete aprons without changing the traveled width of Benjamin Place.
@@ -19,8 +20,62 @@ function footpath(patch){
   }
 }
 
+// The street is above the back yard. The game has level ground, so keep
+// the garage threshold at grade and expose the foundation under the deck.
+function rearGarden(patch){
+  const center=[3.321,-19.563]
+  for(const [r,h,tint] of [[6.417,-.012,0xb3a58b],[4.834,-.003,0x94846d]]){
+    const edge=i=>[center[0]+r*Math.cos(i*Math.PI/12),center[1]-r*Math.sin(i*Math.PI/12)]
+    for(let i=0;i<24;i+=2)patch([center,edge(i),edge(i+1),edge(i+2)],h,tint,surface.gravel)
+  }
+}
+function raisedDeck(m,b,deck,near){
+  const [x,z,w,d,h,tint]=deck,back=z-d/2
+  timberStair(m,b,x+w/2,-8.544,1,h,3.231,near,1.207,1.148,tint)
+  m.place(b)
+  if(near){
+    rail(m,x,h,back,w,.923,tint,.147)
+    for(const s of [-1,1]){
+      const gap=s>0?1.274:0
+      m.place(shift(b,x+s*w/2,z-gap/2,turn))
+      rail(m,0,h,0,d-gap,.919,tint,.142)
+    }
+    m.place(b)
+    const {round}=sculpture(m,3.321,-19.563)
+    for(let i=0;i<19;i++){
+      const a=(i+.279*Math.cos(i*2.101))*Math.PI*2/19,r=5.683+.375*Math.sin(i*2.652)
+      round(r*Math.sin(a),.042,r*Math.cos(a),.447+.154*Math.cos(i),
+        .144+.064*Math.sin(i*1.79),.386,i%3?0xb9ae94:0x988b73,6,3)
+    }
+    return
+  }
+  m.box(x,h-.197,z,w,.197,d,tint,72,72,true)
+  for(const u of [x-w/2+.097,x,x+w/2-.097]){
+    m.box(u,.002,back+.09,.152,h-.149,.148,tint)
+    m.box(u,.007,back+.09,.271,.221,.271,0xb9b3a7,66)
+    m.box(u,h-.321,z,.102,.126,d-.11,0xb19168)
+  }
+  // The rear wall has light siding above two low basement openings.
+  m.box(1.095,-.043,-7.877,15.584,1.699,.139,0xa8a398,66)
+  for(let j=0;j<6;j++){
+    const l=-6.689+j*2.595,r=l+2.595
+    m.face([r,1.629,-7.925],[l,1.629,-7.925],[l,4.469,-7.925],[r,4.469,-7.925],finish.siding,0xc6bcae)
+  }
+  m.box(1.095,1.586,-7.937,15.579,.104,.069,0xafa398)
+  m.box(1.095,4.318,-7.935,15.718,.205,.343,white,0,0,true)
+  m.box(-3.295,2.683,6.378,5.321,.151,.273,0xe6d9c2,66)
+  m.box(-3.295,3.536,6.423,7.112,.154,.261,white)
+  for(const s of [-1,1]){
+    const u=1.095+s*7.795
+    const base=[[u,.001,-7.909],[u,.001,3.654],[u,.328,3.654],[u,1.623,-7.909]]
+    m.face(...(s>0?base.reverse():base),66,0xa8a398)
+  }
+  // The front bay and garage share the broad porch shadow.
+  m.box(2.362,3.593,4.117,4.607,.571,1.383,0x826051,finish.brick)
+}
+
 const shed=[-7.765,-26.579,3.352,3.79,1.201]
-function yard({deck,apron,runs=[],unit,walkway=false,barn=false,pad,lawn}){
+function yard({deck,apron,raised=false,runs=[],unit,walkway=false,barn=false,pad,lawn}){
   const [x,z,w,d,h,tint]=deck,back=z-d/2
   const fences=runs.slice(1).map(([c,d],i)=>{
     const [a,b]=runs[i]
@@ -32,26 +87,30 @@ function yard({deck,apron,runs=[],unit,walkway=false,barn=false,pad,lawn}){
       // Keep the low flares below the public asphalt at the curb seam.
       patch(apron,-.005,0xbdb6ab,surface.stone)
       if(walkway)footpath(patch)
+      if(raised)rearGarden(patch)
       if(pad)patch(pad,.014,0xbab3a6,surface.stone)
     },
     collide(solid){
       solid(x,z,w,d)
-      solid(x+w/2+.503,back+.688,1.017,1.117)
+      if(raised)solid(x+w/2+.578,-10.143,1.157,4.478)
+      else solid(x+w/2+.503,back+.688,1.017,1.117)
       if(unit)solid(...unit,.812,.81)
       for(const p of fences)solid(...p)
       if(barn)solid(...shed)
     },
     draw(m,b,near){
       m.place(b)
+      if(raised)raisedDeck(m,b,deck,near)
       if(near){
+        if(raised)return
         if(unit)vent(m,unit[0],.012,unit[1],.787,.79,.735)
         for(let i=0;i<=4;i++)m.box(x+w*(i/4-.5),h,back,.091,.867,.089,tint)
         for(const s of [-1,1])m.box(x+s*w/2,h,z+d/2-.06,.091,.867,.089,tint)
         for(let j=0;j<4;j++)m.box(x+w/2+.124+j*.251,.018,back+.688,.253,(4-j)*h/5,1.108,tint,72,72)
         return
       }
-      m.box(x,-.048,z,w,h+.048,d,tint,72,72)
-      for(const y of [.115,.814]){
+      if(!raised)m.box(x,-.048,z,w,h+.048,d,tint,72,72)
+      if(!raised)for(const y of [.115,.814]){
         m.box(x,h+y,back,w+.093,.074,.087,tint)
         m.box(x-w/2,h+y,z,.087,.074,d,tint)
         m.box(x+w/2,h+y,z+.647,.087,.074,d-1.294,tint)
@@ -83,21 +142,22 @@ function yard({deck,apron,runs=[],unit,walkway=false,barn=false,pad,lawn}){
 const porch=home(239,{
   turns:.01626/turn,skin:'brick',wall:'#995e48',sides:['brick','#a67967'],
   roof:'#706360',trim:'#f0e9df',garage:'#746258',door:'#683d31',infill:false,
-  blocks:[[1.095,-2.121,15.57,11.566,3.098,3.064,'side'],
-    [-3.295,2.472,6.81,7.704,3.064,2.317,'gable','brick','#905843','brick','#965c4b'],
-    [6.762,2.538,4.219,3.64,3.093,1.578,'gable','brick','#99604a','brick','#8c5442']],
-  garages:[[-3.295,6.331,5.023,2.424,'lights']],
-  doors:[door(1.373,3.664,.269,'glass',1.084,2.167),door(-2.032,-7.904,.604,'glass',1.662,2.146,2)],
-  porches:[stoop(2.369,3.658,4.502,1.338,.269,2.943,.544,'shed',0)],
-  windows:[sash(3.44,3.671,1.376,1.42,.766),sash(6.749,4.365,1.16,1.568,.801,1,'grid'),
-    sash(-4.942,-7.904,1.223,1.232,1.061,1,'plain',2),sash(1.456,-7.904,1.767,1.389,.938,2,'plain',2),
-    sash(5.877,-7.904,1.056,1.315,.984,1,'blind',2),sash(8.887,-3.245,1.072,1.232,.925,1,'plain',1)],
-  downspouts:[[-6.578,6.333,3],[8.75,4.371,3]],
+  blocks:[[1.095,-2.121,15.57,11.566,4.441,2.982,'side'],
+    [-3.295,2.472,6.81,7.704,3.623,2.741,'gable','brick','#905843','brick','#965c4b'],
+    [6.762,2.538,4.219,3.64,3.91,1.576,'gable','brick','#99604a','brick','#8c5442']],
+  garages:[[-3.295,6.331,5.023,2.545,'lights']],
+  doors:[door(1.373,3.667,.86,'glass',1.084,2.18),door(-3.102,-7.951,1.91,'glass',1.662,2.146,2)],
+  porches:[stoop(2.369,3.658,4.502,1.338,.861,3.823,.895,'shed',0)],
+  windows:[sash(3.44,3.671,1.376,1.494,1.541),sash(6.749,4.365,1.283,1.64,1.414,1,'grid'),
+    sash(-5.209,-7.951,1.291,1.323,2.571,1,'plain',2),sash(1.456,-7.951,1.171,1.411,2.492,1,'plain',2),
+    sash(5.877,-7.951,1.056,1.315,2.514,1,'plain',2),sash(8.896,-3.245,1.072,1.232,1.806,1,'plain',1),
+    ...[1.469,5.874].map(x=>sash(x,-7.959,1.063,.698,.383,1,'plain',2))],
+  downspouts:[[-6.578,6.333,3.588],[8.75,4.371,3.864]],
   drive:[[-3.307,6.302,6.513],[-3.307,7.23,6.57],[-4.422,10.578,7.83],[-4.43,12.67,7.541],[-3.393,16.569,5.492],[-3.328,19.154,5.493]],
   walk:[[-1.14,8.275,1.212],[.678,7.778,1.252],[1.373,6.964,1.299],[1.373,4.89,1.296]],
   shrubs:[[4.718,5.218,.435,.612],[6.308,5.485,.554,.697],[8.468,5.405,.569,.807]],
   trees:[[2.829,11.248,3.52,0,.82],[-9.483,-10.814,4.164,0,.86]],
-  extra:yard({deck:[-3.201,-10.135,5.316,4.55,.604,0xd5b894],walkway:true,
+  extra:yard({deck:[-4.038,-9.752,4.65,3.658,1.913,0xd5b894],raised:true,walkway:true,
     apron:[[-6.102,19.029],[-.542,19.004],[.159,20.704],[-6.698,21.403]],
     runs:[[-14.129,-3.768],[-17.37,-21.466],[18.45,-30.28],[14.42,-9.6],[13.51,-7.449]]})
 })

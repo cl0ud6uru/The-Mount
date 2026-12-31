@@ -6,30 +6,134 @@ import {parcel} from './survey.js'
 import {bay,hall,serviceDoor,windowBay} from './architecture.js'
 
 const silver=0xb3bbc0,grey=0x92938c,green=0x426552,oak=0x705744
-// The cross hall and raised middle section open toward the truck yard.
+function pitch(m,[p,h],[q,k],back,front,paint,trim,repair=-1){
+  const panels=Math.round((front-back)/1.017)
+  for(let i=0;i<panels;i++){
+    const start=front+(back-front)*i/panels,end=front+(back-front)*(i+1)/panels
+    // The optional silver patch only runs partway up a sheet.
+    const repaired=i===repair
+    const t=repaired?.598:1,joinX=p+t*(q-p),joinY=h+t*(k-h)
+    const light=[.845,1,.957,.789,.963,.871,.921][i%7]
+    const dark=1-(1-light)*.31
+    m.face([p,h,start],[joinX,joinY,start],[joinX,joinY,end],[p,h,end],
+      metal,paint,[light,dark,dark,light])
+    if(repaired)m.face([joinX,joinY,start],[q,k,start],[q,k,end],[joinX,joinY,end],metal,0x9a9896)
+  }
+  m.face([p,h-.107,back],[q,k-.107,back],[q,k-.107,front],[p,h-.107,front],0,trim)
+  for(const v of [back,front]){
+    const points=[[p,h-.107,v],[q,k-.107,v],[q,k,v],[p,h,v]]
+    m.face(...(v===back?points.reverse():points),0,trim)
+  }
+}
+
+// One continuous eastern pitch runs above the two closed doors, three
+// open truck positions and small office. On the yard side the roof changes
+// slope abruptly where the enclosed shop gives way to the line of posts.
+const bearings=[.391,7.106,13.821,20.536]
+const shopTrim=0x7d858a,shopWall=0xc7c7c2
+const middle=[[-3.529,3.864],[3.152,6.569],[13.957,3.914]]
+const canopy=[[1.723,3.856],[3.116,6.624],[14.05,3.921]]
+function shopEnd(m,z,profile,l,r,y,paint){
+  for(let j=0;j<2;j++){
+    const [p,h]=profile[j],[q,k]=profile[j+1]
+    const edge=x=>h+(k-h)*(x-p)/(q-p)-.079
+    const a=j?p:l,c=j?r:q,n=Math.ceil((c-a)/3.4)
+    for(let i=0;i<n;i++){
+      const u=a+(c-a)*i/n,v=a+(c-a)*(i+1)/n
+      m.face([u,y,z],[v,y,z],[v,edge(v),z],[u,edge(u),z],metal,paint)
+    }
+  }
+}
 const workshop=parcel(10,{
-  type:'industrial',height:7.58,roofColor:silver,
+  turns:.018/turn,type:'industrial',open:true,height:7.804,roofColor:silver,
+  footprints:[[.946,-22.334,24.75,13.278],[5.246,-7.806,17.028,15.882],[7.889,13.816,11.855,27.379]],
   plan({area}){
     area(-16.1,6.4,34.92,39,0,0xb9afa1,surface.gravel)
     area(-8.1,31.96,41.7,8.42,0,0xbcb3a3,surface.gravel)
+    area(-12.106,-22.361,25.92,12.971,0,0xada79c,surface.stone,.003)
+    area(6.648,10.415,14.152,20.772,0,0x9b978e,surface.stone,.007)
+  },
+  collide(solid,post){
+    solid(6.397,-22.334,13.857,13.278)
+    for(const z of [-28.846,-15.845])solid(-5.958,z,10.96,.224)
+    solid(5.246,-7.806,17.028,15.882)
+    solid(13.681,10.344,.241,20.683)
+    solid(7.889,23.986,11.855,7.039)
+    for(const z of bearings)post(2.05,z,.192)
   },
   draw(m,b,near){
-    if(near)return
-    hall(m,b,0,-21.54,25.51,13.32,5.31,1.57,{wall:0xc9c8be,roof:silver,shape:'side'})
-    hall(m,b,4.11,-7.19,17.2,15.44,5.47,2.12,{wall:0xd7d5ca,roof:0x9dabb4})
-    hall(m,b,7.21,14.37,10.95,27.62,5.04,1.32,{wall:0xc6c9cc,roof:silver})
-    windowBay(m,9.671,28.18,1.361,1.04,.731,2)
-    windowBay(m,6.491,28.18,1.38,1.04,.731,2)
+    m.place(b)
+    if(near){
+      for(const z of bearings){
+        m.box(2.05,.016,z,.361,.314,.363,0x989283,concrete)
+        m.box(2.05,3.571,z,.361,.216,.386,shopTrim)
+      }
+      for(const [x,z,h] of [[11.336,24.912,4.612],[10.879,-10.866,4.671]]){
+        m.box(x,h-.261,z,.244,.861,.243,shopTrim)
+        m.box(x,h+.59,z,.331,.127,.331,white)
+      }
+      return
+    }
+    // The transverse shed has an open gable end above a concrete apron.
+    const span=[[-29.216,5.603],[-22.378,7.761],[-15.445,5.512]]
     m.place(shift(b,0,0,-turn))
-    // Three open truck positions, followed by a small enclosed office.
-    for(const x of [4.02,10.93,17.84])bay(m,x,-1.735,6.64,4.61,null)
-    for(const x of [22.98,25.14])windowBay(m,x,-1.735,1.36,1.044,1.12,2)
-    serviceDoor(m,27.056,-1.735)
-    for(const x of [-11.85,-4.19])bay(m,x,4.49,5.07,4.23,white)
-    serviceDoor(m,-.46,4.49)
-    bay(m,-21.56,12.755,12.39,4.92,null)
+    for(let j=0;j<2;j++)pitch(m,span[j],span[j+1],-13.592,11.641,silver,shopTrim)
+    m.box(-22.378,7.691,-.976,.168,.113,25.292,shopTrim)
+    m.box(-22.334,-.024,-6.397,13.278,5.519,13.857,0xbdbfba,metal)
+    shopEnd(m,.542,span,-28.962,-15.744,-.034,0xa0a098)
+    shopEnd(m,11.442,span,-28.963,-15.733,5.354,shopWall)
+    m.box(-22.334,5.265,11.388,13.414,.187,.204,shopTrim)
+    for(const x of [-28.846,-15.845]){
+      m.box(x,-.028,5.958,.224,5.558,10.96,shopWall,metal)
+      m.box(x,5.379,5.953,.281,.289,11.153,shopTrim)
+    }
+    for(const z of [1.004,6.162,11.222]){
+      m.box(-22.334,5.155,z,13.096,.196,.142,shopTrim)
+      m.box(-22.378,5.344,z,.106,2.323,.121,shopTrim)
+    }
+    m.place(shift(b,0,0,turn))
+    const facingBack=profile=>profile.map(([u,v])=>[-u,v]).reverse()
+    shopEnd(m,13.335,facingBack(span),15.698,28.967,-.028,shopWall)
+    shopEnd(m,-11.413,facingBack(span),15.734,28.962,5.348,0x9e9f98)
+    m.place(shift(b,0,0,Math.PI))
+    shopEnd(m,-20.459,facingBack(canopy),-13.814,-1.958,-.025,0xaeaea8)
+    m.place(b)
+    for(const [points,back,front,color] of [[middle,-15.712,.243,0x939aa3],[canopy,.21,27.731,silver]]){
+      for(let j=0;j<2;j++)pitch(m,points[j],points[j+1],back,front,color,shopTrim)
+      const [x,y]=points[1]
+      m.box(x,y-.039,(back+front)/2,.143,.079,front-back+.024,shopTrim)
+      for(const [u,v] of [points[0],points[2]])m.box(u,v-.186,(back+front)/2,.127,.198,front-back,shopTrim)
+    }
+    // Only the ridge continues over the cross shed. Extending the low
+    // edge of the pitch would put a strip of roofing inside the open bay.
+    const apex=[3.152,6.569,-18.791],base=[3.152,6.569,-15.712]
+    m.face([.723,5.586,-15.712],base,apex,null,metal,0x939aa3)
+    m.face(base,[7.153,5.586,-15.712],apex,null,metal,0x939aa3)
+    m.box(3.152,6.524,-17.248,.141,.083,3.068,shopTrim)
+    m.box(5.246,-.041,-7.806,17.028,3.871,15.882,0xd0ccc1,metal)
+    shopEnd(m,.142,middle,-3.266,13.761,-.026,0xccc9bd)
+    m.box(13.681,-.035,10.344,.241,3.932,20.683,0xb5b5ac,metal)
+    m.box(7.889,-.031,23.986,11.855,3.926,7.039,shopWall,metal)
+    shopEnd(m,27.513,canopy,1.958,13.814,-.025,shopWall)
+    for(const z of bearings){
+      m.box(2.05,-.016,z,.245,4.338,.241,shopTrim)
+      m.box(7.895,3.808,z,11.798,.147,.124,0x807d75)
+    }
+    m.box(13.722,3.795,13.726,.175,.163,27.571,shopTrim)
+    m.box(13.729,3.736,-7.795,.216,.209,15.958,shopTrim)
+    m.box(-3.271,3.712,-7.798,.237,.189,15.924,shopTrim)
+    m.box(1.955,3.741,10.459,.163,.568,20.39,shopWall,metal)
+    m.box(1.96,3.844,23.999,.133,.414,7.03,shopWall,metal)
+    windowBay(m,9.671,27.524,1.361,1.04,.731,2)
+    windowBay(m,6.491,27.524,1.38,1.04,.731,2)
+    m.place(shift(b,0,0,-turn))
+    for(const x of [22.037,24.297])windowBay(m,x,-1.949,1.36,1.044,1.12,2)
+    serviceDoor(m,26.443,-1.949)
+    for(const x of [-11.85,-4.393])bay(m,x,3.275,5.07,3.477,white)
+    serviceDoor(m,-.836,3.275)
   }
 })
+
 // The portable office has two elevated doors. The larger landing and
 // short flight of steps are visible from the shared truck yard.
 const trailer=[-2.94,-2.03,13.76,3.387,.158]
@@ -213,23 +317,7 @@ function ranchBarn(id,rotation,back,front,profile,colors){
             const points=[[s,-.048,v],[t,-.048,v],[t,edge(t),v],[s,edge(s),v]]
             m.face(...(v===a?points.reverse():points),metal,wall)
           }
-          const panels=Math.round((front-back)/1.017)
-          for(let i=0;i<panels;i++){
-            const start=front+(back-front)*i/panels,end=front+(back-front)*(i+1)/panels
-            // One partial silver repair reaches up the older brown roof.
-            const repaired=west&&j===1&&i===5
-            const t=repaired?.598:1,joinX=p+t*(q-p),joinY=h+t*(k-h)
-            const light=[.845,1,.957,.789,.963,.871,.921][i%7]
-            const dark=1-(1-light)*.31
-            m.face([p,h,start],[joinX,joinY,start],[joinX,joinY,end],[p,h,end],
-              metal,colors[j],[light,dark,dark,light])
-            if(repaired)m.face([joinX,joinY,start],[q,k,start],[q,k,end],[joinX,joinY,end],metal,0x9a9896)
-          }
-          m.face([p,h-.107,back],[q,k-.107,back],[q,k-.107,front],[p,h-.107,front],0,trim)
-          for(const v of [back,front]){
-            const points=[[p,h-.107,v],[q,k-.107,v],[q,k,v],[p,h,v]]
-            m.face(...(v===back?points.reverse():points),0,trim)
-          }
+          pitch(m,profile[j],profile[j+1],back,front,colors[j],trim,west&&j===1?5:-1)
         }
         m.box(ridge,high-.074,z,.19,.119,front-back+.043,0x685c51)
         for(const [s,v,y] of [[-1,l,left],[1,west?r:join,west?right:knee]]){

@@ -16,50 +16,56 @@ const laneGarage=garage(154,{
 
 const brick=0x9e6147
 const bungalow=home(155,{
-  // The original rectangle is skewed six degrees relative to the two drives.
-  turns:-.109/turn,outline:[0,0,9.34,17.31],skin:'brick',blend:true,metal:true,
+  // Keep the survey anchor for routing. The metal ridge runs on the
+  // garage alignment, 1.3 m to the right of the old rectangle's center.
+  turns:-.118/turn,outline:[1.291,.542,9.452,17.601],skin:'brick',blend:true,metal:true,
   wall:'#9d5e48',roof:'#994f45',trim:'#eee4d2',door:'#ece5d5',infill:false,
-  blocks:[[0,-.257,8.946,12.605,3.684,3.915,'gable'],[0,-7.19,8.99,2.75,3.374,1.134,'hip']],
-  windows:[sash(0,6.047,1.761,1.606,4.826,2,'grid'),
-    sash(-2.75,6.047,.982,1.743,1.478),sash(.897,6.047,1.029,1.752,1.477),
-    sash(3.439,6.047,1.065,1.751,1.478),
-    ...[-1,1].flatMap(s=>[-4.782,-1.02,2.893].map((z,i)=>
-      sash(s*4.475,z,i===1?1.539:.936,1.432,1.736,i===1?2:1,'grid',s)))],
-  doors:[door(-.549,6.047,.961,'storm',1.075,2.247)],
-  porches:[stoop(0,6.047,9.274,2.538,.963,3.445,1.221,'hip',0)],
-  dormers:[...[-1,1].flatMap(s=>[-3.911,2.121].map(z=>
-    [s*3.432,z,2.102,2.669,4.639,1.535,.867,'grid',1,s]))],
-  chimneys:[[-3.721,4.068,.598,.982,7.142]],
-  shrubs:[[-2.199,9.045,.789,1.041],[1.685,9.079,.846,.92]],
-  walk:[[-.459,9.76,1.473],[-.356,11.06,1.48],[-.328,14.71,1.448]],
+  blocks:[[1.294,.537,9.264,11.984,3.119,3.992,'gable'],[1.286,-6.746,9.197,2.855,2.924,.984,'hip']],
+  windows:[sash(1.294,6.535,1.714,1.55,4.454,2,'grid'),sash(1.294,-5.463,1.026,1.39,4.513,1,'grid',2),
+    sash(-1.456,6.535,.982,1.569,1.329),sash(2.191,6.535,1.029,1.573,1.329),
+    sash(4.733,6.535,1.065,1.583,1.329),
+    ...[-1,1].flatMap(s=>[-4.012,-.351,3.112].map((z,i)=>
+      sash(1.294+s*4.638,z,i===1?1.539:.936,1.439,1.284,i===1?2:1,'grid',s))),
+    ...[-1.117,3.913].map(x=>sash(x,-8.182,2.623,1.296,1.174,3,'plain',2))],
+  doors:[door(.745,6.536,.856,'storm',1.075,2.143),door(1.518,-8.182,.477,'glass',1.003,2.074,2)],
+  porches:[stoop(1.294,6.533,9.274,2.657,.858,2.93,.965,'hip',0),
+    stoop(1.518,-8.182,1.199,.688,.477,0,0,'none',0,'open',2)],
+  // The chimney crowds the front dormer on the drive side.
+  dormers:[...[-1,1].flatMap(s=>[-2.687,s<0?2.468:3.269].map(z=>
+    [1.294+s*3.731,z,1.965,2.929,4.413,1.433,.744,'grid',1,s]))],
+  chimneys:[[-2.72,3.864,.706,1.164,7.514]],
+  shrubs:[[-.905,9.687,.789,1.041],[2.979,9.691,.846,.92]],
+  walk:[[.745,10.318,1.473],[.741,11.521,1.48],[.668,14.71,1.448]],
   extra:{
-    plan({walk}){walk(-3.682,10.576,5.839,1.028)},
+    plan({walk}){walk(-2.858,11.231,7.419,1.028)},
     collide(solid){
-      for(const s of [-1,1])solid(s*2.846-.266,8.43,3.32,.395)
+      solid(-1.728,9.029,3.422,.508)
+      solid(3.892,9.029,4.259,.508)
     },
     draw(m,b,near){
       m.place(b)
+      const posts=[-3.075,5.663,-.338,1.926]
       if(near){
-        for(const x of [-4.369,4.369,-1.632,.632]){
-          m.box(x,1.702,8.422,.635,.107,.657,0xe4d4b9,concrete)
-          m.box(x,3.065,8.422,.655,.151,.665,white)
+        for(const x of posts){
+          m.box(x,1.571,9.022,.635,.107,.657,0xe4d4b9,concrete)
+          m.box(x,2.613,9.022,.655,.151,.665,white)
         }
         for(const s of [-1,1])for(let i=0;i<3;i++){
-          m.box(-.56+s*1.016,.041,8.935+i*.494,.334,1.23-.293*i,.51,brick,finish.pier)
-          m.box(-.56+s*1.016,1.261-i*.293,8.935+i*.494,.383,.084,.524,0xceba9f)
+          m.box(.745+s*1.016,.041,9.529+i*.475,.334,1.119-.291*i,.487,brick,finish.pier)
+          m.box(.745+s*1.016,1.149-i*.291,9.529+i*.475,.383,.084,.497,0xceba9f)
         }
         return
       }
-      m.box(0,-.037,-.213,8.977,.761,12.734,0xe6d9c2,concrete)
-      m.box(0,-.051,7.306,9.307,.828,2.61,0xe9dcc7,concrete)
-      for(const [x,w] of [[-3.005,3.145],[2.496,4.078]]){
-        m.box(x,.709,8.399,w,.92,.368,brick,finish.brick)
-        m.box(x,1.615,8.399,w+.04,.085,.472,0xd9c9ad,concrete)
+      m.box(1.294,-.037,.522,9.305,.708,12.101,0xe6d9c2,concrete)
+      m.box(1.294,-.051,7.852,9.307,.743,2.714,0xe9dcc7,concrete)
+      for(const [x,w] of [[-1.711,3.145],[3.79,4.078]]){
+        m.box(x,.676,8.999,w,.795,.368,brick,finish.brick)
+        m.box(x,1.463,8.999,w+.04,.085,.472,0xd9c9ad,concrete)
       }
-      for(const x of [-4.369,4.369,-1.632,.632]){
-        const big=Math.abs(x)>4
-        m.box(x,.718,8.422,.558,big?2.532:1.039,.583,brick,finish.pier)
-        if(!big)m.box(x,1.733,8.422,.199,1.563,.204,white)
+      for(const x of posts){
+        const big=Math.abs(x-1.294)>4
+        m.box(x,.703,9.022,.558,big?2.057:.941,.583,brick,finish.pier)
+        if(!big)m.box(x,1.621,9.022,.199,1.046,.204,white)
       }
     }
   }
