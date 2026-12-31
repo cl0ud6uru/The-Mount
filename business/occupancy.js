@@ -10,6 +10,11 @@ export function clubhouseApproach(x,z){
   return x===1823.4&&z===10||x===1822.9&&z===7.1
 }
 
+// Opposing rows on the shared drive behind the Flatlick apartments.
+export function flatlickStall(x,z,angle){
+  return (angle===-.44921||angle===-.44269)&&x>=-396&&x<=-311&&z>=-230&&z<=-188
+}
+
 // Duplicate rows over the same pavement, or stalls inside surveyed
 // walls, fences or driveways. Keep the seeded draw for each old stall.
 const oldStalls=new Set([

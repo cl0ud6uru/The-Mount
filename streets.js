@@ -6,7 +6,7 @@ import {villageStreets} from './villageStreets.js'
 import {paintTurnarounds} from './business/oaks/islands.js'
 import {oaksStreets} from './business/oaks/streets.js'
 import {oaksLots} from './business/oaks/index.js'
-import {washApproach,clubhouseApproach,replacedRow} from './business/occupancy.js'
+import {washApproach,clubhouseApproach,replacedRow,flatlickStall} from './business/occupancy.js'
 import * as T from 'three'
 import {mainStreet,approach,downtownRoad,millRoad} from './bardstown.js'
 import paths from './data/paths.json' with {type:'json'}
@@ -274,10 +274,13 @@ export function addRoads(scene,roads,parking,camera){
     if(isCourtStall(x,z,theta))continue // Yellow stripes in sissyPaving
     if(washApproach(x,z,theta)||clubhouseApproach(x,z)||replacedRow(x,z,theta))continue
     tile(x,z)
+    // At the west end of the Flatlick court the service lane at -.008
+    // overlaps the stall ends by up to 25 cm. Keep the full lines visible.
+    const paintHeight=flatlickStall(x,z,theta)?-.002:-.015
     const s=Math.sin(theta),c=Math.cos(theta),p=(a,b)=>[x+c*a+s*b,z-s*a+c*b]
     for(const sign of [-1,1]){
       const a=sign*(width*.5-.05),b=sign*(width*.5+.05)
-      quad(p(a,-2.55),p(b,-2.55),p(b,2.55),p(a,2.55),-.015,gold?0xe7c266:white,surface.paint)
+      quad(p(a,-2.55),p(b,-2.55),p(b,2.55),p(a,2.55),paintHeight,gold?0xe7c266:white,surface.paint)
     }
   }
   for(const ring of water){

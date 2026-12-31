@@ -127,6 +127,8 @@ The service drive at 480 goes around the brick office to a timber staircase. At 
 
 Turn off onto **Meadowview Drive** to find the burgundy roof and the two-story garage. On **Stout Street**, narrow drives lead past the brick houses to detached garages. On **1st Street**, one of the brick ranches has a basketball goal beside the driveway.
 
+On **Todd Drive**, look for the long ramp with black handrails and the red garage with open bays on both sides. On **Georgia Avenue**, a brown gable breaks up the row of low brick houses. The lane off **Flatlick Road** leads past the apartment buildings with outdoor stairs.
+
 The [North Bardstown reference notes](tools/downtown-sources.md#bypass-to-ky-44) describe the survey coverage, dates and estimated details.
 
 ## Mount Washington Center

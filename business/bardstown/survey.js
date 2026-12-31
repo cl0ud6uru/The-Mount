@@ -207,6 +207,20 @@ const frames={
   257:[-471.49,-1887.69,1.61675,8.49,8.5], // Weathered twin-height equipment shelter off Clarks Drive
   258:[-310.54,-163.98,-.48444,24.77,11.72], // West apartment block on the same drive
   259:[-813.97,-1676.9,-2.23779,9.77,13.14], // Pale hipped house facing Federick Court off Meadows Drive
+  260:[-628.32,-1110.5,-2.52591,22.18,13.89], // East Lakeview Drive, chimney and rear deck with two skylights
+  261:[-662.72,-1085.91,-2.49138,22.08,11.13], // East Lakeview Drive, projecting porch and lower garage ridge
+  262:[-443.13,-459.91,-1.27344,14.15,9.35], // Georgia Avenue hip and broad gravel apron
+  263:[-435.75,-441.87,-1.14206,14.13,8.9], // Brown cross gable with landscaped frontage
+  264:[-427.04,-424.39,-1.18093,13.92,9.27], // Georgia Avenue hip with a side entry and white canopy
+  265:[-445.22,-598.71,.47733,20.3,11.25], // Todd Drive, white garage gable and raised rear deck
+  266:[-465.59,-582.41,.53629,14.58,12.36], // Todd Drive, long ramp and covered rear terrace
+  267:[-445.58,-542.96,-2.65938,15.43,9.48], // Todd Drive, steep brick gables and rear dormer
+  268:[-457.1,-1873.04,.86035,13.15,7.67], // Shaded side-gable at the Clarks Drive shelter fork
+  269:[-835.27,-1870.1,-2.11938,13.26,10.65], // Benjamin Place cross gable and partly covered rear deck
+  270:[-348.56,-181.96,-.43333,33.23,11.54], // Long apartment court on the shared Flatlick lane
+  271:[-489.56,-572.18,.82352,10.33,16.74], // Todd Drive, red garage with open side bays
+  272:[-436.63,-526.19,-2.67534,10.32,8.17], // Todd Drive, steep garage behind the dormer house
+  273:[-384.76,-198.79,-.44897,33.85,11.9], // West apartment court at the end of the row
 }
 
 export function size(id,turns=0){
