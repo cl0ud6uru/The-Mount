@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {sculpture} from './sissyPatio.js';
 import {addWestStreetColliders} from './westStreet.js';
 import {courses} from './business/kit.js';
+import {officeCenter} from './northBlock.js';
 
 const white=0xf6f2e7, iron=0x202126, slate=0x44464d, glass=64, darkGlass=71;
 const steel=2, wall=62, siding=63, plants=78, flowers=79, vent=5, fan=6;
@@ -645,7 +646,7 @@ export function addDowntownSigns(scene,buildings,compact=false) {
     c.fillText('GARAGE DOOR CO.',170,1557,302);
     c.fillRect(20,1581,300,3);
     c.font='bold 20px Arial';c.fillText('SALES, SERVICE & INSTALLATION',170,1614,300);
-    label(shift(office,-2.09,7.19),1.81,1.37,.7,8,1488,324,160);
+    label(shift(officeCenter,-2.09,7.19),1.81,1.37,.7,8,1488,324,160);
   }
   const shop=buildings.find(b=>b.x===-160.75&&b.z===-186.87);
   if(shop) {

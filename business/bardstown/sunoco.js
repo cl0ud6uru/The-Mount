@@ -6,32 +6,46 @@ import {finish} from '../village/finishes.js'
 import {parcel} from './survey.js'
 import {home,door,sash,stoop,hall,bay,serviceDoor} from './architecture.js'
 
+const rearRoom=[-1.217,-6.764,8.63,3.031]
 const yellow=home(135,{
-  wall:'#f3dba6',roof:'#5e605f',door:'#655a4a',trim:'#f4efe0',infill:false,
-  blocks:[[0,-1.561,9.293,12.821,3.084,3.061,'gable']],
-  doors:[door(-.067,4.853,.427,'glass sidelights',1.544)],
-  windows:[sash(0,4.85,.931,1.516,3.633,1,'grid'),sash(-2.567,4.85,1.646,1.678,.889,2),
-    sash(2.512,4.85,1.662,1.712,.859,2),sash(-4.648,-6.53,1.172,1.514,.928,1,'plain',-1),
-    sash(-4.648,-3.577,.987,1.472,.912,1,'plain',-1),sash(-4.648,2.674,1.056,1.623,.963,1,'plain',-1),
-    sash(4.648,-2.608,1.465,1.438,.92,2,'plain',1)],
-  porches:[stoop(.012,4.853,9.361,3.163,.426,2.783,1.051,'hip',4,'brick')],
-  drive:[[-8.657,-11.875,6.532],[-8.471,-1.276,7.216],[-9.116,10.861,8.612],[-10.96,19.736,9.417]],
-  paving:'asphalt',walk:[[0,7.985],[.021,9.577],[-6.689,9.606]],
-  shrubs:[[-4.167,8.259,.984,1.241],[-2.722,8.733,.981,1.401],[2.248,8.61,1.373,1.63],[3.976,8.261,1.074,1.421],
-    [-5.026,4.832,.58,.771],[-4.999,.887,.605,.621],[-5.003,-6.886,.539,.653]],
+  turns:.046/turn,wall:'#f1dcac',roof:'#606265',door:'#655a4a',trim:'#f4efe0',infill:false,
+  blocks:[[-1.231,-.197,8.779,10.091,2.819,3.27,'gable']],
+  doors:[door(-1.297,4.853,.427,'glass sidelights',1.544)],
+  windows:[sash(-1.23,4.85,.931,1.516,3.633,1,'grid'),sash(-3.757,4.85,1.646,1.678,.889,2),
+    sash(1.132,4.85,1.662,1.712,.859,2),sash(-5.538,-6.53,1.172,1.514,.928,1,'plain',-1),
+    sash(-5.627,-3.577,.987,1.472,.912,1,'plain',-1),sash(-5.627,2.674,1.056,1.623,.963,1,'plain',-1),
+    sash(3.165,-2.608,1.465,1.438,.92,2,'plain',1)],
+  porches:[stoop(-1.218,4.853,8.832,2.908,.426,2.724,.772,'hip',4,'brick')],
+  drive:[[-9.494,-11.875,6.334],[-9.186,-1.276,6.988],[-9.598,10.861,8.372],[-11.372,19.736,9.417]],
+  paving:'asphalt',walk:[[-1.23,7.745],[-1.21,9.533],[-7.029,9.567]],
+  shrubs:[[-5.065,8.051,.984,1.241],[-3.907,8.363,.981,1.401],[1.018,8.274,1.373,1.63],[2.657,8.039,1.074,1.421],
+    [-6.013,4.832,.58,.771],[-6.047,.887,.605,.621],[-5.944,-6.886,.539,.653]],
   trees:[[-2.206,15.529,7.632,0],[5.633,8.745,7.226,0]],
   extra:{
-    collide(solid){solid(.146,-9.071,3.878,2.247)},
+    footprints:[rearRoom],
+    collide(solid){solid(...rearRoom);solid(-1.324,-9.754,5.024,2.946)},
     draw(m,b,near){
       m.place(b)
       if(!near){
-        m.box(.585,4.568,-2.846,.779,2.321,.741,0x8e6351,finish.pier)
-        m.box(.585,6.801,-2.846,.926,.168,.883,0x594742)
-        m.box(.153,.039,-9.064,3.878,.518,2.247,0xc8965d,72,72)
-        rail(m,.141,.547,-10.123,3.88,.907,0xbb9567)
-        for(const x of [-2.977,3.023])m.box(x,.147,7.861,2.916,1.022,.187,0xb3795e,finish.brick)
+        // The back windows sit under a low shed roof beyond the gable.
+        m.box(-1.217,-.03,-6.764,8.63,2.982,3.039,0xf1dcac,finish.siding)
+        shedRoof(m,-5.696,3.26,-5.188,-8.492,3.601,3.016,finish.shingle,0x636569,white)
+        for(const x of [-5.532,3.098]){
+          const points=[[x,2.952,-5.243],[x,2.952,-8.286],[x,2.982,-8.286],[x,3.535,-5.243]]
+          m.face(...(x<0?points.reverse():points),finish.siding,0xf1dcac)
+        }
+        panel(m,-1.217,2.938,-5.244,8.63,.574,finish.siding,0xf1dcac)
+        m.box(-1.217,2.947,-8.289,8.676,.051,.071,white)
+        m.box(-.528,4.568,-.846,.759,2.212,.701,0x8e6351,finish.pier)
+        m.box(-.528,6.774,-.846,.906,.13,.843,0x594742)
+        m.box(-1.324,.039,-9.754,5.024,.518,2.946,0xc8965d,72,72)
+        rail(m,-1.31,.547,-11.165,4.974,.907,0xbb9567)
+        m.place(shift(b,-1.329,-8.289,Math.PI))
+        serviceDoor(m,0,0,white,true,.562,2.154)
+        m.place(b)
+        for(const x of [-4.065,1.613])m.box(x,.147,7.606,2.674,1.022,.187,0xb3795e,finish.brick)
       }else{
-        m.place(shift(b,-4.65,-.695,-turn))
+        m.place(shift(b,-5.629,-.695,-turn))
         const {rod}=sculpture(m,0,0)
         rod([0,2.034,0],[0,2.034,.092],.396,.396,white,12)
         rod([0,2.034,.089],[0,2.034,.109],.335,.335,iron,12)
@@ -41,45 +55,95 @@ const yellow=home(135,{
   }
 })
 
-// White portable shelter, cream garage, rusty lean-to and a brown roof
-// behind it. The fence separates this drive from the forecourt to its left.
+// The brown roof has a steeper pitch toward the pumps. The back door
+// opens onto a raised timber landing with a stair down the lawn side.
+const garageBox=[-3.153,4.125,7.164,9.013]
+const rearBox=[-2.163,-4.605,8.69,8.446]
+const leanTo=[2.852,4.155,4.846,9.735]
+function garageRear(m,b,near){
+  const timber=0x845e49
+  if(!near){
+    const wall=0xe2dbce,roof=0x785e50
+    m.box(-2.163,-.034,-4.605,8.69,4.475,8.446,wall,finish.siding)
+    for(const z of [-.369,-8.841]){
+      const fill=(x,h,u,y)=>{
+        const pts=[[x,4.406,z],[u,4.406,z],[u,y,z],[x,h,z]]
+        m.face(...(z< -1?pts.reverse():pts),finish.siding,wall)
+      }
+      fill(-6.508,4.567,-3.139,6.293)
+      fill(-3.139,6.293,2.182,4.741)
+    }
+    m.box(2.171,4.37,-4.605,.079,.345,8.462,wall)
+    m.box(-6.497,4.326,-4.605,.08,.15,8.462,wall)
+    m.place(shift(b,0,0,-turn))
+    shedRoof(m,-9.024,-.209,6.701,3.139,4.533,6.37,finish.shingle,roof,white)
+    m.place(shift(b,0,0,turn))
+    shedRoof(m,.209,9.024,2.401,-3.139,4.762,6.37,finish.shingle,roof,white)
+    m.place(b)
+    m.box(-3.139,6.315,-4.619,.151,.094,8.893,roof)
+    m.place(shift(b,0,-8.838,Math.PI))
+    serviceDoor(m,1.43,0,white,true,2.947,2.106)
+    panes(m,4.788,3.255,.018,1.271,1.142,2,white)
+    m.box(.669,2.75,1.64,5.085,.186,3.311,timber,72,72,true)
+    for(const x of [-1.775,.669,3.112])m.box(x,-.035,3.169,.148,2.826,.142,timber)
+  }else{
+    m.place(shift(b,0,-8.838,Math.PI))
+    rail(m,.669,2.936,3.19,5.072,1.018,timber)
+    m.place(shift(b,-3.102,-10.463,-turn))
+    rail(m,0,2.936,0,3.209,1.018,timber)
+    m.place(b)
+    for(let k=0;k<16;k++){
+      const x=2.001+k*.238,y=2.936*(1-k/16)
+      m.box(x,y-.184,-9.684,.242,.184,1.054,timber,72,72)
+      if(k%3===0)m.box(x,.001,-10.172,.091,y+.924,.093,timber)
+    }
+    const {rod}=sculpture(m,0,0)
+    rod([1.931,3.899,-10.172],[5.674,1.035,-10.172],.055,.055,timber)
+  }
+}
+
 const cluster=parcel(136,{
-  type:'garage',open:true,height:5.31,roofColor:0xa99986,
+  turns:-.045/turn,type:'garage',open:true,height:6.409,roofColor:0x979591,
+  footprints:[garageBox,rearBox,leanTo],
   plan({area,park}){
-    area(-3.443,15.028,8.348,13.045,.048,0x948f86)
-    park(-2.878,12.679,Math.PI-.032)
+    area(-4.446,15.048,8.191,13.045,.024,0x948f86)
+    park(-5.046,12.986,Math.PI-.018)
   },
   collide(solid,post){
-    solid(-1.671,4.23,8.69,9.057)
-    solid(-1.503,-4.484,8.928,8.548)
-    solid(4.345,3.407,3.449,8.783)
-    for(const s of [-1,1])for(const z of [9.635,12.765,15.895])post(-4.232+s*2.714,z,.058)
-    solid(-6.483,-.684,.113,19.136)
+    for(const block of [garageBox,rearBox,leanTo])solid(...block)
+    solid(-.669,-10.478,5.085,3.311)
+    solid(3.778,-9.684,3.817,1.054)
+    for(const s of [-1,1])for(const z of [10.052,13.185,16.318])post(-5.041+s*2.714,z,.058)
+    solid(-8.401,-.684,.113,19.136)
   },
   draw(m,b,near){
     m.place(b)
+    garageRear(m,b,near)
+    m.place(b)
     if(!near){
-      hall(m,b,-1.671,4.23,8.69,9.057,2.856,2.239,{wall:0xe8d3a3,skin:finish.siding,trim:white,roof:0x979591})
-      bay(m,-3.776,8.761,3.459,2.38,white,4)
-      bay(m,.139,8.761,3.127,2.349,0x8a7860)
-      hall(m,b,-1.503,-4.484,8.928,8.548,2.948,1.625,
-        {wall:0xe2dbce,skin:finish.siding,roof:0x785e50,cover:finish.shingle,shape:'side'})
-      m.box(4.345,.01,3.407,3.449,2.241,8.783,0x806352,metal)
-      m.place(shift(b,4.345,3.407,turn))
-      shedRoof(m,-4.568,4.568,1.939,-1.895,2.202,2.968,metal,0x954d3c,0x663d31)
-      m.place(shift(b,-4.232,12.766,turn))
+      hall(m,b,...garageBox,2.529,2.47,{wall:0xe8d3a3,skin:finish.siding,trim:white,roof:0x979591})
+      bay(m,-4.927,8.686,3.079,2.333,white,4)
+      bay(m,-1.393,8.686,2.993,2.292,0x8a7860)
+      // Ribbed low wing alongside the silver garage roof.
+      m.box(2.852,.01,4.155,4.846,1.982,9.735,0x806352,metal)
+      for(const z of [-.723,9.034]){
+        const pts=[[.428,1.974,z],[5.279,1.974,z],[5.279,2.003,z],[.428,2.53,z]]
+        m.face(...(z<0?pts.reverse():pts),metal,0x806352)
+      }
+      m.place(shift(b,0,0,turn))
+      shedRoof(m,-9.204,.918,5.461,.378,2.069,2.618,metal,0x954d3c,0x663d31)
+      m.place(b)
+      m.box(.098,2.404,6.167,.221,1.295,.232,steel)
+      m.box(.098,3.672,6.167,.34,.092,.338,iron)
+      // The freestanding white cover is open on all four sides.
       for(const s of [-1,1]){
-        m.place(shift(b,-4.232,12.766,s*turn))
-        shedRoof(m,-3.293,3.293,2.92,0,2.131,2.885,0,0xe8e7e2,white)
+        m.place(shift(b,-5.041,13.185,s*turn))
+        shedRoof(m,-3.293,3.293,2.92,0,2.131,3.014,0,0xe8e7e2,white)
         for(const x of [-3.133,0,3.133])m.box(x,.008,2.714,.069,2.189,.069,steel)
         m.box(0,2.067,2.746,6.589,.123,.129,white)
       }
       m.place(b)
-      for(let i=0;i<34;i++)m.box(-6.483,.005,8.608-i*.562,.112,1.829,.551,i%3?0x958775:0x897a68,72)
-    }else{
-      m.place(shift(b,-1.503,-8.762,Math.PI))
-      serviceDoor(m,.911,0,white,true)
-      m.box(.814,0,.769,2.584,.361,1.552,0x866952,72,72)
+      for(let i=0;i<34;i++)m.box(-8.401,.005,8.608-i*.562,.112,1.829,.551,i%3?0x958775:0x897a68,72)
     }
   }
 })

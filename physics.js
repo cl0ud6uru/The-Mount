@@ -31,7 +31,7 @@ export function worldIndex(roads,buildings,trees){
     store(colliders,x-r-2,z-r-2,x+r+2,z+r+2,{x,z,r})
   }
   for(const b of buildings){
-    if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle)||
+    if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle,polygon)||
        addSissyColliders(b,polygon)||addPizzeriaColliders(b,polygon))continue
     if(isPeoplesBank(b))bankColliders(b,circle,polygon)
     else if(isFirstBaptist(b))churchColliders(b,circle,polygon)

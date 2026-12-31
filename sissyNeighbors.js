@@ -55,7 +55,7 @@ const garage={x:-183.69,z:-293,angle:.35426};
 const autoPole=shift(garage,-13.88,3.62);
 const road={x:-234.96,z:-312.83,angle:-1.214};
 const churchSign=shift(road,51.5,-9.7,-half);
-const laundrySign=shift(laundry,35.62,30.32);
+const laundrySign=shift(laundry,33.995,32.13,-.052);
 const studio={x:-219.03,z:-349.31,angle:-2.66375+half};
 const studioSign=shift(studio,-6.44,17.2,-.52);
 const yogaFlag=shift(road,-18.35,-9,-.84);
@@ -180,10 +180,13 @@ export function sissyNeighborPaving(tile,quad){
   for(let i=0;i<5;i++)line(road,40.26+2.897*i,-10.47,40.26+2.897*i,-15.54);
   pave(studio,[[-6.56,10.66],[8.39,8.39],[7.66,25.43],[-6.56,23.09]],0x968a80);
   pave(studio,[[6.97,-14],[9.18,-14],[9.92,8.5],[6.97,9.25]],0x92847a,-.01);
-  pave(laundry,[[-16.06,19.88],[24.5,19.88],[24.5,31.95],[-16.06,31.95]],0x85817b);
-  pave(laundry,[[20,-1.47],[37,-1.47],[40,31.95],[24.51,31.95]],0x85817b,-.01);
-  line(laundry,24.35,20.89,35.63,30.34,.32);
-  for(let i=0;i<8;i++)line(laundry,25.38,19.48-i*2.94,30.27,19.48-i*2.94);
+  pave(laundry,[[-13.67,18.4],[22.47,18.4],[22.47,33.18],[-13.67,31.24]],0x85817b);
+  pave(laundry,[[22.27,-1.56],[36.92,.45],[38.23,33.91],[22.47,33.18]],0x85817b,-.01);
+  pave(laundry,[[-25.73,-1.42],[-11.12,-1.42],[-11.12,10.28],[-25.73,10.28]],0x6f6c68,-.008);
+  for(let i=0;i<6;i++)line(laundry,-25.07+2.71*i,5.22,-25.07+2.71*i,10.02);
+  line(laundry,22.87,19.17,33.995,32.13,.32);
+  for(let i=0;i<8;i++)line(laundry,23.64,19.12-i*2.87,28.58,19.12-i*2.87);
+  for(let i=0;i<10;i++)line(laundry,-5.36+i*2.94,19.93,-5.36+i*2.94,24.86);
   pave(smallOffice,[[-8.12,9.74],[13.4,9.74],[15.56,27.26],[-8.12,20.95]],0xc6bba6,-.012,surface.stone);
   pave(smallOffice,[[5.58,-11],[11.32,-11],[13.4,9.74],[5.58,9.74]],0xc6bba6,-.012,surface.stone);
   pave(taxOffice,[[-4.84,6.61],[5.69,6.61],[6.46,21.98],[-4.352,18.57]],0x716e6a);
@@ -422,75 +425,96 @@ function corner(m,b,near){
   for(const y of [.2,.957])m.box(-18.35,y,-20.22,.153,.102,6.99,0x907b69);
 }
 
-// Fairlane Drive. The laundry and doctors' offices share a single folded
-// metal roof which turns around the brick piers on both street elevations.
+// The tall cream fold runs only along the two shop fronts. Both open
+// ends turn back to the low roof, including the break before the garage.
+function laundryFascia(m){
+  const tin=0xeee7d4,edge=0xd5ccb6;
+  // The two corner sections use the same diagonal seam.
+  const corner=(y,t)=>[23.16-t,y,19.36-t];
+  const front=x=>(y,t)=>[x,y,19.36-t];
+  const side=z=>(y,t)=>[23.16-t,y,z];
+  const profile=[[2.77,2.32],[2.77,0],[2.87,0],[4.99,2.19],[4.99,2.32],[2.77,2.32]];
+  function run(left,right,panels,start,end){
+    for(let i=1;i<profile.length;i++){
+      const a=left(...profile[i-1]),b=right(...profile[i-1]);
+      const c=right(...profile[i]),d=left(...profile[i]);
+      const at=(p,q,t)=>p.map((v,j)=>v+(q[j]-v)*t);
+      const n=i===3?panels:1;
+      for(let j=0;j<n;j++)
+        m.face(at(a,b,j/n),at(a,b,(j+1)/n),at(d,c,(j+1)/n),at(d,c,j/n),i===3?sheet:0,i===3?tin:edge);
+    }
+    for(const [point,close] of [[left,start],[right,end]]){
+      if(!close)continue;
+      const [a,b,c,d,e]=profile.map(p=>point(...p));
+      if(point===right){
+        m.face(a,e,d,c,0,edge);
+        m.face(a,c,b,null,0,edge);
+      }else{
+        m.face(a,b,c,null,0,edge);
+        m.face(a,c,d,e,0,edge);
+      }
+    }
+  }
+  run(front(-25.42),front(-9.53),3,true,true);
+  run(front(-6.36),corner,5,true,false);
+  run(corner,side(-1.6),4,false,true);
+}
+
 function laundromat(m,b,near){
-  const front=shift(b,24.12,0,half),stone=0xd4c7b0,tin=0xf1ead7;
+  const front=shift(b,22.32,0,half),stone=0xd4c7b0;
   m.place(b);
   if(!near){
-    // Intersect the offsets of adjacent wall edges. The south edge
-    // follows the angled party line alongside the detached parts store.
-    const normals=outline.map(([x,z],i)=>{
-      const [u,v]=outline[(i+1)%outline.length],len=Math.hypot(u-x,v-z);
-      return [(z-v)/len,(u-x)/len];
-    });
-    const offset=(i,y,dist)=>{
-      const [x,z]=outline[i],[a,c]=normals[(i+outline.length-1)%outline.length],[d,e]=normals[i];
-      const k=dist/(1+a*d+c*e);
-      return [x+(a+d)*k,y,z+(c+e)*k];
-    };
-    for(let i=0;i<outline.length;i++){
-      const j=(i+1)%outline.length;
-      const [x,z]=outline[i],[X,Z]=outline[j];
-      const length=Math.hypot(X-x,Z-z);
-      const bay=(y,r,Y,R,skin,col,count)=>{
-        const a=offset(i,y,r),c=offset(j,y,r),d=offset(i,Y,R),e=offset(j,Y,R);
-        const point=(p,q,t)=>p.map((v,k)=>v+(q[k]-v)*t);
-        for(let k=0;k<count;k++)
-          m.face(point(a,c,k/count),point(a,c,(k+1)/count),point(d,e,(k+1)/count),point(d,e,k/count),skin,col);
-      };
-      bay(-.034,0,3.051,0,brick,white,Math.ceil(length/2.88));
-      bay(3.05,0,3.05,1.11,0,stone,1);
-      bay(3.05,1.11,3.17,1.11,0,tin,1);
-      bay(3.17,1.11,5.03,-.88,sheet,tin,Math.ceil(length/6.03));
-      bay(5.03,-.88,5.03,-1.03,0,stone,1);
+    const cap=outline.map(([x,z])=>[x,Math.min(3.37,3.106+z*.031),z]);
+    for(let i=0;i<cap.length;i++){
+      const [x,y,z]=cap[i],[u,h,v]=cap[(i+1)%cap.length];
+      const n=Math.ceil(Math.hypot(u-x,v-z)/2.88);
+      const p=(t,base)=>[x+(u-x)*t,base?-.034:y+(h-y)*t,z+(v-z)*t];
+      for(let j=0;j<n;j++)m.face(p(j/n,true),p((j+1)/n,true),p((j+1)/n),p(j/n),brick,white);
     }
-    const cap=outline.map((_,i)=>offset(i,5.028,-.934));
-    const rim=cap.map(([x,,z])=>new THREE.Vector2(x,z));
+    const rim=outline.map(([x,z])=>new THREE.Vector2(x,z));
     for(const [a,b,c] of THREE.ShapeUtils.triangulateShape(rim,[]))
-      m.face(cap[a],cap[c],cap[b],null,3,0xdddace);
-    m.box(0,-.066,20.948,48.29,.163,1.38,stone);
-    windowBay(m,1.044,.768,20.34,5.727,1.98,4,ink,true);
-    windowBay(m,4.672,.083,20.34,1.39,2.687,1,ink);
-    windowBay(m,6.755,.78,20.34,1.55,1.959,1,ink);
-    m.box(3.876,3.53,21.06,5.1,1.09,.268,0x82807a);
-    overheadDoor(m,-21.67,20.348,3.057,2.669,white);
+      m.face(cap[a],cap[c],cap[b],null,3,0xe6e4dc);
+    m.box(-17.45,3.31,14.23,15.7,.234,7.99,0xbcb7b0,0,sheet);
+    laundryFascia(m);
+    m.box(-1.46,-.066,19.107,47.62,.163,1.31,stone);
+    windowBay(m,0,.735,18.532,5.727,1.92,4,ink,true);
+    windowBay(m,3.61,.089,18.532,1.39,2.61,1,ink);
+    windowBay(m,5.72,.751,18.532,1.55,1.924,1,ink);
+    m.box(2.83,3.53,19.24,5.1,1.07,.268,0x82807a);
+    overheadDoor(m,-22.61,18.536,3.057,2.619,white);
+    m.place(shift(b,0,10.27,Math.PI));
+    for(const x of [14.65,19.96])windowBay(m,x,.098,.022,1.09,2.451,1,ink);
     m.place(front);
-    m.box(-9.75,-.065,.646,21.91,.162,1.326,stone);
-    for(const x of [-18.84,-11.55,-4.23]){
-      windowBay(m,x,.088,.02,1.11,2.707,1,ink);
-      windowBay(m,x+2.46,.795,.02,3.92,1.99,3,ink,true);
+    m.box(-8.52,-.065,.646,19.99,.162,1.326,stone);
+    for(const x of [-17.36,-10.67,-4.08]){
+      windowBay(m,x,.088,.02,1.11,2.603,1,ink);
+      windowBay(m,x+2.57,.768,.02,3.95,1.924,3,ink,true);
     }
-    m.box(-13.07,3.47,.734,6.85,1.336,.301,0x82807a);
+    m.box(-12.44,3.38,.744,6.85,1.336,.301,0x82807a);
     m.place(laundrySign);
     m.box(0,-.014,0,.189,5.31,.17,0x514035);
     m.box(0,2.6,0,3.22,1.58,.284,ink);
     m.box(0,4.25,0,3.28,1.21,.259,0x897f6d);
     return;
   }
-  for(const x of [-9,1.6,11,16.8])vent(m,x,5.034,5,1.45);
-  for(const [wall,pipes,lamps] of [[shift(b,0,20.33),[-21.78,-5,6.66,18.89],[-17,-11,-5,1,7,13,19]],
-      [front,[-12.9,-5.64],[-17.3,-10.48,-3.48]]]){
+  vent(m,12.18,3.32,11.52,1.88);
+  vent(m,1.67,3.297,9.85,.84);
+  m.box(12.18,4.355,11.52,1.71,.416,1.73,0xb9b5ab,5,6);
+  for(const [x,z] of [[-5.96,1.59],[-6.54,11.38],[7.15,14.52],[15.98,3.96]])
+    m.box(x,3.08,z,.216,.731,.221,0x858584);
+  for(const [wall,pipes,lamps,sign] of [[shift(b,0,18.52),[-20.19,-6.79,6.79,19.22],[-17,-11,-5,1,7,13,19],2.83],
+      [front,[-11.79,-4.97],[-16.6,-10.17,-3.48],-12.44]]){
     m.place(wall);
     const {rod}=sculpture(m,0,0);
+    for(const x of [sign-1.79,sign+1.79])m.box(x,4.221,-.021,.083,.084,1.42,ink);
     for(const x of pipes){
-      m.box(x,.119,.11,.101,2.567,.11,cream);
-      rod([x,2.602,.11],[x,3.021,.98],.066,.066,cream);
+      m.box(x,.119,.11,.101,2.354,.11,cream);
+      rod([x,2.435,.11],[x,2.774,.78],.066,.066,cream);
       rod([x,.192,.11],[x,.093,.32],.069,.061,cream);
     }
     for(const x of lamps){
-      m.box(x,2.917,.72,.167,.151,.183,ink);
-      m.box(x,2.86,.72,.128,.078,.134,0xffdf92);
+      m.box(x,2.707,.657,.167,.096,.183,ink);
+      m.box(x,2.645,.657,.128,.078,.134,0xffdf92);
     }
   }
   m.place(laundrySign);
@@ -759,9 +783,9 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
       c.font='49px Arial';c.fillText('UofL Physicians',658,85);
       c.fillStyle=red;c.fillRect(414,22,3,124);
     });
-    clinic(shift(laundry,25.016,13.07,half),4.135,6.734,1.22);
+    clinic(shift(laundry,23.23,12.44,half),4.048,6.734,1.22);
     const coin=art(611,650,787,153,paper,text=>text('COIN LAUNDRY',81,105,navy));
-    coin(shift(laundry,3.876,21.209),4.071,4.976,.972);
+    coin(shift(laundry,2.83,19.39),4.065,4.976,.972);
   }
   if(!idx.length)return;
   const geometry=new THREE.BufferGeometry();

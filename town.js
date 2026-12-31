@@ -5,6 +5,7 @@ import roadSurvey from './data/roads.json' with {type:'json'}
 import {alignServiceRoads} from './business/accessRoads.js'
 import {sites,siteFor,siteFrame} from './business/index.js'
 import {rectangle,shift} from './business/kit.js'
+import {apartmentRow,officeWalls} from './northBlock.js'
 import {snappShop,snappWing} from './westStreet.js'
 import {isPeoplesBank,bankOutlines} from './business/bardstown/peoples.js'
 import {isFirstBaptist,churchOutlines} from './business/bardstown/baptist.js'
@@ -142,13 +143,15 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
   if(b.x===194.85&&b.z===182.78)return {...b,type:'shop',name:'Gallant Fox Brewing'}
   // The tax office sign is drawn by sissyNeighbors outside the site registry.
   if(b.x===-242.08&&b.z===-259.15)return {...b,type:'shop'}
+  if(b.x===officeWalls.x&&b.z===officeWalls.z)return {...b,...officeWalls}
+  if(b.x===apartmentRow.x&&b.z===apartmentRow.z)return {...b,...apartmentRow}
   if(isPeoplesBank(b))return {...b,height:9.227,outlines:bankOutlines(b)}
   if(isFirstBaptist(b))return {...b,height:17.05,outlines:churchOutlines(b)}
   // Keep the Fairlane key for the two storefronts and their lettering.
   // The metal parts store next door now has its own independent footprint.
   if(b.x===laundryFrame.x&&b.z===laundryFrame.z){
-    const p=laundryWalls.map(([u,v])=>{const {x,z}=shift(b,u,v);return [x,z]})
-    return {...b,p,d:26.164,roofColor:0xe3dac6,height:5.03}
+    const p=laundryWalls.map(([u,v])=>{const {x,z}=shift(laundryFrame,u,v);return [x,z]})
+    return {...b,...laundryFrame,p,w:47.56,d:24.74,roofColor:0xe3dac6,height:5}
   }
   const site=siteFor(b)
   if(!site)return b
