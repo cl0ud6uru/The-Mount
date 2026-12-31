@@ -15,7 +15,6 @@ function apartmentWindow(m,x,y,z){
 }
 // Each pair of porches flanks a break in the eaves. The common walk
 // enters from the west, opposite the two grass-side balconies.
-const apartments=[[-5.25,1.28,8.18,15.17],[5.25,1.28,8.18,15.17],[0,1.28,2.32,11.47]]
 function balcony(m,b,x,near){
   const f=shift(b,x,7.585)
   m.place(f)
@@ -42,25 +41,19 @@ function balcony(m,b,x,near){
     }
   }
 }
-const meadows=parcel(255,{
-  type:'house',height:7.84,roofColor:roof,open:true,footprints:apartments,
-  plan({area,row,walk}){
-    // The shared lane and the opposite row belong to the existing lot.
-    area(-22.721,-1.453,8.651,33.519,-.019,0x8e8984,surface.old,-.012)
-    row(-22.113,-1.414,12,turn-.019,[],2.70)
-    walk(-9.565,-12.013,19.288,1.192)
-    walk(0,-8.015,1.238,7.23)
-    for(const x of [-3.564,3.564])for(const s of [-1,1])
-      area(x,1.28+s*8.391,3.498,1.719,0,0xc0b5a4,surface.stone,.017)
-  },
-  collide(solid,post){
+// The same recessed stair and balcony spans occur on both sides of the
+// courtyard. The service units are on opposite gable ends.
+export function brickApartments(cx,cz,end){
+  const apartments=[[cx-5.25,cz,8.18,15.17],[cx+5.25,cz,8.18,15.17],[cx,cz,2.32,11.47]]
+  const fans=[cz-2.698,cz+1.116],unitX=cx+end*10.046
+  function collide(solid,post){
     for(const r of apartments)solid(...r)
     for(const s of [-1,1])for(const x of [-3.564,3.564])
-      for(const u of [-1.591,1.591])post(x+u,1.28+s*9.11,.079)
-    for(const z of [-1.418,2.396])solid(-10.046,z,.83,.868)
-  },
-  draw(m,b,near){
-    const base=shift(b,0,1.28)
+      for(const u of [-1.591,1.591])post(cx+x+u,cz+s*9.11,.079)
+    for(const z of fans)solid(unitX,z,.83,.868)
+  }
+  function draw(m,b,near){
+    const base=shift(b,cx,cz)
     for(const s of [-1,1]){
       const f=shift(base,0,0,s<0?Math.PI:0)
       if(!near){
@@ -88,15 +81,33 @@ const meadows=parcel(255,{
       for(const x of [-3.564,3.564])balcony(m,f,x,near)
     }
     m.place(b)
-    if(!near)m.box(0,7.692,1.28,19.39,.142,.18,iron)
+    if(!near)m.box(cx,7.692,cz,19.39,.142,.18,iron)
     else{
-      for(const z of [-1.418,2.396]){
-        m.box(-10.046,.012,z,.95,.094,.97,0xb5ad9f)
-        m.box(-10.046,.104,z,.83,.782,.868,0x8f9293,5,6)
+      for(const z of fans){
+        m.box(unitX,.012,z,.95,.094,.97,0xb5ad9f)
+        m.box(unitX,.104,z,.83,.782,.868,0x8f9293,5,6)
       }
-      for(const x of [-7.93,7.924])m.box(x,7.199,.026,.146,.425,.146,trim)
+      for(const x of [-7.93,7.924])m.box(cx+x,7.199,cz-1.254,.146,.425,.146,trim)
     }
     m.place(b)
+  }
+  function plan({area}){
+    for(const x of [-3.564,3.564])for(const s of [-1,1])
+      area(cx+x,cz+s*8.391,3.498,1.719,0,0xc0b5a4,surface.stone,.017)
+  }
+  return {height:7.84,roofColor:roof,open:true,footprints:apartments,draw,collide,plan}
+}
+const firstBlock=brickApartments(0,1.28,-1)
+const meadows=parcel(255,{
+  type:'house',...firstBlock,
+  plan(layout){
+    const {area,row,walk}=layout
+    // The shared lane and the opposite row belong to the existing lot.
+    area(-22.721,-1.453,8.651,33.519,-.019,0x8e8984,surface.old,-.012)
+    row(-22.113,-1.414,12,turn-.019,[],2.70)
+    walk(-9.565,-12.013,19.288,1.192)
+    walk(0,-8.015,1.238,7.23)
+    firstBlock.plan(layout)
   }
 })
 

@@ -80,8 +80,8 @@ function wheel(m,x,z){
     for(let i=0;i<10;i++)m.face([x,.352,z+d],pt(i),pt(i+1),null,0,col)
   }
 }
-function parked(m,b,near){
-  const [x,z,w,d]=trailer
+export function parkedCamper(m,b,near,[x,z,w,d]){
+  m.place(b)
   if(!near){
     m.box(x,.289,z,w-.177,.25,d-.253,coal,0,0,true)
     m.box(x,.49,z,w,2.391,d,ivory,0,0,true)
@@ -119,7 +119,7 @@ function bardstown(m,b,near){
     }
     for(const s of [-1,1])m.box(-.071,3.29,-1.137+s*6.024,21.167,.26,.114,steel)
   }
-  parked(m,b,near)
+  parkedCamper(m,b,near,trailer)
   for(const x of [-7.392,-2.112])bay(m,near,x,front,4.19,2.822,0xd4d1c8)
   if(!near)return
   for(const x of [-7.392,-2.112,4.163])lamp(m,x,3.119,front)

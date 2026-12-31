@@ -70,6 +70,15 @@ import {stoutEnd} from './stoutEnd.js'
 import {capellaCourt} from './capellaCourt.js'
 import {appolloCourt} from './appolloCourt.js'
 import {appolloRow} from './appolloRow.js'
+import {yardShelters} from './yardShelters.js'
+import {firstYards} from './firstYards.js'
+import {lakeEnd} from './lakeEnd.js'
+import {owenYard} from './owenYard.js'
+import {federickRow} from './federickRow.js'
+import {federickEnd} from './federickEnd.js'
+import {apartmentCourt} from './apartmentCourt.js'
+import {meadowsWalk} from './meadowsWalk.js'
+import {benjaminPool} from './benjaminPool.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -97,5 +106,13 @@ export const northBardstown=[
   ...stoutEnd,
   ...capellaCourt,
   ...appolloCourt,
-  ...appolloRow
+  ...appolloRow,
+  ...yardShelters,...firstYards,
+  ...lakeEnd,
+  ...owenYard,
+  ...federickRow,
+  ...federickEnd,
+  ...apartmentCourt,
+  ...meadowsWalk,
+  ...benjaminPool
 ]

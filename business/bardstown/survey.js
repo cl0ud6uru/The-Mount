@@ -296,6 +296,24 @@ const frames={
   346:[-591.6,-807.69,0.35564,13.84,9.24], // Appollo Drive, shutters on the bend and a fenced wooden deck
   347:[-569.55,-815.6,0.15111,13.36,9.51], // Appollo Drive, light gray house roof below the green workshop
   348:[-566.41,-829.1,0.23416,4.96,7.84], // Appollo Drive, green gambrel with the doors set back under the loft
+  349:[-581.29,-935.28,2.24554,4.39,8.09], // Youngstown Park Drive, white gambrel and weathered open lean-to
+  350:[-359.58,-1018.61,2.278,4.44,5.37], // Shawnee Circle, raised timber pavilion and separate yard shed
+  351:[-632.36,-959.95,-2.68047,16.66,13.02], // 1st Street, silver hip, covered terrace and curving apron
+  352:[-620.07,-966.69,-2.63793,7.84,9.07], // 1st Street, pale garage and small side door
+  353:[-653.62,-1031.67,0.43834,7.45,8.86], // 1st Street, paired doors and green metal roof behind the chimney house
+  354:[-616.51,-1063.88,0.44314,8.1,6.57], // 1st Street, white canopy at the end of a long back walk
+  355:[-598.52,-1113.2,-2.48631,11.75,8.85], // East Lakeview, garage and open side bay behind 052
+  356:[-688.6,-1142.94,0.67745,16.79,12.6], // East Lakeview, rear lower garages, raised deck and detached brick workshop
+  357:[-655.4,-1169.26,0.61652,18.12,9.18], // East Lakeview, broad brown hip, two rear decks under mature trees
+  358:[-446.05,-1250.91,0.50826,6.58,7.54], // Owen Road, white workshop and stacks beside the service lane
+  359:[-781.72,-1592.27,2.47509,13.69,9.22], // Federick Court, silver hip behind the flowering tree, deck and two utility sheds
+  360:[-796.53,-1604.4,2.58799,13.81,9.78], // Federick Court, red brick under a slate gray gable with a short hip
+  361:[-811.98,-1617.15,2.53055,12.93,10.27], // Federick Court, pale hip with an enclosed pool and painted deck
+  362:[-830.22,-1630.32,2.52117,14.19,12.98], // Federick Court, raised center porch, red deck and driveway serving 364
+  363:[-856.37,-1591.77,2.53726,54.64,19.36], // CS-3126, two-story apartments with paired balcony gables and end garage
+  364:[-853.94,-1630.92,-0.71193,7.25,7.01], // Side garage off Federick behind the CS-3126 apartment drive with a red shed and camper
+  365:[-863.11,-1760.12,-2.22954,15.66,19.17], // Meadows Drive apartments, brick gables, four balconies and a path to 255
+  366:[-813.88,-1985.45,-1.31679,14.4,16.43], // Benjamin Place, brick front and wide covered terrace overlooking a round pool
 }
 
 export function size(id,turns=0){

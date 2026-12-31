@@ -22,6 +22,11 @@ const oldStalls=new Set([
   '-486.4,-2490.8','-485.8,-2493.7','-485.2,-2496.6','-484.5,-2499.5', // portable display aisle
   '-441.5,-2170.3','-441.5,-2167.4','-441.6,-2164.4', // Ranch Road
   '-527.7,-1217.5','-488.1,-1162', // playground and Owen Road
+  '-433.2,-1233.4','-422.8,-1225', // through lane to the Owen Road workshop
+  // Replace the row over the Federick fence with the marked apartment spaces.
+  '-832.8,-1610.3','-835.2,-1612','-837.6,-1613.7','-840.1,-1615.4',
+  '-842.5,-1617','-844.9,-1618.7','-847.4,-1620.4',
+  '-881,-1747.2','-883.3,-1748.9','-891.1,-1770.6','-889.3,-1773', // Meadows lawn and crosswise stalls
   '-425.2,-817.7','-424.2,-814.9', // Appollo corner
   '-408.2,-779.6','-411.5,-784.5', // garage approach
   '-402.6,-750.3','-398.7,-746.8','-397.9,-743.9', // gravel court

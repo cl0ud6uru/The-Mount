@@ -1,6 +1,7 @@
 import {turn,shift,white,metal,iron,shingle,concrete,fence,panel} from '../kit.js'
 import {finish} from '../village/finishes.js'
 import {sash,door,stoop,home,garage,hall,bay} from './architecture.js'
+import {yard} from './yards.js'
 
 // East Lakeview rises behind the long storefronts. Both drives and the
 // front porch on the south side are aligned to Lakeview's own centerline.
@@ -22,6 +23,12 @@ const north=home(48,{
     }
   }
 })
+// The white canopy continues from the little hip to the driveway
+// running back to the detached garage at 355.
+const canopy=yard({
+  carports:[[6.329,-6.138,10.953,3.344,2.362,2*turn,0xf3f2eb]],
+  pads:[[6.326,-6.163,11.047,3.482]]
+})
 const south=home(52,{
   skin:'brick',wall:'#bf8963',shutter:'#494f57',roof:'#8c7767',
   blocks:[[0,-.078,23.43,8.816,3.076,1.614,'hip'],[-3.72,4.868,15.99,1.563,3.06,.251,'flat'],
@@ -37,10 +44,16 @@ const south=home(52,{
   shrubs:[[-11.13,6.86,1.138,1.391],[-8.891,7.002,1.11,.761],[-6.986,7.083,1.167,.711],[-5.06,7.091,1.125,.861],
     [-3.148,7.52,.887,.991],[.819,8.291,.702,.66],[2.19,8.291,.698,.711],[3.53,8.291,.72,.719],[4.574,7.91,.779,.947]],
   extra:{
-    collide(){},
+    ...canopy,
+    collide(solid,post){
+      canopy.collide(solid,post)
+      for(const x of [3.74,6.414,9.127])post(x,-7.611,.083)
+    },
     draw(m,b,near){
+      canopy.draw(m,b,near)
       m.place(b)
       if(!near){
+        for(const x of [3.74,6.414,9.127])m.box(x,.015,-7.611,.101,2.31,.111,white)
         bay(m,8.047,4.353,4.942,2.165,white,0,0xede4d1)
         m.face([-11.866,3.16,5.932],[4.287,3.16,5.932],[4.287,3.827,2.689],[-10.41,3.827,2.689],1,0x8c7767)
       }

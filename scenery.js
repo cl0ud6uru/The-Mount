@@ -19,6 +19,7 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  ['-695.1,-1164.8',[-698.7,-1168.99,7.4,0]], // Lawn beyond the East Lakeview turnaround
   ['-449.22,-410.89',[-448,-408.88,12.5,0]], // Georgia Avenue, beside the long drive
   // Fairlane's gravel turnout and the strip between two garage drives.
   ['-85.45,-267.58',[-81.38,-267.68,8.3,0]],
