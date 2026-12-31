@@ -218,5 +218,6 @@
   {"x":-160.75,"z":-186.87,"name":"All Star Construction","type":"shop","front":[-181.15,-178.47,-167.01,-185.9],"address":"496 N Bardstown Rd","aliases":"Allstar construction","category":"shops"},
   {"x":-196.77,"z":-154.94,"name":"Mount Washington Chiropractic","type":"civic","front":[-175.12,-163.83,-193.47,-157.16],"address":"487 N Bardstown Rd","aliases":"chiropractor Dr Viola"},
   {"x":-133.81,"z":-144.33,"name":"BP","type":"shop","front":[-162.23,-132.62,-140.7,-141.58],"address":"462 N Bardstown Rd","aliases":"gas station fuel Snapp Street","category":"shops"},
-  {"x":-99.17,"z":-63.67,"name":"Cox's Smokers Outlet","type":"shop","front":[-128.22,-51.42,-105.89,-65.35],"address":"316 N Bardstown Rd","aliases":"Coxs Spirit Shoppe liquor store Flatlick","category":"shops"}
+  {"x":-99.17,"z":-63.67,"name":"Cox's Smokers Outlet","type":"shop","front":[-128.22,-51.42,-105.89,-65.35],"address":"316 N Bardstown Rd","aliases":"Coxs Spirit Shoppe liquor store Flatlick","category":"shops"},
+  {"x":-250.2,"z":-275.21,"name":"Southern Bloom Aesthetics","type":"shop","front":[-225.9,-290.17,-245.49,-281.55],"address":"573 N Bardstown Rd","aliases":"Southern Bloom Aesthetics med spa","category":"shops"}
 ]

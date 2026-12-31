@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import {courtFrame as court} from './sissys.js';
 import {sculpture,picnic} from './sissyPatio.js';
 import {surface} from './pavement.js';
-import {rectangle,shedRoof} from './business/kit.js';
-import {bay as overheadDoor} from './business/bardstown/architecture.js';
+import {rectangle,shedRoof,hip} from './business/kit.js';
+import {bay as overheadDoor,serviceDoor,shedWing} from './business/bardstown/architecture.js';
 import {finish} from './business/village/finishes.js';
+import {pizza,pizzaShelter,studio,smallOffice,taxOffice} from './business/bardstown/meadowviewLots.js';
 import {laundryFrame as laundry,laundryWalls as outline} from './business/bardstown/fairlaneLot.js';
 
 const half=Math.PI/2, ink=0x29292b, cream=0xf2eee3, white=0xf7f6f1;
@@ -56,11 +57,10 @@ const autoPole=shift(garage,-13.88,3.62);
 const road={x:-234.96,z:-312.83,angle:-1.214};
 const churchSign=shift(road,51.5,-9.7,-half);
 const laundrySign=shift(laundry,33.995,32.13,-.052);
-const studio={x:-219.03,z:-349.31,angle:-2.66375+half};
 const studioSign=shift(studio,-6.44,17.2,-.52);
 const yogaFlag=shift(road,-18.35,-9,-.84);
-const smallOffice={x:-250.2,z:-275.21,angle:2.43602};
-const taxOffice={x:-242.08,z:-259.15,angle:2.49066};
+const bloomSign=shift(smallOffice,-5.685,19.178,-2.043);
+const mailbox=shift(smallOffice,-5.762,21.251,-.481);
 // The two signposts stand on the grass beside the tax office driveway.
 const taxSign=shift(taxOffice,-5.56,16.51,-2.025);
 const pickup=shift(court,47.69,2.98,-.24);
@@ -189,6 +189,8 @@ export function sissyNeighborPaving(tile,quad){
   for(let i=0;i<10;i++)line(laundry,-5.36+i*2.94,19.93,-5.36+i*2.94,24.86);
   pave(smallOffice,[[-8.12,9.74],[13.4,9.74],[15.56,27.26],[-8.12,20.95]],0xc6bba6,-.012,surface.stone);
   pave(smallOffice,[[5.58,-11],[11.32,-11],[13.4,9.74],[5.58,9.74]],0xc6bba6,-.012,surface.stone);
+  // The two business signs are separated by a strip of lawn at the shared drive.
+  pave(smallOffice,[[-6.383,9.85],[-4.965,10.187],[-4.623,21.76],[-7.186,20.554]],0x778e48,-.003,surface.grass);
   pave(taxOffice,[[-4.84,6.61],[5.69,6.61],[6.46,21.98],[-4.352,18.57]],0x716e6a);
   pave(taxOffice,[[-4.352,18.524],[.67,19.72],[.67,25.63],[-4.81,22.31]],0x746f6d,-.01);
 }
@@ -202,18 +204,40 @@ function rail(m,x,z,length,slats,parallel=false,color=0x958372){
   }
 }
 
-const pizza={x:-255.49,z:-298.77,angle:2.56413};
 const porchPosts=[5.49,8.62,12.14],pizzaTables=[-3.11,-.41];
 // The tall burgundy panel faces the parking lot, perpendicular to the
 // street-end gable. The picnic shelter has its own survey orientation.
 const lotSign=shift(pizza,5.125,-1.58,half);
 const shelterPosts=[-3.974,-.334,3.306],shelterTables=[-2.254,1.536];
-const isPizzaShelter=b=>b.x===-265.32&&b.z===-284.85;
 
-// The survey includes the roof over the recessed entry. Leave the path
-// between the storefront and the timber posts open from the parking lot.
-export function addPizzeriaColliders(b,polygon){
-  if(isPizzaShelter(b)){
+// Map and collisions use the recessed walls, leaving the porches open.
+export function addMeadowviewColliders(b,polygon){
+  if(studio.at(b)){
+    polygon(b.p);
+    polygon(rectangle(studio,-.751,9.086,1.321,.271));
+    polygon(rectangle(studio,2,8.004,1.361,.565));
+    for(const s of [-1,1])polygon(rectangle(studio,3.422+s*.642,-5.897,.082,2.147));
+    for(const z of [-1.92,2.83])polygon(rectangle(studio,-6.233,z,.742,.754));
+    for(const x of [-.021,2.458,2.69,4.589]){
+      const start=x<0?9.117:7.424;
+      polygon(rectangle(studio,x,(10.431+start)/2,.072,10.431-start));
+    }
+    for(const x of [-1.08,2.458])polygon(rectangle(studio,x,9.01,.25,.25));
+    return true;
+  }
+  if(smallOffice.at(b)){
+    polygon(b.p);
+    polygon(rectangle(bloomSign,0,0,2.356,.539));
+    polygon(rectangle(mailbox,0,0,.332,.571));
+    polygon(rectangle(smallOffice,-2.711,.813,.814,.811));
+    for(const s of [-1,1]){
+      polygon(rectangle(smallOffice,1.61+s*2.461,9.683,2.7,.184));
+      polygon(rectangle(smallOffice,1.61+s*1.14,10.36,.081,1.312));
+    }
+    return true;
+  }
+  if(pizzaShelter.at(b)){
+    b=pizzaShelter;
     polygon(rectangle(b,-4.731,-.334,.132,7.456));
     for(const z of shelterPosts)polygon(rectangle(b,4.018,z,.163,.163));
     for(const z of shelterTables)polygon(rectangle(b,2.493,z,1.88,1.553));
@@ -221,36 +245,58 @@ export function addPizzeriaColliders(b,polygon){
     polygon(rectangle(b,-3.222,-6.759,3.031,5.104));
     return true;
   }
-  if(b.x!==pizza.x||b.z!==pizza.z)return false;
-  polygon(rectangle(b,-1.61,0,6.54,24.77));
-  polygon(rectangle(b,3.27,-3.66,3.22,17.46));
+  if(!pizza.at(b))return false;
+  polygon(b.p);
   polygon(rectangle(lotSign,-1.725,0,2.262,.514));
-  for(const z of porchPosts)polygon(rectangle(b,4.75,z,.137,.137));
-  for(const x of pizzaTables)polygon(rectangle(b,x,13.89,1.88,1.406));
+  for(const z of porchPosts)polygon(rectangle(pizza,4.75,z,.137,.137));
+  for(const x of pizzaTables)polygon(rectangle(pizza,x,13.89,1.88,1.406));
   return true;
 }
 
+// The ridge is over the red dining room. The lower, longer pitch continues
+// across the recessed entrance to the timber beam at the edge of the patio.
+function pizzaRoof(m,color,red){
+  const profile=[[-5.177,3.207],[-1.61,4.321],[1.813,3.237],[5.217,2.361]];
+  const point=(i,z,dy=0)=>[profile[i][0],profile[i][1]+dy,z];
+  for(let i=0;i<3;i++){
+    for(let j=0;j<6;j++){
+      const a=12.651-j*4.217,b=a-4.217;
+      m.face(point(i,a),point(i+1,a),point(i+1,b),point(i,b),finish.shingle,color);
+    }
+    const a=12.651,b=-a,t=-.145;
+    m.face(point(i,b,t),point(i+1,b,t),point(i+1,a,t),point(i,a,t),0,cream);
+    m.face(point(i,a,t),point(i+1,a,t),point(i+1,a),point(i,a),0,white);
+    m.face(point(i+1,b,t),point(i,b,t),point(i,b),point(i+1,b),0,white);
+  }
+  for(const i of [0,3]){
+    const v=i?12.651:-12.651;
+    m.face(point(i,v,-.145),point(i,-v,-.145),point(i,-v),point(i,v),0,white);
+  }
+  for(const s of [-1,1]){
+    const z=s>0?12.461:-12.394;
+    const a=point(0,z,-.134),b=point(2,z,-.14);
+    m.face(s>0?a:b,s>0?b:a,point(1,z,-.138),null,siding,s>0?red:cream);
+    const t=s>0?5.073:-12.396;
+    const wall=[[1.642,2.219,t],[4.88,2.219,t],[4.88,2.321,t],[1.642,3.167,t]];
+    m.face(...(s>0?wall:wall.reverse()),siding,cream);
+  }
+  m.box(-1.61,4.294,0,.142,.061,25.351,color);
+}
+
 function pizzeria(m,b,near){
+  b=pizza;
   m.place(b);
-  const red=0xb33d3e,brown=0x715f54;
+  const red=0xa54e50,brown=0x706763;
   if(!near){
-    m.box(3.27,-.05,-3.66,3.22,2.88,17.46,0xfff5de,siding);
-    m.box(-1.61,-.05,0,6.54,3.46,24.77,0xfff5de,siding);
-    m.box(-1.61,.22,12.393,6.56,3.19,.109,red,siding);
+    m.box(3.27,-.05,-3.66,3.22,2.388,17.46,0xfff5de,siding);
+    m.box(-1.61,-.05,0,6.54,3.186,24.77,0xfff5de,siding);
+    m.box(-1.61,.22,12.393,6.56,2.891,.109,red,siding);
     m.box(-1.61,-.05,0,6.65,.32,24.85,0x9e9184);
-    // The asymmetrical roof shelters a recessed entry on the parking side.
-    roof(m,-1.61,0,7.16,25.44,3.398,1.46,brown,white,red);
-    const a=[1.91,3.52,12.72],p=[5.25,2.77,12.72],q=[5.25,2.77,-12.72],d=[1.91,3.52,-12.72];
-    m.face(a,p,q,d,shingle,brown);
-    m.face(d,q,p,a,0,cream);
-    m.face([1.91,3.36,12.72],[5.25,2.61,12.72],p,a,0,white);
-    m.face([1.66,2.82,5.07],[4.88,2.82,5.07],[1.66,3.58,5.07],null,siding,cream);
-    m.face([4.88,2.82,-12.39],[1.66,2.82,-12.39],[1.66,3.58,-12.39],null,siding,cream);
-    m.box(5.24,2.61,0,.145,.171,25.5,white);
-    m.box(4.75,2.64,8.83,.17,.223,7.52,0x524137);
-    for(const z of porchPosts)m.box(4.75,.03,z,.137,2.77,.137,0xb39d83);
-    windowBay(m,-1.61,.92,12.46,5.83,2.29,4,white);
-    windowBay(m,3.11,.09,5.081,2.24,2.42,2,ink);
+    pizzaRoof(m,brown,red);
+    m.box(4.75,2.165,8.83,.17,.214,7.52,0x524137);
+    for(const z of porchPosts)m.box(4.75,.03,z,.137,2.276,.137,0xb39d83);
+    windowBay(m,-1.61,.821,12.46,5.83,2.064,4,white);
+    windowBay(m,3.11,.09,5.081,2.24,2.19,2,ink);
     m.box(.08,-.043,13.94,9.92,.142,3.22,0x9a8976,0,72);
     m.box(3.29,-.046,8.83,3.36,.138,7.11,0xa49786);
     m.place(lotSign);
@@ -263,7 +309,7 @@ function pizzeria(m,b,near){
       panel(m,x,.068,.098,.942,2.095,0,0x524d49);
     }
     m.place(shift(b,-4.88,0,-half));
-    windowBay(m,10.94,.97,0,1.58,2.21,1,white);
+    windowBay(m,10.94,.856,0,1.58,2.023,1,white);
     return;
   }
   rail(m,0,15.54,9.76,56);
@@ -276,12 +322,12 @@ function pizzeria(m,b,near){
     }
     m.box(x,.832,13.89,1.87,.106,.743,brown);
   }
-  for(const z of [-9,-5.5,.81,6.77])m.box(-3.67,3.91,z,.16,.65,.17,0x918982);
+  for(const z of [-9,-5.5,.81,6.77])m.box(-3.67,3.591,z,.16,.586,.17,0x918982);
   const {rod,round}=sculpture(m,0,0);
   for(const z of [-3.866,-2.179]){
-    rod([-.997,4.402,z],[-.997,5.122,z],.271,.271,0x736865,8);
-    rod([-.997,5.12,z],[-.997,5.361,z],.344,.505,0xa3a2a1,10);
-    rod([-.997,5.36,z],[-.997,5.447,z],.508,.508,0xd6d6ce,10);
+    rod([-.474,3.861,z],[-.474,4.581,z],.271,.271,0x736865,8);
+    rod([-.474,4.579,z],[-.474,4.82,z],.344,.505,0xa3a2a1,10);
+    rod([-.474,4.819,z],[-.474,4.906,z],.508,.508,0xd6d6ce,10);
   }
   rod([-2.36,.02,20.27],[-2.36,1.12,20.27],.288,.39,ink,12);
   rod([-2.36,.94,20.27],[-2.36,1.01,20.27],.42,.42,0x121111,12);
@@ -305,24 +351,25 @@ function pizzeria(m,b,near){
 }
 
 function pizzaAnnex(m,b,near){
+  b=pizzaShelter;
   m.place(b);
   const red=0xb55642,timber=0x916c4b,trim=0x714633;
   if(!near){
     // Only the side beside the shared drive is screened. The exposed
     // beams and the red metal gable span an open concrete floor.
     m.box(-.356,-.058,-.334,8.91,.136,7.472,0xb2a698,66,66);
-    m.box(-4.731,.062,-.334,.132,2.986,7.456,red,sheet);
+    m.box(-4.731,.062,-.334,.132,3.437,7.456,red,sheet);
     for(const z of shelterPosts){
-      m.box(4.018,.061,z,.163,2.872,.163,timber);
-      m.box(-.356,2.863,z,8.926,.171,.142,trim);
+      m.box(4.018,.061,z,.163,3.38,.163,timber);
+      m.box(-.356,3.319,z,8.926,.171,.142,trim);
     }
-    for(const x of [-4.731,4.018])m.box(x,2.836,-.334,.181,.218,7.843,timber);
+    for(const x of [-4.731,4.018])m.box(x,3.313,-.334,.181,.218,7.843,timber);
     // Both slopes meet above the line of trusses along the long aisle.
     m.place(shift(b,-.356,-.334,half));
-    shedRoof(m,-4.124,4.124,4.712,0,3.059,4.036,sheet,red,trim);
-    shedRoof(m,-4.124,4.124,0,-4.712,4.036,3.059,sheet,red,trim);
+    shedRoof(m,-4.124,4.124,4.712,0,3.551,4.734,sheet,red,trim);
+    shedRoof(m,-4.124,4.124,0,-4.712,4.734,3.551,sheet,red,trim);
     m.place(b);
-    m.box(-.356,3.971,-.334,.139,.094,8.268,0xc6674a);
+    m.box(-.356,4.683,-.334,.139,.094,8.268,0xc6674a);
     // Short dark-roofed storage shed against the rear corner.
     m.box(-3.222,-.053,-6.759,3.031,2.219,5.104,0xa54033,siding);
     roof(m,-3.222,-6.759,3.303,5.351,2.155,.738,0x383538,white,0xa54033);
@@ -335,8 +382,8 @@ function pizzaAnnex(m,b,near){
   for(const z of shelterTables)picnic(m,2.493,z,false,.078);
   const {rod}=sculpture(m,0,0);
   for(const z of shelterPosts){
-    for(const s of [-1,1])rod([-.356+s*4.365,2.926,z],[-.356,3.886,z],.085,.085,timber,4);
-    m.box(-.356,3.027,z,.108,.857,.108,timber);
+    for(const s of [-1,1])rod([-.356+s*4.365,3.442,z],[-.356,4.622,z],.085,.085,timber,4);
+    m.box(-.356,3.473,z,.108,1.16,.108,timber);
     m.box(4.018,.083,z,.219,.167,.219,0x806452);
   }
 }
@@ -344,27 +391,41 @@ function pizzaAnnex(m,b,near){
 // The surveyed corner building is aligned to Meadowview Drive. The entry
 // porch and smaller projecting gable actually face North Bardstown Road.
 function corner(m,b,near){
-  const f=shift(b,0,0,half),slate=0x505466,cap=0x444450,cedar=0x9c6d4c;
+  const f=studio,slate=0x525865,cap=0x484952,cedar=0x9c6d4c;
   m.place(f);
   if(!near){
-    m.box(-2.52,-.05,0,8.61,3.54,14.81,slate,siding);
-    m.box(4.304,-.05,1.04,5.04,3.54,12.73,slate,siding);
-    roof(m,-1.15,0,12.1,15.52,3.48,3.42,cap,white,slate);
+    // The main ridge is over the upstairs pair. A lower transverse gable
+    // crosses it above the sign wall and ends over the three side windows.
+    m.box(-.803,-.05,1.402,9.968,3.043,12.006,slate,siding);
+    m.box(5.876,-.05,.8235,3.468,3.037,11.229,slate,siding);
+    shedWing(m,[-1.69,-5.593,8.15,2.594],2.781,3.093,slate,cap,{skin:siding});
+    roof(m,-1.153,1.465,9.769,12.43,2.958,3.334,cap,white,slate);
     m.place(shift(f,0,0,half));
-    roof(m,-1.04,3.09,13.35,8.22,3.48,1.91,cap,white,slate);
-    for(const x of [-5.09,-1.13,2.8])windowBay(m,x,1.09,6.83,1.16,1.99,1,white,true);
-    m.place(f);
-    windowBay(m,-3.72,1.12,7.41,3.69,2.09,2,white,true);
-    windowBay(m,-1.15,4.62,7.773,2.04,1.51,2,white,true);
-    windowBay(m,1.98,1.24,7.41,1.03,1.75,1,white,true);
-    for(const x of [-.18,3.56]){
-      m.box(x,.681,7.447,1.07,2.35,.14,x>0?white:0xa04c38);
-      panel(m,x,1.26,7.528,.73,1.57,pane);
+    roof(m,-1.072,3.513,12.084,8.708,2.87,2.914,cap,white,slate);
+    for(const x of [-5.09,-1.13,2.8])windowBay(m,x,.944,7.62,1.16,1.853,1,white,true);
+    m.place(shift(f,-5.787,0,-half));
+    for(const [x,w,n] of [[-5.91,.761,1],[-3.587,1.937,2],[-1.21,.916,1],[.702,1.541,2],[4.888,1.695,2]]){
+      windowBay(m,x,1.084,0,w,1.513,n,white,true);
     }
-    m.box(5.46,1.7,7.47,1.45,1.44,.134,white);
+    m.place(shift(f,0,0,Math.PI));
+    windowBay(m,1.153,4.079,4.761,1.673,1.317,2,white,true);
+    windowBay(m,-5.876,1.239,4.797,1.561,1.271,2,white,true);
+    serviceDoor(m,-3.422,4.809,0xbab5a9,true,.636,2.171);
+    serviceDoor(m,-.061,6.894,0x807264,false,.121,2.26);
+    m.box(-3.422,-.04,5.312,1.344,.673,1.085,0x695648,72,72);
+    for(let i=0;i<4;i++)m.box(-3.422,-.035,6.002+i*.291,1.337,.536-i*.127,.293,cedar);
+    m.place(f);
+    windowBay(m,-3.47,.998,7.41,3.164,1.856,2,white,true);
+    windowBay(m,-1.153,4.149,7.696,1.976,1.436,2,white,true);
+    windowBay(m,1.98,1.146,7.41,1.03,1.667,1,white,true);
+    for(const x of [-.18,3.56]){
+      m.box(x,.681,7.447,1.07,2.255,.14,x>0?white:0xa04c38);
+      panel(m,x,1.239,7.528,.73,1.49,pane);
+    }
+    m.box(5.688,1.41,6.511,1.45,1.44,.134,white);
     m.box(1.58,-.04,8.31,5.93,.713,1.84,0x817366,72,72);
-    roof(m,1.24,8.08,5.71,2.87,3.264,1.99,cap,white,slate);
-    for(const x of [-1.08,3.56])m.box(x,.58,9.01,.25,2.71,.25,cedar);
+    roof(m,1.24,7.868,6.109,3.294,3.019,1.864,cap,white,slate);
+    for(const x of [-1.08,2.458])m.box(x,.58,9.01,.25,2.461,.25,cedar);
     for(const [x,w,z] of [[1.21,2.51,9.38],[3.63,1.91,9.3]]){
       for(let i=0;i<4;i++)m.box(x,-.044,z+i*.302,w,.58-i*.131,.304,cedar,0,72);
       m.box(x,-.06,z+1.326,w+.16,.096,.68,0xc3b7a4);
@@ -382,7 +443,7 @@ function corner(m,b,near){
     return;
   }
   const {rod,round}=sculpture(m,0,0);
-  for(const [x,w,z,y,h] of [[-3.72,3.69,7.54,1.12,2.09],[-1.15,2.04,7.902,4.62,1.51]]){
+  for(const [x,w,z,y,h] of [[-3.47,3.164,7.54,.998,1.856],[-1.153,1.976,7.825,4.149,1.436]]){
     for(let i=-2;i<=2;i++)m.box(x+i*w/6,y,z,.021,h,.024,cream);
     for(const i of [.25,.75])m.box(x,y+i*h,z,w,.023,.026,cream);
   }
@@ -391,7 +452,14 @@ function corner(m,b,near){
     m.box(x+.651,2.49,7.549,.129,.29,.127,ink);
     m.box(x+.651,2.555,7.627,.087,.16,.065,cream);
   }
-  m.box(1.24,3.994,9.54,.63,.676,.051,0x343640,5);
+  for(const z of [-1.92,2.83])vent(m,-6.233,.012,z,.742);
+  for(const s of [-1,1]){
+    const x=3.422+s*.642;
+    m.box(x,1.524,-5.326,.075,.079,1.075,cedar);
+    rod([x,1.564,-5.863],[x,1.014,-6.999],.049,.049,cedar,4);
+    for(let i=0;i<=8;i++)m.box(x,.595-Math.max(i-4,0)*.136,-4.816-i*.266,.067,.989,.076,cedar);
+  }
+  m.box(1.24,3.724,9.54,.63,.676,.051,0x343640,5);
   m.box(2,.93,8.03,1.31,.119,.56,cedar);
   m.box(2,1.04,7.87,1.33,.496,.141,0xcbbaa0);
   for(const s of [-1,1]){
@@ -399,7 +467,10 @@ function corner(m,b,near){
     m.box(2+s*.34,1.04,8.026,.33,.31,.185,s>0?0xb34937:0x57867c);
   }
   for(const [x,z] of [[-.021,9.16],[2.458,9.16],[2.69,9.081],[4.589,9.081]]){
-    if(x>.1)rail(m,x,8.25,1.65,11,true,ink);
+    if(x>.1){
+      m.box(x,1.588,8.25,.054,.066,1.65,ink);
+      for(let i=0;i<11;i++)m.box(x,.672,7.49+i*.147,.046,.923,.042,ink);
+    }
     for(let i=0;i<=8;i++)m.box(x,.592-.071*i,z+i*.156,.046,.991,.041,ink);
     rod([x,1.592,z],[x,1.023,z+1.28],.04,.041,ink,6);
   }
@@ -408,8 +479,9 @@ function corner(m,b,near){
     round(x,y+.39,z,.219,.246,.221,0x516736,7,3);
     for(const t of [-1,1])round(x+t*.088,y+.504,z+.091,.082,.075,.079,t>0?0xe29d43:0xba3c39,6,3);
   }
-  for(const x of [-1.423,6.74])m.box(x,-.01,7.504,.112,3.5,.118,white);
-  m.box(1.65,4.98,-.61,.19,1.73,.194,0x9f9d94);
+  for(const x of [-5.715,4.116])m.box(x,-.01,7.431,.096,3.015,.09,white);
+  m.box(7.548,-.01,6.46,.104,2.987,.092,white);
+  m.box(1.65,4.808,-.61,.19,1.031,.194,0x9f9d94);
   m.box(5.67,.096,9.28,.806,1.13,.087,ink);
   for(const s of [-1,1])m.box(5.67+s*.357,.03,9.07,.073,1.11,.084,ink);
   m.place(studioSign);
@@ -522,65 +594,133 @@ function laundromat(m,b,near){
   m.box(2.142,.482,-.11,1.707,.011,.53,0x735844);
 }
 
-// The first office has a transverse ridge and a little barrel-vaulted
-// portico. The second faces the road gable-first above a block foundation.
+// The number sits in the white pediment of the two-sided monument sign.
+function bloomBoard(m){
+  m.place(bloomSign);
+  const stain=0x3c3031;
+  m.box(0,-.023,0,2.356,.225,.539,stain);
+  m.box(0,.184,0,2.108,.872,.352,stain);
+  for(const s of [-1,1]){
+    const z=s*.192;
+    m.face([-s*1.113,1.01,z],[s*1.113,1.01,z],[0,1.42,z],null,0,white);
+    const x=s*1.18;
+    m.face([x,.98,-z],[x,.98,z],[0,1.403,z],[0,1.403,-z],0,white);
+    m.face([x,1.069,z],[x,1.069,-z],[0,1.492,-z],[0,1.492,z],0,stain);
+    m.face([x,.98,z],[x,1.069,z],[0,1.492,z],[0,1.403,z],0,stain);
+    m.face([x,1.069,-z],[x,.98,-z],[0,1.403,-z],[0,1.492,-z],0,stain);
+    m.face([x,.98,z],[x,.98,-z],[x,1.069,-z],[x,1.069,z],0,stain);
+  }
+  m.place(mailbox);
+  m.box(0,.01,0,.101,.955,.105,0x807875);
+  m.box(0,.925,.024,.332,.271,.571,0x8e8c89);
+  m.box(0,1.177,.024,.262,.079,.56,0xa19f9a);
+  m.box(.169,1.041,.145,.023,.107,.123,0x9e534a);
+}
+
+// A low hipped rear office and a shallow connecting roof sit behind the
+// taller cross gable. The front roof runs out over the full porch.
+function whiteOffice(m,b,top){
+  bloomBoard(m);
+  m.place(b);
+  m.box(1.61,-.056,4.864,7.71,3.204,5.932,white,siding);
+  m.box(-.011,-.043,-6.12,10.954,2.918,7.3,white,siding);
+  hip(m,-.011,-6.12,11.329,7.634,2.962,1.246,top,finish.hip,white,finish.hipEnd);
+  shedWing(m,[1.61,-.214,7.709,4.766],3.091,3.671,white,top,{skin:siding});
+  m.box(1.61,-.06,-.958,7.791,.779,17.69,0xa6a39e,80);
+  m.place(shift(b,0,0,half));
+  roof(m,-5.552,1.61,8.984,8.273,2.992,2.196,top,white,white);
+  m.place(b);
+  m.box(2.911,4.967,5.218,.184,1.153,.194,0x7d776e);
+  m.box(2.911,6.083,5.218,.257,.087,.246,0x686660);
+  for(const side of [-1,1]){
+    m.box(1.61+side*2.824,2.939,10.043,2.652,.155,.156,ink);
+    m.box(1.61+side*3.849,.025,9.774,.103,3.016,.137,ink);
+  }
+  // A small arched entry breaks the long eave above the steps.
+  roof(m,1.61,9.433,2.913,2.176,3.066,.801,top,white,white);
+  for(let i=0;i<12;i++){
+    const arc=(n,r=1.264)=>[1.61+r*Math.cos(n*Math.PI/12),2.127+.786*r*Math.sin(n*Math.PI/12),10.543];
+    m.face(arc(i),arc(i,1.39),arc(i+1,1.39),arc(i+1),0,white);
+    const [l,y]=arc(i+1),[r,v]=arc(i);
+    m.face([l,y,10.53],[r,v,10.53],[r,3.166,10.53],[l,3.166,10.53],0,0x4d362a);
+  }
+}
+
 function offices(m,b,near){
-  const tax=b.x===taxOffice.x,clad=tax?0xb0b1aa:0xffffff,top=tax?0x565b5b:0x646265;
+  const tax=taxOffice.at(b),clad=tax?0xb0b1aa:0xffffff,top=tax?0x565b5b:0x646265;
+  b=tax?taxOffice:smallOffice;
   const cx=tax?0:1.61,z=tax?6.74:7.83,d=tax?1.51:1.95;
   m.place(b);
   if(!near){
     if(tax){
-      m.box(0,-.06,0,9.22,3.68,13.48,clad,siding);
-      roof(m,0,0,9.89,14.09,3.61,1.92,top,white,clad);
-      m.box(-2.24,4.315,-1.01,.56,1.29,.56,0x654436);
-      m.box(-2.24,5.55,-1.01,.67,.119,.69,ink);
-      m.box(0,-.054,0,9.28,.813,13.53,0x8a8985,80);
-      roof(m,0,7.48,2.85,2.12,3.117,.946,top,white,clad);
+      m.box(0,-.06,0,9.22,3.161,13.48,clad,siding);
+      roof(m,0,0,9.89,14.09,3.087,2.409,top,white,clad);
+      m.box(-2.24,4.28,-1.01,.56,1.523,.56,0x654436);
+      m.box(-2.24,5.767,-1.01,.67,.119,.69,ink);
+      m.box(0,-.054,0,9.28,.821,13.53,0x8a8985,80);
+      m.box(0,.733,6.791,9.181,.823,.099,0x9d866b,finish.brick);
+      roof(m,0,7.48,2.85,2.12,2.977,.856,top,white,clad);
       m.place(taxSign);
       m.box(0,.426,0,2.397,.999,.107,white);
       for(const s of [-1,1])m.box(1.24*s,-.008,0,.092,1.52,.12,white);
       m.place(b);
-    }else{
-      m.box(1.61,-.056,-.958,7.71,3.74,17.583,white,siding);
-      m.box(-3.86,-.043,-6.12,3.256,3.181,7.3,white,siding);
-      roof(m,-3.86,-6.12,3.68,7.72,3.137,.89,top,white,white);
-      m.box(1.61,-.06,-.958,7.791,.779,17.69,0xa6a39e,80);
-      m.place(shift(b,0,0,half));
-      roof(m,-3.43,1.61,13.15,8.38,3.664,1.738,top,white,white);
-      roof(m,6.27,1.61,7.94,8.33,3.67,1.063,top,white,white);
-      m.place(b);
-      roof(m,cx,9.42,2.87,2.14,3.352,.826,top,white,white);
-      for(let i=0;i<12;i++){
-        const arc=(n,r=1.264)=>[cx+r*Math.cos(n*Math.PI/12),2.37+.982*r*Math.sin(n*Math.PI/12),10.51];
-        m.face(arc(i),arc(i,1.39),arc(i+1,1.39),arc(i+1),0,white);
-      }
+    }else whiteOffice(m,b,top);
+    m.box(cx,.674,z+.051,1.037,tax?2.273:2.259,.116,tax?0xbab8ae:0xc8bba4);
+    if(tax)panel(m,cx,.813,z+.119,.808,1.979,finish.blinds,0xb8c8c1);
+    else{
+      panel(m,cx,2.166,z+.119,.778,.581,pane);
+      m.box(cx,2.455,z+.134,.783,.036,.026,cream);
+      for(const s of [-1,1])m.box(cx+s*.128,2.168,z+.135,.032,.581,.023,cream);
     }
-    m.box(cx,.674,z+.051,1.037,2.446,.116,white);
-    panel(m,cx,2.295,z+.119,.778,.581,pane);
     for(const side of [-1,1]){
       const x=cx+side*(tax?2.722:2.54);
-      windowBay(m,x,1.22,z,1.036,1.841,1,white,true);
-      for(const s of [-1,1])m.box(x+s*.685,1.21,z+.071,.31,1.87,.081,ink,5);
-      m.box(cx+side*1.153,.674,z+d-.08,.146,2.68,.146,tax?cream:ink);
+      windowBay(m,x,tax?1.536:1.112,z,1.036,tax?1.326:1.708,1,white,true);
+      for(const s of [-1,1])m.box(x+s*.685,tax?1.529:1.102,z+.071,.31,tax?1.342:1.736,.081,ink,5);
+      m.box(cx+side*1.153,.674,z+d-.08,.146,tax?2.325:2.491,.146,tax?cream:ink);
     }
-    m.box(cx,-.048,z+d*.5,tax?2.62:7.72,.715,d,0x9d8a77);
+    m.box(cx,-.048,z+d*.5,tax?2.62:7.72,.715,d,tax?0x9d8a77:0x9e9991);
     for(let i=0;i<4;i++)m.box(cx,-.043,z+d+.148+i*.305,2.327,.577-i*.133,.311,tax?0x907258:0xaca291);
     for(const s of [-1,1]){
       m.place(shift(b,tax?s*4.61:cx+s*3.857,0,s*half));
-      for(const u of [-4.92,.166,4.49])windowBay(m,-u*s,1.371,0,.894,1.57,1,white,true);
+      if(tax){
+        for(const u of [-4.92,.166,4.49])windowBay(m,-u*s,1.371,0,.894,1.57,1,white,true);
+      }else if(s<0){
+        windowBay(m,2.621,1.273,0,.998,1.521,1,white,true);
+        windowBay(m,6.224,1.046,0,1.198,1.841,1,white,true);
+      }else{
+        for(const u of [.926,5.106])windowBay(m,-u,1.36,0,.942,1.438,1,white,true);
+      }
     }
     if(!tax){
       m.place(shift(b,-5.494,0,-half));
-      for(const x of [-8.31,-4.13])windowBay(m,x,1.21,0,.929,1.636,1,white,true);
+      windowBay(m,-4.13,1.21,0,.929,1.636,1,white,true);
     }
     return;
   }
+  if(!tax){
+    vent(m,-2.711,.02,.813,.814);
+    m.place(shift(b,-2.245,0,-half));
+    for(const u of [-1.363,1.568,3.841,6.253])m.box(u,.192,.068,.741,.37,.063,0x473f38,5);
+    // Electrical service and basement grilles on the gable facing Lile.
+    m.box(4.831,.081,.099,.072,3.946,.086,0x797675);
+    m.box(4.831,1.48,.142,.318,.454,.219,0x8b8c86);
+    m.box(4.831,1.634,.267,.192,.19,.059,0xc8c9c1);
+    m.box(7.764,.019,.058,.103,3.066,.139,white);
+    m.place(b);
+  }
   const {rod}=sculpture(m,0,0),trim=tax?0x695441:ink;
   for(const s of [-1,1]){
-    if(!tax){
-      m.box(cx+s*3.741,.652,z+d-.071,.164,3.084,.166,ink);
+    if(tax){
+      m.box(s*1.174,1.565,7.551,.116,.084,1.512,trim);
+      for(let i=0;i<8;i++)m.box(s*1.174,.645,6.941+i*.166,.057,.946,.071,trim);
+    }else{
+      m.box(cx+s*3.741,.652,z+d-.071,.164,2.373,.166,ink);
       for(let i=0;i<=16;i++)m.box(cx+s*(1.17+.159*i),.65,z+d-.097,.032,.956,.035,ink);
       m.box(cx+s*2.461,1.59,z+d-.097,2.68,.047,.053,ink);
+    }
+    if(!tax){
+      m.box(cx+s*3.739,1.592,z+.967,.055,.059,1.824,ink);
+      for(let i=0;i<10;i++)m.box(cx+s*3.739,.649,z+.14+i*.168,.034,.929,.039,ink);
     }
     const x=cx+s*1.14;
     for(let i=0;i<=7;i++)m.box(x,.611-i*.084,z+d+i*.17,.043,1.009,.044,trim);
@@ -591,11 +731,11 @@ function offices(m,b,near){
 
 function identify(b){
   if(b.x===garage.x&&b.z===garage.z)return service;
-  if(b.x===studio.x&&b.z===studio.z)return corner;
-  if(b.x===pizza.x&&b.z===pizza.z)return pizzeria;
+  if(studio.at(b))return corner;
+  if(pizza.at(b))return pizzeria;
   if(b.x===laundry.x&&b.z===laundry.z)return laundromat;
-  if((b.x===smallOffice.x&&b.z===smallOffice.z)||(b.x===taxOffice.x&&b.z===taxOffice.z))return offices;
-  if(isPizzaShelter(b))return pizzaAnnex;
+  if(smallOffice.at(b)||taxOffice.at(b))return offices;
+  if(pizzaShelter.at(b))return pizzaAnnex;
 }
 
 export function buildSissyNeighbors(m,{b},layer){
@@ -616,7 +756,6 @@ export function addSissyNeighborColliders(add){
   for(let i=1;i<=36;i++)post(court,53.2,12.48-i*22.112/36);
   for(const x of [-1.37,1.37])post(studioSign,x);
   for(let i=0;i<=34;i++)post(road,-18.35,-37+i*.596,.105);
-  for(const x of [-1.08,-.1,1.15,2.48,3.56,4.55])post(studio,x,9.063,.356);
   post(studio,5.67,9.27,.297);
   post(pizza,-2.36,20.27,.36);post(pizza,.62,20.88);post(pizza,-6.67,16.28);
   for(let i=0;i<=16;i++)post(pizza,-4.85+i*.606,15.54);
@@ -625,7 +764,6 @@ export function addSissyNeighborColliders(add){
     post(taxSign,s*1.24);
     post(taxOffice,s*1.15,8.28,.164);
     post(taxOffice,s*1.15,9.11,.131);
-    post(smallOffice,1.61+s*1.15,10.63,.131);
   }
   for(let i=0;i<6;i++)post(pickup,0,-2.06+i*.823,.926);
 }
@@ -682,7 +820,7 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
       }
       text('Y  O  G  A',213,24,dark,'bold Georgia');
     });
-    yoga(shift(studio,5.46,7.547),2.42,1.4,1.401);
+    yoga(shift(studio,5.688,6.592),2.13,1.4,1.401);
     const easel=art(792,6,181,257,'#232228',text=>{
       text('KO',55,49,paper,'normal Georgia');text('YOGA',122,40,paper);text('✽',208,53,paper);
     });
@@ -707,7 +845,7 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
       text('★',79,78,red);text('Derby City',155,76,'#335145','italic Georgia',290);
       text('PIZZA',227,67,red,'bold Georgia');text('COMPANY',294,26,'#335145','bold Georgia');
     });
-    badge(shift(pizza,-1.61,12.754),4.101,1.23,1.23);
+    badge(shift(pizza,-1.61,12.482),3.54,1.064,1.063);
     badge(shift(lotSign,-1.725,.313),4.532,2.05,2.05);
     const parkingName=art(1143,587,364,51,null,text=>{
       text('Derby City Pizza',26,47,paper,'italic Georgia',352);
@@ -737,13 +875,13 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
     });
     for(let i=0;i<4;i++){
       const glass=shift(pizza,-1.61+(i-1.5)*5.83/4,12.572);
-      slice(glass,2.695,.636,.636);
-      windows(glass,1.524,.913,.413);
+      slice(glass,2.426,.562,.562);
+      windows(glass,1.411,.909,.403);
     }
     const address=art(803,448,52,184,null,text=>{
       for(const [i,digit] of [...'587'].entries())text(digit,33+58*i,56,dark,'bold Arial');
     });
-    address(shift(pizza,4.75,12.215),2.25,.131,.464);
+    address(shift(pizza,4.75,12.215),1.823,.131,.443);
   }
   if(active.has(service)){
     const serviceFace=art(4,277,291,231,paper,text=>{
@@ -758,9 +896,21 @@ export function addSissyNeighborSigns(scene,buildings,compact=false){
     both(church,churchSign,2.837,.11,1.715,1.383);
   }
   if(active.has(offices)){
-    const tax=art(996,837,503,169,paper,text=>{
+    const bloom=art(1291,832,234,118,paper,()=>{
+      c.fillStyle='#3a343b';c.font='27px Georgia';
+      for(const [i,line] of ['Southern','Bloom','Aesthetics'].entries())c.fillText(line,72,25+i*34,130);
+      c.translate(186,60);c.strokeStyle='#b69b6d';c.lineWidth=2.6;
+      for(let j=0;j<8;j++){
+        c.beginPath();c.ellipse(0,-18,11,22,0,0,Math.PI*2);c.stroke();
+        c.rotate(Math.PI/4);
+      }
+    });
+    const number=art(1295,960,107,53,paper,text=>text('573',28,42,dark,'bold Georgia'));
+    both(bloom,bloomSign,.577,.197,1.926,.827);
+    both(number,bloomSign,1.155,.213,.509,.197);
+    const tax=art(943,837,338,169,paper,text=>{
       text('LILE TAX SERVICE INC.',44,51,'#285645');
-      c.fillStyle='#285645';c.fillRect(17,83,470,3);
+      c.fillStyle='#285645';c.fillRect(14,83,310,3);
       text('TAX PREPARATION',123,32,'#285645');
     });
     both(tax,taxSign,.925,.061,2.349,.952);

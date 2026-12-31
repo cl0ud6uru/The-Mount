@@ -1,7 +1,7 @@
 import {bankColliders,isPeoplesBank} from './business/bardstown/peoples.js'
 import {churchColliders,isFirstBaptist} from './business/bardstown/baptist.js'
 import {siteColliders} from './business/index.js'
-import {addPizzeriaColliders,addSissyNeighborColliders} from './sissyNeighbors.js'
+import {addMeadowviewColliders,addSissyNeighborColliders} from './sissyNeighbors.js'
 import {addSissyColliders} from './sissys.js'
 import {addLocalColliders} from './local.js'
 import {addPumpColliders} from './northBlock.js'
@@ -32,7 +32,7 @@ export function worldIndex(roads,buildings,trees){
   }
   for(const b of buildings){
     if(siteColliders(b,circle,polygon)||addPumpColliders(b,circle,polygon)||
-       addSissyColliders(b,polygon)||addPizzeriaColliders(b,polygon))continue
+       addSissyColliders(b,polygon)||addMeadowviewColliders(b,polygon))continue
     if(isPeoplesBank(b))bankColliders(b,circle,polygon)
     else if(isFirstBaptist(b))churchColliders(b,circle,polygon)
     else if(b.type!=='roof')polygon(b.p)

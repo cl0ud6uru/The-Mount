@@ -9,6 +9,7 @@ import {hometownPizzaEncounter} from '../business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from '../business/mcdonalds.js'
 import spaces from '../data/parking.json' with {type:'json'}
 import {centerDrives,centerWalks,storefrontWalks} from './center-routes.mjs'
+import {pizza,pizzaShelter as shelter,smallOffice,studio,taxOffice} from '../business/bardstown/meadowviewLots.js'
 import {bankFront} from '../business/bardstown/peoples.js'
 import {churchFront} from '../business/bardstown/baptist.js'
 import {isMcFarland} from '../business/bardstown/mcfarland.js'
@@ -594,6 +595,10 @@ export function checkSites(index,town){
     // service lane around the low wing, clear of the rear landing.
     [siteFrame(sites.find(s=>s.ref==='111a')),[[-26.42,-20.683],[-26.42,-5.353],[-22.45,-5.353],[-12.945,-5.353],[-12.945,-14.464],[-2.28,-14.464]]],
     [siteFrame(sites.find(s=>s.ref==='016')),[[15.48,1.153],[4.86,1.153]]],
+    // Alongside the open pizza terrace, and along the shared service lane.
+    [shelter,[[7.717,19.8],[7.625,8.616],[7.415,-5.92]]],
+    [shelter,[[7.415,-5.92],[7.625,8.616],[7.717,19.8]]],
+    [smallOffice,[[8.222,16.168],[8.211,-8.879]]],
     [office,[[-7.94,16.49],[-7.94,-11.88]]],
     [office,[[6.3,-12.265],[-7.5,-13.58]]],
     [office,[[8.116,-9.98],[8.116,13.85]]],
@@ -1208,8 +1213,6 @@ export function checkSites(index,town){
     [234.68,[[-16.312,13.263],[-16.312,14.726],[2.07,14.726],[2.07,13.263]]]
   ]
   // Non-registry frontages use the corresponding building's local frame.
-  const pizza=town.find(b=>b.x===-255.49&&b.z===-298.77)
-  const shelter=town.find(b=>b.x===-265.32&&b.z===-284.85)
   const fox=town.find(b=>b.x===194.85&&b.z===182.78)
   const patio=shift(fox,0,9.4),front=shift(fox,0,0,-Math.PI/2)
   const cafe=shift(town.find(b=>b.x===215.42&&b.z===131.44),0,0,Math.PI/2-.04883)
@@ -1268,6 +1271,13 @@ export function checkSites(index,town){
     [baptist,[[-17.11,-3.74],[-11.23,-3.74]]],
     [baptist,[[14,9.91],[14,-25.61],[21.47,-25.61],[21.47,-12.2]]],
     [dropOff,[[0,-8],[0,2.97]]],
+    [studio,[[.847,17.757],[.822,10.863],[.823,8.551],[.228,7.892]]],
+    [studio,[[8.674,-8.36],[3.422,-8.36],[3.422,-5.316]]],
+    [studio,[[-7.359,9.012],[-7.359,-7.841],[-.061,-7.391]]],
+    [smallOffice,[[-3.869,11.86],[-3.872,-1.632],[-6.34,-1.632],[-6.34,-6.28]]],
+    [studio,[[4.014,17.84],[3.622,12.786],[3.574,7.948]]],
+    [smallOffice,[[1.615,18.82],[1.605,8.319]]],
+    [taxOffice,[[.132,18.182],[0,11.858],[0,7.26]]],
     [pizza,[[9,9.8],[3.11,9.8]]],
     [pizza,[[3.11,13.8],[3.11,5.65]]],
     [pizza,[[3.11,15.02],[-3.11,15.02]]],
@@ -1307,6 +1317,9 @@ export function checkSites(index,town){
     [porch,[[5.073,-7.041],[-3.09,9.22],[.43,9.22],[-.35,-7.79],[3.85,-8.29]]],
     [shop,[[-4.18,8.56],[4.18,8.56],[-3.91,10.2],[-2.53,10.2]]],
     [snappShop,[[-2.25,6.3],[2.25,6.3],[-11.25,-7.45],[11.25,-7.45],[-11.25,-31],[11.25,-31]]],
+    [studio,[[-4.58,7.286],[5.688,6.393],[-1.08,9.01],[2.458,9.01],[2,8.003],[2.779,-5.42],[-6.233,2.83]]],
+    [smallOffice,[[1.61,7.745],[4.15,9.681],[-4.47,-8.22],[-5.685,19.178],[-5.762,21.251],[-2.711,.813]]],
+    [taxOffice,[[0,6.634],[1.15,8.287]]],
     [pizza,[[3.11,5],[1.6,7],[4.75,5.49],[4.75,8.62],[4.75,12.14],[-3.11,13.89],[-.41,13.89]]],
     [shelter,[[-4.731,-.334],[4.018,-.334],[4.018,3.306],[2.493,1.536],[2.493,-2.254],[-3.222,-6.759]]],
     [cafe,[[-4.92,19.89],[2.41,19.89],[-1.115,17.23],[5.36,21.93],[1.52,14.531]]],

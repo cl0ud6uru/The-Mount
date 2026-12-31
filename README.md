@@ -185,9 +185,9 @@ During the Christmas event, snow settles on the roofs and lawns and a protective
 
 The playable rectangle extends 3 km west and east, 3.3 km north and 3 km south of 38.0500 N, 85.5450 W. The coordinates use approximate local meters with X east and Z south. The northern extension keeps the Waterford Road junction connected.
 
-- 7,566 building models including a narrow edge buffer. 6,628 have height estimates and 7,309 have roof colors based on aerial imagery or local references.
+- 7,566 building models including a narrow edge buffer. 6,648 have height estimates and 7,310 have roof colors based on aerial imagery or local references.
 - 349 street names across 268.3 km of road centerlines, including 97.7 km of service roads, driveways and parking lanes. The path layer adds 5.3 km.
-- 220 named destinations plus street search, 30,573 tree and shrub placements, local traffic, pedestrians and signals.
+- 221 named destinations plus street search, 30,647 tree and shrub placements, local traffic, pedestrians and signals.
 
 The central square kilometer includes 1,010 measured parking stalls, street trees and pavement classifications from state aerial photography. The level of detail varies outside the center. Building footprints and street alignments come from real geographic records. Façades, entrances, materials, roof shapes, building use, road widths and street furniture are interpreted. Some landmarks have custom geometry. Driving and walking surfaces are flat. The distant horizon uses USGS elevation and estimated tree cover. Buildings are exterior models. Traffic, collision shapes and route instructions are simplified. Datasets span multiple years, coverage ends at the map boundary, and some streets reconnect beyond it. This game is unsuitable for real navigation.
 
@@ -201,7 +201,7 @@ npm run build
 npm test
 ```
 
-The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 220 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads and 53 service routes. North Bardstown tests check the display yard, groups of buildings, cleared lots, pump islands, wash bays and paths to the entrances. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
+The build bundles all runtime resources into one HTML file. The checked-in map extracts are ready to use. The Python tools are only needed to refresh geographic data. The map test validates outlines, checks routes to all 221 destinations and tests vehicle clearance at each arrival, in the curbside parking spaces and along 533 public roads and 53 service routes. North Bardstown tests check the display yard, groups of buildings, cleared lots, pump islands, wash bays and paths to the entrances. In The Village and Twelve Oaks the tests follow each driveway and front walk, check driveway connections at the curb and sample the public sidewalks for obstacles. Twelve Oaks also has checks for the gate arches, recreation areas and traffic around the planted turnarounds. Optional browser checks in `tools/smoke.cjs` and `tools/check.cjs` require Playwright, Chromium and a writable `scratch` folder.
 
 For optional touch and graphics recovery checks, run `node tools/mobile-smoke.cjs` with Playwright and Chromium installed. It exercises two-finger controls, walking, rotation and WebGL loss during a drive and with the map open. Run `node tools/mobile-wake.cjs` to check returning from the background, a failed redraw and manual reload. It simulates browser visibility and history events and uses the WebGL context loss extension.
 

@@ -10,6 +10,7 @@ import {snappShop,snappWing} from './westStreet.js'
 import {isPeoplesBank,bankOutlines} from './business/bardstown/peoples.js'
 import {isFirstBaptist,churchOutlines} from './business/bardstown/baptist.js'
 import {isMcFarland,funeralPlan} from './business/bardstown/mcfarland.js'
+import {meadowviewPlan} from './business/bardstown/meadowviewLots.js'
 import {laundryFrame,laundryWalls} from './business/bardstown/fairlaneLot.js'
 
 const corrections=new Map([
@@ -142,8 +143,8 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
   if(snapp)return {...b,...snapp,type:'shop',p:rectangle(snapp,0,0,snapp.w,snapp.d)}
   // The brewery is built by downtown.js, outside the site registry.
   if(b.x===194.85&&b.z===182.78)return {...b,type:'shop',name:'Gallant Fox Brewing'}
-  // The tax office sign is drawn by sissyNeighbors outside the site registry.
-  if(b.x===-242.08&&b.z===-259.15)return {...b,type:'shop'}
+  const meadowview=meadowviewPlan(b)
+  if(meadowview)return {...b,...meadowview}
   if(b.x===officeWalls.x&&b.z===officeWalls.z)return {...b,...officeWalls}
   if(b.x===apartmentRow.x&&b.z===apartmentRow.z)return {...b,...apartmentRow}
   if(isMcFarland(b))return {...b,...funeralPlan(b)}

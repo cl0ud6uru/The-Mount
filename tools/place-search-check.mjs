@@ -28,6 +28,8 @@ for(const [query,name] of [
   ['Derby Pizza','Derby City Pizza Company'],
   ['598 North Bardstown Road','KO Yoga'],
   ['Yoga studio','KO Yoga'],
+  ['Southern Bloom','Southern Bloom Aesthetics'],
+  ['573 North Bardstown Road','Southern Bloom Aesthetics'],
   ['Vita Infusion','Vita Vittoriosa IV Therapy & Wellness'],
   ['913 North Bardstown Road','Vita Vittoriosa IV Therapy & Wellness'],
   ['1200 N. Bardstown Road','Eastland Professional Building'],
