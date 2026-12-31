@@ -9,6 +9,7 @@ export function home(id,{turns=0,name,type='house',extra,outline,...data}){
     shutter:'#323b40',door:'#484847',doors:[],windows:[],...data}
   const height=Math.max(...h.blocks.map(r=>r[4]+r[5]))
   const footprints=h.blocks.map(block=>block.slice(0,4))
+  if(extra?.footprints)footprints.push(...extra.footprints)
   const site=parcel(id,{turns,name,type,height,roofColor:parseInt(h.roof.slice(1),16),outline,footprints})
   const {draw,plan,open,collide}=houseSite({...h,x:site.x,z:site.z,angle:site.angle+site.rotation},{garden:extra})
   function grounds(layout){

@@ -221,6 +221,20 @@ const frames={
   271:[-489.56,-572.18,.82352,10.33,16.74], // Todd Drive, red garage with open side bays
   272:[-436.63,-526.19,-2.67534,10.32,8.17], // Todd Drive, steep garage behind the dormer house
   273:[-384.76,-198.79,-.44897,33.85,11.9], // West apartment court at the end of the row
+  274:[-34.08,-154.62,1.14734,16.73,14.17], // Hilltop, paired drives and two car shelters
+  275:[-74.81,-139.05,1.32559,7.72,10.85], // Behind the metal garage at Snapp
+  276:[-17.14,-181.38,1.086,17.6,11.87], // Hilltop, gray hip roof and chimney
+  277:[-72.93,-183.34,1.16171,13.81,13.18], // Gabled cottage and curved drive behind the apartments
+  278:[-2.24,-223.78,1.18201,14.32,14.4], // Dark roof with a lower return and offset drive
+  279:[-49.37,-207.74,0.74458,7.5,6.75], // Small storage sheds under separate roofs
+  280:[-55.8,-216.07,1.17601,7.83,7.61], // Small house and short projection behind the gable
+  281:[-265.11,-88.31,-0.43273,8.12,12.89], // Flatlick, high front gable with open porch and deck
+  282:[-291.37,-103.93,-0.54607,7.45,12.46], // Flatlick, chimney and enclosed porch
+  283:[-343.49,-87.61,2.73131,13.38,9.99], // Flatlick, pale L-shaped house and short gravel drive
+  284:[-327.19,-122.07,-0.40555,13.51,12.76], // Flatlick, brown garage door with a low metal return
+  285:[-317.64,-139.99,-0.48392,5.63,12.59], // Flatlick, long red shed
+  286:[-342.72,-133.86,-0.48364,7.72,16.79], // Flatlick, steep cottage and white canopy
+  287:[-361.3,-139.99,-0.44782,12.43,10.57], // Flatlick, low hip across the shared entrance
 }
 
 export function size(id,turns=0){

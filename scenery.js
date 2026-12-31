@@ -19,6 +19,10 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // Keep the Hilltop walk and the doors of the small sheds clear.
+  ['-47.85,-200.68',[-52.6,-198.07,10.6,0]],
+  ['-40.28,-209.47',[-40.03,-213.45,11.3,0]],
+  ['9.03,-224.85',[12.33,-224.83,8.7,0]],
   // The tree beside the Clarks Drive house stands on the lawn by the drive.
   ['-474.9,-1813.6',[-481.87,-1806.42,9.8,0]],
   // North Bardstown. The Post Office shortcut, the rear of the shopping

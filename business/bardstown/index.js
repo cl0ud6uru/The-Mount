@@ -56,6 +56,8 @@ import {georgiaRow} from './georgiaRow.js'
 import {toddWest} from './toddWest.js'
 import {clarksBenjamin} from './clarksBenjamin.js'
 import {flatlickCourt} from './flatlickCourt.js'
+import {hilltop} from './hilltop.js'
+import {flatlickLane} from './flatlickLane.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -70,5 +72,7 @@ export const northBardstown=[
   ...clarksDormers,...meadowviewYard,...meadowsCourt,
   ...benjaminPlace,...bypassFlatlick,...clarkAppollo,...youngstownPair,
   ...firstNeighbors,...georgiaYards,...meadowsClarks,
-  ...lakeviewBend,...georgiaRow,...toddWest,...clarksBenjamin,...flatlickCourt
+  ...lakeviewBend,...georgiaRow,...toddWest,...clarksBenjamin,...flatlickCourt,
+  ...hilltop,
+  ...flatlickLane
 ]
