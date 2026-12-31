@@ -274,6 +274,28 @@ const frames={
   324:[-197.77,-706.41,-2.61927,13.67,8.55], // Gene Street, hipped brick house in the trees
   325:[-176.73,-720.15,-2.58331,23.28,9.86], // Gene Street, a continuous hip roof over the open end bay
   326:[-209.91,-763.67,0.51596,27.02,28.46], // Gene Street, white canopy linking two brick buildings
+  327:[-228.13,-747.52,-1.02397,19.33,17.37], // Stout Street at Gene, crossing gables with two garage drives
+  328:[-285.42,-762.7,1.97009,13.87,8.03], // Stout Street, straight walk to the gray hip and low side wing
+  329:[-253.55,-789.79,-1.23119,21.91,15.41], // Stout Street, charcoal hip with a recessed porch and garden deck
+  330:[-312.37,-786.57,1.80743,7.85,5.94], // Stout Street, two low sheds inside a pale fence
+  331:[-249.51,-821.13,-1.18822,11.69,9.17], // Stout Street, white workshop with a lower side roof
+  332:[-268.8,-830.13,-1.20181,21.79,15.16], // Stout Street, wide gabled porch and side garage
+  333:[-285.66,-867.45,-1.23417,21.37,15.78], // Stout Street, twin front bays and a red deck by the sunroom
+  334:[-280.57,-884.33,-1.16825,5.91,9.54], // Stout Street, detached garage and short white rear addition
+  335:[-297.25,-895.48,-1.29351,14.45,14.95], // Stout Street, gray roof and four white posts between shade trees
+  336:[-308.39,-928.12,-1.15547,16.14,10.13], // Stout Street, steep brick house at the concrete turn
+  337:[-554.35,-726.78,-2.78569,13.92,9.45], // Capella Court, gray hip facing the turning circle
+  338:[-539.2,-748.1,-1.62584,12.18,8.93], // Capella Court, short brick gable on the angled gravel drive
+  339:[-554.72,-765.62,-1.27763,7.87,7.43], // Capella Court, low open bay next to the garage and pool
+  340:[-502.17,-757.89,-2.89298,9.13,14.04], // Appollo Drive, brick house on the rear lane with stepping stones
+  341:[-505.77,-773.64,-2.89196,6.25,7.83], // Appollo Drive, white garage on the gravel lane
+  342:[-536.05,-784.23,-3.04555,13.45,9.19], // Appollo Drive, small hipped porch by the narrow asphalt drive
+  343:[-556.02,-777.95,-2.88296,12.45,8.39], // Appollo Drive, stone corner house with an entrance on each street
+  344:[-524.89,-825.03,0.24797,14.15,10.01], // Appollo Drive, brown hip and red shed roof at the end of the drive
+  345:[-547.23,-820.38,0.20827,13.6,9.85], // Appollo Drive, charcoal side gable and pale rear deck
+  346:[-591.6,-807.69,0.35564,13.84,9.24], // Appollo Drive, shutters on the bend and a fenced wooden deck
+  347:[-569.55,-815.6,0.15111,13.36,9.51], // Appollo Drive, light gray house roof below the green workshop
+  348:[-566.41,-829.1,0.23416,4.96,7.84], // Appollo Drive, green gambrel with the doors set back under the loft
 }
 
 export function size(id,turns=0){

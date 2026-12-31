@@ -64,6 +64,12 @@ import {meadowviewDrive} from './meadowviewDrive.js'
 import {georgiaBend} from './georgiaBend.js'
 import {georgiaNorth} from './georgiaNorth.js'
 import {geneCourt} from './geneCourt.js'
+import {stoutCorner} from './stoutCorner.js'
+import {stoutYards} from './stoutYards.js'
+import {stoutEnd} from './stoutEnd.js'
+import {capellaCourt} from './capellaCourt.js'
+import {appolloCourt} from './appolloCourt.js'
+import {appolloRow} from './appolloRow.js'
 
 export const northBardstown=[
   ...approach,...ranch,...storage,...clarks,...landis,
@@ -85,5 +91,11 @@ export const northBardstown=[
   ...meadowviewDrive,
   ...georgiaBend,
   ...georgiaNorth,
-  ...geneCourt
+  ...geneCourt,
+  ...stoutCorner,
+  ...stoutYards,
+  ...stoutEnd,
+  ...capellaCourt,
+  ...appolloCourt,
+  ...appolloRow
 ]
