@@ -9,6 +9,8 @@ import {islands,cedarFork} from './business/oaks/islands.js'
 // The older bin estimates fall on the garage aprons, Allure's gravel
 // bed and the cleared lot at Snapp. Leave the mapped extract intact.
 const removedBins=new Set(['-1879.52,1349.25','-110.11,-101.72','71.27,447.9','96.38,454.27','252.24,103.41','1817.08,-0.1',
+  // The front lawn at China Cafe runs clear to the glass dining room.
+  '-273.12,-471.97',
   // Keep the East walk, office windows and Dooley aprons clear.
   '353.55,336.16','385.2,46.55','428.47,176.39','414.06,192.23'])
 const bins=detail.bins.filter(([x,z])=>!removedBins.has(x+','+z))

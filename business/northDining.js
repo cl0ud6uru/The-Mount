@@ -1,7 +1,7 @@
 // Meadowview block, North Bardstown Road. The restaurant faces west,
 // opposite the therapy center and two white gables on the hill.
 import {turn,shift,white,black,iron,steel,brick,metal,glass,concrete,stone,
-  courses,panes,panel,entrance,gable,board,pylon,shrub,lantern,bollard,vent,flat} from './kit.js'
+  courses,panes,panel,entrance,gable,board,pylon,shrub,lantern,bollard,vent,flat,shedRoof} from './kit.js'
 import {type} from './lettering.js'
 import {fanlight,ramp} from './sanctuary.js'
 import {sculpture} from '../sissyPatio.js'
@@ -28,82 +28,121 @@ function chinaName(c,w,h){
 }
 function reader(c,w,h){
   c.fillStyle='#f6edda';c.fillRect(0,0,w,h)
-  for(const [i,line] of ['OPEN','DINE IN','CARRY OUT','DRIVE THRU'].entries()){
+  for(const [i,line] of ['DINE IN','& TAKE OUT','CHINA CAFE','686'].entries()){
     type(c,line,w*.5,h*(.147+.238*i),w*.934,h*.157,i===3?'#98251d':'#232323')
     c.fillStyle='#c5b49e';c.fillRect(0,h*(.237+i*.238),w,h*.015)
   }
 }
-// Four sloping faces meet at the corners of the former fast-food roof.
-// The raised seams follow the pitch, including the taper at each corner.
-function mansard(m,b,near){
-  const center=shift(b,0,.107)
-  for(let i=0;i<4;i++){
-    m.place(shift(center,0,0,i*turn))
-    const x=i%2?11.889:5.611,z=i%2?5.611:11.889
-    const at=(u,t,d=0)=>[u*(x+.538*(1-t)),2.994+1.479*t,z+.538*(1-t)+d]
+// The pickup window projects from the middle of the west wall. Its return
+// is visible from the curb through the break in the long metal skirt.
+const diner={x:-257.96,z:-480.74,angle:-1.27909},turnToLane=.045
+const cafeSign={x:9.831,z:20.177,a:1.511}
+const dinerFrame=shift(diner,0,0,turnToLane)
+const markers=[[-3.319,23.437,-.362],[10.388,21.669,turn]]
+const cafeCurb=[[-6.54,3.178],[-6.54,13.398],[-6.274,15.588],[-5.716,17.041],[-4.591,19.672],
+  [-3.497,23.746],[-2.396,27.616]]
+const signCurb=[[6.975,11.283],[7.016,14.753],[7.363,15.782],[8.023,16.456],[9.974,16.908],
+  [10.784,17.622],[11.134,18.468],[11.171,24.689],[11.029,26.491],[10.718,27.677]]
+const front=10.897,rear=-11.643,left=-3.62,right=5.634,pickup=-5.29
+const rim=e=>[
+  [left-e,front+e],[right+e,front+e],[right+e,rear-e],[left-e,rear-e],
+  [left-e,-2.584-e],[pickup-e,-2.584-e],[pickup-e,2.544+e],[left-e,2.544+e]
+]
+const dinerWalls=[
+  [left,front],[-3.509,front],[-3.509,15.669],[5.597,15.669],[5.597,front],[right,front],
+  [right,rear],[-.237,rear],[-.237,-15.937],[-3.543,-15.937],[-3.543,rear],[left,rear],
+  [left,-2.584],[pickup,-2.584],[pickup,2.544],[left,2.544]
+]
+const deck=z=>4.077+.012*z
+function mansard(m,near){
+  const base=rim(.875),top=rim(.163)
+  for(let i=0;i<base.length;i++){
+    const next=(i+1)%base.length
+    const [l,a]=base[i],[r,b]=base[next],[L,A]=top[i],[R,B]=top[next]
+    const length=Math.hypot(R-L,B-A),nx=(A-B)/length,nz=(R-L)/length
+    const p=(t,k,d=0)=>[l+(r-l)*t+k*(L-l+(R-L-r+l)*t)+d*nx,2.92+k*1.644,a+(b-a)*t+k*(A-a+(B-A-b+a)*t)+d*nz]
     if(!near){
-      m.face(at(-1,0),at(1,0),at(1,1),at(-1,1),metal,clay)
-      m.box(0,2.903,z+.535,2*x+1.071,.107,.085,0x945244)
-      m.box(0,4.395,z+.016,2*x+.041,.164,.157,0xb77967)
+      m.face(p(0,0),p(1,0),p(1,1),p(0,1),0,clay,[.78,.78,1.19,1.19])
+      // Inside return hides the gap between the cap and pitched roof deck.
+      m.face([R,3.892,B],[L,3.892,A],p(0,1),p(1,1),0,0x9b6c59)
+      for(const [x,z,w,y,h,tint,d] of [[(r+l)/2,(a+b)/2,Math.hypot(l-r,a-b),2.857,.099,0x915140,.096],
+        [(L+R)/2,(A+B)/2,length,4.491,.208,0xb57862,.223]]){
+        m.box(x,y,z,nx?d:w+d,h,nx?w+d:d,tint)
+      }
     }else{
-      const n=Math.round(2*x/.582)
-      for(let j=0;j<=n;j++){
-        const u=j*2/n-1
-        m.face(at(u-.016/x,0,.018),at(u+.016/x,0,.018),at(u+.016/x,1,.018),at(u-.016/x,1,.018),0,j%3?0xc1846c:0x884639)
+      const count=Math.max(1,Math.round(length/.641))
+      for(let j=0;j<count;j++){
+        const t=(j+.5)/count,s=.014/length
+        m.face(p(t-s,0,.023),p(t+s,0,.023),p(t+s,1,.023),p(t-s,1,.023),0,j%3?0xbc7964:0x864034)
       }
     }
   }
-  m.place(b)
-  if(!near){
-    m.box(0,2.893,.107,12.284,.107,24.824,bronze,0,0,true)
-    m.box(0,4.426,.107,11.318,.316,23.84,0xac6b57,0,3)
-    m.box(0,4.743,.107,10.95,.027,23.428,0x817973)
-    vent(m,.184,4.763,-3.805,2.381,2.419,1.119)
-    vent(m,-2.1,4.778,3.646,1.946,1.044,.818)
-  }
+  if(near)return
+  m.box(1.007,2.847,-.373,11.005,.073,24.29,bronze,0,0,true)
+  m.box(-4.521,2.841,-.02,3.287,.079,6.878,bronze,0,0,true)
+  shedRoof(m,left-.163,right+.163,front+.163,rear-.163,deck(front+.163),deck(rear-.163),3,0x968e87,steel)
+  shedRoof(m,pickup-.163,left-.163,2.707,-2.747,deck(2.707),deck(-2.747),3,0x9d9891,steel)
+  vent(m,.127,4.102,3.742,2.008,2.128,1.885)
+  vent(m,-.045,3.937,-8.051,2.013,2.362,.984)
+  for(const z of [-9.105,-5.076])vent(m,-2.708,deck(z)-.02,z,.762,.75,.394)
+  m.box(.785,4.14,11.24,1.956,.734,.174,0x9f614d)
+  m.box(.785,4.223,11.348,1.695,.577,.074,0xc4a28d)
 }
-function sunroom(m){
-  // The glass extension has a barrel-edge burgundy awning in front.
-  m.box(.749,.005,13.532,9.176,.649,4.001,0x925f47,brick)
-  courses(m,.749,.047,15.549,9.176,.582,0x8d5744)
-  panes(m,.749,.654,15.489,9.149,2.205,10,bronze,2,82)
-  const edge=[[11.784,3.425],[15.466,2.739],[15.691,2.616],[15.838,2.4],
-    [15.915,2.167],[15.92,1.712]]
-  for(let j=0;j<10;j++){
-    const x=-3.924+.937*j,tint=j%3===1?0x79303a:0x6d2431
+
+function sunroom(m,b){
+  const center=1.044
+  m.box(center,.005,13.283,9.106,.543,4.772,0x8b6652,brick)
+  courses(m,center,.037,15.681,9.095,.505,0x82604a)
+  panes(m,center,.548,15.652,9.094,1.551,11,bronze,1)
+  for(const s of [-1,1]){
+    m.place(shift(b,center+4.553*s,13.281,s*turn))
+    panes(m,0,.543,.039,4.743,1.625,5,bronze)
+    // The side glazing rises under the fabric, with a mullion at each pane.
+    const high=t=>2.918-t*.234-.083*Math.max(0,(t-2.028)/.349)
+    for(let i=0;i<5;i++){
+      const a=-2.379+i*.949,c=a+.948
+      const p=(x,y)=>[x,y,.071]
+      m.face(p(a,2.155),p(c,2.155),p(c,high(-s*c)),p(a,high(-s*a)),0,tinted)
+      m.box(a,2.144,.077,.063,high(-s*a)-2.144,.088,bronze)
+    }
+  }
+  m.place(b)
+  // Dark sloped cloth and the brighter, rounded roll along the street.
+  const edge=[[10.941,3.469],[14.89,2.546],[15.311,2.453],[15.647,2.284],
+    [15.868,2.008],[15.973,1.651],[15.979,1.47]]
+  const cloth=[1,1,1.13,1.043,.851,.726,.621]
+  for(let j=0;j<11;j++){
+    const x=center-4.681+.851*j
     for(let k=1;k<edge.length;k++){
       const [z,y]=edge[k-1],[u,v]=edge[k]
-      const a=[x,v,u],d=[x+.938,v,u],e=[x+.938,y,z],f=[x,y,z]
-      m.face(a,d,e,f,0,tint)
+      const a=[x,v,u],d=[x+.851,v,u],e=[x+.851,y,z],f=[x,y,z]
+      m.face(a,d,e,f,0,k===1?0x4f3134:j%4===1?0x84373c:0x773239,[cloth[k],cloth[k],cloth[k-1],cloth[k-1]])
       m.face(f,e,d,a,0,0x432129)
     }
   }
-  m.sign(.751,2.901,14.809,2.388,.366,{text:'China Cafe',ink:'#fff0ce',font:'italic bold 1em Georgia'},-5.36)
+  m.sign(center,2.855,13.763,2.445,.345,{text:'China Cafe',ink:'#ffe5c6',font:'italic bold 1em Georgia'},-4.278)
 }
-const cafeSign={x:10.82,z:19.818,a:1.556}
 function cafe(m,b,near){
   m.place(b)
-  mansard(m,b,near)
+  mansard(m,near)
   if(!near){
-    m.box(0,-.052,.053,10.89,3.085,23.247,0x915b44,brick)
-    flat(m,-3.735,-13.429,3.34,4.182,2.99,0x835644,brick,bronze)
-    courses(m,0,.025,11.691,10.88,2.916,0x955941)
-    sunroom(m)
+    m.box(1.007,-.052,-.373,right-left,2.963,front-rear,0x875a41,brick)
+    m.box((pickup+left)/2,-.041,-.02,left-pickup,2.959,5.128,0x895a43,brick)
+    flat(m,-1.89,-13.79,3.306,4.294,2.873,0x79675a,63,bronze)
+    courses(m,1.007,.025,10.911,9.248,2.827,0x955941)
+    sunroom(m,b)
     for(const s of [-1,1]){
-      m.place(shift(b,5.453*s,.053,turn*s))
-      courses(m,0,.004,.018,23.211,2.945,0x89573e)
-      for(const v of [7.646,9.648])panes(m,-s*v,.811,.115,1.5,2.021,1,bronze,1,84)
-      entrance(m,-4.741*s,.032,.073,1.134,2.651,bronze,false)
-      m.box(-6.167*s,.038,.122,.612,2.842,.249,0x8a5644,brick)
-      m.place(shift(b,.749+4.582*s,13.529,s*turn))
-      panes(m,0,.648,.069,3.957,2.11,5,bronze,2,82)
-      m.face([-1.977,2.743,.087],[1.977,2.743,.087],[1.977*s,3.404,.087],null,0,tinted)
+      m.place(shift(b,s>0?right:left,0,s*turn))
+      courses(m,.373*s,.004,.018,22.539,2.866,0x886049)
+      for(const v of [7.618,9.541])panes(m,-s*v,.729,.115,1.489,2.061,1,bronze,1,84)
+      entrance(m,-4.741*s,.034,.073,1.134,2.632,bronze,false)
+      for(const v of [6.17,10.717])m.box(-s*v,.027,.121,.389,2.841,.267,0x886049,brick)
     }
-    m.place(shift(b,-5.458,-4.212,-turn))
-    panes(m,0,1.072,.08,1.62,1.305,2,black)
-    m.box(0,.986,.268,1.985,.099,.532,steel)
-    m.box(0,2.403,.343,1.984,.153,.748,bronze)
-    m.place(b)
+    m.place(shift(b,pickup,0,-turn))
+    panes(m,-.361,1.067,.082,1.828,1.317,2,black)
+    m.box(-.361,.986,.269,2.081,.094,.517,steel)
+    m.box(-.361,2.405,.335,2.086,.139,.772,bronze)
+    for(const x of [-2.182,1.416])panes(m,x,1.251,.061,.629,1.14,1,bronze)
     const {x,z,a}=cafeSign
     pylon(m,b,x,z,a,3.896,2.074,4.023,chinaName,white,.223,1.099)
     for(const r of [0,Math.PI]){
@@ -112,51 +151,66 @@ function cafe(m,b,near){
     }
     return
   }
-  m.box(.07,4.202,12.298,2.036,.822,.226,0x9f614d)
-  m.box(.073,4.288,12.448,1.684,.603,.08,0xcfac94)
   for(const s of [-1,1]){
-    m.place(shift(b,s*5.467,0,s*turn))
-    for(const u of [7.682,9.722]){
-      m.box(-u*s,.741,.14,1.676,.143,.184,bronze)
-      for(let i=0;i<12;i++)m.box(-u*s,1.567+i*.097,.184,1.336,.047,.024,0xb6b1a4)
+    m.place(shift(b,s>0?right:left,0,s*turn))
+    for(const u of [7.618,9.541]){
+      m.box(-u*s,.669,.14,1.651,.119,.184,bronze)
+      for(let i=0;i<12;i++)m.box(-u*s,1.493+i*.098,.184,1.33,.047,.024,0xb6b1a4)
     }
-    board(m,-9.644*s,1.869,.222,.585,.247,{text:'OPEN',ink:'#ff4d35',paper:'#221f22'},bronze,.041)
+    board(m,-9.541*s,1.869,.222,.585,.247,{text:'OPEN',ink:'#ff4d35',paper:'#221f22'},bronze,.041)
     m.box(-4.76*s,1.068,.154,1.075,.139,.036,0xa48265)
-    m.box(-5.829*s,1.968,.22,.186,.364,.254,cream)
+    m.box(-5.79*s,1.968,.22,.183,.354,.237,cream)
   }
-  m.place(shift(b,6.061,7.026,turn))
+  m.place(shift(b,6.171,7.171,turn))
   for(const x of [-.686,.686])m.box(x,.036,0,.121,.409,.394,bronze)
   m.box(0,.444,0,1.835,.079,.417,0xbba585)
-  m.place(shift(b,-2.081,-11.623,Math.PI))
-  serviceDoor(m,-3,0)
+  m.place(shift(b,0,rear,Math.PI))
+  serviceDoor(m,-2.472,.031)
   m.place(b)
-  for(const z of [-5.28,-3.072])bollard(m,-6.138,z,amber)
-  for(const x of [-6.38,6.939])m.box(x,.006,.313,.151,.116,23.958,amber)
+  for(const z of [-1.577,.867])bollard(m,-5.987,z,amber)
+  for(const [x,z,a] of markers){
+    m.place(shift(b,x,z,a))
+    m.box(0,.015,0,.071,.741,.069,white)
+    m.box(0,.683,0,1.093,.547,.078,white)
+  }
+  for(const edge of [cafeCurb,signCurb])for(let i=1;i<edge.length;i++){
+    const [x,z]=edge[i-1],[u,v]=edge[i]
+    m.place(shift(b,(u+x)/2,(z+v)/2,Math.atan2(u-x,v-z)))
+    m.box(0,.015,0,.146,.102,Math.hypot(u-x,v-z)+.024,amber)
+  }
+  m.place(b)
+  m.box(6.985,.016,.251,.141,.121,22.936,amber)
+  m.box(-6.548,.012,-.083,.151,.109,6.542,amber)
   for(const z of [-6.55,-3.66,-.77,2.12])m.box(7.157,.024,z,.177,.125,1.845,sidewalk)
 }
 const restaurant={
-  x:-257.96,z:-480.74,angle:-1.27909,draw:cafe,
-  plan({area,row,lawn,walk,tree}){
+  ...diner,rotation:turnToLane,draw:cafe,
+  revision:{height:4.874,roofColor:clay,p:dinerWalls.map(([x,z])=>{
+    const p=shift(dinerFrame,x,z)
+    return [p.x,p.z]
+  })},
+  plan({area,row,patch,walk,tree}){
     area(1.995,-4.232,31.992,41.417,0,0x605c5a,surface.old,-.019)
     area(12.889,17.587,11.968,21.809,-.017,0x625c58)
     area(-8.291,20.754,7.049,21.191,.331,0x655f59)
-    walk(6.124,.743,1.498,24.779)
-    walk(-5.874,.184,1.056,23.821)
-    lawn(4.857,22.308,15.448,10.775)
+    walk(6.338,.743,1.495,24.779)
+    walk(-5.046,.184,3.11,23.821)
+    area(1.043,15.49,9.601,2.595,0,0x9e8a73,surface.gravel)
+    patch([[-5.72,16.862],[10.25,16.862],[10.975,18.462],[-5.04,18.462]],.018,0x85945a,surface.grass)
+    patch([[-5.04,18.462],[10.975,18.462],[10.888,27.634],[-2.398,27.634]],.018,0x85945a,surface.grass)
     row(9.592,.694,8,turn,[4,6],2.886,2)
     tree(-15.204,-4.344,4.747,0)
   },
   collide(solid,post){
     const {x,z,a}=cafeSign
     solid(x,z,2.398,.226,a)
-    solid(6.06,7.026,1.835,.405,turn)
-    for(const z of [-5.28,-3.072])post(-6.138,z,.101)
-    solid(-5.704,-4.212,.518,1.985)
-    // The survey recess continues behind the drive-through wall.
-    solid(-4.647,7.576,1.596,8.2)
+    for(const [u,v,r] of markers)solid(u,v,1.093,.078,r)
+    for(const s of [-1,1])post(x+s*1.099*Math.cos(a),z-s*1.099*Math.sin(a),.124)
+    solid(6.171,7.171,1.835,.405,turn)
+    for(const z of [-1.577,.867])post(-5.987,z,.103)
+    solid(-5.559,-.361,.517,2.081)
   }
 }
-
 
 // The 2024 view shows the former auto store with its red parking lights,
 // blank overhanging fascia and EICS decals across the corner glazing.

@@ -1,9 +1,10 @@
 // Three independent sites along N Bardstown Road. Every model faces its
 // local +Z. The Post Office sits on the opposite side from Station 1.
 import {shift,turn,white,black,iron,steel,brick,concrete,stone,metal,shingle,glass,
-  flat,flagpole,bollard,vent,board,pylon,panes,entrance,courses,panel,shrub,rail,awning} from './kit.js'
-import {bay,serviceDoor} from './bardstown/architecture.js'
+  flat,flagpole,bollard,vent,board,pylon,panes,entrance,courses,panel,shrub} from './kit.js'
+import {partsFrame,partsWalls,partsService,partsShell,partsContact,partsApron} from './bardstown/partsWash.js'
 import {type} from './lettering.js'
+import {finish} from './village/finishes.js'
 import {sculpture} from '../sissyPatio.js'
 import {surface} from '../pavement.js'
 
@@ -21,25 +22,53 @@ function wheelStop(m,x,z,w=1.932,color=ash){
   m.box(x,.007,z,w,.115,.166,color,concrete)
 }
 
-// 645 N Bardstown. A cream band continues up the front hip. The rest of
-// the roof is brown shingle with a shallow flat top and a metal drip edge.
-const brickRed=0x9e5f4b,bronze=0x392a25,roofBrown=0x6c493c,mailBlue=0x1d4172
+// 645 N Bardstown. The survey key stays at the original routing point. The
+// building sits west of the parking row with a cutout at the service end.
+const brickRed=0x9e5f4b,bronze=0x392a25,roofBrown=0x74574c,mailBlue=0x1d4172
+const postalKey={x:-310.37,z:-391.75,angle:1.92539}
+const inset={x:-3.354,z:1.012,angle:-.015}
+const mailFrame=b=>shift(b,inset.x,inset.z,inset.angle)
+const postalWalls=[[-9.19,-11.432],[0,-11.432],[0,-17.694],[9.19,-17.694],[9.19,14.906],[-9.19,14.906]]
+function footprint(b,walls){
+  return walls.map(([u,v])=>{
+    const {x,z}=shift(b,u,v)
+    return [x,z]
+  })
+}
+
 function postalRoof(m){
-  const L=10.184,D=15.448,l=5.529,d=10.796,y=3.927,Y=6.437
-  const p=[-L,y,D],q=[L,y,D],r=[L,y,-D],s=[-L,y,-D]
-  const P=[-l,Y,d],Q=[l,Y,d],R=[l,Y,-d],S=[-l,Y,-d]
-  m.box(0,3.289,0,L*2,.638,D*2,cream,16,3,true)
-  m.box(0,y-.087,0,L*2+.092,.107,D*2+.092,bronze)
-  m.face(p,[-.24,y,D],[-.149,Y,d],P,shingle,roofBrown)
-  m.face([-.24,y,D],q,Q,[-.149,Y,d],16,cream)
-  m.face(q,r,R,Q,shingle,roofBrown)
-  m.face(r,s,S,R,shingle,roofBrown)
-  m.face(s,p,P,S,shingle,roofBrown)
-  m.box(0,Y-.016,0,2*l+.109,.077,2*d+.122,0xab8666,0,3)
-  m.box(0,Y+.055,0,2*l-.322,.026,2*d-.298,ash,0,3)
-  for(let i=1;i<22;i++){
-    const t=i/22
-    m.box((L+(l-L)*t-.241+.091*t)/2,y+(Y-y)*t,D+(d-D)*t,L+(l-L)*t+.241-.091*t,.022,.04,0xcabca3)
+  // The building has long shallow pitches on each side of a white flat
+  // centre. Shorter hips over the lobby and dock face opposite directions.
+  const w=9.545,l=4.279,y=4.031,Y=6.624,f=15.287,F=17.481,r=-11.761,R=-18.041,k=-15.142
+  const a=[-w,y,F],b=[0,y,F],c=[w,y,f],d=[w,y,R],e=[0,y,R],g=[-w,y,r]
+  const A=[-l,Y,f],B=[0,Y,f],C=[l,Y,f],D=[l,Y,k],E=[0,Y,k],G=[-l,Y,r]
+  for(const s of [-1,1]){
+    const front=s<0?F:f,back=s<0?r:R
+    m.box(s*w/2,3.274,(front+back)/2,w,y-3.274,front-back,cream,16,3,true)
+    m.box(s*w/2,y-.095,s<0?front:back,w+.024,.106,.082,bronze)
+    m.box(s*w,y-.095,(front+back)/2,.089,.106,front-back+.036,bronze)
+    const z=s<0?r-.022:f+.022
+    m.face([s*l,Y-.054,z],[s*w,y-.058,z],[s*w,y+.036,z],[s*l,Y+.036,z],0,0x9a8a79)
+  }
+  m.face(a,b,B,A,finish.shingle,roofBrown)
+  m.face(g,a,A,G,finish.hip,roofBrown)
+  m.face(c,d,D,C,finish.hip,0x654c47)
+  m.face(d,e,E,D,finish.shingle,roofBrown)
+  m.face(A,B,[0,Y,r],G,3,white)
+  m.face(B,C,D,E,3,white)
+  // Vertical cream infill under the roofline at the ends of the two hips.
+  m.face([0,y,f],c,C,B,16,cream)
+  m.face([0,y,r],g,G,[0,Y,r],16,cream)
+  m.face(b,[0,y,f],B,null,16,cream)
+  m.face(e,[0,y,r],[0,Y,r],E,16,cream)
+  for(const [x,v] of [[-l,r],[l,k]]){
+    m.box(x,Y-.031,(f+v)/2,.106,.076,f-v+.094,ash)
+  }
+  m.box(0,Y-.026,f,2*l+.079,.074,.107,0xc7b89f)
+  m.box(l/2,Y-.025,k,l+.051,.068,.106,ash)
+  for(let i=1;i<23;i++){
+    const t=i/23,width=w+(l-w)*t
+    m.box(width/2,y+(Y-y)*t,f+.016,width,.022,.035,0xcabca3)
   }
 }
 function postName(c,w,h){
@@ -57,7 +86,7 @@ function postalEagle(c,w,h){
   c.lineTo(73,36);c.lineTo(59,35);c.lineTo(50,30);c.fill()
   c.restore()
 }
-const mailBox=[-6.921,35.161],flag=[-10.493,22.865]
+const mailBox=[-6.921,35.161],flag=[-14.117,22.865]
 function collectionBox(m,b){
   const [x,z]=mailBox
   m.box(x,.009,z,.642,1.133,.652,mailBlue)
@@ -80,84 +109,128 @@ function collectionBox(m,b){
   m.sign(0,.663,.013,.384,.218,{text:'COLLECTION',sub:'MAIL',paper:'#f4f3eb',ink:'#163352'})
   m.place(b)
 }
+const cooling=[-7.416,-5.902,-4.383]
+const dockColumns=[5.383,9.062]
+const accessible=[-4.698,2.676]
+function postalDock(m,f){
+  // The side of the loading bay steps out past the shorter brick wall.
+  // Its low canopy is independent of the hip above the back of the office.
+  m.place(shift(f,0,-11.432,Math.PI))
+  courses(m,4.595,.011,.015,9.174,3.277,brickRed)
+  for(const x of cooling){
+    vent(m,-x,.027,.892,.971,.944,.868)
+    m.box(-x,.826,.118,.091,1.788,.099,aluminum)
+    m.box(-x,1.557,.194,.284,.475,.177,steel)
+  }
+  m.place(shift(f,0,-14.563,-turn))
+  courses(m,0,.025,.014,6.254,3.271,brickRed)
+  m.place(shift(f,0,-17.694,Math.PI))
+  courses(m,-4.595,.011,.015,9.177,3.275,brickRed)
+  utilityDoor(m,-2.368,.089,bronze)
+  m.box(-7.204,.634,.07,3.394,2.643,.097,iron)
+  m.box(-7.204,.714,.144,3.161,2.471,.074,ash,5)
+  m.box(-7.215,-.022,1.727,4.344,.709,3.621,ash,concrete,concrete)
+  m.box(-7.218,3.282,1.741,4.597,.132,3.815,0x76645b,3,shingle)
+  for(const x of dockColumns){
+    m.box(-x,.654,3.293,.117,2.719,.116,bronze)
+    m.box(-x,.624,3.448,.178,.261,.198,amber)
+  }
+  for(let i=0;i<4;i++)m.box(-4.63,-.03,1.661+i*.314,1.102,.571-i*.132,.327,concretePad,concrete,concrete)
+  m.box(-4.63,-.033,.719,1.131,.718,1.517,concretePad,concrete)
+  const {rod}=sculpture(m,-4.139,0)
+  for(const [z,h] of [[.157,1.657],[1.47,1.657],[2.783,1.032]])
+    m.box(-4.139,h-1.021,z,.058,1.021,.054,amber)
+  rod([0,1.653,.157],[0,1.653,1.47],.035,.035,amber)
+  rod([0,1.653,1.47],[0,1.032,2.783],.035,.035,amber)
+}
 function postOffice(m,b,near){
-  m.place(b)
+  const f=mailFrame(b)
+  m.place(f)
   if(!near){
-    m.box(0,-.044,.01,19.57,3.367,29.793,brickRed,brick)
-    courses(m,0,.012,14.928,19.559,3.278,brickRed)
+    m.box(-4.595,-.044,1.737,9.19,3.318,26.338,brickRed,brick)
+    m.box(4.595,-.044,-1.394,9.19,3.318,32.6,brickRed,brick)
+    courses(m,0,.012,14.928,18.369,3.278,brickRed)
     postalRoof(m)
-    // A single entrance backed by tall sidelights on the left.
-    for(const x of [-8.549,-4.601,8.441])panes(m,x,.489,15.006,1.026,2.786,1,bronze,1,glass)
-    panes(m,-2.047,.147,15.015,3.238,3.141,3,bronze)
-    entrance(m,-2.044,.055,15.095,1.148,2.854,bronze,false)
-    m.box(-2.067,2.768,15.094,3.236,.064,.107,bronze)
-    m.box(-4.048,.043,14.991,.202,3.235,.376,brickRed,brick)
-    m.sign(2.79,2.168,14.986,4.631,.465,postName)
-    m.sign(-2.082,1.763,15.187,.367,.252,postalEagle)
-    m.box(-8.814,3.515,15.511,.161,.141,.142,aluminum)
+    // The glazing sits entirely under the projecting brown half of the hip.
+    for(const x of [-7.933,-3.877,7.831])panes(m,x,.382,15.006,1.026,2.893,1,bronze,1,glass)
+    panes(m,-1.575,.147,15.015,3.042,3.141,3,bronze)
+    entrance(m,-1.665,.055,15.095,1.148,2.854,bronze,false)
+    m.box(-1.575,2.768,15.094,3.029,.064,.107,bronze)
+    m.box(-3.221,.043,14.991,.192,3.235,.376,brickRed,brick)
+    m.sign(2.789,2.132,14.986,3.968,.477,postName)
+    m.sign(-1.665,1.763,15.187,.367,.252,postalEagle)
+    m.box(-8.614,3.515,17.516,.161,.141,.142,aluminum)
     for(const s of [-1,1]){
-      m.place(shift(b,s*9.791,0,s*turn))
-      courses(m,0,.017,.019,29.754,3.266,brickRed)
-      for(const t of [-10.727,-6.462,-2.211,2.147,6.427,10.689]){
-        panes(m,t,2.474,.091,.936,.695,1,bronze)
-        m.box(t,2.411,.135,1.023,.083,.23,0x825546)
-      }
-      m.box(-14.427,.037,.058,.093,3.29,.092,bronze)
+      const d=s<0?26.338:32.6
+      m.place(shift(f,s*9.19,0,s*turn))
+      courses(m,-s*(14.906-d/2),.017,.019,d-.011,3.266,brickRed)
+      for(const z of [14.536,14.906-d/2,15.308-d])
+        m.box(-s*z,.037,.058,.093,3.29,.092,bronze)
     }
-    m.place(shift(b,0,-14.917,Math.PI))
-    utilityDoor(m,-5.443,.089,bronze)
-    for(const x of [-1.927,3.304]){
-      m.box(x,.061,.081,4.184,3.113,.133,iron)
-      m.box(x,.092,.154,3.934,2.982,.067,ash,5)
-    }
+    postalDock(m,f)
     m.place(b)
     flagpole(m,b,...flag,8.553,-.347)
     collectionBox(m,b)
     return
   }
-  const {rod}=sculpture(m,-3.413,15.552)
+  const {rod}=sculpture(m,-3.046,15.552)
   rod([0,.023,0],[0,.953,0],.207,.207,0xb44733,9)
   rod([0,.951,0],[0,1.119,0],.182,.077,0xb44733,9)
-  for(const x of [-5.262,3.094]){
+  m.box(6.04,1.48,14.973,.592,.622,.057,cream)
+  for(const x of accessible){
     m.box(x,.035,16.431,.051,2.04,.047,steel)
     board(m,x,1.817,16.462,.305,.495,{text:'P',sub:'ACCESSIBLE',paper:'#275187'},white,.046)
   }
-  for(const [x,w]of [[-7.346,5.631],[4.93,9.274]]){
+  for(const [x,w]of [[-6.956,4.494],[4.64,8.942]]){
     m.box(x,.017,15.672,w,.054,1.316,0x503932)
     const n=Math.floor(w/.972)
-    for(let i=0;i<n;i++)shrub(m,x+w*((i+.5)/n-.5),15.774,.297,.378+i%2*.106,.069)
+    for(let i=0;i<n;i++)shrub(m,x+w*((i+.5)/n-.5),15.774,.23,.271+i%2*.072,.069)
   }
-  for(const x of [5.788,8.697])wheelStop(m,x,18.839)
-  for(const x of [-6.436,-1.112,1.448,5.963])bollard(m,x,-15.636,amber)
-  for(const x of [-3.08,3.122])vent(m,x,6.52,-4.39,1.961,1.246,.847)
+  for(const x of [4.989,7.956])wheelStop(m,x,18.834)
+  for(const z of [-12.155,-5.153,1.864,9.923])m.box(5.188,6.092,z,.171,.362,.166,steel)
+  m.box(-8.682,4.321,-8.29,.182,.453,.192,aluminum)
+  m.place(b)
   m.box(-6.274,.017,35.419,.051,1.171,.051,steel)
   m.box(-6.274,.77,35.428,.28,.402,.038,aluminum)
 }
 const postal={
-  x:-310.37,z:-391.75,angle:1.92539,draw:postOffice,open:true,
+  ...postalKey,draw:postOffice,open:true,
+  revision:{p:footprint(mailFrame(postalKey),postalWalls),height:6.624,roofColor:roofBrown},
   collide(solid,post){
-    solid(0,.01,19.57,29.793)
+    const box=(x,z,w,d)=>{
+      const p=shift(inset,x,z)
+      solid(p.x,p.z,w,d,p.angle)
+    }
+    const pole=(x,z,r)=>{
+      const p=shift(inset,x,z)
+      post(p.x,p.z,r)
+    }
+    box(-4.595,1.737,9.19,26.338)
+    box(4.595,-1.394,9.19,32.6)
+    box(7.215,-19.421,4.344,3.621)
+    box(4.139,-19.177,.058,2.688)
+    for(const x of cooling)box(x,-12.324,1.101,1.074)
     solid(mailBox[0]-.092,mailBox[1],.843,.656)
     post(...flag,.089);post(-6.274,35.419,.046)
-    post(-3.413,15.552,.214)
-    for(const x of [-5.262,3.094])post(x,16.431,.054)
-    for(const x of [-6.436,-1.112,1.448,5.963])post(x,-15.636,.112)
+    pole(-3.046,15.552,.214)
+    for(const x of accessible)pole(x,16.431,.054)
   },
   plan({area,row,walk,tree,patch}){
-    area(5.294,23.727,33.138,14.871,.014,concretePad,surface.stone)
+    area(3.487,23.727,36.686,14.871,.014,concretePad,surface.stone)
     area(-9.691,35.979,4.855,18.717,-.066,concretePad,surface.stone)
     // The light concrete loop continues behind the collection box.
     patch([[-7.65,30.89],[17.87,30.89],[16.811,35.398],[-7.583,35.398]],-.017,concretePad,surface.stone)
     area(25.107,35.208,7.398,19.246,.019,concretePad,surface.stone)
     area(20.589,23.667,9.729,7.833,.149,concretePad,surface.stone)
-    area(16.056,-.627,13.605,44.94,.071,concretePad,surface.stone)
+    area(14.206,-.627,17.116,44.94,.016,concretePad,surface.stone)
     area(3.684,-22.314,36.759,14.94,0,concretePad,surface.stone)
-    walk(.076,16.723,20.664,2.924)
-    walk(10.584,.321,1.598,29.597)
-    walk(-10.771,20.079,1.807,6.694)
+    area(-7.747,-13.647,10.461,6.793,-.015,concretePad,surface.stone)
+    walk(-4.115,17.688,21.715,3.263,-.015)
+    walk(6.608,-.972,1.641,34.69,-.015)
+    walk(-14.177,20.321,1.807,6.694)
     patch([[-7.711,34.711],[-5.981,34.711],[-5.947,35.463],[-7.712,37.018]],.017,0xc8bfae,surface.stone)
-    row(1.967,21.262,5,0,[4],3.022,1)
-    row(13.68,.336,8,turn,[0,3,6],2.854)
+    row(-1.664,22.273,5,-.015,[4],3.022,1)
+    row(10.341,.336,8,turn-.015,[0,3,6],2.854)
     row(-1.483,-26.863,6,Math.PI,[0,4],2.87)
     for(const z of [-8.357,-1.852,4.555,10.996,17.254])tree(-15.168,z,4.125+Math.sin(z)*.241)
   }
@@ -366,78 +439,44 @@ function autoMark(c,w,h){
   c.fillStyle='#df3524';c.fillText('AutoZone',0,0)
   c.restore()
 }
-function fasciaStripe(m,x,z,w){
-  const y=3.486,h=2.268,over=1.667
-  const band=(a,b,u,v,tint,skin=0,offset=0)=>{
-    const p=(t,r)=>[x+t,y+h*r,z+over*(1-r)+offset]
-    m.face(p(a,u),p(b,u),p(b,v),p(a,v),skin,tint)
-  }
-  band(-w/2,w/2,0,1,cream,metal)
-  if(w>27){
-    band(-w*.5,-5.816,.261,.761,orange,0,.023)
-    band(5.816,w*.5,.261,.761,orange,0,.023)
-  }else band(-w/2,w/2,.261,.761,orange,0,.023)
-  m.box(x,y-.097,z+over*.5,w,.118,over+.064,charcoal,0,0,true)
-  m.box(x,y+h-.042,z-.034,w,.126,.125,charcoal)
-}
-function autoRoof(m,b){
-  fasciaStripe(m,0,31.659,32.891)
-  m.sign(.002,4.624,32.583,9.144,1.099,autoMark,-.735)
-  for(const s of [-1,1]){
-    const u=s*16.444
-    const ring=(t,z)=>[u+s*1.667*(1-t),3.486+t*2.268,31.659+(z?1.667*(1-t):0)]
-    const front=[[u,3.486,33.326],ring(0,1),ring(1,1)]
-    const side=[ring(0,1),ring(0,0),ring(1,0)]
-    m.face(...(s>0?front:front.reverse()),null,metal,cream)
-    m.face(...(s>0?side:side.reverse()),null,metal,cream)
-    const p=(t,a,d)=>[u+s*(a?1.667*(1-t):0),3.486+t*2.268,31.659+(d?1.667*(1-t):0)]
-    for(const [a,d]of [[0,1],[1,0]]){
-      const tri=[p(.261,a,d),p(.261,1,1),p(.761,1,1),p(.761,a,d)]
-      for(const point of tri){point[0]+=s*.013;point[2]+=.027}
-      m.face(...(s*(d?1:-1)>0?tri:tri.reverse()),0,orange)
-    }
-    m.place(shift(b,u,20.216,s*turn))
-    fasciaStripe(m,0,0,22.88)
-    m.place(b)
-  }
-}
 const charcoal=0x373538
-// The blue skirt starts where the orange band ends. Behind it the roof
-// steps down twice. The side gates extend only as far as the payment booth.
-function serviceWing(m,b,near){
-  const blue=0x22468e,gate=0x9a302f
-  m.place(shift(b,16.422,0,turn))
-  if(!near){
-    utilityDoor(m,-10.717,.094)
-    panel(m,11.407,.016,.013,40.35,3.587,63,white)
-    panel(m,11.407,.018,.021,40.35,1.311,0,blue)
-    awning(m,11.407,3.476,-.014,40.35,1.667,2.276,blue,.135)
-    m.box(11.407,3.327,.782,40.36,.112,1.745,0xadaba1,0,0,true)
-    m.box(11.407,3.243,1.674,40.369,.105,.092,orange)
-    m.box(11.407,5.643,-.045,40.362,.133,.126,blue)
-    for(const x of [-7.313,-4.672])serviceDoor(m,x,.046,iron,true)
-    for(const x of [-.479,4.238,8.955,14.832,20.755,26.671])bay(m,x,.068,3.962,3.032,null)
-    for(const x of [-2.862,1.854,6.574,11.289,17.832,23.735,29.576])
-      m.box(x,.037,1.594,.125,3.345,.103,gate)
-    m.place(b)
-    flat(m,21.696,1.414,3.092,2.274,2.485,white,metal,cream)
-    for(const z of [-.711,3.583]){
-      rail(m,22.179,.045,z,7.661,1.496,gate,.183)
-      for(const x of [18.361,26.006])m.box(x,0,z,.127,1.718,.132,gate)
-    }
-    panes(m,21.696,1.022,2.581,2.661,1.129,3,iron)
-    m.place(shift(b,23.273,1.402,turn))
-    panes(m,0,1.022,.044,1.852,1.129,2,iron)
-  }else{
-    for(const x of [-2.862,1.854,6.574,11.289,17.832,23.735,29.576]){
-      m.box(x,.024,1.594,.175,.957,.173,blue)
-      m.box(x,2.619,1.597,.418,.222,.149,white)
-    }
-    m.place(b)
-    for(const z of [-4.127,-17.439])vent(m,12.788,4.469,z,1.371,1.036,.516)
+function partsFascia(m){
+  // One continuous sloped band. Interpolate the two mitres as the white
+  // skirt widens, so there are no gaps through the orange corners.
+  const y=t=>3.626+t*2.232,l=t=>-16.417+1.954*t,r=t=>17.711-1.881*t,z=t=>31.192-2.02*t
+  const panel=(a,b,u,v,skin,color)=>{
+    m.face(a(u),b(u),b(v),a(v),skin,color)
   }
-  m.place(b)
+  const left=t=>[l(t),y(t),z(t)],right=t=>[r(t),y(t),z(t)]
+  const endL=t=>[l(t),y(t),7.576],endR=t=>[r(t),y(t),7.576],blueEnd=t=>[r(t),y(t),-31.443]
+  for(const [a,b] of [[endL,left],[left,right],[right,endR]]){
+    panel(a,b,0,1,metal,cream)
+    const paint=p=>t=>{
+      const [x,h,d]=p(t)
+      return [x+Math.sign(x)*.022,h,d+(d>28?.024:0)]
+    }
+    if(a===left){
+      panel(paint(a),t=>[-4.498,y(t),z(t)+.024],.239,.748,0,orange)
+      panel(t=>[5.984,y(t),z(t)+.024],paint(b),.239,.748,0,orange)
+    }else panel(paint(a),paint(b),.239,.748,0,orange)
+  }
+  panel(endR,blueEnd,0,1,metal,0x22468e)
+  // Solid returns and soffits under the blue and orange eaves.
+  for(const [s,a,b,back] of [[-1,l(0),l(1),7.576],[1,r(0),r(1),-31.443]]){
+    const c=(back+z(0))/2,d=z(0)-back
+    m.box((a+b)/2,3.531,c,Math.abs(a-b)+.049,.105,d+.072,cream,0,0,true)
+    m.box(a,3.501,c,.109,.124,d+.112,charcoal)
+    m.box(b,5.818,(back+z(1))/2,.118,.082,z(1)-back+.045,charcoal)
+    m.box(b-s*.036,3.639,(back+z(1))/2,.071,2.184,z(1)-back-.072,white,metal)
+    const cap=[[b,y(0),back],[a,y(0),back],[b,y(1),back]]
+    m.face(...(s>0?cap.reverse():cap),null,metal,s>0?0x22468e:cream)
+  }
+  m.box(.684,3.531,30.182,30.299,.105,2.023,cream,0,0,true)
+  m.box(.647,3.501,z(0),34.169,.124,.113,charcoal)
+  m.box(.684,5.818,z(1),30.427,.083,.116,charcoal)
+  m.sign(.747,4.731,30.257,9.392,1.113,autoMark,-2.02/2.232)
 }
+
 // One pole at the far end of the south stalls. Both panels face
 // traffic along Bardstown. The wash panel uses a generic description.
 const roadside=[42.22,50.33]
@@ -453,72 +492,68 @@ function partsPylon(m,b){
   }
   m.place(b)
 }
+const partsKey={x:-252.72,z:-558.22,angle:-1.28111}
 function parts(m,b,near){
-  m.place(b)
-  serviceWing(m,b,near)
+  const f=partsFrame(b)
+  partsService(m,f,near)
   if(!near){
-    m.box(0,-.041,20.181,32.792,5.744,22.741,taupe,63,3)
-    for(const s of [-1,1]){
-      m.place(shift(b,s*16.4,20.181,s*turn))
-      courses(m,0,.018,.021,22.719,3.341,0x676359,63,3.4)
+    partsShell(m,f,taupe)
+    for(const [x,a] of [[-14.47,-turn],[15.84,turn]]){
+      m.place(shift(f,x,18.374,a))
+      courses(m,0,.018,.021,21.588,3.532,0x676359,63,3.4)
+      if(a>0)utilityDoor(m,6.933,.085,0x565455)
     }
-    m.place(b)
-    flat(m,9.244,-1.563,14.342,20.642,4.386,white,63,ash)
-    flat(m,11.256,-21.627,10.298,19.928,4.341,white,metal,ash)
-    m.box(16.28,4.356,-11.392,.26,1.394,40.338,white,metal)
-    autoRoof(m,b)
+    m.place(f)
+    partsFascia(m)
     partsPylon(m,b)
-    // Painted concrete block below the roof skirt.
-    for(let j=0;j<9;j++)m.box(0,j*.389,31.572,32.779,.014,.033,seam)
-    for(let j=-41;j<=41;j++)m.box(j*.39,.002,31.571,.012,3.371,.031,seam)
-    for(const u of [-8.388,-4.461,3.629,7.371,11.117])panes(m,u,.681,31.681,2.535,1.923,1,black)
-    entrance(m,-.679,.082,31.678,2.087,2.258,aluminum)
-    m.sign(-.679,2.527,31.625,.532,.181,{text:'714'})
-    for(const x of [-3.463,5.352,10.785])vent(m,x,5.708,15.022,2.347,1.587,.845)
+    // The storefront sits back two metres under the white metal overhang.
+    m.place(shift(f,.561,29.172))
+    for(let j=0;j<9;j++)m.box(0,j*.389,.019,30.045,.014,.033,seam)
+    for(let j=-38;j<=38;j++)m.box(j*.39,.002,.022,.012,3.513,.031,seam)
+    for(const u of [-8.388,-4.461,3.629,7.371,11.117])panes(m,u,.681,.127,2.535,1.923,1,black)
+    entrance(m,-.679,.082,.127,2.087,2.258,aluminum)
+    m.sign(-.679,2.527,.078,.532,.181,{text:'714'})
     return
   }
+  m.place(shift(f,.561,29.172))
   for(const [j,x]of [4.085,6.768,7.985,10.497,11.721].entries()){
     const offers=['OIL','FREE','BATTERIES','PARTS','FILTERS']
     const colors=['#333036','#c43b25','#413e39','#353232','#9c2f1b']
-    board(m,x,1.706,31.787,1.081,1.568,{text:offers[j],sub:['MOTOR OIL','TESTING','AUTOZONE','TOOLS','AIR  &  OIL'][j],paper:'#f5f2db',ink:colors[j]},charcoal,.041)
+    board(m,x,1.706,.234,1.081,1.568,{text:offers[j],sub:['MOTOR OIL','TESTING','AUTOZONE','TOOLS','AIR  &  OIL'][j],paper:'#f5f2db',ink:colors[j]},charcoal,.041)
   }
   for(const x of [-2.375,.853,1.588]){
-    m.box(x,.037,32.022,.487,.593,.516,iron)
-    m.box(x,.581,32.024,.518,.133,.536,x===.853?0x42704a:steel)
+    m.box(x,.037,.47,.487,.593,.516,iron)
+    m.box(x,.581,.472,.518,.133,.536,x===.853?0x42704a:steel)
   }
   for(const s of [-1,1]){
     const x=-.679+s*.521
-    m.sign(x,1.453,31.866,.708,.404,autoMark)
+    m.sign(x,1.453,.315,.708,.404,autoMark)
   }
+  m.place(b)
   for(const x of [19.821,21.236])bollard(m,x,53.003,dark)
 }
 const autoZone={
-  x:-252.72,z:-558.22,angle:-1.28111,draw:parts,
+  ...partsKey,draw:parts,open:true,
+  revision:{p:footprint(partsFrame(partsKey),partsWalls),height:5.904,roofColor:white},
   collide(solid,post){
+    partsContact(solid,post)
     post(...roadside,.246)
-    solid(21.696,1.414,3.092,2.274)
-    for(const z of [-.711,3.583])solid(22.179,z,7.782,.157)
-    for(const z of [2.862,-1.854,-6.574,-11.289,-17.832,-23.735,-29.576])post(18.016,z,.093)
-    for(const x of [-2.375,.853,1.588])solid(x,32.022,.526,.537)
     for(const x of [19.821,21.236])post(x,53.003,.103)
   },
   plan({area,walk,row,patch}){
+    partsApron({area,walk,row})
     patch([[30.77,10.19],[41.171,10.19],[42.858,52.01],[30.77,52.47]],-.015,asphalt,surface.old)
     row(39.29,29.957,14,turn-.04,[],2.751)
     area(2.399,42.912,47.096,21.011,0,0x767272,surface.old,-.019)
     area(26.084,53.241,9.413,18.036,.16,asphalt)
     area(49.871,13.103,7.41,95.994,.047,asphalt)
     area(29.346,4.712,16.515,82.654,.012,asphalt)
-    area(21.399,-11.317,10.176,40.453,0,concretePad,surface.stone,-.005)
     area(38.971,2.714,19.928,6.532,-.027,asphalt)
     area(20.336,-33.911,55.992,7.838,.041,asphalt)
     area(-15.714,18.886,13.198,48.975,-.112,asphalt)
     area(-6.779,-14.942,18.492,39.694,0,0x817b73,surface.old,-.019)
-    walk(.041,32.575,33.048,1.932)
-    area(-.035,36.412,32.639,5.763,0,0xb4aaa2,surface.stone,-.005)
-    row(-.093,36.632,11,Math.PI,[0,9],2.952,7)
     row(1.419,50.612,12,0,[1,3,8],2.971)
-    row(23.111,14.284,7,turn,[1,4],2.913)
+    row(23.111,18.228,6,turn,[1,4],2.913)
   }
 }
 export const northCivic=[postal,stationOne,autoZone]

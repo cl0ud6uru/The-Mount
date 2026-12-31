@@ -1,6 +1,8 @@
-// The source generator mistook the approaches to four wash bays for a
-// parking row. Suppress the paint and cars but keep the seeded car order.
+// The parking generator mistook the wash approaches for marked stalls.
+// Suppress paint and cars while preserving the seeded order elsewhere.
 export function washApproach(x,z,angle){
+  // Two spurious spaces across the rear apron at 714 N Bardstown.
+  if(angle===-1.2298&&((x===-231.5&&z===-565.1)||(x===-230.6&&z===-562.3)))return true
   return angle===.4423&&x>=-299.2&&x<=-272.5&&z>=735.1&&z<=747.7
 }
 

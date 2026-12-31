@@ -33,6 +33,7 @@ import {dunkinPoliceParking,dunkinPoliceEncounter} from './policeSites.js'
 import {addFlockCameras} from './flockCameras.js'
 import {addFountains} from './business/oaks/fountains.js'
 import {travelPose} from './travel.js'
+import {laneCameraHeight} from './business/bardstown/coveredLanes.js'
 import {tireVisit,tireDriveBy} from './tireVisit.js'
 import {hometownPizzaEncounter} from './business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from './business/mcdonalds.js'
@@ -118,6 +119,7 @@ async function init(){
   if(mobile)setQuality(true)
   const snow=winter.value?addSnow(scene):null
   const index=worldIndex(roads,buildings,trees)
+  const laneHeight=laneCameraHeight(buildings)
   await step(2)
   const streets=addRoads(scene,roads,parking,mobile?camera:null)
   await step(3)
@@ -194,10 +196,13 @@ async function init(){
       arm*=framing.distance;high*=framing.height
       for(let d=.6;d<arm;d+=.42)if(index.hit(x+sn*d,z+cs*d,.23,true)){arm=d-.5;break}
     }
-    camera.position.set(x+sn*arm,Math.max(.51,high+pitch*arm),z+cs*arm)
+    const preferred=Math.max(.51,high+pitch*arm)
+    const height=view===2?preferred:laneHeight(x,z,sn,cs,arm,preferred)
+    camera.position.set(x+sn*arm,height,z+cs*arm)
     camera.rotation.order='YXZ'
     camera.rotation.y=yaw;camera.rotation.x=-(view===2?.055:onFoot?.138:view===1?.265:.185)-pitch
     if(view!==2)camera.rotation.x-=framing.tilt
+    if(height<preferred)camera.rotation.x*=(height-.6)/(preferred-.6)
     sky(x,z,elapsed);streets(x,z);town(x,z)
     // Advance the signal clock before traffic reads it for this frame.
     props(x,z,elapsed,mobile&&performanceMode?camera:null)

@@ -123,7 +123,7 @@ Continue past The Village to **Cindy’s Consignments**, the Lions Club and the 
 
 For a shorter trip, start at **480 North Bardstown Road**. Follow the main road north past the Sunoco and the old garage. Look for the burgundy sign and covered picnic tables at **Derby City Pizza**. Across the road, **KO Yoga** is beside Sissy’s. Farther north, **The Treatment Room** is at the left entrance of Eastland. Search by business name or street address.
 
-The service drive at 480 goes around the brick office to a timber staircase. At 496, follow the rails up the ramp to the porch. The entrance at 520 is around the corner from the three street-facing windows. Farther up the road, the blue collection box stands beside the post office loop. Look for the two-panel AutoZone sign and the four engine bays at Station 1.
+The service drive at 480 goes around the brick office to a timber staircase. At 496, follow the rails up the ramp to the porch. The entrance at 520 is around the corner from the three street-facing windows. Farther up the road, the blue collection box stands beside the post office loop. Just past China Cafe, turn into **AutoZone at 714 North Bardstown**. Drive through the bays under the blue metal awning beside the store or follow the lane to the separate blue gable. The chase and wide cameras lower as you approach the covered lanes. Continue toward Station 1 for the four engine bays.
 
 Turn off onto **Meadowview Drive** to find the burgundy roof and the two-story garage. On **Stout Street**, narrow drives lead past the brick houses to detached garages. On **1st Street**, one of the brick ranches has a basketball goal beside the driveway.
 
