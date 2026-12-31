@@ -59,6 +59,7 @@ const drives=[
   ['Crossroads Station',[408.85,159.21],[383.27,146.48]],
   ['KFC',[601.46,-281.62],[645.37,-300.84]],
   ['Park Community Credit Union',[691.32,-369.37],[751.34,-382.96]],
+  ['Peoples Bank rear canopy',[113.3,175.8],[159.73,198.67],3],
   ['First Harrison Bank',[381.83,231.23],[378.22,153.37],3]
 ]
 

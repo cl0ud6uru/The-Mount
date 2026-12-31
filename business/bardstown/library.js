@@ -1,17 +1,24 @@
-import {turn,shift,metal,hip,iron,panes,panel,entrance,courses} from '../kit.js'
+import {turn,shift,metal,hip,iron,panes,panel,entrance,courses,vent} from '../kit.js'
 import {finish} from '../village/finishes.js'
 import {gable} from '../village/roofs.js'
 import {type} from '../lettering.js'
 import {parcel} from './survey.js'
 import {surface} from '../../pavement.js'
 
-// The four arms carry gables. The lower quadrants between them are flat,
-// including the projection above the entry. The survey polygon still
-// supplies the jogs around Snapp Street and the two parking elevations.
-const clay=0x885347,trim=0xe3d9ca,stone=0xd0b897,roof=0x767274,edge=0x565154,bronze=0x312b28
-const wings=[[-10.457,-16.925,12.982],[11.491,-15.01,15.138]]
-const cross=[[-21.219,-turn],[21.254,turn]]
-const overhang=.164
+// The parking aisles follow the road. The building is turned about five
+// degrees farther, with the lantern diagonal to both sets of ridges.
+const clay=0x825342,trim=0xe3d9ca,stone=0xd0b897,roof=0x89878a,edge=0x565154,bronze=0x312b28
+const yaw=-.0875,overhang=.164,span=9.35,cx=1.25,cz=.862
+const sides=[-9.08,11.65],rear=-15.58,front=14.77
+const decks=[
+  [cx,.55,42.43,27.56],      // 4 m membrane beneath the three higher ridges
+  [cx,15.79,10.89,3.04],     // lobby
+  ...sides.map(x=>[x,(front+rear)/2,span,front-rear]),
+  [cx,cz,43.69,span]
+]
+// Transpose the walls and railings back into the original parking frame.
+const orient=([x,z,w,d])=>[x*Math.cos(yaw)+z*Math.sin(yaw),z*Math.cos(yaw)-x*Math.sin(yaw),w,d,yaw]
+const footprints=decks.map(orient)
 const libraryTitle=(c,w,h)=>{
   for(const [i,t] of ['MT. WASHINGTON','BRANCH LIBRARY'].entries()){
     const face='bold 1em Arial'
@@ -19,115 +26,127 @@ const libraryTitle=(c,w,h)=>{
   }
 }
 
-function tallWindows(m,z){
-  for(const x of [-3.054,0,3.054]){
-    m.box(x,.853,z+.065,2.093,4.62,.13,bronze)
-    for(const y of [.955,3.233]){
-      panel(m,x,y,z+.142,1.926,1.831,81,0x78eeff)
+function tallWindows(m){
+  for(const x of [-2.79,0,2.79]){
+    m.box(x,.812,.078,1.92,3.94,.13,bronze)
+    for(const y of [.913,2.91]){
+      panel(m,x,y,.146,1.778,1.67,81,0x88eeff)
       for(const s of [-1,1]){
-        m.box(x+s*.321,y,z+.151,.023,1.765,.016,0x253339)
-        m.box(x,y+.882+s*.294,z+.151,1.925,.023,.016,0x253339)
+        m.box(x+s*.294,y,.158,.023,1.608,.017,0x253339)
+        m.box(x,y+.804+s*.268,.158,1.774,.023,.017,0x253339)
       }
-      m.box(x,y+1.763,z+.158,1.936,.067,.045,bronze)
+      m.box(x,y+1.581,.17,1.786,.067,.045,bronze)
     }
-    m.box(x,.76,z+.112,2.163,.126,.252,stone)
+    m.box(x,.728,.118,1.985,.126,.252,stone)
   }
 }
 
-function arm(m,b,x,z,length,a){
-  const f=shift(b,x,z,a)
-  m.place(f)
-  const w=9.433
-  courses(m,0,.016,.012,w,6.428,clay,finish.brick,2.39)
-  m.box(0,.004,.02,w,.834,.195,stone,finish.ashlar)
-  tallWindows(m,.027)
-  m.place(shift(f,0,-length/2))
-  gable(m,w,length,6.401,2.137,roof,'brick',clay,edge,overhang,false,metal)
-  m.place(f)
-  m.box(0,5.813,.114,.162,.191,.179,trim)
+function arm(m,b,[x,z,w,d],angle){
+  const center=shift(b,x,z,angle)
+  const length=angle?w:d
+  for(const side of [-1,1]){
+    m.place(shift(center,0,side*length/2,side>0?0:Math.PI))
+    courses(m,0,-.045,0,span,5.376,clay,finish.brick,2.39)
+    m.box(0,.004,.02,span+.093,.807,.195,stone,finish.ashlar)
+    tallWindows(m)
+    m.box(0,4.981,.114,.162,.191,.179,trim)
+    // White clerestory strip above the black roofs between the arms.
+    m.place(shift(center,side*span/2,0,turn*side))
+    courses(m,0,-.043,0,length,5.37,clay,finish.brick,2.64)
+    m.box(0,4.014,.045,length-.016,1.288,.094,trim,62)
+    for(let i=1;i<length/1.84;i++){
+      const x=i*1.84-length/2
+      if(x>length/2-.7)break
+      panes(m,x,4.468,.134,.675,.556,1,bronze,1,71)
+    }
+  }
+  m.place(center)
+  gable(m,span,length,5.28,2.371,roof,'brick',clay,edge,overhang,false,metal)
 }
 
 function back(m,b){
-  m.place(shift(b,.631,-13.472,Math.PI))
-  m.box(0,.014,1.274,10.994,.085,2.48,0xbbafa1)
+  m.place(shift(b,cx,-13.23,Math.PI))
+  m.box(0,.014,1.274,10.21,.085,2.48,0xbbafa1)
   panes(m,0,.084,.082,5.032,2.806,5,bronze)
   entrance(m,0,.089,.146,1.939,2.451,bronze)
   m.box(0,2.882,.8,5.85,.204,1.602,edge,0,3,true)
-  for(const x of [-3.66,0,3.66])panes(m,x,4.221,.078,1.181,1.585,1,bronze)
-  for(const [x,v,w] of [[-17.45,-14.962,7.546],[18.808,-11.766,4.872]]){
-    m.place(shift(b,x,v,Math.PI))
-    for(const s of [-1,1])for(const y of [1.102,4.045])panes(m,s*w*.224,y,.084,1.09,1.668,1,bronze)
+  for(const s of [-1,1])panes(m,s*3.81,1.1,.092,1.181,1.585,1,bronze)
+  for(const x of [-16.857,19.395]){
+    m.place(shift(b,x,-13.23,Math.PI))
+    for(const s of [-1,1])panes(m,s*1.49,1.102,.084,1.09,1.668,1,bronze)
   }
 }
 
 function lantern(m,b){
-  m.place(b)
-  // Short hip at the crown, with three dark clerestory lights on each face.
-  m.box(.363,7.265,-.172,6.725,2.209,6.757,trim,63)
-  m.box(.363,8.02,-.172,6.887,.153,6.932,edge)
-  m.box(.363,9.351,-.172,6.947,.188,6.994,bronze)
-  hip(m,.363,-.172,7.651,7.641,9.582,1.703,roof,metal,edge)
-  m.box(.364,11.185,-.17,.062,1.657,.063,iron)
-  m.box(.364,12.381,-.17,1.057,.052,.06,iron)
-  m.box(.011,12.257,-.17,.263,.269,.071,iron)
-  for(const i of [0,1,2,3]){
-    m.place(shift(b,.363,-.172,i*turn))
-    for(const x of [-1.801,0,1.801])panes(m,x,8.499,3.404,1.043,.722,2,bronze,1,71)
+  const center=shift(b,cx,cz,turn/2)
+  m.place(center)
+  m.box(0,5.159,0,6.259,3.955,6.256,trim,63)
+  m.box(0,7.804,0,6.402,.129,6.438,edge)
+  m.box(0,9.006,0,6.525,.188,6.529,bronze)
+  hip(m,0,0,6.958,6.957,9.19,1.703,roof,metal,edge)
+  m.box(0,10.82,0,.062,1.555,.063,iron)
+  m.box(0,11.925,0,1.057,.052,.06,iron)
+  m.box(-.382,11.81,0,.263,.269,.071,iron)
+  for(let i=0;i<4;i++){
+    m.place(shift(center,0,0,i*turn))
+    for(const x of [-1.78,0,1.78])panes(m,x,8.179,3.162,.975,.68,2,bronze,1,71)
   }
 }
 
-function front(m,b){
-  m.place(shift(b,-1.289,16.956))
-  m.box(0,.025,-.067,10.581,6.733,.172,clay,finish.brick)
-  panes(m,0,.104,.107,7.306,2.977,6,bronze)
-  entrance(m,0,.089,.195,2.458,2.613,bronze)
+function entranceBay(m,b){
+  m.place(shift(b,cx,17.31))
+  panes(m,0,.104,.107,7.306,2.812,6,bronze)
+  entrance(m,0,.089,.195,2.458,2.527,bronze)
   for(const s of [-1,1]){
-    m.box(4.263*s,.018,.302,.834,3.538,.789,trim)
+    m.box(4.263*s,.018,.302,.834,3.27,.789,trim)
     m.box(4.263*s,.035,.302,1.028,.728,.966,stone,finish.ashlar)
-    m.box(4.387*s,3.449,.086,1.74,3.58,.315,clay,finish.brick)
-    m.box(4.387*s,6.981,.086,1.819,.093,.391,edge)
+    m.box(4.387*s,3.14,.086,1.74,3.036,.315,clay,finish.brick)
+    m.box(4.387*s,6.151,.086,1.819,.093,.391,edge)
   }
-  m.box(0,3.258,.295,8.703,.871,.745,trim,0,0,true)
-  m.box(0,4.102,.215,7.308,3.039,.659,stone,62)
-  m.box(0,7.117,.215,7.449,.116,.717,0x937864)
-  m.sign(0,5.555,.556,5.93,1.52,libraryTitle)
+  m.box(0,2.932,.295,8.703,.649,.745,trim,0,0,true)
+  m.box(0,3.541,.215,7.308,2.61,.659,stone,62)
+  m.box(0,6.14,.215,7.449,.116,.717,0x937864)
+  m.sign(0,4.879,.556,5.93,1.46,libraryTitle)
 }
+
 function perimeter(m,b){
-  // Draw the flat portions up to their parapet with the original survey
-  // corners. The gable faces and raised entrance cover their own spans.
-  for(let i=0;i<b.p.length;i++){
-    const [x,z]=b.p[i],[u,v]=b.p[(i+1)%b.p.length]
-    const length=Math.hypot(u-x,v-z)
-    m.place({x:(u+x)/2,z:(v+z)/2,angle:Math.atan2(z-v,u-x)})
-    courses(m,0,-.045,0,length,6.361,clay,finish.brick,2.639)
-    m.box(0,6.29,-.04,length+.059,.136,.143,edge)
-    m.box(0,-.047,-.061,length,.591,.148,stone,finish.ashlar)
+  for(const [x,z,w,d] of decks.slice(0,2)){
+    const center=shift(b,x,z)
+    for(let i=0;i<4;i++){
+      const len=i%2?d:w
+      m.place(shift(center,0,0,i*turn))
+      const face=i%2?w/2:d/2
+      courses(m,0,-.044,face,len,4.093,clay,finish.brick,2.639)
+      m.box(0,-.047,face-.05,len,.591,.148,stone,finish.ashlar)
+      m.box(0,4.027,face-.04,len+.036,.136,.143,edge)
+    }
+    m.place(center)
+    const cut=w>20?.06:.119
+    m.box(0,3.907,cut/2-.023,w-.048,.116,d-cut,0x46444a,0,3)
+  }
+  for(const x of [-16.857,19.395]){
+    m.place(shift(b,x,14.33))
+    m.box(0,3.04,.057,6.18,1.108,.176,trim,62)
+    m.box(0,2.951,.103,6.19,.246,.181,stone,finish.ashlar)
+    m.box(0,4.127,.107,6.17,.115,.19,edge)
+    panes(m,0,.852,.096,1.837,1.726,1,bronze)
+    for(const s of [-1,1])panes(m,s*.821,3.441,.193,.734,.49,1,bronze,1,71)
   }
   m.place(b)
-  // Terminate each projection at the main deck, which already spans
-  // the entire east side. Coplanar tar panels would compete at a distance.
-  const rear=-11.741,front=12.943
-  for(const [x,w,z0,z1] of [
-    [-.006,42.493,rear,front],[-17.349,7.764,-14.909,rear],
-    [-1.218,10.339,front,16.8895],[12.594,17.137,front,15.118],
-    [.744,15.041,-13.425,rear]
-  ])m.box(x,6.096,(z0+z1)/2,w,.142,z1-z0,edge,0,3)
-  for(const [x,v,w] of [[-18.231,12.983,6.01],[18.731,15.153,4.879]]){
-    m.box(x,3.01,v+.057,w-.028,2.602,.176,trim,62)
-    m.box(x,3.004,v+.103,w,.281,.181,stone,finish.ashlar)
-    m.box(x,5.533,v+.107,w,.154,.19,edge)
-    panes(m,x,1.017,v+.096,1.935,1.631,1,bronze)
-    for(const s of [-1,1])panes(m,x+s*.803,4.566,v+.193,.817,.561,1,bronze)
-  }
+  for(const x of [-2.82,4.39])vent(m,x,4.014,-10.26,.617,.636,.52)
 }
 
 const branch=parcel(169,{
-  type:'civic',height:11.329,roofColor:roof,
-  plan({tree,patch}){
+  type:'civic',height:10.893,roofColor:roof,footprints,open:true,
+  plan({tree,patch,row,walk}){
     // The downtown mask carries the grass islands into the bays. Keep
     // the concrete below the existing stripes and clear of the brick path.
     const slab=points=>patch(points,-.027,0x999892,surface.stone)
-    slab([[4.43,15.51],[4.43,21.94],[21.38,21.94],[21.38,15.51]])
+    slab([[4.43,15.51],[4.43,23.76],[21.38,23.76],[21.38,15.51]])
+    // Set the two marked bays back from the gable. Leave a continuous
+    // pavement between the glass and a full-length parked pickup.
+    row(13.19,20.814,2,yaw,[0,1],2.83)
+    walk(...orient([14.53,15.732,15.668,1.88]))
     slab([[21.79,-11.1],[21.79,14.72],[26.85,14.72],[25.24,-11.1]])
     slab([[33.06,-1.24],[33.19,8.85],[35.32,8.85],[35.32,-1.24]])
     slab([[-9.06,27.59],[-10.16,40.66],[-5.56,40.66],[-4.43,27.59]])
@@ -142,35 +161,29 @@ const branch=parcel(169,{
     patch([[-25.52,14.53],[-23.81,16.31],[-22.48,16.24],[-22.57,14.38]],.055,0xbeb7a5,surface.stone)
 
     // Two low ornamental trees inside the hedges flanking the brick walk.
-    tree(-8.024,49.634,3.386,0,1.211)
-    tree(-2.981,50.137,3.481,0,1.183)
+    tree(-8.024,49.634,2.59,0,1.142)
+    tree(-2.981,50.137,2.472,0,1.115)
   },
   collide(solid){
+    for(const part of footprints)solid(...part)
     for(const s of [-1,1]){
-      solid(-1.289+4.263*s,17.258,.969,.943)
-      solid(.631+3.72*s,-14.198,1.775,.618)
+      solid(...orient([cx+4.263*s,17.612,1.028,.966]))
+      solid(...orient([cx+3.72*s,-13.956,1.775,.618]))
     }
   },
-  draw(m,b,near){
+  draw(m,site,near){
+    const b=shift(site,0,0,yaw)
     if(!near){
       perimeter(m,b)
-      for(const [x,start,end] of wings)arm(m,b,x,end,end-start,0)
-      // Each gable sheet extends past its end wall. Meet at the midpoint.
-      const halfSpan=(cross[1][0]-cross[0][0])/2-overhang
-      for(const [u,a] of cross)arm(m,b,u,-.397,halfSpan,a)
-      // The north gables have the same three bays, opposite Snapp.
-      for(const [x,z] of wings){
-        m.place(shift(b,x,z,Math.PI))
-        courses(m,0,.015,.026,9.432,6.428,clay,finish.brick,2.39)
-        m.box(0,.014,.028,9.435,.828,.201,stone,finish.ashlar)
-        tallWindows(m,.029)
-      }
-      front(m,b)
+      arm(m,b,decks[2],0)
+      arm(m,b,decks[3],0)
+      arm(m,b,decks[4],turn)
+      entranceBay(m,b)
       back(m,b)
       lantern(m,b)
     }else{
       for(const s of [-1,1]){
-        m.place(shift(b,.631+s*3.72,-14.198,Math.PI))
+        m.place(shift(b,cx+s*3.72,-13.956,Math.PI))
         for(const x of [-.73,.73])m.box(x,.084,0,.077,.871,.116,iron)
         for(let j=0;j<4;j++){
           m.box(0,.536,.241-j*.121,1.766,.067,.109,iron)

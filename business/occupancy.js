@@ -18,6 +18,7 @@ export function flatlickStall(x,z,angle){
 // Duplicate rows over the same pavement, or stalls inside surveyed
 // walls, fences or driveways. Keep the seeded draw for each old stall.
 const oldStalls=new Set([
+  '176.59,94.31','179.28,95.19', // library bays set back from the east gable walk
   '-182.47,-223.44','-181.91,-220.81','-181.34,-218.19','-180.78,-215.56', // parts store, replaced by fence-side bays
   '-486.4,-2490.8','-485.8,-2493.7','-485.2,-2496.6','-484.5,-2499.5', // portable display aisle
   '-441.5,-2170.3','-441.5,-2167.4','-441.6,-2164.4', // Ranch Road

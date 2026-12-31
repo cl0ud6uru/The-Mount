@@ -9,6 +9,8 @@ import {hometownPizzaEncounter} from '../business/oldMillShops.js'
 import {mcdonaldsManagerEncounter} from '../business/mcdonalds.js'
 import spaces from '../data/parking.json' with {type:'json'}
 import {centerDrives,centerWalks,storefrontWalks} from './center-routes.mjs'
+import {bankFront} from '../business/bardstown/peoples.js'
+import {churchFront} from '../business/bardstown/baptist.js'
 import {snappShop} from '../westStreet.js'
 
 // Local lane centerlines through the sites. Check the nose, middle and tail
@@ -556,11 +558,17 @@ export function checkSites(index,town){
   // At 480 and 496 the custom models use the original survey frame.
   const office=town.find(b=>b.x===-153.04&&b.z===-165.8)
   const shop=town.find(b=>b.x===-160.75&&b.z===-186.87)
+  const peoples=bankFront(town.find(b=>b.x===129.56&&b.z===155.84))
   const drives=paths.map(([key,path])=>{
     const site=sites.find(s=>s.x===key)
     return [siteFrame(site,mapped(site)),path]
   })
   drives.push(
+    // Check both directions under each half of the teller canopy.
+    ...[-34.62,-39.77].flatMap(z=>[
+      [peoples,[[-28,z],[19,z]]],
+      [peoples,[[19,z],[-28,z]]]
+    ]),
     [office,[[-7.94,16.49],[-7.94,-11.88]]],
     [office,[[6.3,-12.265],[-7.5,-13.58]]],
     [office,[[7,-9.98],[7,13.85]]],
@@ -889,10 +897,10 @@ export function checkSites(index,town){
     ...centerWalks,
     [-439.59,[...barnsNorth,[-23,-33.12],[-15,-32.42]]],
     [-479.42,[...barnsSouth,[.27,-8.67]]],
-    [171.92,[[-25.68,15.47],[-22.68,15.31],[-17.57,15.05],[-7.48,15.05],[-7.37,18.56],[-1.289,18.56],[-1.289,18.014]]],
-    [171.92,[[21.58,15.88],[4.58,15.88],[4.58,18.555],[-1.289,18.555],[-1.289,18.014]]],
-    [171.92,[[-1.289,24.991],[-1.289,17.701]]],
-    [171.92,[[.631,-19.569],[.631,-14.191]]],
+    [171.92,[[-25.68,15.47],[-22.68,15.31],[-17.57,15.05],[-7.48,15.05],[-7.37,18.69],[-.292,18.69],[-.292,17.943]]],
+    [171.92,[[21.67,17.71],[16.65,17.26],[13.53,16.975],[6.48,16.371],[6.48,18.912],[-.292,18.912],[-.292,17.943]]],
+    [171.92,[[-1.289,24.991],[-.292,19.07],[-.292,17.943]]],
+    [171.92,[[.631,-19.569],[2.424,-15.65],[2.424,-13.691]]],
     [184.37,[[.064,20.448],[.064,8.862]]],
     [184.37,[[6.062,2.656],[6.062,9.147],[.103,9.147]]],
     [-154.96,[[7.96,19.66],[7.96,6.313],[7.729,6.313]]],
@@ -1159,6 +1167,8 @@ export function checkSites(index,town){
   const patio=shift(fox,0,9.4),front=shift(fox,0,0,-Math.PI/2)
   const cafe=shift(town.find(b=>b.x===215.42&&b.z===131.44),0,0,Math.PI/2-.04883)
   const boutique=shift(town.find(b=>b.x===222.85&&b.z===146.88),0,0,-.05365)
+  const baptist=churchFront(town.find(b=>b.x===24.6&&b.z===19.9))
+  const dropOff=shift(baptist,.13,-52.29,.82)
   const extra=[
     ...storefrontWalks(town),
     // Approach the flower shop between the tables and beside the pickup window.
@@ -1170,7 +1180,13 @@ export function checkSites(index,town){
     [office,[[-7.6,16],[-7.6,11.1],[-1.32,11.1],[-1.32,8.6],[-.43,8.17]]],
     [office,[[-7,3],[-7,-10.55],[5.96,-10.55],[7.56,1]]],
     [shop,[[-7,14],[-3.22,14],[-3.22,7.74],[-.18,7.74],[-.18,7.055]]],
-    [town.find(b=>b.x===24.6),[[-32.824,49.55],[-32.824,44],[-32.824,39.28]]],
+    [baptist,[[0,14.1],[0,7.96]]],
+    [baptist,[[24.6,12.77],[24.6,7.38]]],
+    [baptist,[[40.96,12.77],[40.96,7.38]]],
+    [baptist,[[51.86,4.77],[51.86,-1.011]]],
+    [baptist,[[-17.11,-3.74],[-11.23,-3.74]]],
+    [baptist,[[14,9.91],[14,-25.61],[21.47,-25.61],[21.47,-12.2]]],
+    [dropOff,[[0,-8],[0,2.97]]],
     [pizza,[[9,9.8],[3.11,9.8]]],
     [pizza,[[3.11,13.8],[3.11,5.65]]],
     [pizza,[[3.11,15.02],[-3.11,15.02]]],
@@ -1180,9 +1196,18 @@ export function checkSites(index,town){
     [front,[[-10.5,14.4],[-10.45,10.57],[-10.45,-13.25]]],
     [front,[[10.22,15.25],[10.22,11.95]]],
     [front,[[0,15.25],[0,12.32]]],
-    [{x:0,z:0,angle:0},[[137.63,137.59],[136.85,139.15]]]
+    [peoples,[[0,6.83],[0,2.453]]],
+    [{x:0,z:0,angle:0},[[152.78,145.97],[105.53,123.08]]],
+    [peoples,[[-23.49,2.71],[-18.14,1.27],[-18.14,-12.99],[-20.517,-12.99],[-20.517,-17.09]]],
+    [peoples,[[20,2.26],[18.52,-6.86],[17.798,-11.612]]]
   ]
   for(const [b,points] of [
+    [town.find(b=>b.x===171.92&&b.z===72.25),[[-.292,17.35],[14.37,16.02],[22.858,2.85],[2.383,-13.11]]],
+    [peoples,[[0,1.817],[4.19,.978],[-1.78,2.178],[-15.916,1.61],[-11.6,-41.659],
+      [-8.215,-37.342],[-4.88,-37.348],[-22.24,-28.21],[18.49,-17.29],[-16.57,-12.285]]],
+    [baptist,[[0,7.33],[-7,3.31],[20.33,9.18],[24.6,6.45],[40.96,6.45],[51.86,-1.7],
+      [-15.93,-5.21],[-10.51,-3.74],[32.71,3.18],[16.78,-27.44],[51,-37],[75,-37]]],
+    [dropOff,[[-2.84,2.81],[2.84,-6.94]]],
     [office,[[-3.09,9.22],[.43,9.22],[-.35,-7.79],[3.85,-8.29]]],
     [shop,[[-4.18,8.56],[4.18,8.56],[-3.91,10.2],[-2.53,10.2]]],
     [snappShop,[[-2.25,6.3],[2.25,6.3],[-11.25,-7.45],[11.25,-7.45],[-11.25,-31],[11.25,-31]]],
@@ -1196,7 +1221,6 @@ export function checkSites(index,town){
     const p=shift(b,x,z)
     assert(index.hit(p.x,p.z,.31),'Missing obstacle at '+[b.x,x,z])
   }
-  assert(index.hit(136.69,139.47,.31),'Missing curved glass at Peoples Bank')
   // Check the narrow wall by China Cafe's pickup lane and both wings of
   // Speedy Mart. A clear path beside a wall must not allow walking through it.
   for(const [key,u,v] of [[-257.96,-4.758,8.59],[-593.48,-5.21,-2.518],[-593.48,6.268,3.39]]){

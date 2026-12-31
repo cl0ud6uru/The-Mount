@@ -1,10 +1,10 @@
 import {packFaceNormals} from './packedFaces.js';
-import {annexEntry,churchWall,churchWings,schoolBrick} from './business/bardstown/baptist.js';
+import {annexEntry,churchFront,churchSign,churchWings,isFirstBaptist,schoolBrick,schoolFront} from './business/bardstown/baptist.js';
 import {courses} from './business/kit.js';
 import {gable as pitchedRoof} from './business/village/roofs.js';
 import {shopFinish} from './business/finish.js';
 import {finish,houseFinish} from './business/village/finishes.js';
-import {peoplesEntry} from './local.js';
+import {bankFront,bankWings,isPeoplesBank,peoplesEntry} from './business/bardstown/peoples.js';
 import {sculpture} from './sissyPatio.js';
 // Each wall bay has one UV rectangle, including the trim, inset windows and
 // masonry. All buildings in a neighborhood can share one material and mesh.
@@ -754,31 +754,17 @@ function makeSigns(buildings) {
 
 function design(b,index) {
   const rand=randomSource(Math.imul(Math.round(b.x*100),15485863)^Math.round(b.z*100));
-  const baptist=Math.abs(b.x-23)<12 && Math.abs(b.z-16)<12 && b.w*b.d>2000;
+  const baptist=isFirstBaptist(b);
   const city=/city hall/i.test(b.name) || Math.abs(b.x-192)<5 && Math.abs(b.z-20)<5;
   if(city&&b.w<b.d)b={...b,w:b.d,d:b.w,angle:b.angle-Math.PI/2};
   const bank=/bank|wesbanco/i.test(b.name);
-  const peoples=bank&&Math.hypot(b.x-130,b.z-156)<9;
+  const peoples=isPeoplesBank(b);
   const canopy=b.type==='roof'||/farmers.? market/i.test(b.name);
   const historicName=String(b.name||'');
   const ring=outline(b);
-  let front=frontEdge(ring);
-  if(baptist) {
-    let best=Infinity;
-    for(let i=0;i<ring.length;i++){
-      const f=frontFrame(b,ring[i],ring[(i+1)%ring.length]);
-      const d=(f.x+20)**2+(f.z-35)**2;
-      if(d<best){front=i;best=d;}
-    }
-  }
-  const a=ring[front],c=ring[(front+1)%ring.length];
-  const frame=city?offsetFrame(b,.9,11):frontFrame(b,a,c),width=Math.hypot(c[0]-a[0],c[1]-a[1]);
-  if(baptist) {
-    // The survey line at the road end of the sanctuary includes most of
-    // the portico. Recess the wall, preserving the annex and rear corners.
-    const nx=(a[1]-c[1])/width, nz=(c[0]-a[0])/width;
-    for(const p of [a,c]){p[0]-=nx*4;p[1]-=nz*4;}
-  }
+  const front=frontEdge(ring),a=ring[front],c=ring[(front+1)%ring.length];
+  const frame=city?offsetFrame(b,.9,11):baptist?churchFront(b):peoples?bankFront(b):frontFrame(b,a,c);
+  const width=Math.hypot(c[0]-a[0],c[1]-a[1]);
   const lloyd=/lloyd house/i.test(b.name),stansbury=/stansbury/i.test(b.name);
   const historic=lloyd||stansbury;
   const church=b.type==='church'||baptist,school=b.type==='school';
@@ -792,7 +778,7 @@ function design(b,index) {
   const floors=historic?2:ranch?1:house?((height?height>5.65:rand()<.32)?2:1):
     (school||civic) && height>6.8?2:1;
   const base=house?.32:shed?.12:.17;
-  const wall=ranch?ranch.wall:city?4.14:canopy?4.8:baptist?11.1:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
+  const wall=ranch?ranch.wall:city?4.14:canopy?4.8:baptist?10.59:historic?7:house?(floors===2?clamp(height*.75||5.7,5.4,6.7):clamp(height*.66||3.1,2.87,3.55)):
     shed?clamp(height*.78||2.65,2.25,3.4):church?clamp(height*.75||6.8,5.6,10.5):
     school||civic?clamp(height||6,5.15,12):industry?clamp(height||6.8,5.1,14):
     clamp(height||(mass>1800?7.8:5.25),mass>1800?6.8:4.65,11);
@@ -911,70 +897,29 @@ function peoplesBank(m,o) {
   const {frame}=o;
   const {glass,sign}=peoplesEntry;
   const rim=0x242c39,stone=0xe1dfd6;
+  bankWings(m,frame);
   m.place(frame);
-  m.box(0,-.03,-6.6,25.6,4.93,13.2,white,CONCRETE,TAR);
-  m.box(0,4.86,-6.6,25.79,.19,13.34,stone);
   m.box(.25,.035,1.39,19.3,.06,3.72,white,0,GRAVEL);
-  m.box(0,.041,3.55,4.81,.071,2.53,0xbab5aa);
+  m.box(0,.041,2.83,4.81,.071,2.68,0xbab5aa);
   for(let i=0;i<glass.length-1;i++){
     const [x,z]=glass[i],[X,Z]=glass[i+1];
     const strip=(lo,hi,id,col)=>m.face([x,lo,z],[X,lo,Z],[X,hi,Z],[x,hi,z],id,col);
-    strip(.04,.2,0,rim);
-    strip(.20,4.61,i===3?BANK_DOOR:BANK_GLASS,i%3?white:0xe2edf5);
-    strip(4.61,5.03,0,rim);
-    strip(5.03,5.11,0,0x3e464c);
-    m.face([x,5.11,z],[X,5.11,Z],[0,5.11,-1.4],null,TAR,white);
+    strip(.04,.19,0,rim);
+    strip(.19,4.14,i===3?BANK_DOOR:BANK_GLASS,i%3?white:0xe2edf5);
+    strip(4.14,4.527,0,rim);
+    strip(4.527,4.612,0,0x3e464c);
+    m.face([x,4.612,z],[X,4.612,Z],[0,4.612,-3.312],null,TAR,stone);
   }
-  for(let s of [-1,1]){
-    // The stone border and short landscape lights run along both wings.
-    m.box(s*8.85,.095,.48,7.68,.05,.86,0x8e4937,0,GRAVEL);
-    m.box(s*8.85,.015,1.59,7.56,.086,1.32,0xe7dcce,0,GRAVEL);
-    for(let j=0;j<6;j++)m.box(s*(5.36+j*1.24),.03,.012,.024,4.82,.029,0x999284);
+  // Rear edge of the bowed entry meets the sunken roof deck.
+  for(const s of [-1,1]){
+    const a=[s*5.52,4.612,0],b=[0,4.612,-3.312];
+    m.face(a,b,[0,3.638,-3.312],[a[0],3.638,0],0,rim);
+    m.face(b,a,[a[0],3.638,0],[0,3.638,-3.312],0,rim);
+    m.box(s*8.99,.095,.48,7.68,.05,.86,0x8e4937,0,GRAVEL);
+    m.box(s*8.99,.015,1.59,7.56,.086,1.32,0xe7dcce,0,GRAVEL);
+    for(let j=0;j<6;j++)m.box(s*(5.61+j*1.24),.03,.022,.024,4.658,.03,0x999284);
+    m.box(s*9.295,2.435,.021,7.559,.025,.016,0xa69d91);
   }
-  // Glazed mezzanine, masonry piers, west-facing entrance, and service bay.
-  m.box(-.25,.05,-19.62,30.8,8.83,12.86,0xf5f5f5,CONCRETE,TAR);
-  for(let i=0;i<30;i++) {
-    panel(m,(i-14.5)*1.02-.25,4.97,-13.16,1.02,3.57,BANK_GLASS,0xc9ddf0);
-  }
-  m.box(13.33,4.91,-13.11,.72,3.98,.4,white,CONCRETE);
-  m.box(13.33,8.87,-13.11,.81,.18,.47,stone);
-  m.box(-.25,8.54,-13.15,30.82,.43,.37,rim);
-  m.box(-2,.02,-27.9,30.1,5.36,6.1,white,CONCRETE,TAR);
-  m.box(-15.94,.01,-19.5,8.8,4.82,13.1,white,CONCRETE,TAR);
-  m.place(offsetFrame(frame,12.8,0,Math.PI/2));
-  panel(m,5.65,.08,.04,5.48,4.72,BANK_GLASS);
-  m.box(10.68,.01,1.72,6.81,5.08,3.46,white,CONCRETE,TAR);
-  m.box(10.68,4.98,1.72,7,.2,3.69,stone);
-  m.box(7.28,1.39,2.07,.14,2.16,1.05,0xb6b7b3);
-  for(let j=0;j<7;j++) {
-    const x=15.03+1.68*j;
-    panel(m,x,.08,2.39,1.68,3.94,BANK_GLASS);
-    panel(m,x,4.02,2.39,1.68,4.54,BANK_GLASS,0xc9dbec);
-  }
-  m.box(20.05,8.56,2.35,11.87,.34,.37,rim);
-  m.box(2.05,2.98,.11,3.35,1.76,.18,0x80807d);
-  // West Street parking elevation: tall bay of smoked glass between the
-  // two stair towers. The low service room sits in front of the upper bay.
-  m.place(offsetFrame(frame,-20.34,0,-Math.PI/2));
-  m.box(-22.41,4.82,-2.42,7.18,4.01,4.84,white,CONCRETE,TAR);
-  m.box(-15.94,4.82,-2.44,5.78,3.98,4.88,rim);
-  m.place(offsetFrame(frame,-17.69,-13.01));
-  for(let j=-1;j<=1;j++)panel(m,j*1.69,4.89,.02,1.687,3.75,BANK_GLASS);
-  m.place(offsetFrame(frame,-20.34,0,-Math.PI/2));
-  m.box(-14.81,.05,.01,3.64,8.76,.11,white,CONCRETE,TAR);
-  for(let i=0;i<6;i++){
-    const x=-25.16+i*1.66;
-    panel(m,x,.09,.089,1.66,4.21,i===2?BANK_DOOR:BANK_GLASS);
-    panel(m,x,4.32,.089,1.66,4.36,BANK_GLASS,0xf3f1e7);
-    m.box(x-.825,.09,.103,.048,8.65,.059,rim);
-  }
-  for(const y of [2.42,4.29,6.25,8.66])m.box(-21.01,y,.096,10.04,.075,.066,rim);
-  m.box(-21.04,8.73,0,10.23,.138,.23,rim);
-  m.box(-21.85,2.98,.53,4.71,.136,1.05,rim,0,0,true);
-  // Narrow entrance return and sign on the buff wall facing the parking lot.
-  m.place(offsetFrame(frame,-12.8,0,-Math.PI/2));
-  for(const x of [-12.91,-10.33,-7.75,-5.17,-2.59])m.box(x,.07,.02,.036,4.79,.04,0x9d9082);
-  m.box(-4.12,3.54,.094,2.49,.96,.19,0x85807c);
   // Roadside directory with an actual circular opening through its base.
   m.place(offsetFrame(frame,...sign));
   const circle=(j,r,z)=>[Math.cos(j*Math.PI/16)*r,1.46+Math.sin(j*Math.PI/16)*r,z];
@@ -995,8 +940,8 @@ function peoplesBank(m,o) {
 function peoplesDetails(m,{frame}) {
   const {glass,urns,jockey}=peoplesEntry;
   m.place(frame);
-  m.box(0,.112,3.61,1.76,.014,.81,0x272729);
-  for(const s of [-1,1])m.box(s*.125,1.37,2.942,.036,.46,.072,0xaa8653);
+  m.box(0,.112,2.61,1.76,.014,.81,0x272729);
+  for(const s of [-1,1])m.box(s*.125,1.37,1.968,.036,.46,.072,0xaa8653);
   for(const [x,z] of urns){
     drum(m,x,.11,z,.211,.081,.18,trim,8);
     drum(m,x,.29,z,.081,.25,.423,white,8);
@@ -1040,7 +985,7 @@ function peoplesDetails(m,{frame}) {
 
 function gableFace(m,frame,y,z,w,rise,depth,id=0,color=white) {
   m.place(offsetFrame(frame,0,z-depth*.5));
-  pitchedRoof(m,w,depth,y+.025,rise,0x73767b,'brick',color,trim,.08,true);
+  pitchedRoof(m,w,depth,y+.025,rise,0x86898b,'brick',color,trim,.08,true);
   m.place(frame);
   m.face([-w/2,y,z],[w/2,y,z],[0,y+rise,z],null,id,color);
   // Layered rakes return into a projecting horizontal cornice.
@@ -1055,30 +1000,31 @@ function gableFace(m,frame,y,z,w,rise,depth,id=0,color=white) {
 }
 
 function firstBaptist(m,o) {
-  const frame=offsetFrame(o.frame,0,-4),wall=o.wall;
+  const {frame,wall}=o;
+  churchWings(m,frame);
   m.place(frame);
-  const front=5.14, step=.188, landing=step*12;
+  const front=3.99, step=.188, landing=step*12;
   // Red brick stairs, iron rails and three pairs of panelled sanctuary doors.
-  m.box(0,.01,2.56,18.65,landing,5.14,0xa3654f,finish.gable,0);
+  m.box(0,.002,1.98,16.12,landing-.002,4.02,0xa3654f,finish.gable,0);
   for(let i=0;i<12;i++) {
     const y=(12-i)*step;
-    m.box(0,0,front+(i+.5)*.29,18.35,y,.296,0x965b49);
-    m.box(0,y-.047,front+(i+1)*.29,18.38,.05,.08,0xb4765e);
+    m.box(0,0,front+(i+.5)*.29,15.86,y,.296,0x965b49);
+    m.box(0,y-.047,front+(i+1)*.29,15.89,.05,.08,0xb4765e);
   }
-  for(const x of [-9,-2.82,2.82,9]) {
+  for(const x of [-7.77,-2.46,2.46,7.77]) {
     for(const i of [0,5.5,11]){
-      m.box(x,(11.85-i)*step,5.29+i*.29,.063,1.0,.063,0x3a3531);
+      m.box(x,(11.85-i)*step,4.14+i*.29,.063,1.0,.063,0x3a3531);
     }
-    beam(m,[x,landing+.98,5.29],[x,step+.98,8.48],.075,0x3a3531);
+    beam(m,[x,landing+.98,4.14],[x,step+.98,7.33],.075,0x3a3531);
   }
-  for(const x of [-8.26,-2.79,2.79,8.26]){
-    m.box(x,landing,4.52,1.13,.27,1.13,white);
-    drum(m,x,landing+.24,4.52,.55,.48,.23,white,16);
-    drum(m,x,landing+.47,4.52,.45,.36,7.65,trim,16);
-    drum(m,x,landing+8.12,4.52,.41,.55,.22,white,16);
-    m.box(x,landing+8.31,4.52,1.13,.4,1.13,white);
+  for(const x of [-7.08,-2.43,2.43,7.08]){
+    m.box(x,landing,3.43,1.13,.27,1.13,white);
+    drum(m,x,landing+.24,3.43,.55,.48,.23,white,16);
+    drum(m,x,landing+.47,3.43,.45,.36,7.26,trim,16);
+    drum(m,x,landing+7.73,3.43,.41,.55,.22,white,16);
+    m.box(x,landing+7.92,3.43,1.13,.4,1.13,white);
   }
-  for(const x of [-5.5,0,5.5]){
+  for(const x of [-4.79,0,4.79]){
     const h=x?3.37:4.11;
     panel(m,x,landing,.082,2.76,h,WHITE_DOOR);
     for(const sign of [-1,1])m.box(x+sign*1.42,landing,.168,.22,h,.26,trim);
@@ -1095,25 +1041,25 @@ function firstBaptist(m,o) {
   }
   drum(m,0,6.69,.32,.17,.14,.72,white,8);
   drum(m,0,7.39,.32,.27,.01,.4,trim,8);
-  gableFace(m,frame,11.13,5.19,18.62,5.01,5.42);
-  panel(m,0,11.32,5.212,3.27,3.27,MEDALLION);
-  m.box(0,11.6,5.255,6.16,.12,.13,trim);
+  gableFace(m,frame,10.61,4.09,16.12,4.65,4.35);
+  panel(m,0,10.97,4.112,2.88,2.88,MEDALLION);
+  m.box(0,11.21,4.156,5.36,.12,.13,trim);
   // The tower has a brick oculus stage, a white octagonal lantern and a
   // slender weathered metal spire. Its axis follows the sanctuary ridge.
   for(let i=0;i<4;i++){
-    m.place(offsetFrame(frame,0,-10.08,i*Math.PI/2));
-    courses(m,0,wall,3.485,6.97,10.84,0xb07961,finish.brick,2.52);
+    m.place(offsetFrame(frame,0,-3.46,i*Math.PI/2));
+    courses(m,0,wall,3.485,6.97,21.94-wall,0xb07961,finish.brick,2.52);
     panel(m,0,18.61,3.49,2.25,2.25,OCULUS);
   }
   m.place(frame);
-  m.box(0,21.65,-10.08,7.47,.29,7.47,0xc4c2bb);
-  m.box(0,21.94,-10.08,7.72,.15,7.72,0x66605c);
-  const level=(y,r,R,h,col)=>drum(m,0,y,-10.08,r,R,h,col,8);
+  m.box(0,21.65,-3.46,7.47,.29,7.47,0xc4c2bb);
+  m.box(0,21.94,-3.46,7.72,.15,7.72,0x66605c);
+  const level=(y,r,R,h,col)=>drum(m,0,y,-3.46,r,R,h,col,8);
   level(22.09,2.18,2.18,1.47,trim);
   level(23.56,2.27,2.27,.17,white);
   level(23.73,2.06,2.06,3.56,white);
   for(let i=0;i<8;i++){
-    m.place(offsetFrame(frame,0,-10.08,(i+.5)*Math.PI/4));
+    m.place(offsetFrame(frame,0,-3.46,(i+.5)*Math.PI/4));
     panel(m,0,23.72,1.913,1.57,3.56,BELFRY);
   }
   m.place(frame);
@@ -1127,30 +1073,28 @@ function firstBaptist(m,o) {
     level(30.15+j*1.4,r,r,.075,0x535e61);
   }
   level(42.78,.12,.02,.55,0xb29b69);
-  // The school wing is stepped back from the sanctuary.
-  const wing=offsetFrame(o.frame,32.57,-6.55,-.054);
+  // The older classroom gable sits above the four basement windows.
+  const wing=schoolFront(frame);
   m.place(wing);
-  gableFace(m,wing,wall+.03,.32,16.4,3.97,18.2,finish.gable,schoolBrick);
-  m.box(0,0,.025,16.17,1.39,.17,white,STONE);
-  m.box(0,1.28,.12,16.23,.15,.26,trim);
-  for(const x of [-7.15,0,7.15]){
-    for(let j=0;j<3;j++)m.box(x,1.43+j*3.07,.15,.79,3.07,.29,schoolBrick,finish.pier);
-    m.box(x,10.64,.15,.91,.22,.39,trim);
+  gableFace(m,wing,8.28,.22,13.4,2.956,16.81,finish.gable,schoolBrick);
+  m.box(0,0,.025,13.01,1.07,.17,white,STONE);
+  m.box(0,.986,.12,13.08,.136,.26,trim);
+  for(const x of [-5.87,0,5.87]){
+    for(let j=0;j<3;j++)m.box(x,1.122+j*2.28,.15,.659,2.28,.29,schoolBrick,finish.pier);
+    m.box(x,7.83,.15,.82,.22,.39,trim);
   }
   for(const s of [-1,1]){
-    const x=s*3.34;
-    for(const u of [2.1,5.14])panel(m,s*u,.09,.14,2.59,1.12,BASEMENT);
-    panel(m,x,2.28,.16,2.11,2.47,LEADED_PANE);
-    panel(m,x,6.26,.13,3.92,3.25,ARCHED_PANE);
-    m.box(x,2.13,.16,2.4,.17,.38,trim);
-    m.box(x,6.43,.16,2.67,.17,.36,trim);
+    const x=s*2.83;
+    for(const u of [1.68,4.19])panel(m,s*u,.097,.14,1.94,.82,BASEMENT);
+    panel(m,x,1.92,.16,1.77,1.88,LEADED_PANE);
+    panel(m,x,4.86,.13,3.21,2.52,ARCHED_PANE);
+    m.box(x,1.786,.16,1.97,.145,.38,trim);
+    m.box(x,4.98,.16,2.13,.13,.36,trim);
   }
-  for(let j=-1;j<=1;j++)panel(m,j*.85,11.82,.36,.84,.89,LEADED_PANE);
-  m.box(0,11.73,.38,2.71,.1,.16,trim);
-  churchWings(m,o.frame);
-  m.place(annexEntry(o.frame));
-  porch(m,0,6.97,4.19,5.67,2,trim,true,.49);
-  panel(m,0,.26,.19,3.78,3.2,ENTRY);
+  for(let j=-1;j<=1;j++)panel(m,j*.69,8.84,.254,.679,.69,LEADED_PANE);
+  m.box(0,8.758,.281,2.23,.091,.161,trim);
+  m.place(annexEntry(frame));
+  panel(m,0,.26,.19,3.52,3.04,ENTRY);
 
   // Keep the brick monument with its sign face beyond the near-detail range.
   m.place(o.frame);
@@ -1219,6 +1163,7 @@ function shell(m,o) {
   if(o.snapp)return o.snapp(m,o.b,roof);
   if(isDoverShed(o.b))return doverShed(m,o.b);
   if(o.city)return cityHall(m,o);
+  if(o.baptist)return firstBaptist(m,o);
   if(o.peoples)return peoplesBank(m,o);
   if(o.canopy)return shelter(m,o);
   const {b,rand,ring,front,lloyd,historic,church,school,shed,house,industry,civic,
@@ -1273,9 +1218,6 @@ function shell(m,o) {
       }
     } else if(shed) {
       bay(0,1,base,wall,main?LOADING:BOARD,main?trim:0xb7aca0);
-    } else if(o.baptist) {
-      churchWall(m,frontFrame(b,a,c),o.frame,len,base,wall,main);
-      m.place(b);
     } else if(church) {
       for(let j=0;j<n;j++)bay(j/n,(j+1)/n,base,wall,blank?skin:main&&j===door?CHAPEL:ARCH);
     } else if(!main && !school && !civic && !industry && !blank) {
@@ -1317,16 +1259,8 @@ function shell(m,o) {
       bay(0,1,wall-.21,wall,0,accent);
     }
   }
-  deck(m,ring,wall,TAR,o.baptist?white:b.roofColor??(house?roofColor:0xa4a39d));
+  deck(m,ring,wall,TAR,b.roofColor??(house?roofColor:0xa4a39d));
 
-  if(o.baptist) {
-    // The sanctuary sits along the west side of the larger annex.
-    m.place(offsetFrame(o.frame,0,-25.15));
-    pitchedRoof(m,23.2,42.3,wall-.05,5.95,0x77797e,'brick',0xab735c,trim,.28);
-    m.place({x:56.4,z:16.6,angle:-.469});
-    roof(m,0,0,23.9,34.7,wall+.08,2.94,0x77858a,METAL,true,8);
-    firstBaptist(m,o);
-  }
   if(sections)for(let i=0;i<sections.length;i++){
     const [cx,cz,w,d]=sections[i];
     const localRise=i?Math.min(rise*.79,.35*Math.min(w,d)):rise;
@@ -1334,7 +1268,7 @@ function shell(m,o) {
     roof(m,cx,cz,w,d,wall+.035-i*.018,localRise,roofColor,historic||church||shed?METAL:SHINGLE,
       gable&&i===0,skin,historic);
   }
-  if(church && !o.baptist && o.width>=5) {
+  if(church && o.width>=5) {
     m.place(o.frame);
     const sw=clamp(o.width*.19,1.9,3.6);
     const top=wall+rise+2.8;
@@ -1381,7 +1315,7 @@ function marker(o) {
   if(o.city)return {x:0,y:4.31,z:.39,w:6.11,h:1.24};
   if(o.canopy&&/market/i.test(o.b.name))return {x:0,y:2.85,z:-.81,w:6.36,h:1.34};
   if(o.canopy)return {x:0,y:wall-1.19,z:.42,w:Math.min(7,width*.85),h:1.06};
-  if(o.baptist)return {x:22.45,y:.71,z:1.32,w:3.76,h:1.76,stand:true};
+  if(o.baptist)return churchSign;
   if(o.bank)return {x:0,y:3.43,z:1.95,w:Math.min(width*.82,6.06),h:1.02};
   const stand=lloyd||stansbury||church;
   const w=stand?clamp(width*.42,2.1,3.8):clamp(width*.67,2.2,school||civic?10.4:8.25);
@@ -1551,8 +1485,8 @@ export function addBuildings(scene,buildings,index,{mobile=false,compactTextures
       const o=design(b,index);
       const {x,y,z,w,h}=marker(o);
       if(o.peoples) {
-        signs.put(b,offsetFrame(o.frame,-12.8,0,-Math.PI/2),-4.12,3.565,.197,2.42,.91);
-        signs.put(b,offsetFrame(o.frame,12.8,0,Math.PI/2),2.05,3,.212,3.27,1.71);
+        signs.put(b,offsetFrame(o.frame,-16.755,0,-Math.PI/2),-6.291,3.411,.197,2.42,.91);
+        signs.put(b,offsetFrame(o.frame,16.375,0,Math.PI/2),6.515,2.84,.22,3.27,1.71);
         const [sx,sz,yaw]=peoplesEntry.sign;
         for(const a of [yaw,Math.PI+yaw])signs.put(b,offsetFrame(o.frame,sx,sz,a),0,4.05,.213,2.72,1.66);
       } else signs.put(b,o.frame,x,y,z,w,h);
