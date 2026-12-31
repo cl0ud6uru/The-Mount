@@ -243,10 +243,6 @@ const farmhouse=home(67,{
         farmhouseAdditions(m,b)
         // Close the narrow returns where the front gable projects beyond the gutter.
         m.box(-.836,5.128,6.694,5.117,.112,.306,white)
-        for(const s of [-1,1]){
-          const a=[-.836+s*2.565,5.227,6.838],c=[-.836+s*2.328,5.217,6.838]
-          m.face(s<0?a:c,s<0?c:a,[-.836,7.668,6.838],null,0,white)
-        }
         m.box(-.83,3.066,9.096,5.324,.185,.322,0xbdb7ae)
         m.box(-.901,5.135,6.696,12.746,.104,.246,white)
         for(const x of [-1.478,1.058])m.box(x,.004,18.959,.124,1.423,.131,white)

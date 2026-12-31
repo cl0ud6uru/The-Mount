@@ -1,12 +1,19 @@
-import {shift,turn,white,concrete,iron} from '../kit.js'
+import {shift,turn,white,concrete,iron,metal} from '../kit.js'
 import {finish} from '../village/finishes.js'
-import {home,garage,sash,door,stoop,windowBay} from './architecture.js'
+import {home,garage,sash,door,stoop,windowBay,shedWing} from './architecture.js'
 
 // The wide roll-up faces the narrow drive, parallel to the brick bungalow.
 // The next drive serves the blue house and runs to the east of the bungalow.
 const laneGarage=garage(154,{
-  shape:'side',wall:0xe4e4de,roof:0xdadbd6,eave:2.826,rise:1.612,
-  bays:[[-1.925,6.948,2.307,0xe8e6dd]],entry:[2.913,white],
+  // The ridge runs across the front third. The back half is almost flat.
+  shape:'side',wall:0xe4e4de,roof:0xdadbd6,eave:2.774,rise:1.542,
+  outline:[.726,.366,12.266,13.852],section:[.726,2.695,12.266,9.194],
+  bays:[[-1.199,6.948,2.307,0xe8e6dd]],entry:[3.639,white],
+  extra(m,b,near){
+    if(near)return
+    m.place(b)
+    shedWing(m,[.726,-4.201,12.246,4.719],2.532,3.01,0xe4e4de,0xd2d3d3,{skin:metal,cover:metal})
+  },
   plan({area,walk}){
     walk(.077,9.749,12.386,5.841)
     area(-3.607,23.652,4.942,23.689,-.009,0x8a847a)

@@ -70,7 +70,8 @@ export function gable(m,x,z,w,d,y,rise,roof=slate,face=white,trim=white,skin=0,c
     m.face([u,y,B],[u,y,A],[x,Y,A],[x,Y,B],0,trim)
     m.face([u,y,A],[u,y,B],[u,y+t,B],[u,y+t,A],0,trim)
     const v=A-.16*s
-    m.face([x-s*w*.485,y-.04,v],[x+s*w*.485,y-.04,v],[x,Y,v],null,skin,face)
+    // A hall with full-height sheet walls supplies its own gable ends.
+    if(skin!==null)m.face([x-s*w*.485,y-.04,v],[x+s*w*.485,y-.04,v],[x,Y,v],null,skin,face)
     m.face([x,Y,A],[u,y,A],[u,y+t,A],[x,Y+t,A],0,trim)
     m.face([u,y,B],[x,Y,B],[x,Y+t,B],[u,y+t,B],0,trim)
   }

@@ -1,26 +1,35 @@
-import {shift,turn,white,iron,fence,board,pylon} from '../kit.js'
+import {shift,turn,white,iron,metal,fence,board,pylon} from '../kit.js'
 import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
-import {home,garage,door,sash,stoop} from './architecture.js'
+import {home,garage,door,sash,stoop,shedWing} from './architecture.js'
 
+// The shallow rear extension sits below the antenna. The plank fence
+// returns to the left corner of the white shop, beside the small window.
 const workshop=garage(112,{
-  turns:-1,type:'garage',shape:'side',wall:0xefe7d3,trim:0xd6cebd,roof:0xf7f2e6,eave:2.762,rise:1.346,
-  bays:[[.153,2.541,2.314,0xe8e0d1]],windows:[[-2.452,1.099,.746,1.646]],
+  turns:-1,type:'garage',shape:'side',wall:0xefe7d3,trim:0xd6cebd,roof:0xf7f2e6,eave:2.564,rise:1.573,
+  outline:[-1.065,.522,7.638,11.128],section:[-1.065,2.306,7.638,7.56],
+  bays:[[-1.039,2.478,2.191,0xe8e0d1]],windows:[[-3.578,.856,.689,1.526]],
   plan({area}){
     area(-.497,12.371,15.832,19.262,.064,0xb2a89d,surface.gravel,-.005)
     area(-.684,28.215,15.448,18.267,.052,0xb9afa2,surface.gravel,-.019)
   },
-  collide(solid){solid(-5.616,5.313,3.622,.116)},
+  collide(solid){
+    solid(-6.773,5.783,3.784,.116)
+    solid(1.491,6.455,2.048,.663)
+  },
   extra(m,b,near){
     m.place(b)
     if(!near){
-      m.box(0,2.066,1.041,.053,4.111,.058,iron)
-      m.box(0,5.036,1.041,1.629,.036,.041,iron)
-      for(let i=0;i<22;i++)m.box(-7.335+.163*i,.015,5.313,.158,1.816,.114,i%3?0x967b60:0x826752,72)
-      for(const x of [1.789,2.741])m.box(x,.012,5.999,.593,.691,.577,0xa7a398,5)
+      shedWing(m,[-1.065,-3.259,7.613,3.566],2.167,2.772,0xe9e3d0,0xece7dc,
+        {skin:metal,cover:metal,trim:0xd6cebd})
+      m.box(-1.065,3.496,1.041,.052,2.148,.058,iron)
+      m.box(-1.065,4.97,1.041,1.387,.036,.041,iron)
+      for(let i=0;i<23;i++)m.box(-8.577+.164*i,.015,5.783,.161,1.816,.114,i%3?0x967b60:0x826752,72)
+      for(const x of [1.474,2.203])m.box(x,.012,6.457,.592,.687,.575,0xa7a398,5)
     }else{
-      m.box(3.494,.012,6.177,.584,.816,.691,0x474338)
-      m.box(3.494,.811,6.177,.681,.134,.794,0x587066)
+      m.box(.724,.012,6.467,.584,.816,.691,0x474338)
+      m.box(.724,.811,6.467,.672,.134,.761,0x587066)
+      m.box(-3.578,1.421,6.199,.857,.074,.044,white)
     }
   }
 })

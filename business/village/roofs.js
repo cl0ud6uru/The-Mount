@@ -53,9 +53,16 @@ export function gable(m,w,d,y,rise,roof,skin,paint,trim,overhang=.235,open=false
     m.face([x,y,a],[x,y,b],[x,y+t,b],[x,y+t,a],0,trim)
     m.face([x,y,b],[0,top,b],[0,top+t,b],[x,y+t,b],0,trim)
     m.face([0,top,a],[x,y,a],[x,y+t,a],[0,top+t,a],0,trim)
-    // Keep a small overlap at the joint between siding and wall.
-    const id=skin==='brick'&&w>5?finish.gable:walls[skin]
-    if(!open)m.face([-side*w/2,y-.025,z],[side*w/2,y-.025,z],[0,top+.015,z],null,id,paint,[.96,.96,.64])
+    if(!open){
+      // The roof slopes start out at the gutter. Carry the siding all the
+      // way to the rake, then close the horizontal return above the wall.
+      const id=skin==='brick'&&w>5?finish.gable:walls[skin]
+      m.face([-x,y-.012,z],[x,y-.012,z],[0,top+.015,z],null,id,paint,[.96,.96,.64])
+    }
+  }
+  if(!open){
+    const z=d/2+.002
+    m.face([-r,y,-z],[r,y,-z],[r,y,z],[-r,y,z],0,trim)
   }
 }
 

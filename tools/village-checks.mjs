@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import {Ray,Vector3} from 'three'
+import {gable} from '../business/village/roofs.js'
 import {villageHomes,villageLots} from '../business/village/index.js'
 import {grounds} from '../business/village/paths.js'
 import {court} from '../business/village/court.js'
@@ -10,9 +12,33 @@ import {carDiscsClear,hitsTrafficCar} from '../vehicleContact.js'
 import parking from '../data/parking.json' with {type:'json'}
 import places from '../data/places.json' with {type:'json'}
 
+// Test the seam at eye level. A ray just above the top of the wall should
+// hit the rake or soffit before crossing the wall plane. Open porches have no infill.
+function checkGableSeams(){
+  for(const open of [true,false]){
+    const triangles=[]
+    const add=(...p)=>triangles.push(p.map(a=>new Vector3(...a)))
+    gable({face(a,b,c,d){
+      add(a,b,c)
+      if(d)add(a,c,d)
+    }},6,8,2.8,2.4,0,'siding',0,0,.235,open)
+    const target=new Vector3()
+    function hit(from,direction,distance){
+      const ray=new Ray(new Vector3(...from),new Vector3(...direction).normalize())
+      return triangles.some(([a,b,c])=>ray.intersectTriangle(a,b,c,true,target)&&
+        ray.origin.distanceTo(target)<distance)
+    }
+    for(const s of [-1,1]){
+      assert.equal(hit([3.09,2.839,s*8],[0,0,-s],4.02),!open,'Opening under the rake')
+      assert.equal(hit([s*7,1.66,0],[-s,.293,0],4.19),!open,'Opening under the eave')
+    }
+  }
+}
+
 // A corner house can face a different street from the one its drive joins.
 // Check the pavement in the actual facade frame, including side garages.
 export function checkVillage(index,roads){
+  checkGableSeams()
   const streets=new Set(['Village Lane','Shawnee Circle','Cherokee Circle'])
   const gateway=places.find(p=>p.name==='The Village')
   assert(gateway?.inbound,'Face into the neighborhood at fast travel')

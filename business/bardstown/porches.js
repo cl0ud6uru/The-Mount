@@ -1,7 +1,7 @@
-import {turn,shift,white,iron,metal,concrete,shingle,panel,shedRoof,panes,rail} from '../kit.js'
+import {turn,shift,white,iron,metal,concrete,panel,panes,rail} from '../kit.js'
 import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
-import {home,garage,door,sash,stoop} from './architecture.js'
+import {home,garage,door,sash,stoop,shedWing} from './architecture.js'
 
 // Three different porch treatments along the east side of the road.
 // The two dormers also differ. The north one is a broad, flat shed.
@@ -34,29 +34,44 @@ const redDoor=home(88,{
     }
   }
 })
+// A steep central ridge sits between the long shed at the rear and the
+// shallower pitch over the front room and porch. Only the middle is two stories.
+const backRoom=[1.123,-5.406,7.194,6.5],frontRoom=[1.123,4.701,7.205,1.417]
 const wide=home(90,{
-  wall:'#a09888',trim:'#f2eee2',door:'#5b4634',roof:'#716355',
-  blocks:[[0,-1.247,7.22,14.069,2.696,3.496,'side']],
-  windows:[sash(.212,5.789,1.621,1.536,.768,2,'plain'),sash(2.657,5.789,1.024,1.455,.847),
-    sash(3.61,-.913,1.301,1.341,3.389,2,'plain',1),sash(3.61,2.457,.857,1.32,.913,1,'plain',1),
-    sash(-3.61,-4.774,.959,1.402,.84,1,'grid',-1)],
-  doors:[door(-1.693,5.789,.231,'glass')],
-  porches:[stoop(-.012,5.789,7.242,2.474,.232,2.644,.422,'shed',4,'rail')],
-  walk:[[-1.694,8.23,.954],[-1.693,10.063,.945],[1.336,12.55,.954],[1.087,19.796,.984]],
+  wall:'#a09888',trim:'#f2eee2',door:'#5b4634',roof:'#716355',infill:false,
+  outline:[1.123,-1.623,7.22,14.066],
+  blocks:[[1.123,.916,7.22,6.16,3.66,2.607,'side']],
+  windows:[sash(1.335,5.417,1.621,1.536,.768,2,'plain'),sash(3.78,5.417,1.024,1.455,.847),
+    sash(4.738,.942,1.301,1.291,3.942,2,'plain',1),sash(4.738,2.457,.857,1.32,.913,1,'plain',1),
+    sash(-2.482,-4.774,.959,1.402,.84,1,'grid',-1)],
+  doors:[door(-1.126,5.417,.231,'glass')],
+  porches:[stoop(1.123,5.417,7.242,2.846,.232,2.442,.978,'shed',4,'rail')],
+  walk:[[-1.126,8.235,.954],[-1.126,10.063,.945],[.247,11.82,.954],[2.305,12.55,.954],[2.328,19.457,.984]],
   trees:[[-6.137,13.78,9.664,0]],
   extra:{
-    collide(){},
+    footprints:[backRoom,frontRoom],
+    collide(solid){
+      solid(...backRoom)
+      solid(...frontRoom)
+    },
     draw(m,b,near){
       m.place(b)
       if(!near){
-        m.box(.041,3.942,.63,3.433,1.397,4.11,0xd7cead,finish.siding)
-        shedRoof(m,-1.838,1.929,2.899,-1.617,5.455,5.892,shingle,0x776654,white)
-        panes(m,.04,4.116,2.705,2.143,1.037,2,white,1,finish.blinds)
-        for(const s of [-1,1])panel(m,.04+1.307*s,4.086,2.714,.306,1.096,finish.shutter,0xe6dfc9)
+        shedWing(m,backRoom,2.511,3.966,0xa09888,0x716355)
+        shedWing(m,frontRoom,3.879,3.401,0xa09888,0x716355)
+        // The wide dormer has a separate, low pitch and paired windows.
+        shedWing(m,[1.164,2.743,3.433,2.667],6.151,5.541,0xd7cead,0x776654,{base:3.784})
+        panes(m,1.163,4.166,4.097,2.143,1.037,2,white,1,finish.blinds)
+        for(const s of [-1,1])panel(m,1.163+1.307*s,4.111,4.093,.306,1.096,finish.shutter,0xe6dfc9)
+        for(const x of [-1.288,.268,2.742]){
+          m.box(x,5.334,-.192,.158,.728,.154,iron)
+          m.box(x,6.054,-.192,.229,.088,.227,0x8a8581)
+        }
       }else{
         for(const x of [-3.46,-1.149,1.149,3.46]){
           for(const s of [-1,1])if(Math.abs(x+s*.22)<3.602){
-            m.face([x,2.018,8.148],[x+.41*s,2.518,8.148],[x+.289*s,2.505,8.148],[x,2.16,8.148],0,white)
+            const u=x+1.123
+            m.face([u,1.816,8.148],[u+.41*s,2.316,8.148],[u+.289*s,2.303,8.148],[u,1.958,8.148],0,white)
           }
         }
       }

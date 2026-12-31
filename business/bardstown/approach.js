@@ -209,22 +209,41 @@ const petSalon=parcel(7,{
     }
   }
 })
+// The low shop stands downhill of the salon. Its centered door faces
+// Bardstown between two long window sills. Leave the drives clear on both sides.
+const shopWalls=[-2.476,-.637,10.042,4.266],dumpster=[4.633,.522,2.057,1.132]
 const littleShop=parcel('007a',{
-  type:'shop',height:3.83,roofColor:0x674f43,
-  plan({area}){area(-.32,5.31,12.77,6.22,0,0x777472)},
+  type:'shop',height:3.493,roofColor:0x644f45,outline:shopWalls,
+  plan({patch}){
+    patch([[-7.574,1.417],[2.812,1.417],[7.199,6.871],[-4.266,9.179]],-.007,0x85817c,surface.old)
+    patch([[2.525,-.466],[5.889,-.466],[6.162,2.339],[2.525,2.339]],-.006,0x88837c,surface.old)
+  },
+  collide(solid){solid(...dumpster)},
   draw(m,b,near){
-    m.place(b)
+    const [u,v,w,d]=shopWalls,f=shift(b,u,v),front=d/2
+    m.place(f)
     if(!near){
-      hall(m,b,0,0,10.4,4.7,2.41,1.45,{skin:finish.brick,endSkin:finish.gable,wall:0x9c5743,roof:0x674f43,cover:finish.shingle})
-      for(const x of [-2.899,2.899]){
-        panes(m,x,.542,2.415,3.25,1.457,3,white,2,finish.blinds)
-        m.box(x,.477,2.424,3.44,.132,.277,0xc6bcaa)
+      hall(m,f,0,0,w,d,1.986,1.375,{skin:finish.brick,endSkin:finish.gable,wall:0x9e5f4d,
+        roof:0x644f45,cover:finish.shingle})
+      for(const x of [-2.694,2.694]){
+        m.box(x,.417,front+.052,2.844,1.579,.089,0xc7bdab)
+        for(const i of [-1,0,1])
+          panel(m,x+i*.929,.458,front+.104,.886,1.481,finish.blinds,i?0xa3a698:0x919787)
+        m.box(x,1.242,front+.116,2.829,.049,.041,0xcdc6b9)
+        m.box(x,.342,front+.077,2.927,.105,.251,0xbaab93)
       }
-      serviceDoor(m,0,2.35,white)
+      serviceDoor(m,0,front,0xe1d6c5,false,.038,2.031)
+      m.place(b)
+      m.box(dumpster[0],.056,dumpster[1],dumpster[2],.936,dumpster[3],0x302c2b)
+      for(const s of [-1,1])m.box(dumpster[0]+s*.532,.972,dumpster[1],1.049,.093,1.218,0x1e2020)
     }else{
-      m.box(0,2.554,2.413,.19,.176,.145,white)
-      m.box(0,2.489,2.451,.148,.082,.118,0xfce3b8)
-      m.box(0,0,2.685,1.27,.065,.677,0xbfbaae)
+      m.box(0,2.859,front+.048,.204,.179,.145,white)
+      m.box(0,2.806,front+.095,.148,.082,.118,0xfce3b8)
+      m.box(0,0,front+.335,1.27,.066,.677,0xbfbaae)
+      m.box(0,2.063,front+.058,1.236,.099,.141,0xbfada0)
+      m.place(b)
+      for(const s of [-1,1])m.box(dumpster[0]+s*.768,.549,1.107,.209,.289,.016,0xe1dcd0)
+      m.box(dumpster[0],.538,1.106,.633,.328,.018,0xcaccc6)
     }
   }
 })

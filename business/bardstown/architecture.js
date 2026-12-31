@@ -1,5 +1,5 @@
 // Use the same joinery, paving, brick courses and glazing as Village Lane.
-import {turn,shift,white,black,iron,metal,glass,concrete,rail,panel,flat,hip,gable} from '../kit.js'
+import {turn,shift,white,black,iron,metal,glass,concrete,rail,panel,flat,hip,gable,shedRoof} from '../kit.js'
 import {finish} from '../village/finishes.js'
 import {houseSite} from '../village/site.js'
 import {parcel,size} from './survey.js'
@@ -141,6 +141,35 @@ export function gambrel(m,w,d,y,rise,roof,paint,trim=white,skin=metal,
   for(const s of [-1,1])m.box(s*w/2,y-.046,0,.094,.153,2*a+.008,trim)
 }
 
+// A shallow addition under a steeper gable. The two end heights give the
+// roof surface at the back and front walls. Keep each course level between them.
+export function shedWing(m,[x,z,w,d],back,front,wall,roof,
+  {base=0,skin=finish.siding,cover=finish.shingle,trim=white}={}){
+  const a=z-d/2,b=z+d/2,slope=(front-back)/d
+  const y=v=>back+(v-a)*slope
+  const n=Math.max(1,Math.round(w/3.6)),rows=Math.max(1,Math.round(d/3.6))
+  for(const s of [-1,1]){
+    const v=s>0?b:a,u=x+w*s/2
+    for(let i=0;i<n;i++){
+      const l=x+w*s*(i/n-.5),r=l+s*w/n
+      m.face([l,base-.042,v],[r,base-.042,v],[r,y(v)-.043,v],[l,y(v)-.043,v],skin,wall)
+    }
+    for(let i=0;i<rows;i++){
+      const l=v-d*s*i/rows,r=l-d*s/rows
+      m.face([u,base-.042,l],[u,base-.042,r],[u,y(r)-.043,r],[u,y(l)-.043,l],skin,wall)
+      if(m.uv){
+        const uv=m.uv,k=uv.length-1,step=(uv[k]-uv[k-6])/(Math.max(back,front)-base)
+        uv[k]=uv[k-6]+step*(y(l)-base)
+        uv[k-2]=uv[k-6]+step*(y(r)-base)
+      }
+    }
+    const edge=Math.min(y(v),y(v+s*.166))
+    m.box(x,edge-.163,v+s*.068,w+.341,.142,.186,trim)
+  }
+  const l=x-w/2-.181,r=x+w/2+.181
+  shedRoof(m,l,r,b+.166,a-.166,y(b+.166),y(a-.166),cover,roof,trim)
+}
+
 // The roof frame follows the actual ridge, independent of door orientation.
 // Long corrugated walls are divided at panel joints to keep the rib spacing.
 export function hall(m,b,x,z,w,d,y,rise,{shape='gable',wall=0xc5c3bc,
@@ -150,14 +179,22 @@ export function hall(m,b,x,z,w,d,y,rise,{shape='gable',wall=0xc5c3bc,
   if(shape==='flat'){
     flat(m,0,0,w,d,y,wall,skin,roof)
   }else{
+    // On continuous metal walls the ribs run from the slab to the rake.
+    // Ending the sheet at the eave doubles the rib spacing above it.
+    const full=skin===metal&&endSkin===metal&&end===wall&&(shape==='side'||shape==='gable')
     for(const a of [0,1,2,3]){
       const side=a%2,span=side?d:w,front=(side?w:d)/2
+      const gabled=full&&Boolean(side)===(shape==='side')
       const n=Math.max(1,Math.round(span/(skin===finish.brick?2.67:4.1)))
       const rows=skin===finish.brick||skin===finish.siding?Math.max(1,Math.round(y/2.9)):1
       m.place(shift(f,0,0,a*turn))
       for(let i=0;i<n;i++)for(let j=0;j<rows;j++){
         const l=span*(i/n-.5),r=span*((i+1)/n-.5),u=(y+.06)*j/rows-.06,v=(y+.06)*(j+1)/rows-.06
-        m.face([l,u,front],[r,u,front],[r,v,front],[l,v,front],skin,wall,
+        if(gabled){
+          const eave=t=>[t,y+.009+rise*(1-Math.abs(t)/(span/2+.18)),front]
+          m.face([l,u,front],[r,u,front],eave(r),eave(l),metal,wall,[.86,.86,.82,.82])
+          if(l<0&&r>0)m.face(eave(l),eave(r),eave(0),null,metal,wall,[.82,.82,.82])
+        }else m.face([l,u,front],[r,u,front],[r,v,front],[l,v,front],skin,wall,
           [j?.96:.86,j?.96:.86,j+1===rows?.82:.96,j+1===rows?.82:.96])
       }
     }
@@ -169,7 +206,10 @@ export function hall(m,b,x,z,w,d,y,rise,{shape='gable',wall=0xc5c3bc,
     else{
       const side=shape==='side'
       if(side)m.place(shift(f,0,0,turn))
-      gable(m,0,0,(side?d:w)+.36,(side?w:d)+.344,y,rise,roof,end,trim,endSkin,cover)
+      const width=(side?d:w)+.36,depth=(side?w:d)+.344
+      gable(m,0,0,width,depth,y,rise,roof,end,trim,full?null:endSkin,cover)
+      const u=width/2,v=depth/2-.172
+      m.face([-u,y,-v],[u,y,-v],[u,y,v],[-u,y,v],0,trim)
       m.box(0,y+rise+.098,0,.185,.075,(side?w:d)+.365,roof)
     }
   }
