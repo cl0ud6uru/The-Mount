@@ -256,6 +256,24 @@ const frames={
   306:[-150.64,-428.42,0.47369,12.98,10.04], // Meadowview, brick gable ends and two gravel tracks
   307:[-126.69,-444.97,0.56615,15.89,8.91], // Meadowview, broad low hip and separate workshop
   308:[-103.76,-465.12,0.53647,14.78,9.48], // Meadowview, red metal roof and curved front walk
+  309:[-408.41,-319.5,-2.1588,7.94,9.4], // Georgia Avenue, tan garage with a short rear slope
+  310:[-424.65,-324.07,-2.08959,14.31,9.51], // Georgia Avenue, brown roof and gabled entry on the bend
+  311:[-387.67,-356.37,-1.74182,4.76,6.5], // Georgia Avenue, dark workshop and smaller shed among trees
+  312:[-449.25,-358.24,1.0856,14.36,9.37], // Georgia Avenue, burgundy metal roof and raised porch
+  313:[-451.17,-380.35,1.98255,14.95,8.97], // Georgia Avenue, bright metal roof and narrow side fence
+  314:[-419.78,-405.77,-1.18326,14.02,9.6], // Georgia Avenue, brick gable with an end chimney and two sheds
+  315:[-459.5,-398.6,1.96987,14.23,8.67], // Georgia Avenue, charcoal roof and narrow drive
+  316:[-435.8,-480.39,-1.16327,8.76,9.51], // Georgia Avenue, red metal garage with a light front gable
+  317:[-453.42,-478.56,-1.16193,14.25,8.77], // Georgia Avenue, red metal roof and round pool
+  318:[-449.5,-500.16,-0.82434,7.1,7.01], // Georgia Avenue, gray garage below the trees
+  319:[-466.89,-494.98,-0.75402,14.23,9.29], // Georgia Avenue, wide front window and angled asphalt drive
+  320:[-468.53,-514.86,-0.7004,7.02,7.93], // Georgia Avenue, pale garage with steep rake boards
+  321:[-484.36,-511.13,-0.63925,14.17,9.42], // Georgia Avenue, light masonry and a raised rear deck
+  322:[-182.45,-699.45,-2.63616,5.97,15.23], // Gene Street, single garage with a long hip roof
+  323:[-175.14,-704.62,-2.56951,8.12,8.91], // Gene Street, double garage behind the open bay
+  324:[-197.77,-706.41,-2.61927,13.67,8.55], // Gene Street, hipped brick house in the trees
+  325:[-176.73,-720.15,-2.58331,23.28,9.86], // Gene Street, a continuous hip roof over the open end bay
+  326:[-209.91,-763.67,0.51596,27.02,28.46], // Gene Street, white canopy linking two brick buildings
 }
 
 export function size(id,turns=0){
