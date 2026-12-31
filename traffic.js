@@ -550,13 +550,23 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
     const merge=next && v.leftLane && edge.slowLeft && next.slowLeft && approachGap>5 && approachGap<16 &&
       edge.road.name==='Mt Washington Bypass' && next.road.name===edge.road.name;
     function avoid(o){
-      // Yield to an imminent merge onto the same lane. On a tight right,
-      // include close calls only if braking at 9.1 m/s² leaves 5.5 m
-      // before the turn. A left turn crosses a fast cruiser's lane sooner.
-      if(fairlane && o.next===next && (right || o.quickPace) && o.edge.road.name===next.road.name && o.speed>3){
-        const through=o.edge.len-o.dist,braking=v.speed*v.speed/(2*9.1);
+      // Yield across the near lane, including an opposing turn into
+      // Fairlane. A fast cruiser can cover several short edges in two seconds.
+      if(fairlane && approachGap>5 && o.speed>3 && o.edge?.road===next.road){
+        const sameExit=o.next===next && (right || o.quickPace);
+        const crossing=o.edge.b===edge.b && o.edge.a===next.b &&
+          o.next?.road===(right?edge.road:next.road);
+        const cruiser=!right && o.quickPace && o.next?.road===next.road && o.dx*next.dx+o.dz*next.dz>.95;
+        const through=cruiser ? (edge.b.x-o.x)*o.dx+(edge.b.z-o.z)*o.dz : o.edge.len-o.dist;
+        const eta=through/(crossing && right ? Math.min(5.2,o.speed) : o.speed);
+        // At the 5.2 m/s turn speed, gap is the distance still to travel
+        // when the other car arrives. Only expand the yield window when
+        // full braking leaves at least 6.5 m clear of the junction.
+        const braking=v.speed*v.speed/(2*9.1),gap=approachGap-5.2*eta;
         const margin=!right?0:approachGap>5.5+braking?1:3;
-        if(approachGap>5 && through<1.25*o.speed && 5.2*through<(approachGap-margin)*o.speed)
+        if((sameExit && eta<1.25 && gap>margin) ||
+           (approachGap>6.5+braking && eta>0 && eta<2 && gap>-3 &&
+            (crossing || (right && sameExit) || (cruiser && gap<1))))
           target=Math.min(target,Math.max(0,(approachGap-8)*1.2));
       }
       // Yield in the inside bypass lane to a committed left turn already
@@ -588,7 +598,11 @@ export function addTraffic(scene,roads,parking=[],{makePoliceCruiser,policeParki
         // the new car in its lane. Start it at a safe approach speed.
         if(arriving && o===player)v.speed=Math.min(v.speed,coastTo(0,ahead-7));
         const closing=Math.max(0,(o.speed||0)*(v.dx*o.dx+v.dz*o.dz||0));
-        target=Math.min(target,Math.max(0,(ahead-6)*.76+closing),quick?coastTo(closing,ahead-7):Infinity);
+        // The leader may already have moved this frame. On long steps
+        // keep room for both bodies and the distance it has just covered.
+        const spacing=o.edge?.road===edge.road
+          ? Math.max(6,lengths[v.kind]+lengths[o.kind]+.3+closing*dt) : 6;
+        target=Math.min(target,Math.max(0,(ahead-spacing)*.76+closing),quick?coastTo(closing,ahead-7):Infinity);
       }
     }
     avoid(player);

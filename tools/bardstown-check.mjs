@@ -121,6 +121,34 @@ function checkFuelSigns(site,b){
   }
 }
 
+// Measure the fleet's rendered positions without exposing simulator state.
+function closestPair(groups,x,z,within){
+  let gap=Infinity
+  const cars=[]
+  for(const group of groups)for(let k=0;k<group.count;k++){
+    const m=group.instanceMatrix.array,u=m[k*16+12]-x,v=m[k*16+14]-z
+    if(!within(u,v))continue
+    for(const [a,b] of cars)gap=Math.min(gap,Math.hypot(a-u,b-v))
+    cars.push([u,v])
+  }
+  return gap
+}
+// With a long physics step the leading car may have advanced over a
+// metre before the follower decides how close it is safe to drive.
+{
+  const road={p:[[450,1000],[1550,1000]],type:'primary',lanes:1,oneway:true,width:8,name:'Highway'}
+  const scene=new Scene(),traffic=addTraffic(scene,[road])
+  const groups=['Sedans','SUVs','Pickups'].map(name=>scene.getObjectByName(name))
+  const inside=x=>Math.abs(x)<=160
+  traffic(1000,1015,0,0)
+  let gap=Infinity
+  for(let i=0;i<360;i++){
+    traffic(1000,1015,.1,0)
+    gap=Math.min(gap,closestPair(groups,1000,1000,inside))
+  }
+  assert(gap>5&&gap<7,'Expected a clear following gap on the one-way road')
+}
+
 // A sharp right from a two-lane highway into a residential street, like
 // the turn at Meadowview. The follower must leave space for the rear
 // corner of the lead car as it crosses the end of the approach.
@@ -129,17 +157,12 @@ function checkFuelSigns(site,b){
   const side={p:[[1000,1000],[1000,1500]],type:'residential',lanes:2,width:6,name:'Side street'}
   const scene=new Scene(),traffic=addTraffic(scene,[main,side])
   const groups=['Sedans','SUVs','Pickups'].map(name=>scene.getObjectByName(name))
+  const inside=(u,v)=>u>=-15&&u<=4&&v>=0&&v<=8
   traffic(970,1009,0,0)
   let closest=Infinity
   for(let i=0;i<36*30;i++){
     traffic(970,1009,1/30,0)
-    const turn=[]
-    for(const group of groups)for(let k=0;k<group.count;k++){
-      const m=group.instanceMatrix.array,u=m[k*16+12]-1000,v=m[k*16+14]-1000
-      if(u< -15||u>4||v<0||v>8)continue
-      for(const [x,z] of turn)closest=Math.min(closest,Math.hypot(x-u,z-v))
-      turn.push([u,v])
-    }
+    closest=Math.min(closest,closestPair(groups,1000,1000,inside))
   }
   assert(closest>5.3&&closest<8,'Expected two vehicles with a safe gap on the right turn')
 }
@@ -149,6 +172,26 @@ function checkFuelSigns(site,b){
 function checkFairlane(index){
   const h=index.nearest(-231,-301,true),a=Math.atan2(h.dx,h.dz)
   const b=laneBias(h.r,h.x,h.z,-h.dx),x=h.x+h.dz*b,z=h.z-h.dx*b
+  // This arrival brings a turning vehicle and through traffic together
+  // at the edge of the junction. Exercise two different frame rates.
+  for(const hz of [10,30]){
+    const scene=new Scene()
+    let seed=29,gap=Infinity
+    const traffic=addTraffic(scene,roads,parking,{
+      makePoliceCruiser:()=>new Group(),policeParking:dunkinPoliceParking,
+      policeRandom:()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+    })
+    const groups=['Sedans','SUVs','Pickups'].map(name=>scene.getObjectByName(name))
+    const inside=(u,v)=>u*u+v*v<=15*15
+    traffic(166.58,140.38,0,1.119-Math.PI)
+    traffic.arrive({x,z,a})
+    for(let i=1;i<=38*hz;i++){
+      traffic(x,z,1/hz,a)
+      assert(carDiscsClear(x,z,a,traffic.hit),'A turning vehicle hit the player')
+      gap=Math.min(gap,closestPair(groups,-213.46,-258.65,inside))
+    }
+    assert(gap>5.2&&gap<8,'Expected a clear Fairlane approach at '+hz+' Hz')
+  }
   for(const fromTown of [true,false]){
     const scene=new Scene(),traffic=addTraffic(scene,roads,[])
     const trucks=scene.getObjectByName('Pickups')
