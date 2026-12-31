@@ -6,6 +6,8 @@ import downtown from './data/downtown.png';
 import {addLotDetails} from './lotDetails.js';
 import {winter,winterShader} from './christmas.js';
 import {oaksGround} from './business/oaks/groundTexture.js';
+import {streetLawns} from './business/grounds.js';
+import {lawnMask} from './business/bardstown/lawns.js';
 import * as THREE from 'three';
 
 // Preprocessed imagery is bundled with the game.
@@ -278,14 +280,14 @@ function makeGround(mobile) {
   const material = new THREE.MeshLambertMaterial({map});
   const lots=groundMask(paving,mobile), local=groundMask(downtown,mobile,true);
   const aggregate=pavementDetail();
-  const yards=oaksGround();
+  const yards={...oaksGround(),...lawnMask(streetLawns)};
   material.onBeforeCompile = shader => {
     winterShader(shader);
     shader.uniforms.lots=lots;
     shader.uniforms.pavement={value:aggregate};
     shader.uniforms.downtown=local;
     Object.assign(shader.uniforms,yards);
-    shader.fragmentShader = 'uniform sampler2D lots, pavement, downtown, oaksYards;\nuniform vec4 oaksBounds;\n'+shader.fragmentShader;
+    shader.fragmentShader = 'uniform sampler2D lots, pavement, downtown, oaksYards, lawnLots;\nuniform vec4 oaksBounds, lawnBounds;\n'+shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
       #include <map_fragment>
       vec2 coord = vMapUv - vec2(80.);
@@ -309,6 +311,8 @@ function makeGround(mobile) {
       // 24.4 cm per texel. Interpolate into the district-wide mask.
       float blend = 1.-smoothstep(480.,500.,max(abs(meters.x),abs(meters.y)));
       vec3 classes = mix(vec3(outerPaving,0.,.5),texture2D(downtown,.5+meters*.001).rgb,blend);
+      vec2 lawnUv=(vec2(meters.x,-meters.y)-lawnBounds.xy)/lawnBounds.zw;
+      classes=mix(classes,vec3(0.,0.,.5),texture2D(lawnLots,lawnUv).r);
       float brick=clamp(classes.r+classes.g-1.,0.,1.);
       float concrete=classes.g-brick;
       float asphalt=classes.r-brick;

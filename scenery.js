@@ -19,6 +19,9 @@ const oldYards=new Set(['1072.8,-530.3','1057.2,-552.7','1038.7,-567.6','1087.8,
   '1477.2,323','1486.8,303.9','1099.5,-4','1014.7,-32.4'])
 // Aerial crowns extend over the street. Put the trunks on the verge.
 const verges=new Map([
+  // Fairlane's gravel turnout and the strip between two garage drives.
+  ['-85.45,-267.58',[-81.38,-267.68,8.3,0]],
+  ['-97.41,-319.82',[-95.54,-321.55,9.7,0]],
   // Keep the Hilltop walk and the doors of the small sheds clear.
   ['-47.85,-200.68',[-52.6,-198.07,10.6,0]],
   ['-40.28,-209.47',[-40.03,-213.45,11.3,0]],
@@ -215,6 +218,7 @@ export const furniture={
       .map(p=>p[0]===-356.35&&p[1]===-1141.05?[-371.76,-1112.99,2.5007,0]:oaksLamp(p))
       .map(p=>{
         if(!p)return
+        if(p[0]===-30.09&&p[1]===-308.99)return [-32.55,-308.32,...p.slice(2)]
         // Move the Stout corner lamp off the garage approach.
         if(p[0]===-253&&p[1]===-739.63)return [-248.86,-732.23,...p.slice(2)]
         if(p[0]===513.17&&p[1]===319.6)return [510.16,318.17,...p.slice(2)]

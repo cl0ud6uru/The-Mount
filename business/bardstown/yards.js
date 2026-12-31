@@ -1,16 +1,17 @@
-import {shift,white,iron,metal,shedRoof} from '../kit.js'
+import {shift,turn,white,iron,metal,shedRoof} from '../kit.js'
 import {hall,bay,serviceDoor,windowBay} from './architecture.js'
 import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
 
 // All plans use the house's local axes. Rotate just the detached structure
 // or deck when its orientation differs from the house.
-function posts([x,z,w,d,y,a=0]){
+function posts([x,z,w,d,y,a=0,,crossRise=0]){
   const frame={x,z,angle:a},corners=[]
   const n=Math.max(1,Math.ceil((d-.38)/3.75))
   for(const s of [-1,1])for(let i=0;i<=n;i++){
     const p=shift(frame,s*(w/2-.16),(i/n-.5)*(d-.38))
-    corners.push([p.x,p.z,y+.18*(1-i/n)])
+    const rise=crossRise?Math.abs(crossRise)*(.5+s*Math.sign(crossRise)*(.5-.16/w)):.18*(1-i/n)
+    corners.push([p.x,p.z,y+rise])
   }
   return corners
 }
@@ -52,10 +53,21 @@ function deck(m,b,[x,z,w,d,y,a=0,color=0x905e42],near){
   m.place(b)
 }
 
-export function yard({sheds=[],decks=[],carports=[],pads=[],units=[],leanTos=[],plan}){
+export function coveredPool(m,[x,z,r]){
+  const point=(i,y,d=r)=>[x+d*Math.sin(i*Math.PI/9),y,z+d*Math.cos(i*Math.PI/9)]
+  for(let i=0;i<18;i++){
+    const a=point(i,1.165),b=point(i+1,1.165),c=point(i,1.21,r-.13),d=point(i+1,1.21,r-.13)
+    m.face(point(i,0),point(i+1,0),b,a,metal,i%2?0xb4b7af:0x9faba9)
+    m.face(a,b,d,c,0,0x444849)
+    m.face(c,d,[x,1.03,z],null,0,i%3?0x48554c:0x47534a)
+  }
+}
+
+export function yard({sheds=[],decks=[],carports=[],pads=[],units=[],leanTos=[],lawns=[],pools=[],fences=[],plan}){
   return {
     footprints:sheds.map(([x,z,w,d,y,r,a=0])=>[x,z,w,d,a]),
     plan(layout){
+      for(const rect of lawns)layout.turf(...rect)
       for(const [x,z,w,d,a=0,c=0xb8b2a8,h=.009,skin=surface.stone] of pads)
         layout.area(x,z,w,d,a,c,skin,h)
       plan?.(layout)
@@ -64,6 +76,8 @@ export function yard({sheds=[],decks=[],carports=[],pads=[],units=[],leanTos=[],
       for(const [x,z,w,d,y,r,a=0] of sheds)solid(x,z,w,d,a)
       for(const [x,z,w,d,y,a=0] of decks)solid(x,z,w,d,a)
       for(const row of carports)for(const [u,v] of posts(row))post(u,v,.083)
+      for(const pool of pools)post(...pool)
+      for(const [x,z,w,,a=0] of fences)solid(x,z,w,.111,a)
       for(const [x,z] of units)solid(x,z,.91,.91)
     },
     draw(m,b,near){
@@ -93,19 +107,34 @@ export function yard({sheds=[],decks=[],carports=[],pads=[],units=[],leanTos=[],
             [u,y+.075+(s<0?rise:0),s*a],finish.siding,wall)
         }
       }
-      for(const [x,z,w,d,y,rise,a=0,{bays=[],entry,windows=[],...style}={}] of sheds){
+      for(const [x,z,w,d,y,rise,a=0,{bays=[],entry,windows=[],sideWindows=[],...style}={}] of sheds){
         const f=shift(b,x,z,a)
         hall(m,f,0,0,w,d,y,rise,style)
         for(const [u,width,height,color,lights] of bays)bay(m,u,d/2,width,height,color,lights)
         if(entry)serviceDoor(m,entry[0],d/2,...entry.slice(1))
         for(const [u,...args] of windows)windowBay(m,u,d/2,...args)
+        for(const [side,v,...args] of sideWindows){
+          m.place(shift(f,0,0,side*turn))
+          windowBay(m,-side*v,w/2,...args)
+        }
       }
       for(const row of carports){
-        const [x,z,w,d,y,a=0,color=0xe2e0d7]=row
-        m.place(shift(b,x,z,a))
-        shedRoof(m,-w/2,w/2,d/2,-d/2,y,y+.18,metal,color,white)
+        // A canopy attached to the side wall drains across its width.
+        const [x,z,w,d,y,a=0,color=0xe2e0d7,crossRise=0]=row
+        m.place(shift(b,x,z,a-Math.sign(crossRise)*turn))
+        if(crossRise)shedRoof(m,-d/2,d/2,w/2,-w/2,y,y+Math.abs(crossRise),metal,color,white)
+        else shedRoof(m,-w/2,w/2,d/2,-d/2,y,y+.18,metal,color,white)
         m.place(b)
         for(const [u,v,h] of posts(row))m.box(u,.012,v,.104,h-.046,.113,white)
+      }
+      m.place(b)
+      for(const pool of pools)coveredPool(m,pool)
+      for(const [x,z,w,h,a=0,color=0x786452,skin=72] of fences){
+        m.place(shift(b,x,z,a))
+        const count=Math.ceil(w/2.52)
+        for(let i=0;i<count;i++)m.box(w*((i+.5)/count-.5),.034,0,w/count,h-.034,.092,color,skin)
+        for(let i=0;i<=count;i++)m.box(w*(i/count-.5),.01,0,.13,h+.082,.144,color)
+        m.box(0,h,0,w,.046,.121,color)
       }
       m.place(b)
       for(const [x,z] of units){

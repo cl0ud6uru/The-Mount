@@ -9,6 +9,8 @@ import parking from '../data/parking.json' with {type:'json'}
 import {northBardstown} from '../business/bardstown/index.js'
 import {siteFrame,siteFor} from '../business/index.js'
 import {shift,rectangle} from '../business/kit.js'
+import {streetLawns} from '../business/grounds.js'
+import {lawnMask} from '../business/bardstown/lawns.js'
 
 // The two directed edges must describe the same pose as a vehicle crosses
 // a node. Test the painted lanes at Old Mill, West Street and Evans Lane.
@@ -43,9 +45,10 @@ export function checkBardstown(index,town,models){
   checkBypass(index)
   checkLandis(index)
   checkFairlane(index)
+  checkLawns()
   const sites=new Map(northBardstown.map(s=>[s.ref,s]))
   assert.equal(sites.size,northBardstown.length,'Duplicate North Bardstown reference')
-  assert.equal(northBardstown.filter(s=>s.revision).length,217)
+  assert.equal(northBardstown.filter(s=>s.revision).length,238)
   assert.equal(northBardstown.filter(s=>s.newFootprint).length,12)
   const display=['001','003'].flatMap(id=>sites.get(id).revision.outlines)
   assert.equal(display.length,88,'Missing display sheds on the map')
@@ -169,6 +172,28 @@ function closestPair(groups,x,z,within){
 
 // The two arrival histories produce a pair following the same turn and a
 // crossing with a pickup already travelling on North Bardstown Road.
+function checkLawns(){
+  assert(streetLawns.length>0)
+  const {lawnLots,lawnBounds}=lawnMask(streetLawns)
+  const {width,height,data}=lawnLots.value.image
+  const [x,z,w,d]=lawnBounds.value.toArray()
+  const at=(u,v)=>data[Math.floor((u-x)*width/w)+width*Math.floor((v-z)*height/d)]
+  for(const corners of streetLawns){
+    assert.equal(corners.length,4)
+    const [u,v]=corners.reduce(([x,z],[a,b])=>[x+a/4,z+b/4],[0,0])
+    assert.equal(at(u,v),255,'Missing lawn at '+[u,v])
+  }
+  for(let col=0;col<width;col++){
+    assert.equal(data[col],0)
+    assert.equal(data[(height-1)*width+col],0)
+  }
+  for(let i=0;i<data.length;i+=width){
+    assert.equal(data[i],0)
+    assert.equal(data[i+width-1],0)
+  }
+  lawnLots.value.dispose()
+}
+
 function checkFairlane(index){
   const h=index.nearest(-231,-301,true),a=Math.atan2(h.dx,h.dz)
   const b=laneBias(h.r,h.x,h.z,-h.dx),x=h.x+h.dz*b,z=h.z-h.dx*b

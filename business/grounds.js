@@ -6,7 +6,7 @@ import {sites,siteFrame} from './index.js'
 import {marketParking} from './plaza.js'
 const {stone,grass,paint,old}=surface
 const strip=[]
-export const localParking=[...marketParking],streetTrees=[]
+export const localParking=[...marketParking],streetTrees=[],streetLawns=[]
 function layout(b){
   function patch(points,h,color,finish){
     const corners=points.map(([x,z])=>{
@@ -51,7 +51,8 @@ function layout(b){
     if(spread!==1)point.push(spread)
     streetTrees.push(point)
   }
-  return {area,row,walk,lawn,tree,patch,park}
+  const turf=(...rect)=>streetLawns.push(rectangle(b,...rect))
+  return {area,row,walk,lawn,tree,patch,park,turf}
 }
 for(const site of sites)if(site.plan)site.plan(layout(siteFrame(site)))
 

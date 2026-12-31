@@ -235,6 +235,27 @@ const frames={
   285:[-317.64,-139.99,-0.48392,5.63,12.59], // Flatlick, long red shed
   286:[-342.72,-133.86,-0.48364,7.72,16.79], // Flatlick, steep cottage and white canopy
   287:[-361.3,-139.99,-0.44782,12.43,10.57], // Flatlick, low hip across the shared entrance
+  288:[-78.65,-233.34,-3.11925,8.96,6.57], // Garage facing the apartment lane and narrow rust-colored canopy
+  289:[-82.98,-247.41,-3.12564,10.12,16.3], // Tall metal workshop on the gravel drive and small garden shed
+  290:[-48.49,-263.67,-2.87211,7.03,9.51], // Tan garage with a rear shelter
+  291:[-34.39,-284.03,-2.92312,16.67,9.15], // Fairlane, brick ranch and white screened porch
+  292:[-64.18,-273.36,-2.95025,16.66,13.82], // Fairlane, tan roof with a wide return to the rear
+  293:[-98.53,-273.28,-2.89394,19.07,9.09], // Fairlane, open end bay on the drive through to the workshop
+  294:[-85.59,-318.81,0.25992,16.95,9.51], // Fairlane, gray hip, entry roof and right-hand asphalt drive
+  295:[-62.26,-329.13,0.20107,18.69,12.31], // Fairlane, stepped front with garage and a second bay behind it
+  296:[-107.28,-312.92,0.26223,16.61,8.26], // Fairlane, brick house beneath two trees and a white rear canopy
+  297:[-132.75,-304.81,0.2268,11.82,12.83], // Fairlane at Bardstown, silver roof and dark rear slope
+  298:[-82.24,-338.53,0.24287,7.54,8.08], // Fairlane, gray hip over a two-car garage
+  299:[-60.58,-347.56,0.27116,7.16,7.71], // Fairlane, sand-colored detached garage
+  300:[-104.47,-330.45,0.28099,7.69,10.72], // Fairlane, long garage beside a white open metal shelter
+  301:[-80.97,-367.59,0.38552,5.99,6.32], // Gabled storage building at the fence
+  302:[-105.95,-385.41,-2.76929,10.65,9.52], // Meadowview, detached hip roof and gambrel shed
+  303:[-95.54,-412.88,-2.63436,5.55,7.19], // Meadowview, narrow two-bay garage
+  304:[-112.28,-408.69,-2.69555,18.05,8.68], // Meadowview, long brick ranch on the gravel court
+  305:[-92.06,-428.46,-2.66979,8.81,8.14], // Meadowview, small pale cottage and a round pool
+  306:[-150.64,-428.42,0.47369,12.98,10.04], // Meadowview, brick gable ends and two gravel tracks
+  307:[-126.69,-444.97,0.56615,15.89,8.91], // Meadowview, broad low hip and separate workshop
+  308:[-103.76,-465.12,0.53647,14.78,9.48], // Meadowview, red metal roof and curved front walk
 }
 
 export function size(id,turns=0){

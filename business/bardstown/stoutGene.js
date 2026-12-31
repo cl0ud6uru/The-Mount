@@ -1,6 +1,7 @@
 import {shift,turn,white,metal,rail,panel,gable} from '../kit.js'
 import {finish} from '../village/finishes.js'
 import {home,sash,door,stoop} from './architecture.js'
+import {coveredPool} from './yards.js'
 
 // The dark board fence follows the side of the Stout drive, then turns
 // along the street. Its short return lands on the rear of the house.
@@ -10,16 +11,6 @@ const boards=[
   [-2.329,-7.802,.829,.105],[8.756,7.266,.396,.105]
 ]
 const pool=[16.87,3.26,3.79]
-function cover(m){
-  const [x,z,r]=pool
-  const point=(i,y,d=r)=>[x+d*Math.sin(i*Math.PI/9),y,z+d*Math.cos(i*Math.PI/9)]
-  for(let i=0;i<18;i++){
-    const a=point(i,1.165),b=point(i+1,1.165),c=point(i,1.21,r-.13),d=point(i+1,1.21,r-.13)
-    m.face(point(i,0),point(i+1,0),b,a,metal,i%2?0xb4b7af:0x9faba9)
-    m.face(a,b,d,c,0,0x444849)
-    m.face(c,d,[x,1.03,z],null,0,i%3?0x48554c:0x47534a)
-  }
-}
 
 const corner=home(233,{
   turns:.05877/turn,skin:'brick',wall:'#b68e62',roof:'#a39589',trim:'#efece3',garage:'#eceae2',door:'#755243',infill:false,
@@ -50,7 +41,7 @@ const corner=home(233,{
       m.place(b)
       if(!near){
         for(const [x,z,w,d] of boards)m.box(x,.019,z,w,1.741,d,0x6f655b,72)
-        cover(m)
+        coveredPool(m,pool)
         m.box(10.021,-.024,3.315,1.578,1.771,3.184,0xe6e3d8,metal)
         gable(m,10.021,3.315,1.779,3.489,1.734,.226,0xa1745c,white,white,metal,metal)
       }else{
