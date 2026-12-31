@@ -75,24 +75,49 @@ function ribs(m,w,y,h,z){
 }
 // The sign stands on the parking side of the Bardstown entrance.
 const northPole=[15.48,36.35],northUnits=[1.214,4.827,8.316,11.836]
+// Behind the tall sign fascia a single metal roof falls toward the four
+// ground-mounted units. The stock cages and service door face Appollo.
+function northShell(m){
+  const roof=z=>4.808+.042*z
+  const back=-11.932,front=11.826,side=21.279
+  const skin=0xeadfc9,cap=0xd6cbbd
+  m.box(0,-.051,0,42.36,4.248,23.58,skin,metal)
+  for(let i=0;i<12;i++){
+    const a=-side+i*side/6,c=a+side/6
+    m.face([a,roof(front),front],[c,roof(front),front],[c,roof(back),back],[a,roof(back),back],
+      metal,i%3===1?0xd9d9d8:0xd4d5d4)
+    const l=-21.18+i*3.53,r=l+3.53
+    m.face([r,-.028,-11.802],[l,-.028,-11.802],[l,4.254,-11.802],[r,4.254,-11.802],metal,skin)
+  }
+  for(const s of [-1,1]){
+    const x=s*21.204
+    for(let i=0;i<6;i++){
+      const a=11.79*s*(1-i/3),c=a-3.93*s
+      m.face([x,-.026,a],[x,-.026,c],[x,roof(c)-.063,c],[x,roof(a)-.063,a],metal,skin)
+      const u=side*s
+      m.face([u,roof(a)-.167,a],[u,roof(c)-.167,c],[u,roof(c),c],[u,roof(a),a],0,cap)
+      m.face([u,roof(a)-.167,a],[x,roof(a)-.167,a],
+        [x,roof(c)-.167,c],[u,roof(c)-.167,c],0,cap)
+    }
+  }
+  m.box(0,4.112,-11.882,42.595,.202,.163,cap)
+  m.box(0,5.234,11.708,42.351,.576,.131,coffee)
+}
 function north(m,b,near){
   m.place(b)
   if(!near){
-    m.box(0,-.051,0,42.36,5.57,23.58,0xeadfc9,metal)
+    northShell(m)
     courses(m,0,0,11.802,42.34,3.041,0xecd8b7,brick)
     m.box(0,3.037,11.838,42.393,2.767,.199,0x60524a,63)
     m.box(0,5.743,11.852,42.49,.135,.322,0x352c28)
-    m.box(0,5.505,0,42.463,.113,23.623,0xd4d5d4,0,metal)
     glazing(m,1.737,11.801,6.248)
     awning(m,1.738,3.105,11.906,10.367,1.511,.886,0x766256)
     board(m,1.733,4.842,12.033,9.854,1.302,cabinet,aluminum,.251)
     pylon(m,b,...northPole,-turn,4.823,1.984,5.441,poleSign,coffee,.289)
     // The split block stops at the corner. The Apollo side is pale sheet metal.
     m.place(shift(b,-21.18,0,-turn))
-    courses(m,0,.01,.025,23.58,5.492,0xeadfc9,metal,4.7)
-    m.box(0,5.461,.04,23.64,.173,.18,0xd6c6ad)
-    m.box(-9.47,.016,.052,2.195,2.538,.097,0xb9ae9e)
-    for(const s of [-1,1])m.box(-9.47+s*.518,.022,.104,1.012,2.452,.067,white)
+    m.box(-9.47,.016,.078,2.195,2.538,.097,0xb9ae9e)
+    for(const s of [-1,1])m.box(-9.47+s*.518,.022,.13,1.012,2.452,.067,white)
     m.place(b)
     return
   }
@@ -127,12 +152,13 @@ function north(m,b,near){
   m.box(-2.979,.826,11.897,.286,.764,.19,white)
   m.box(-2.979,.882,12.002,.202,.653,.046,0xa83225)
   for(const z of [-8.93,.178]){
-    m.box(-21.289,5.022,z,.193,.205,.344,iron)
-    m.box(-21.363,5.012,z,.078,.112,.288,0xffebbe)
+    const y=4.335+.042*z
+    m.box(-21.289,y,z,.193,.205,.344,iron)
+    m.box(-21.363,y-.01,z,.078,.112,.288,0xffebbe)
   }
   // The metal roof carries a dish. Four condensers sit against the rear wall.
-  m.box(-18.109,5.61,6.338,.092,.789,.092,steel)
-  sculpture(m,-18.109,6.338).rod([0,6.23,0],[0,6.405,.112],.173,.581,aluminum,10)
+  m.box(-18.109,5.051,6.338,.092,.927,.092,steel)
+  sculpture(m,-18.109,6.338).rod([0,5.847,0],[0,6.022,.112],.173,.581,aluminum,10)
   for(const x of northUnits){
     vent(m,x,.031,-13.298,1.91,1.687,1.324)
     m.box(x,1.192,-12.168,1.096,2.105,.849,aluminum,metal)
@@ -270,6 +296,7 @@ function mill(m,b,near){
 export const generalStores=[
   {
     x:-478.87,z:-863.31,angle:.35315,rotation:turn,draw:north,
+    revision:{height:5.878,roofColor:0xd4d5d4},
     collide(solid,post){
       for(const x of [-1.393,.769,2.705,4.867])post(x,13.435,.113)
       for(const x of [-2.479,5.952])post(x,11.906,.084)

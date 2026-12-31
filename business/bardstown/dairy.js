@@ -40,23 +40,46 @@ function umbrella(m,x){
   rod([0,.013,0],[0,.73,0],.09,.069,iron,8)
   rod([0,.732,0],[0,.804,0],.548,.548,frame,12)
 }
+// The pale roof behind the taller storefront drains toward the service yard.
+// Continue it over the dining room, stopping short of the pickup window.
+function restaurantRoof(m){
+  const roof=z=>4.489+.01*z
+  m.box(-.34,-.051,-.62,15.111,4.442,16.471,gray,62)
+  m.box(.546,-.041,8.628,13.27,4.573,2.561,gray,62)
+  for(const [l,r,a,b] of [[-7.901,7.219,-8.861,7.615],[-6.089,7.181,7.615,9.908]]){
+    m.face([l,roof(b),b],[r,roof(b),b],[r,roof(a),a],[l,roof(a),a],3,0xe3e0da)
+  }
+  // The low parapet encloses the mechanical equipment on the three gray walls.
+  m.box(-.34,4.298,-8.816,15.127,.538,.169,gray)
+  m.box(-.34,4.805,-8.82,15.214,.072,.223,0xafa799)
+  for(const [x,z,d] of [[-7.838,-6.721,4.299],[7.151,-6.05,5.667]]){
+    m.box(x,4.32,z,.148,.512,d,gray)
+    m.box(x,4.79,z,.205,.077,d,0xafa799)
+  }
+  for(const [x,z] of [[-5.13,-5.517],[-5.12,6.066],[2.493,.021],[2.472,6.125]])
+    vent(m,x,roof(z)-.018,z,1.578,1.818,.847)
+  for(const [x,z] of [[-4.841,-1.852],[-4.096,1.428],[-2.898,1.773],[1.238,-1.16]]){
+    m.box(x,roof(z)-.016,z,.587,.391,.619,0x746f6d)
+    m.box(x,roof(z)+.321,z,.762,.104,.794,0xa7a396)
+  }
+}
 function tower(m){
   // Lay the stacked stone as courses so it keeps its scale up the tower.
-  m.box(.093,-.03,9.724,4.194,6.393,1.716,0x977b60,finish.ashlar)
+  m.box(.093,-.03,9.724,4.194,5.65,1.716,0x977b60,finish.ashlar)
   for(let i=0;i<4;i++){
-    const y=i*1.586
-    m.box(.093,y,9.736,4.215,1.586,1.737,i%2?0xb49575:0xae906f,finish.ashlar)
+    const y=i*1.4
+    m.box(.093,y,9.736,4.215,1.4,1.737,i%2?0xb49575:0xae906f,finish.ashlar)
   }
-  m.box(.093,6.284,9.735,4.312,.205,1.864,0xb5997a)
-  m.box(.093,6.458,9.735,4.548,.179,1.976,cream)
-  m.box(.093,6.611,9.735,4.651,.093,2.011,0x98846a)
-  m.box(.093,3.822,10.71,2.919,.723,.203,cream)
-  sign(m,.093,5.391,10.833,2.468,1.588)
+  m.box(.093,5.54,9.735,4.312,.205,1.864,0xb5997a)
+  m.box(.093,5.714,9.735,4.548,.179,1.976,cream)
+  m.box(.093,5.867,9.735,4.651,.093,2.011,0x98846a)
+  m.box(.093,3.333,10.71,2.919,.648,.203,cream)
+  sign(m,.093,4.75,10.833,2.468,1.424)
 }
 
 const walls=[[-.34,-.62,15.111,16.471],[.546,8.628,13.27,2.561],[.093,9.728,4.211,1.732]]
 const restaurant=parcel(158,{
-  turns:2,type:'shop',name:'Dairy Queen',height:6.712,roofColor:0xe3e0da,open:true,
+  turns:2,type:'shop',name:'Dairy Queen',height:5.96,roofColor:0xe3e0da,open:true,
   outline:[-.169,.566,14.997,18.823],footprints:walls,
   plan({area,row,walk}){
     area(-.652,1.904,28.513,30.909,0,0x555252)
@@ -86,20 +109,17 @@ const restaurant=parcel(158,{
     if(!near){
       // The drive-up elevation steps back before the terrace. There is
       // no central door on the tower. Enter from the plaza side.
-      m.box(-.34,-.051,-.62,15.111,5.146,16.471,gray,62)
-      m.box(.546,-.041,8.628,13.27,5.151,2.561,gray,62)
-      m.box(-.336,5.023,-.621,15.16,.153,16.55,0xe2dbcb,0,3)
-      m.box(.542,5.035,8.655,13.377,.157,2.605,0xe0dbcf,0,3)
-      m.box(.546,3.991,9.91,13.349,1.918,.224,terracotta)
-      m.box(7.191,3.995,3.321,.182,1.921,13.159,terracotta)
-      m.box(-6.073,3.995,8.694,.174,1.903,2.633,terracotta)
-      m.box(-6.96,3.593,7.63,2.053,1.742,.201,terracotta)
-      m.box(-7.89,3.593,1.577,.148,1.738,12.29,terracotta)
-      m.box(.542,5.882,9.899,13.454,.081,.294,0xa86144)
-      m.box(.529,3.724,10.135,14.219,.267,1.28,frame,0,0,true)
-      m.box(.529,3.941,10.779,14.247,.059,.071,red)
-      m.box(-6.997,3.398,7.977,2.371,.288,1.001,iron,0,0,true)
-      m.box(7.534,3.716,3.527,.984,.259,13.156,frame,0,0,true)
+      restaurantRoof(m)
+      m.box(.546,3.513,9.91,13.349,1.541,.224,terracotta)
+      m.box(7.191,3.511,3.321,.182,1.548,13.159,terracotta)
+      m.box(-6.073,3.51,8.694,.174,1.534,2.633,terracotta)
+      m.box(-6.96,3.242,7.63,2.053,1.523,.201,terracotta)
+      m.box(-7.89,3.243,1.577,.148,1.522,12.29,terracotta)
+      m.box(.542,5.032,9.899,13.454,.081,.294,0xa86144)
+      m.box(.529,3.264,10.135,14.219,.267,1.28,frame,0,0,true)
+      m.box(.529,3.48,10.779,14.247,.059,.071,red)
+      m.box(-6.997,3.115,7.977,2.371,.288,1.001,iron,0,0,true)
+      m.box(7.534,3.256,3.527,.984,.259,13.156,frame,0,0,true)
       tower(m)
       for(const x of [-4.018,4.197])panes(m,x,1.048,9.97,1.395,1.841,1,frame,1,71)
       m.place(shift(b,7.216,0,turn))
@@ -117,8 +137,6 @@ const restaurant=parcel(158,{
       for(const x of [-5.604,5.999])m.box(x,.014,-10.282,.176,2.121,3.545,0xc0ad95)
       m.box(.221,.014,-11.976,11.703,2.124,.165,0xc0ad95)
       m.box(.29,.021,-14.545,6.9,1.904,4.848,0x887963,63,5)
-      for(const [x,z] of [[-4.388,-5.771],[-2.958,4.986],[3.723,-.27],[3.891,5.336]])
-        vent(m,x,5.168,z,1.667,1.782,.861)
       for(const [x,z,w,d] of rails)m.box(x,.981,z,w,.064,d,frame)
       for(const z of [4.435,8.157])bollard(m,8.499,z,frame)
       m.place(shift(b,...pole))
@@ -144,8 +162,8 @@ const restaurant=parcel(158,{
         m.box(x,1.45,10.102,.632,.687,.014,x>0?0xbf5a3c:0xc69b5a)
       }
       for(const x of [-5.431,5.828]){
-        m.box(x,3.363,10.023,.141,.213,.219,iron)
-        m.box(x,3.335,10.07,.128,.068,.157,cream)
+        m.box(x,3.033,10.023,.141,.213,.219,iron)
+        m.box(x,3.005,10.07,.128,.068,.157,cream)
       }
     }
   }

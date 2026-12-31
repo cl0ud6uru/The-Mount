@@ -11,6 +11,7 @@ import spaces from '../data/parking.json' with {type:'json'}
 import {centerDrives,centerWalks,storefrontWalks} from './center-routes.mjs'
 import {bankFront} from '../business/bardstown/peoples.js'
 import {churchFront} from '../business/bardstown/baptist.js'
+import {isMcFarland} from '../business/bardstown/mcfarland.js'
 import {snappShop} from '../westStreet.js'
 
 // Local lane centerlines through the sites. Check the nose, middle and tail
@@ -567,11 +568,18 @@ export function checkSites(index,town){
   const row=shift(town.find(b=>b.x===-103.89&&b.z===-186.36),.424,-1.195)
   const shop=town.find(b=>b.x===-160.75&&b.z===-186.87)
   const peoples=bankFront(town.find(b=>b.x===129.56&&b.z===155.84))
+  const mcFarland=town.find(isMcFarland)
+  const pickup=[[14.731,18.015],[14.573,7.979],[14.516,-5.946],[14.225,-8.707],[13.354,-10.553],
+    [11.997,-11.937],[10.334,-12.711],[8.041,-12.951],[2.743,-12.946],[-6.552,-12.947],[-10.478,-13.016]]
+  const rearLot=[[3.761,-32.804],[2.942,-26.441],[2.732,-21.432],[2.765,-15.833],[2.743,-12.781]]
   const drives=paths.map(([key,path])=>{
     const site=sites.find(s=>s.x===key)
     return [siteFrame(site,mapped(site)),path]
   })
   drives.push(
+    // From Bardstown to the rear lot, under the funeral home pickup roof.
+    [mcFarland,pickup],[mcFarland,[...pickup].reverse()],
+    [mcFarland,rearLot],[mcFarland,[...rearLot].reverse()],
     // Check both directions under each half of the teller canopy.
     ...[-34.62,-39.77].flatMap(z=>[
       [peoples,[[-28,z],[19,z]]],
@@ -918,6 +926,12 @@ export function checkSites(index,town){
     [171.92,[[.631,-19.569],[2.424,-15.65],[2.424,-13.691]]],
     [184.37,[[.064,20.448],[.064,8.862]]],
     [184.37,[[6.062,2.656],[6.062,9.147],[.103,9.147]]],
+    // Step off the accessible aisle, around the clipped corner to the
+    // recessed doors. Keep both ice cabinets and the portico piers solid.
+    [325.61,[[-14.638,4.132],[-11.284,4.132],[-9.755,4.661],[-7.545,6.929],[-6.366,7.998],
+      [-3.652,8.16],[-3.645,5.691]]],
+    [325.61,[[9.188,8.991],[2.281,8.889],[-3.632,8.887],[-3.632,5.79]]],
+    [325.61,[[-11.457,-6.623],[-11.485,.298],[-11.26,2.971],[-8.675,5.619],[-7.224,6.868]]],
     [-154.96,[[7.96,19.66],[7.96,6.313],[7.729,6.313]]],
     [-154.96,[[7.96,11.197],[4.664,11.197],[4.664,12.862]]],
     [-99.17,[[-14.834,2.557],[-6.996,2.557]]],
@@ -1201,6 +1215,12 @@ export function checkSites(index,town){
   const dropOff=shift(baptist,.13,-52.29,.82)
   const extra=[
     ...storefrontWalks(town),
+    [mcFarland,[[7.58,17.854],[3.311,17.92],[-3.795,16.275],[-3.795,10.985]]],
+    [mcFarland,[[-20.934,-1.714],[-20.826,5.846],[-20.419,11.231],[-19.936,13.673],[-18.419,15.841],
+      [-16.267,16.254],[-11.743,16.264],[-3.801,16.253]]],
+    [mcFarland,[[2.743,-19.902],[2.743,-15.838],[2.743,-9.512]]],
+    [mcFarland,[[-10.657,-13.471],[-7.85,-12.446],[-7.85,-9.539]]],
+    [mcFarland,[[11.789,-12.712],[8.039,-12.55],[8.039,-9.539]]],
     // Approach the flower shop between the tables and beside the pickup window.
     [cafe,[[1.52,25.33],[1.52,15.36]]],
     [cafe,[[-6.86,20.64],[-6.86,1.45],[-6.173,1.45]]],
@@ -1252,6 +1272,9 @@ export function checkSites(index,town){
     [peoples,[[20,2.26],[18.52,-6.86],[17.798,-11.612]]]
   ]
   for(const [b,points] of [
+    [siteFrame(sites.find(s=>s.x===325.61)),[[-5.731,6.815],[-1.659,6.815],[2.517,5.565],
+      [-10.366,-2.91],[-10.446,.471],[-7.91,2.603],[7.2,6.37]]],
+    [mcFarland,[[-.057,-15.838],[5.543,-15.838],[2.743,-8.75],[7.58,16.73],[7.69,15.192],[-10.281,.755],[-16.701,7.739],[-19.912,7.874]]],
     [town.find(b=>b.x===171.92&&b.z===72.25),[[-.292,17.35],[14.37,16.02],[22.858,2.85],[2.383,-13.11]]],
     [peoples,[[0,1.817],[4.19,.978],[-1.78,2.178],[-15.916,1.61],[-11.6,-41.659],
       [-8.215,-37.342],[-4.88,-37.348],[-22.24,-28.21],[18.49,-17.29],[-16.57,-12.285]]],

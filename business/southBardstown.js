@@ -53,67 +53,127 @@ function ice(m,x,z){
   board(m,x,1.097,z+.492,1.108,1.018,{text:'ICE',sub:'BAGGED ICE',paper:'#264885'},silver,.046)
   m.box(x,.161,z+.467,.971,.298,.091,steel,5)
 }
+// The pump-facing glass is recessed behind the short wall on the
+// right. The awning turns on the diagonal between the two parking rows.
+const storeWall=[[-6.289,4.872],[4.277,4.872],[4.277,6.523],[10.117,6.523],
+  [10.117,-8.864],[-9.724,-8.864],[-9.724,1.437]]
+const circleAnchor={x:325.61,z:269.99,angle:2.57868}
+const storePlan=storeWall.map(([u,v])=>{
+  const {x,z}=shift(circleAnchor,v,-u)
+  return [x,z]
+})
+function cornerStore(m){
+  const roof=z=>4.182+.019*z,trim=0xf2eadd
+  for(let i=0;i<storeWall.length;i++){
+    const [x,z]=storeWall[i],[u,v]=storeWall[(i+1)%storeWall.length]
+    const run=Math.hypot(u-x,v-z),dx=(z-v)/run,dz=(u-x)/run
+    const a=(y,t=0)=>[x+dx*t,y,z+dz*t],c=(y,t=0)=>[u+dx*t,y,v+dz*t]
+    const n=Math.ceil(run/2.986)
+    for(let j=0;j<n;j++){
+      const l=j/n,r=(j+1)/n
+      const p=(k,h)=>[x+(u-x)*k,h,z+(v-z)*k]
+      m.face(p(l,-.036),p(r,-.036),p(r,.926),p(l,.926),brick,base)
+    }
+    m.face(a(.919),c(.919),c(4.773),a(4.773),62,pearl)
+    m.face(c(roof(v)-.047),a(roof(z)-.047),a(4.79),c(4.79),0,0x585962)
+    m.face(a(4.642,.045),c(4.642,.045),c(4.863,.045),a(4.863,.045),0,trim)
+    m.face(a(4.863,.045),c(4.863,.045),c(4.863,-.196),a(4.863,-.196),0,trim)
+    m.box(x,4.64,z,.164,.221,.151,trim)
+  }
+  const sheet=(x,z)=>[x,roof(z),z]
+  for(const [a,c] of [[6,0],[0,1],[2,3]]){
+    const [x,z]=storeWall[a],[u,v]=storeWall[c]
+    m.face(sheet(x,z),sheet(u,v),sheet(u,-8.864),sheet(x,-8.864),0,0x37383d)
+  }
+  for(let i=0;i<14;i++){
+    const x=-9.239+i*1.421
+    const end=x< -6.289?x+11.161:x<4.277?4.872:6.523
+    m.face([x,roof(end)+.008,end],[x+.036,roof(end)+.008,end],
+      [x+.036,4.023,-8.823],[x,4.023,-8.823],0,0x4a4c51)
+  }
+  for(const [x,z,w,d,h] of [[-4.552,-2.061,1.554,1.771,.966],[2.548,.728,1.264,1.94,1.071],
+    [-7.983,-.145,.848,.876,.551],[-7.912,-1.687,.826,.911,.564],[-.994,-4.364,.916,.823,.681],
+    [7.443,-.651,.781,.998,.584],[-2.482,-5.869,.638,.631,.494]])
+    vent(m,x,roof(z)-.024,z,w,d,h)
+  // Matching red sheets share their two mitered corners.
+  const edges=[[-9.735,-8.434,-11.229,-8.434],[-9.735,1.437,-11.229,2.054],
+    [-6.289,4.886,-6.908,6.369],[-5.596,4.886,-5.596,6.369]]
+  const at=(i,y,k=0)=>[edges[i][k],y,edges[i][k+1]]
+  for(let j=1;j<edges.length;j++){
+    const l=at(j-1,3.203,2),r=at(j,3.203,2),L=at(j-1,4.137),R=at(j,4.137)
+    m.face(l,r,R,L,metal,fascia)
+    m.face(L,R,r,l,0,0xb52334)
+    m.face(at(j-1,2.957,2),at(j,2.957,2),r,l,0,fascia)
+  }
+  m.face(at(0,3.201),at(0,3.203,2),at(0,4.137),null,0,fascia)
+  awning(m,1.446,3.203,4.882,5.786,1.468,.934,fascia,.246)
+}
 function convenience(m,b,near){
   m.place(b)
   if(!near){
-    flat(m,0,0,19.723,15.705,4.757,pearl,62,white)
-    m.box(0,.017,0,19.761,.953,15.756,base,brick)
-    m.box(0,4.243,0,19.88,.381,15.837,0xe8ddcf)
-    panes(m,-2.755,1.014,7.903,12.072,2.205,10,black,2,85)
-    panes(m,-3.714,.187,7.983,5.461,2.918,5,iron,1,85)
-    entrance(m,-3.641,.117,8.131,1.733,2.61,iron)
-    awning(m,-2.756,3.197,7.87,12.138,1.413,1.008,fascia,.258)
-    // The raised entry sign has two square piers and an open soffit.
+    cornerStore(m)
+    panes(m,-.942,1.014,4.917,10.336,2.205,10,black,2,85)
+    panes(m,-3.728,.187,4.991,4.581,2.918,5,iron,1,85)
+    entrance(m,-3.641,.117,5.144,1.733,2.61,iron)
     for(const x of [-5.731,-1.659]){
-      m.box(x,.019,9.244,.496,3.527,.51,pearl)
-      m.box(x,.023,9.244,.532,.871,.549,base,brick)
+      m.box(x,.019,6.815,.496,3.527,.51,pearl)
+      m.box(x,.023,6.815,.532,.871,.549,base,brick)
     }
-    m.box(-3.69,3.123,8.637,4.635,2.077,1.872,pearl,62,0,true)
-    m.box(-3.69,5.182,8.638,4.966,.159,2.142,white)
-    board(m,-3.69,4.427,9.679,3.159,.994,circleName,fascia)
-    m.box(-3.69,3.835,9.691,3.147,.147,.145,amber)
-    m.place(shift(b,-9.899,0,-turn))
-    panes(m,4.319,1.003,.058,3.565,2.179,3,iron,2,85)
-    awning(m,-.38,3.215,.055,13.776,1.413,.99,fascia,.247)
+    m.box(-3.69,3.123,5.964,4.635,2.389,2.368,pearl,62,0,true)
+    m.box(-3.69,5.482,5.965,4.966,.159,2.541,white)
+    board(m,-3.69,4.476,7.189,3.159,.994,circleName,fascia)
+    m.box(-3.69,3.893,7.207,3.147,.147,.145,amber)
+    m.place(shift(b,-8.007,3.157,-turn/2))
+    panes(m,0,.982,.034,4.638,2.187,4,iron,2,85)
+    m.place(shift(b,-9.724,0,-turn))
+    panes(m,.168,1.003,.047,2.237,2.179,2,iron,2,85)
+    m.place(shift(b,0,0,Math.PI))
+    m.box(5.434,.006,8.882,1.297,2.375,.126,iron)
+    m.box(5.434,.045,8.961,1.183,2.298,.092,pearl)
+    m.box(5.004,1.026,9.036,.131,.066,.085,steel)
     m.place(b)
-    for(const x of [-5.153,2.361,6.754])vent(m,x,4.897,-1.857,2.083,1.488,.578)
     return
   }
-  for(const x of [1.174,2.517])ice(m,x,8.531)
+  for(const x of [1.174,2.517])ice(m,x,5.565)
   for(const x of [-.828,.046]){
-    m.box(x,.058,8.56,.856,1.151,.762,0x32569c,5)
-    m.box(x,1.218,8.56,.862,.368,.724,0xa62a2c)
+    m.box(x,.058,5.609,.856,1.151,.762,0x32569c,5)
+    m.box(x,1.218,5.609,.862,.368,.724,0xa62a2c)
   }
-  for(const x of [-7.941,-7.039,4.017,8.766])
-    m.sign(x,2.405,8.03,.801,1.276,{text:'79¢',sub:'FOUNTAIN',paper:'#d53836'})
-  board(m,6.907,2.603,8.051,1.78,.978,{text:'ATM',paper:'#1e3356'},white,.061)
-  m.place(shift(b,-9.922,0,-turn))
+  for(const x of [5.142,9.171])
+    m.sign(x,2.405,6.569,.801,1.276,{text:'79¢',sub:'FOUNTAIN',paper:'#d53836'})
+  board(m,7.141,2.603,6.59,1.78,.978,{text:'ATM',paper:'#1e3356'},white,.061)
+  m.place(shift(b,-9.738,0,-turn))
   for(const x of [-3.681,-2.257])ice(m,x,.628)
-  m.box(3.949,.036,.709,1.063,2.112,1.082,0xb52334)
-  board(m,3.949,1.405,1.278,.935,1.236,{text:'MOVIES',sub:'RENTALS',paper:'#bb2432'},fascia,.065)
-  m.box(3.946,.645,1.327,.411,.553,.176,0x8d1f2a)
-  m.box(5.383,.026,.641,.059,2.057,.057,steel)
-  board(m,5.381,1.88,.641,.432,.637,{text:'P',sub:'RESERVED',paper:'#295592'},white,.066)
+  m.box(.471,.036,.709,1.063,2.112,1.082,0xb52334)
+  board(m,.471,1.405,1.278,.935,1.236,{text:'MOVIES',sub:'RENTALS',paper:'#bb2432'},fascia,.065)
+  m.box(.471,.645,1.327,.411,.553,.176,0x8d1f2a)
+  m.box(5.383,.026,.822,.059,2.057,.057,steel)
+  board(m,5.381,1.88,.822,.432,.637,{text:'P',sub:'RESERVED',paper:'#295592'},white,.066)
+  m.place(shift(b,-8.007,3.157,-turn/2))
+  for(const x of [-1.189,1.193])
+    m.sign(x,2.033,.131,.772,1.167,{text:'79¢',sub:'FOUNTAIN',paper:'#d53836'})
   m.place(b)
 }
-const circleStore={x:325.61,z:269.99,angle:2.57868,rotation:turn,draw:convenience,
+const circleStore={...circleAnchor,rotation:turn,draw:convenience,
+  revision:{p:storePlan,height:5.641,roofColor:0x37383d},
   plan({area,walk,lawn,row}){
     area(1.921,6.824,54.324,30.733)
     area(-30.921,6.992,21.119,10.186)
     area(-29.83,-.511,12.993,16.481)
-    walk(.331,8.925,21.612,2.488)
-    walk(-10.942,.236,2.255,16.371)
+    walk(.155,7.348,21.974,5.752)
+    walk(-10.446,.191,3.213,16.942)
+    walk(-7.874,3.671,4.034,3.555)
     row(-14.749,-1.102,4,turn,[1,2,3],3.005,0)
     row(2.191,13.061,8,0,[0,2,3],2.806)
     lawn(-28.216,-8.396,13.485,3.585)
   },
   collide(solid,post){
-    for(const x of [-5.731,-1.659])solid(x,9.244,.54,.55)
-    solid(1.845,8.531,2.532,.919)
-    solid(-.389,8.56,1.721,.769)
-    solid(-10.554,-2.964,.919,2.611)
-    solid(-10.637,3.948,1.104,1.081)
-    post(-10.563,5.383,.047)
+    for(const x of [-5.731,-1.659])solid(x,6.815,.54,.55)
+    solid(1.845,5.565,2.532,.919)
+    solid(-.389,5.609,1.721,.769)
+    solid(-10.366,-2.964,.919,2.611)
+    solid(-10.446,.471,1.104,1.081)
+    post(-10.56,5.383,.047)
   }}
 
 const pumps=[-20,-12,-4,4,12,20]

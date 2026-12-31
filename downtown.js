@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import {sculpture} from './sissyPatio.js';
 import {addWestStreetColliders} from './westStreet.js';
 import {courses} from './business/kit.js';
+import {isMcFarland,canopyPosts,funeralRoof,funeralPickup,cornerGarden,cornerColliders} from './business/bardstown/mcfarland.js';
 import {officeCenter} from './northBlock.js';
 
 const white=0xf6f2e7, iron=0x202126, slate=0x44464d, glass=64, darkGlass=71;
-const steel=2, wall=62, siding=63, plants=78, flowers=79, vent=5, fan=6;
+const steel=2, siding=63, plants=78, flowers=79, vent=5, fan=6;
 const halfPi=Math.PI/2;
 
 function shift(b,x,z,angle=0) {
@@ -38,7 +39,7 @@ function shrub(m,x,z,size) {
     }
   }
 }
-const funeralStone=0x747987;
+const funeralStone=0x8f929b;
 
 // Mirrored iron scrolls between the rails and in the narrow porch uprights.
 function scrollwork(c,w,h){
@@ -68,6 +69,7 @@ function ovalGlass(c,w,h){
 // The Old Mill corner view shows matching balconies on both street faces.
 function funeralElevation(m,b,side,near){
   const spread=side?6.31:4.68;
+  const levels=[[1.176,2.576],[4.691,2.023]];
   m.place(side?shift(b,-11.22,.75,-halfPi):shift(b,-3.795,10.585));
   if(near){
     // The ornamental panels are shared atlas tiles, backed by solid rails.
@@ -76,7 +78,7 @@ function funeralElevation(m,b,side,near){
     for(const s of [-1,1]){
       for(let j=0;j<7;j++)m.sign(s*1.8,.931+j*.456,1.699,.242,.454,scrollwork);
       for(let j=0;j<3;j++)m.box(s*.768,1.15+.605*j,.161,.269,.033,.021,white);
-      for(const x of [-spread,spread])for(const [y,h] of [[1.176,2.576],[4.84,2.224]]){
+      for(const x of [-spread,spread])for(const [y,h] of levels){
         const u=x+s*.375;
         m.box(u,y+h*.497,.165,.026,h*.503-.101,.027,white);
         for(const t of [.66,.805])panel(m,u,y+h*t,.176,.547,.024,0,white);
@@ -91,10 +93,10 @@ function funeralElevation(m,b,side,near){
     for(const y of [.832,1.099])m.box(0,y,.216,.752,.191,.039,0x323137);
     return;
   }
-  courses(m,0,0,.009,side?19.67:14.85,7.87,funeralStone,80,2.5);
+  courses(m,0,0,.009,side?19.67:14.85,7.231,funeralStone,80,2.5);
   // Paired sashes. The first-floor windows are taller than the upper ones.
   for(const x of [-spread,spread]){
-    for(const [y,h] of [[1.176,2.576],[4.84,2.224]]){
+    for(const [y,h] of levels){
       m.box(x,y,.095,1.496,h,.105,white);
       m.box(x,y-.025,.144,1.631,.099,.219,white);
       for(const s of [-1,1]){
@@ -108,17 +110,17 @@ function funeralElevation(m,b,side,near){
     }
   }
   // Tall upper sash, flanking lights, molded heads and eave brackets.
-  m.box(0,4.197,.089,2.179,2.885,.132,white);
-  panel(m,0,4.326,.162,.798,2.172,87);
-  panel(m,0,6.6,.162,.798,.346,87);
-  m.box(0,5.669,.176,.822,.065,.056,white);
-  for(const s of [-1,1])panel(m,.772*s,4.352,.162,.231,2.596,87);
-  m.box(0,7.08,.124,2.334,.292,.249,white);
-  m.box(0,7.37,.144,2.464,.085,.29,white);
+  m.box(0,4.197,.089,2.179,2.535,.132,white);
+  panel(m,0,4.326,.162,.798,1.824,87);
+  panel(m,0,6.254,.162,.798,.346,87);
+  m.box(0,5.391,.176,.822,.065,.056,white);
+  for(const s of [-1,1])panel(m,.772*s,4.352,.162,.231,2.245,87);
+  m.box(0,6.711,.124,2.334,.292,.249,white);
+  m.box(0,7.002,.144,2.464,.085,.29,white);
   for(const x of [-spread,0,spread])for(const s of [-1,1]){
     const u=x+s*(x===0?1.102:.907);
-    m.box(u,7.38,.176,.151,.494,.37,white);
-    m.box(u,7.682,.295,.212,.172,.482,white);
+    m.box(u,7.031,.176,.151,.248,.37,white);
+    m.box(u,7.108,.295,.212,.121,.482,white);
   }
   // Single door, two sidelights and a separate transom below the iron balcony.
   m.box(0,.674,.074,3.258,3.285,.118,white);
@@ -268,48 +270,18 @@ function funeralDetails(m,b){
 
 function funeral(m,b) {
   const stone=funeralStone,steps=0x65615f;
-  m.place(b);
-  // Flat stepped cornices, with the unbroken chapel wall projecting toward Bardstown.
-  for(const [x,z,w,d,h] of [[-3.795,.75,14.85,19.67,7.846],[7.425,3.55,7.59,25.27,8.824]]){
-    m.box(x,-.07,z,w,h+.099,d,stone,wall);
-    m.box(x,h,z,w+.813,.218,d+.818,white,0,0,true);
-    m.box(x,h+.218,z,w+.94,.177,d+.93,0xe6e3da);
-    m.box(x,h+.395,z,w+1,.066,d+1,0x969896,0,3);
-  }
-  courses(m,7.425,0,16.196,7.59,8.825,stone,80,2.4);
-  for(const [x,z] of [[-4.65,8.96],[-9.68,-4.29]]){
-    m.box(x,8.284,z,.538,1.079,.937,stone,80);
-    m.box(x,9.343,z,.613,.117,1.016,0x999b97);
-    m.box(x,9.456,z,.704,.163,1.106,0x737579);
-  }
-  m.box(2.77,3.88,-12.54,6.1,.28,7.33,0xaba499,0,steel,true);
-  for (const x of [.02,5.5])m.box(x,0,-15.82,.33,3.95,.33,white);
-  for(const x of [-7,-2.8])roofUnit(m,x,8.306,-6.1);
+  funeralRoof(m,b,stone);
+  courses(m,7.425,0,16.196,7.59,8.055,stone,80,2.4);
+  funeralPickup(m,b);
+  cornerGarden(m,b);
   for(const side of [false,true])funeralElevation(m,b,side,false);
   m.place(b);
-
-  // White paired sashes and layered cornices.
-  const windowPair=(x,y,z,w=1.83)=>{
-    m.box(x,y,z,w,.068,.31,white);
-    m.box(x,y+.08,z,w-.12,2.07,.173,white);
-    for(const s of [-1,1]) {
-      const u=x+s*w*.211;
-      panel(m,u,y+.191,z+.091,w*.365,1.84,glass,0xc1cbd1);
-      m.box(u,y+1.04,z+.104,w*.37,.064,.075,white);
-      m.box(u,y+.182,z+.106,.022,1.84,.024,white);
-    }
-    m.box(x,y+2.119,z,w+.16,.162,.26,white);
-    m.box(x,y+2.282,z,w+.28,.065,.316,white);
-  };
   m.box(-3.79,-.06,11.576,4.61,.75,2.054,steps);
   for(let i=0;i<4;i++)m.box(-3.79,-.04,12.733+i*.319,2.17,.599-.147*i,.329,steps);
   m.box(-3.79,-.04,15.34,1.96,.058,2.997,0xb2a598);
   funeralFurniture(m,b,false);
   m.box(-8.04,.701,14.43,3.79,1.034,.126,iron);
   for(const x of [-9.883,-6.197])m.box(x,0,14.43,.104,1.85,.11,iron);
-
-  m.place(shift(b,11.234,2.7,halfPi));
-  for(const x of [-6.9,-3,1,5.3,8.7])windowPair(x,1.21,.054,1.49);
 }
 
 // On the West Street side the positive X axis runs toward the back lot.
@@ -512,6 +484,8 @@ export function addDowntownColliders(circle,polygon,buildings) {
         rectangle(b,-12.856,.75+dx,.158,.29);
       }
       rectangle(b,...funeralBench);
+      cornerColliders(b,rectangle);
+      for(const [x,z] of canopyPosts)rectangle(b,x,z,.385,.39);
       for(const [u,r] of [[3.98,.085],[10,.36]]){
         const {x,z}=shift(b,u,16.73);
         circle(x,z,r);
@@ -529,7 +503,7 @@ export function addDowntownColliders(circle,polygon,buildings) {
 }
 
 function match(b) {
-  if(Math.abs(b.x-255.65)<.25 && Math.abs(b.z-214.18)<.25)return funeral;
+  if(isMcFarland(b))return funeral;
   if(Math.abs(b.x-194.85)<.25 && Math.abs(b.z-182.78)<.25)return brewery;
 }
 function frame(b,fn) {

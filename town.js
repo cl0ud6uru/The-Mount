@@ -9,6 +9,7 @@ import {apartmentRow,officeWalls} from './northBlock.js'
 import {snappShop,snappWing} from './westStreet.js'
 import {isPeoplesBank,bankOutlines} from './business/bardstown/peoples.js'
 import {isFirstBaptist,churchOutlines} from './business/bardstown/baptist.js'
+import {isMcFarland,funeralPlan} from './business/bardstown/mcfarland.js'
 import {laundryFrame,laundryWalls} from './business/bardstown/fairlaneLot.js'
 
 const corrections=new Map([
@@ -145,6 +146,7 @@ export const buildings=survey.filter(b=>!replaced.has(b.x+','+b.z)).map(b=>{
   if(b.x===-242.08&&b.z===-259.15)return {...b,type:'shop'}
   if(b.x===officeWalls.x&&b.z===officeWalls.z)return {...b,...officeWalls}
   if(b.x===apartmentRow.x&&b.z===apartmentRow.z)return {...b,...apartmentRow}
+  if(isMcFarland(b))return {...b,...funeralPlan(b)}
   if(isPeoplesBank(b))return {...b,height:9.227,outlines:bankOutlines(b)}
   if(isFirstBaptist(b))return {...b,height:17.05,outlines:churchOutlines(b)}
   // Keep the Fairlane key for the two storefronts and their lettering.
