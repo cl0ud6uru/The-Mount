@@ -1,29 +1,115 @@
-import {shift,turn,white,metal,iron,concrete,gable,shedRoof,panel} from '../kit.js'
+import {shift,turn,white,metal,iron,concrete,gable,hip,shedRoof,panel} from '../kit.js'
 import {finish} from '../village/finishes.js'
-import {garage,windowBay,serviceDoor} from './architecture.js'
+import {windowBay,serviceDoor} from './architecture.js'
 import {parcel} from './survey.js'
 import {surface} from '../../pavement.js'
 import {sculpture} from '../../sissyPatio.js'
 
-// March obliques show two connected hip roofs extending east and then
-// south from the station. They are set back from the apparatus room.
-const annexe={type:'civic',shape:'hip',skin:finish.siding,cover:finish.shingle,wall:0xd6d3c9,
-  trim:white,roof:0x606267,eave:2.855,rise:2.018}
-const rear=garage('111a',{
-  ...annexe,entry:[-2.736,white],windows:[[.128,1.281,.96,1.287],[2.961,1.26,.96,1.287]],
-  extra(m,b,near){
-    if(near)return
-    m.place(shift(b,-7.82,-4.169,-turn))
-    for(const x of [-5.2,-2.46,5.182])windowBay(m,x,0,1.19,.867,1.45)
-    serviceDoor(m,1.798,0,white,true)
+// Join the two legs behind the apparatus room with a single valley.
+const slate=0x939699,cladding=0xdcdad4
+const rearParts=[[-1.115,2.267,13.381,27.43],[-11.824,8.629,8.037,14.688]]
+const vestibule=[-16.977,3.308,6.316,3.241,-2.366]
+const store=[7.439,-17.596,5.139,3.099]
+const generator=[7.54,10.956,2.989,5.991]
+const dumpster=[2.754,-13.439,3.969,1.828]
+function stationHip(m){
+  const a=[-8.073,3,-11.801],b=[5.843,3,-11.801],c=[5.843,3,16.317]
+  const d=[-16.351,3,16.317],e=[-16.351,3,.945],f=[-8.073,3,.945]
+  const p=[-1.115,6.468,-4.788],q=[-1.115,6.468,7.956]
+  const r=[-1.708,6.762,8.561],s=[-16.351,6.762,8.561]
+  for(const [A,B,C,D] of [[b,a,p],[c,b,p,q],[c,q,r],[d,c,r,s],[a,f,q,p],[f,e,s,r],[f,r,q],[e,d,s]])
+    m.face(A,B,C,D,D?finish.hip:finish.hipEnd,slate)
+  for(const [A,B] of [[b,a],[c,b],[d,c],[f,e],[a,f]]){
+    const lower=([x,,z])=>[x,2.83,z]
+    m.face(lower(A),lower(B),B,A,0,white)
+  }
+  m.face([-16.351,2.844,.945],[-16.351,2.844,16.317],d,e,0,white)
+  m.box(-1.115,2.839,2.256,13.862,.077,28.061,white,0,0,true)
+  m.box(-11.814,2.844,8.627,8.356,.074,15.292,white,0,0,true)
+}
+function rearCourt(m,b,near){
+  const [x,z,w,d,a]=vestibule
+  m.place(shift(b,x,z,a))
+  if(!near){
+    m.box(0,-.052,0,w,3.23,d,cladding,finish.siding)
+    m.box(0,3.149,0,w+.18,.139,d+.18,white,0,3)
+    serviceDoor(m,-.873,d/2+.007,white,true)
+    windowBay(m,1.183,d/2+.008,1.618,.907,1.365,2)
+    m.place(b)
+    m.box(-15.831,-.042,2.861,1.186,2.954,3.316,cladding,finish.siding)
+    m.box(store[0],-.041,store[1],store[2],1.861,store[3],0xe3e5e2,metal)
+    m.place(shift(b,store[0],store[1],turn))
+    gable(m,0,0,3.296,5.355,1.816,.347,0xe7e6df,white,white,metal,metal)
+    m.place(shift(b,store[0],store[1],-turn))
+    panel(m,0,.028,2.584,1.92,1.703,metal,0xc2c7c2)
+    m.place(b)
+    m.box(generator[0],-.04,generator[1],generator[2],.179,generator[3],0xa9a397,concrete)
+    m.box(7.515,.123,10.873,1.397,1.438,3.647,0xd6d8d3,5)
+    m.box(7.515,1.549,10.873,1.421,.161,3.714,white)
+    m.box(dumpster[0],.012,dumpster[1],dumpster[2],2.133,dumpster[3],0x993836,metal)
+    m.box(2.754,2.138,-13.439,4.042,.13,1.945,0xaa3f3c)
+  }else{
+    m.place(b)
+    for(const z of [8.035,10.955,13.88])m.box(8.971,.028,z,.064,1.707,.065,iron)
+    for(const y of [.323,1.109,1.661])m.box(8.971,y,10.963,.054,.052,5.92,iron)
+  }
+}
+const rear=parcel('111a',{
+  type:'civic',turns:.022/turn,open:true,height:6.762,roofColor:slate,
+  footprints:[...rearParts,vestibule,store],
+  collide(solid){for(const part of [...rearParts,vestibule,store,generator,dumpster])solid(...part)},
+  draw(m,b,near){
+    rearCourt(m,b,near)
+    m.place(b)
+    if(!near){
+      for(const [x,z,w,d] of rearParts)m.box(x,-.043,z,w,2.901,d,cladding,finish.siding)
+      stationHip(m)
+      serviceDoor(m,-2.736,15.988,white)
+      for(const x of [.128,2.961])windowBay(m,x,15.988,1.281,.96,1.287)
+      m.place(shift(b,-7.812,-4.169,-turn))
+      for(const x of [-5.2,-2.46,3.821])windowBay(m,x,0,1.19,.867,1.45)
+      serviceDoor(m,1.798,0,white,true)
+      m.place(shift(b,-11.344,1.274,Math.PI))
+      windowBay(m,-.284,0,1.365,.881,1.333,2)
+      serviceDoor(m,2.219,0,white,true)
+    }else{
+      for(const z of [-8.723,-5.224,-1.424,3.13,6.924,11.863]){
+        const y=Math.min(6.468,8.789+.491*z,11.024-.495*z)
+        m.box(-1.171,y-.216,z,.213,.447,.222,iron)
+      }
+      m.box(1.321,4.611,-1.83,.133,1.193,.139,white)
+    }
   },
   plan({area,walk}){
     area(-15.89,-7.471,15.447,19.628,.01,0x74706c,surface.old,-.019)
+    area(-4.13,-14.503,18.615,6.12,0,0x74706c,surface.old,-.017)
     walk(-8.632,-4.332,1.711,17.965)
   }
 })
-const wing=garage('111a-west',{...annexe,entry:[-5.112,white,true],
-  windows:[[-2,1.736,.968,1.27,2],[6.651,1.084,1.064,1.161]]})
+
+// The hipped two-story connector shares a wall with the white truck bays.
+// Both outlines are local to the west wing's own survey anchor.
+const highWing=[-3.864,2.296,15.973,11.444]
+const returnWall=[-13.918,-6.354,4.706,24.688]
+const wing=parcel('111a-west',{
+  turns:.022/turn,type:'civic',height:9.056,open:true,roofColor:slate,footprints:[highWing,returnWall],
+  collide(solid){solid(...highWing);solid(...returnWall)},
+  draw(m,b,near){
+    m.place(b)
+    if(near)return
+    m.box(highWing[0],-.03,highWing[1],highWing[2],6.044,highWing[3],cladding,finish.siding)
+    hip(m,-3.864,2.296,16.626,12.136,6.092,2.964,slate,finish.hip,white,finish.hipEnd)
+    m.box(returnWall[0],-.04,returnWall[1],returnWall[2],6.546,returnWall[3],0xe3e2dc)
+    m.box(-13.771,6.481,-6.354,4.661,.136,24.753,0xe8e7df,0,3)
+    serviceDoor(m,-5.112,8.033,white,true)
+    for(const x of [-9.377,-2.217,1.025])windowBay(m,x,8.044,1.472,.968,1.27,2)
+    m.place(shift(b,0,-3.433,Math.PI))
+    for(const x of [.64,3.442,6.244,9.046]){
+      windowBay(m,x,0,1.237,.942,1.302)
+      windowBay(m,x,0,1.237,3.776,1.344)
+    }
+  }
+})
 
 // This frame is visible only in the September 2024 panorama. Its position
 // is estimated relative to the station. Leave the doorways and trusses open.

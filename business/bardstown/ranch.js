@@ -158,41 +158,135 @@ const shop=parcel(13,{
   }
 })
 
-// Weathered boards under interleaved oxidized and replacement metal sheets.
-function barn(id,turns,w,d,y,rise,opening,plates,z=0){
-  const side=id===14
-  return parcel(id,{turns,type:'industrial',height:y+rise,roofColor:plates[0],
-    outline:[0,z,w,d],plan({area}){
-      if(id===14){
-        area(0,-13.58,38.37,11.99,0,0xbfb4a0,surface.gravel)
-        area(0,12.88,37.37,10.07,0,0xc6bba6,surface.gravel)
-      }
+// The gravel loop barn has a shallow transverse ridge. Its panels
+// alternate along the entire roof, including its face toward the road.
+const loopBarn=parcel(14,{
+  type:'industrial',height:5.28,roofColor:0x9e5e41,outline:[0,0,30.24,15.77],
+  plan({area}){
+    area(0,-13.58,38.37,11.99,0,0xbfb4a0,surface.gravel)
+    area(0,12.88,37.37,10.07,0,0xc6bba6,surface.gravel)
+  },
+  draw(m,b,near){
+    if(near)return
+    hall(m,b,0,0,30.24,15.77,3.96,1.32,{wall:0x695a4e,trim:0x6f6559,shape:'side',roof:0x9e5e41})
+    m.place(shift(b,0,0,turn))
+    const plates=[0x9e5e41,0xaaa39a,0x9b795f,0xbead98,0xa48874,0x88533f,0x8a6554]
+    for(const s of [-1,1])for(let i=0;i<24;i++){
+      const tone=plates[(13*i+3*s+Math.floor(i/3)+8)%plates.length]
+      const l=(i/24-.5)*30.57*s,r=((i+1)/24-.5)*30.57*s
+      const v=(p,t)=>[s*8.065*(1-t),4.106+1.32*t,p]
+      m.face(v(r,0),v(l,0),v(l,.98),v(r,.98),metal,tone)
+    }
+  }
+})
+
+// Each of the barns farther south has an off-center ridge and a shallower
+// silver addition. The outer edge of the nearer addition is open to the yard.
+function ranchBarn(id,rotation,back,front,profile,colors){
+  const west=id===15
+  const [[x,left],[ridge,high],[join,knee],[u,right]]=profile
+  const l=x+.217,r=u-.217,a=back+.193,d=front-.193,z=(a+d)/2
+  const width=r-l,depth=d-a,wall=0x94918b,trim=0x6b655f
+  const box=[(l+r)/2,z,width,depth]
+  const posts=[a+.193,z-depth*.236,z+depth*.236,d-.193]
+  return parcel(id,{
+    turns:rotation/turn,open:true,type:'industrial',height:high+.045,roofColor:colors[1],
+    outline:box,footprints:west?[box]:[box,[-5.14,-8.133,4.909,2.199]],
+    collide(solid,post){
+      if(west){solid(...box);return}
+      solid((l+join)/2,z,join-l,depth)
+      for(const v of [a+.079,d-.079])solid((r+join)/2,v,r-join,.158)
+      for(const v of posts)post(r,v,.132)
+      solid(-5.14,-8.133,4.909,2.199)
     },
     draw(m,b,near){
-      if(near)return
-      hall(m,b,0,z,w,d,y,rise,{wall:id===14?0x695a4e:0x77736b,trim:0x6f6559,
-        shape:side?'side':'gable',roof:plates[0]})
-      if(opening)bay(m,0,z+d/2,opening,y-.24,null,0,0x65594f)
-      m.place(shift(b,0,z,side?turn:0))
-      const span=(side?d:w)/2+.18,length=(side?w:d)+.33
-      for(const s of [-1,1]){
-        const n=Math.round(length/1.28)
-        for(let i=0;i<n;i++){
-          const tone=id===14?plates[(13*i+3*s+Math.floor(i/3)+8)%plates.length]:
-            plates[s<0?1:2]
-          const l=(i/n-.5)*length*s,r=((i+1)/n-.5)*length*s
-          const v=(p,t)=>[s*span*(1-t),y+.146+rise*t,p]
-          const t=id===14?.98:s<0?.76:.39
-          m.face(v(r,0),v(l,0),v(l,t),v(r,t),metal,tone)
+      m.place(b)
+      if(!near){
+        // End walls follow the profile and meet each pitch under the tin.
+        for(let j=0;j<3;j++){
+          const [p,h]=profile[j],[q,k]=profile[j+1]
+          const L=Math.max(l,p),R=Math.min(r,q)
+          const edge=t=>h+(k-h)*(t-p)/(q-p)-.093
+          const count=Math.ceil((R-L)/2.66)
+          for(const v of [a,d])for(let i=0;i<count;i++){
+            const s=L+(R-L)*i/count,t=L+(R-L)*(i+1)/count
+            const points=[[s,-.048,v],[t,-.048,v],[t,edge(t),v],[s,edge(s),v]]
+            m.face(...(v===a?points.reverse():points),metal,wall)
+          }
+          const panels=Math.round((front-back)/1.017)
+          for(let i=0;i<panels;i++){
+            const start=front+(back-front)*i/panels,end=front+(back-front)*(i+1)/panels
+            // One partial silver repair reaches up the older brown roof.
+            const repaired=west&&j===1&&i===5
+            const t=repaired?.598:1,joinX=p+t*(q-p),joinY=h+t*(k-h)
+            const light=[.845,1,.957,.789,.963,.871,.921][i%7]
+            const dark=1-(1-light)*.31
+            m.face([p,h,start],[joinX,joinY,start],[joinX,joinY,end],[p,h,end],
+              metal,colors[j],[light,dark,dark,light])
+            if(repaired)m.face([joinX,joinY,start],[q,k,start],[q,k,end],[joinX,joinY,end],metal,0x9a9896)
+          }
+          m.face([p,h-.107,back],[q,k-.107,back],[q,k-.107,front],[p,h-.107,front],0,trim)
+          for(const v of [back,front]){
+            const points=[[p,h-.107,v],[q,k-.107,v],[q,k,v],[p,h,v]]
+            m.face(...(v===back?points.reverse():points),0,trim)
+          }
         }
+        m.box(ridge,high-.074,z,.19,.119,front-back+.043,0x685c51)
+        for(const [s,v,y] of [[-1,l,left],[1,west?r:join,west?right:knee]]){
+          const slope=s<0?(high-left)/(ridge-x):west?(knee-right)/(u-join):0
+          const eave=y-.097+.217*slope,n=Math.ceil(depth/3)
+          for(let i=0;i<n;i++){
+            const A=z+s*depth*(.5-i/n),B=A-s*depth/n
+            m.face([v,-.052,A],[v,-.052,B],[v,eave,B],[v,eave,A],metal,wall)
+          }
+        }
+        m.box(x,left-.147,z,.109,.158,front-back,trim)
+        m.box(u,right-.147,z,.109,.158,front-back,trim)
+        if(west){
+          bay(m,ridge,d+.009,4.337,3.688,null,0,0x65594f)
+          bay(m,5.883,d+.009,1.467,2.657,null,0,0x65594f)
+          for(const x of [-6.842,-3.77,-.67,2.396,5.48])
+            m.box(x,-.032,a-.051,.151,3.474,.131,trim)
+        }else{
+          // The gray double doors face the track, the green shed faces the other barn.
+          for(const j of [-1,1])panel(m,-4.827+j*1.476,.025,d+.027,2.922,3.066,metal,j<0?0x6d6a63:0x706e6a)
+          for(const v of [a+.158,d-.158]){
+            const pts=[[join,-.041,v],[r,-.041,v],[r,right-.071,v],[join,knee-.103,v]]
+            m.face(...(v>z?pts.reverse():pts),metal,0x68645d)
+          }
+          for(const v of posts)m.box(r,-.037,v,.187,right-.037,.188,0x665c51)
+          m.box(r,right-.26,z,.203,.188,depth,trim)
+          m.box(-5.14,-.035,-8.133,4.909,1.903,2.199,0x82796b,metal)
+          m.place(shift(b,0,0,Math.PI))
+          shedRoof(m,2.528,7.75,9.376,6.978,1.93,2.386,metal,0x54706b,trim)
+        }
+        return
+      }
+      if(west){
+        // Sliding boards on a long exposed rail, beside the main opening.
+        m.box(ridge+.044,3.868,d+.133,9.522,.118,.146,0x443a34)
+        for(const x of [ridge-3.471,ridge+3.471]){
+          panel(m,x,.148,d+.109,2.42,3.546,metal,0x847b71)
+          for(const y of [.397,3.45])m.box(x,y,d+.147,2.39,.091,.091,trim)
+        }
+        // A low strip of old siding along the tree side.
+        m.place(shift(b,l,0,-turn))
+        shedRoof(m,-12.273,14.691,1.041,0,2.353,2.621,metal,0x978c7c,trim)
+      }else{
+        for(const x of [-7.809,-4.831,-1.86])m.box(x,.01,d+.044,.103,3.178,.116,trim)
+        for(const v of posts)m.box((r+join)/2,3.017,v,r-join,.179,.128,0x74685a)
+        m.place(shift(b,join,0,turn))
+        bay(m,.018,.022,3.474,2.914,null,0,trim)
       }
     }
   })
 }
-const brown=[0x743f30,0x9b664c,0xb3b6b3]
-const westBarn=barn(15,2,16.2,27.72,5.59,4.01,5.41,brown)
-const nearBarn=barn(16,0,18.58,15.49,4.03,3.73,4.64,[0x804935,0x9a7559,0xbabbba],-.34)
-const loopBarn=barn(14,0,30.24,15.77,3.96,1.32,0,[0x9e5e41,0xaaa39a,0x9b795f,0xbead98,0xa48874,0x88533f,0x8a6554])
+const westBarn=ranchBarn(15,Math.PI-.041,-12.718,15.034,
+  [[-8.862,5.372],[-2.639,10.14],[3.734,5.577],[7.786,3.795]],
+  [0xa87b63,0x80594a,0xb9bcbc])
+const nearBarn=ranchBarn(16,-.027,-7.227,9.416,
+  [[-10.135,3.168],[-4.54,8.168],[-.876,4.978],[9.163,3.278]],
+  [0xa28f72,0x6c4a40,0xd7dbdd])
 
 const container=parcel(20,{
   type:'shed',height:2.69,roofColor:0xb65c39,

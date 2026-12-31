@@ -1,9 +1,10 @@
-import {white,shift,turn,metal,black,iron,panel,panes,courses,entrance,vent,pylon,concrete,pot,flat,fence} from '../kit.js'
+import {white,shift,turn,metal,black,iron,panel,panes,courses,entrance,vent,pylon,concrete,pot,flat,fence,rail,shedRoof} from '../kit.js'
+import {sculpture} from '../../sissyPatio.js'
 import {surface} from '../../pavement.js'
 import {finish} from '../village/finishes.js'
 import {type} from '../lettering.js'
 import {parcel} from './survey.js'
-import {mansard,serviceDoor} from './architecture.js'
+import {serviceDoor} from './architecture.js'
 
 function barberLettering(c,w,h){
   const gold='#eda475',face='bold 1em Arial'
@@ -70,10 +71,53 @@ const barber=parcel(54,{
 })
 
 const sign={text:'WATCH ME GROW',sub:'CHILDCARE',ink:'#503742',paper:'#f0ebd9',font:'bold 1em Georgia',border:'#6f6253'}
-// Outer edge of the mansard and the inset edge above it in winding order.
-const roof=[[-21.35,16.736,-19.738,15.117],[-3.874,16.736,-5.493,15.117],
-  [-3.874,1.176,-5.493,-.45],[21.34,1.176,19.72,-.45],
-  [21.34,-15.142,19.72,-13.521],[-21.35,-15.142,-19.738,-13.521]]
+// The dormers face the courtyard. Behind them are two broad pitches and
+// a smaller intersecting plane above the outside stair at the east end.
+function courtRoof(m){
+  const high=7.365,low=3.183,cream=0xe3ded2,slate=0x55545a,gray=0xbfc0c3
+  const A=[-21.48,3.182,16.736],B=[-5.59,high,16.736]
+  const C=[-5.59,high,-.61],D=[20.42,high,-.61],E=[20.42,high,-15.61]
+  const F=[13.82,5.955,-15.61],G=[13.82,5.955,-5.89]
+  const H=[13.82,3.36,-15.61],I=[-5.59,3.36,-15.61]
+  const J=[-5.59,high,-15.61],K=[-21.48,3.182,-15.61]
+  const L=[-3.874,low,16.736],M=[-3.874,low,1.176],N=[21.34,low,1.176],P=[21.34,low,-15.61]
+  // Give the light slopes and the nearly vertical shingle courses distinct pitches.
+  m.face(A,B,J,K,3,gray)
+  m.face(C,D,G,null,3,gray)
+  m.face(C,G,H,I,3,gray)
+  m.face(G,D,E,F,3,0xb6b7b9)
+  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+  function apron(a,b,c,d){
+    const n=Math.ceil(Math.hypot(a[0]-b[0],a[2]-b[2])/3.13)
+    for(let i=0;i<n;i++)m.face(mix(a,b,i/n),mix(a,b,(i+1)/n),mix(d,c,(i+1)/n),mix(d,c,i/n),finish.shingle,slate)
+  }
+  apron(L,M,C,B)
+  apron(M,N,D,C)
+  apron(N,P,E,D)
+  function end(a,b){
+    const at=([x,,z])=>[x,3.042,z]
+    const n=Math.max(1,Math.ceil(Math.abs(a[0]-b[0])/3.077))
+    for(let i=0;i<n;i++){
+      const p=mix(a,b,i/n),q=mix(a,b,(i+1)/n)
+      m.face(at(p),at(q),q,p,finish.siding,cream)
+    }
+  }
+  end(A,B);end(B,L)
+  end(P,E);end(E,F);end(H,I);end(J,K)
+  m.face(C,I,J,null,finish.siding,cream)
+  m.face(H,G,F,null,finish.siding,cream)
+  for(const [a,b] of [[K,A],[L,M],[M,N],[N,P]]){
+    const down=([x,y,z])=>[x,y-.168,z]
+    m.face(down(a),down(b),b,a,0,white)
+  }
+  m.face([-21.48,3.04,-15.61],[21.34,3.04,-15.61],[21.34,3.04,1.176],[-21.48,3.04,1.176],0,cream)
+  m.face([-21.48,3.04,1.176],[-3.874,3.04,1.176],[-3.874,3.04,16.736],[-21.48,3.04,16.736],0,cream)
+  for(const x of [-16.86,-6.69])for(const z of [-13.22,-8.8,-4.27,.57,4.83,9.96,14.01])
+    m.box(x,3.18+(x+21.48)*.263-.093,z,.221,.279,.204,iron)
+  for(const x of [-2.867,.958,5.392,9.676,13.986,17.923])
+    m.box(x,7.013,-1.46,.195,.292,.184,iron)
+  vent(m,-.401,5.723,-6.062,1.023,1.073,.635)
+}
 function upperRow(m,frame,n,step){
   m.place(frame)
   for(let i=0;i<n;i++){
@@ -100,8 +144,33 @@ function arcade(m,b,n,pitch,near){
   }
   if(!near)m.box(0,2.942,-.665,n*pitch+.497,.212,1.342,0xd4cabb,0,0,true)
 }
+const schoolWalls=[[0,-7.43,42.38,15.089],[-13.123,7.91,16.091,17.36],
+  [-8.383,-16.488,5.561,3.101],[19.071,-16.812,2.684,3.71]]
+// Two upper exits and exposed landings along the back of the court.
+function outsideSteps(m,b,x,z,side){
+  const landing=shift(b,x,z,side*turn),timber=0x88634d
+  m.place(landing)
+  serviceDoor(m,0,.033,0xeeeadd,true,3.147,2.086)
+  m.box(0,2.96,.88,1.741,.188,1.802,timber,72,72,true)
+  for(const t of [-1,1]){
+    m.place(shift(landing,t*.775,.878,turn))
+    rail(m,0,3.131,0,1.73,.994,timber)
+  }
+  m.place(landing)
+  const {rod}=sculpture(m,0,0)
+  for(const t of [-1,1]){
+    m.box(t*.775,-.014,1.637,.127,3.159,.126,timber)
+    rod([t*.581,4.132,1.769],[t*.581,.998,5.894],.05,.05,timber)
+  }
+  for(let i=0;i<17;i++){
+    const y=3.147*(1-i/17),v=1.898+i*.243
+    m.box(0,y-.187,v,1.227,.187,.244,timber,72,72)
+    for(const t of [-1,1])m.box(t*.581,y,v,.063,.957,.066,timber)
+  }
+}
 const dayCare=parcel(56,{
-  type:'school',turns:2,name:'Watch Me Grow Childcare',height:7.33,roofColor:0x616161,open:true,
+  type:'school',turns:2,name:'Watch Me Grow Childcare',height:7.365,roofColor:0x77777b,open:true,
+  footprints:schoolWalls,
   plan({area,walk,row,tree}){
     area(10.758,12.131,31.624,23.573,.012,0x84817d,surface.old,-.026)
     walk(8.311,1.378,25.479,2.742)
@@ -116,9 +185,9 @@ const dayCare=parcel(56,{
     tree(-17.128,23.981,10.34,0,.92)
   },
   collide(solid,post){
-    solid(0,-7.43,42.38,15.089)
-    solid(-13.123,7.91,16.091,17.36)
-    solid(-6.6,-15.804,8.923,1.701)
+    for(const wall of schoolWalls)solid(...wall)
+    solid(-2.67,-16.827,5.912,1.74)
+    solid(14.776,-17.069,5.924,1.74)
     for(let i=0;i<7;i++)post(-3.76+i*4.102,1.006,.134)
     for(let i=0;i<5;i++)post(-4.036,15.998-i*3.695,.134)
     for(const u of [-.91,.91])post(7.196+u,36.938,.08)
@@ -126,21 +195,27 @@ const dayCare=parcel(56,{
   },
   draw(m,b,near){
     m.place(b)
-    if(!near){
+    if(near){
+      outsideSteps(m,b,-5.596,-16.827,1)
+      outsideSteps(m,b,17.712,-17.069,-1)
+    }else{
       const wall=0xddd3be
       m.box(0,-.043,-7.43,42.38,3.213,15.089,wall,finish.siding)
       m.box(-13.123,-.04,7.91,16.091,3.198,17.36,wall,finish.siding)
-      m.box(-6.6,0,-15.804,8.923,3.944,1.701,0xc8b9a4,finish.siding)
-      mansard(m,roof,3.183,7.221,0x55545a)
-      // The mansard carries the vertical rim. Join the flat roof inside it.
-      const top=([,,x,z])=>[x,7.265,z]
-      const corner=[roof[0][2],7.265,roof[2][3]]
-      m.face(corner,top(roof[3]),top(roof[4]),top(roof[5]),3,0xb6b3af)
-      m.face(top(roof[0]),top(roof[1]),top(roof[2]),corner,3,0xaba8a4)
+      courtRoof(m)
+      m.box(-8.383,-.025,-16.488,5.561,5.873,3.101,wall,finish.siding)
+      m.box(-5.63,5.101,-16.821,.119,2.167,2.747,0xd9d5cc)
+      for(const v of [-18.048,-15.213]){
+        const points=[[-11.164,5.81,v],[-5.601,5.81,v],[-5.601,7.295,v],[-11.164,5.854,v]]
+        m.face(...(v< -17?points.reverse():points),finish.siding,wall)
+      }
+      m.box(19.071,-.021,-16.812,2.684,5.621,3.71,wall,finish.siding)
+      shedRoof(m,17.564,20.512,-15.421,-18.838,5.824,5.641,3,0xcecfd0,white)
+      m.place(shift(b,0,0,-turn))
+      shedRoof(m,-18.249,-15.523,11.372,5.409,5.848,7.435,3,0xbfc0c3,white)
       upperRow(m,shift(b,9.322,1.176),5,4.415)
       upperRow(m,shift(b,-3.874,8.871,turn),3,4.32)
       m.place(b)
-      for(const [x,z] of [[-12.5,8.51],[-12.61,-.342],[2.12,-5.31],[13.62,-5.86]])vent(m,x,7.266,z,.615,.55,.13)
       for(const u of [-17.623,-13.44,-8.93])panes(m,u,.942,16.613,1.631,1.337,2,white)
       pylon(m,b,7.196,36.938,.814,2.216,1.734,1.016,sign,0x625144,.114,.91)
       for(const [x,z,w,a] of [[-12.376,33.925,15.97,0],[-4.442,26.249,15.404,turn],[-20.28,26.26,15.428,turn]]){

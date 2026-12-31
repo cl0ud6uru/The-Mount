@@ -39,19 +39,38 @@ function stairs(m,b,x,z,side,height,run,near){
     rail(m,0,height,0,d,.839,wood,.157)
   }
 }
+// The trees hide a one-story addition behind the two-story house.
+// Keep its low roof below the upper window and the exterior stair landing.
+const backRoom=[-.804,-5.936,8.651,3.957]
 const shaded=home(92,{
   type:'apartments',wall:'#d4c1a2',door:'#654b36',roof:'#73594a',trim:'#ede3d3',
-  blocks:[[0,-.969,8.61,13.39,5.383,1.954,'side']],
-  windows:[sash(-2.723,5.726,1.281,1.244,.899,2),sash(2.343,5.726,1.556,1.223,.89,2),
-    sash(-2.651,5.726,1.048,1.233,3.688),sash(.258,5.726,.963,1.227,3.682),sash(2.65,5.726,1.625,1.249,3.691,2),
-    sash(-4.305,3.882,.976,1.097,3.642,1,'plain',-1),sash(-4.305,-4.87,1.076,1.181,.877,1,'blind',-1)],
-  doors:[door(.071,5.726,.257,'glass'),door(-4.305,.126,2.811,'plain',1.019,2.07,-1)],
-  porches:[stoop(.211,5.726,6.617,1.899,.259,2.572,.449,'shed',3)],
+  blocks:[[-.777,.984,8.984,9.881,5.271,2.018,'side']],
+  windows:[sash(-3.477,5.926,1.281,1.244,.899,2),sash(1.591,5.926,1.556,1.223,.89,2),
+    sash(-3.417,5.926,1.048,1.233,3.688),sash(-.532,5.926,.963,1.227,3.682),sash(1.901,5.926,1.625,1.249,3.691,2),
+    sash(-5.269,3.882,.976,1.097,3.642,1,'plain',-1),sash(-5.135,-4.87,1.076,1.181,.877,1,'blind',-1)],
+  doors:[door(-.702,5.926,.257,'glass'),door(-5.269,.126,2.811,'plain',1.019,2.07,-1)],
+  porches:[stoop(-.56,5.926,6.617,2.314,.259,2.531,.664,'shed',3)],
   trees:[[-3.342,16.128,6.319,0],[3.575,15.983,7.33,0],[8.981,13.646,7.241,0],[-1.886,9.476,7.488,0]],
-  shrubs:[[2.455,8.185,.819,.923],[3.596,8.187,.656,.914],[-2.031,8.101,.859,1.142]],
+  shrubs:[[2.179,8.719,.819,.923],[3.106,8.376,.656,.914],[-2.207,8.627,.859,1.142]],
   extra:{
-    collide(solid){solid(-5.048,-2.013,1.485,7.036)},
-    draw(m,b,near){stairs(m,b,-4.305,.126,-1,2.811,4.276,near)}
+    footprints:[backRoom],
+    collide(solid){
+      solid(...backRoom)
+      solid(-6.004,-2.013,1.485,7.036)
+    },
+    draw(m,b,near){
+      if(!near){
+        m.place(b)
+        m.box(backRoom[0],-.04,backRoom[1],backRoom[2],2.356,backRoom[3],0xd4c1a2,finish.siding)
+        for(const x of [-5.1295,3.5215]){
+          const top=[[x,2.316,-3.9575],[x,2.316,-7.9145],[x,2.323,-7.9145],[x,3.231,-3.9575]]
+          m.face(...(x<0?top.reverse():top),finish.siding,0xd4c1a2)
+        }
+        shedRoof(m,-5.334,3.774,-3.92,-8.155,3.309,2.335,finish.shingle,0x896e5d,white)
+        m.box(-.805,2.282,-7.926,8.809,.077,.113,white)
+      }
+      stairs(m,b,-5.269,.126,-1,2.811,4.276,near)
+    }
   }
 })
 const greenRow=home(95,{
